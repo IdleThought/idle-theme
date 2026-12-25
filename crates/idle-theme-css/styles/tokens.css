@@ -1,0 +1,181 @@
+/* Canonical structural tokens, Material 4px/8px grid, oklch derivations, and defaults. */
+
+:root,
+.it-preview-scope {
+  /* Derived surface tokens (color-mix in oklch only) */
+  --it-bg-inset: color-mix(in oklch, var(--it-text-primary) 4%, transparent);
+  --it-bg-hover: color-mix(in oklch, var(--it-text-primary) 7%, var(--it-bg-surface));
+  --it-bg-active: color-mix(in oklch, var(--it-accent-primary) 16%, var(--it-bg-surface));
+  --it-bg-popover: color-mix(in oklch, var(--it-bg-elevated) 96%, var(--it-bg-canvas));
+  --it-bg-scrim: color-mix(in oklch, var(--it-bg-canvas) 78%, transparent);
+
+  /* Derived border tokens */
+  --it-border-subtle: color-mix(in oklch, var(--it-border-default) 48%, transparent);
+  --it-border-strong: color-mix(in oklch, var(--it-text-secondary) 58%, var(--it-border-default));
+
+  /* Derived accent tokens */
+  --it-accent-hover: color-mix(in oklch, var(--it-accent-primary) 86%, var(--it-text-primary));
+  --it-accent-soft: color-mix(in oklch, var(--it-accent-primary) 14%, transparent);
+  --it-accent-border: color-mix(in oklch, var(--it-accent-primary) 46%, transparent);
+  --it-accent-secondary-soft: color-mix(in oklch, var(--it-accent-secondary) 14%, transparent);
+
+  /* Derived semantic status tokens */
+  --it-status-info: var(--it-accent-secondary);
+  --it-status-safe-soft: color-mix(in oklch, var(--it-status-safe) 13%, transparent);
+  --it-status-warn-soft: color-mix(in oklch, var(--it-status-warn) 14%, transparent);
+  --it-status-danger-soft: color-mix(in oklch, var(--it-status-danger) 14%, transparent);
+  --it-status-info-soft: color-mix(in oklch, var(--it-status-info) 14%, transparent);
+
+  /* Unified focus ring */
+  --it-focus-ring: 0 0 0 2px color-mix(in oklch, var(--it-accent-primary) 65%, transparent);
+
+  /* Chart defaults and derived area fills */
+  --it-chart-stroke-width: 1.5px;
+  --it-chart-area-opacity: 16%;
+  --it-series-1-fill: color-mix(in oklch, var(--it-series-1) var(--it-chart-area-opacity), transparent);
+  --it-series-2-fill: color-mix(in oklch, var(--it-series-2) var(--it-chart-area-opacity), transparent);
+  --it-series-3-fill: color-mix(in oklch, var(--it-series-3) var(--it-chart-area-opacity), transparent);
+  --it-series-4-fill: color-mix(in oklch, var(--it-series-4) var(--it-chart-area-opacity), transparent);
+  --it-series-5-fill: color-mix(in oklch, var(--it-series-5) var(--it-chart-area-opacity), transparent);
+  --it-series-6-fill: color-mix(in oklch, var(--it-series-6) var(--it-chart-area-opacity), transparent);
+  --it-series-7-fill: color-mix(in oklch, var(--it-series-7) var(--it-chart-area-opacity), transparent);
+  --it-series-8-fill: color-mix(in oklch, var(--it-series-8) var(--it-chart-area-opacity), transparent);
+
+  /* Scrollbars */
+  --it-scrollbar-size: 8px;
+  --it-scrollbar-thumb: color-mix(in oklch, var(--it-text-muted) 35%, transparent);
+  --it-scrollbar-thumb-hover: color-mix(in oklch, var(--it-text-muted) 60%, transparent);
+
+  /* COEP-safe local/system typography stacks */
+  --it-font-sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
+  --it-font-mono: "Cascadia Mono", "JetBrains Mono", "Fira Code", "Consolas", ui-monospace, monospace;
+  --it-font-scale: 100%;
+  --it-text-xs: 0.72rem;
+  --it-text-sm: 0.8125rem;
+  --it-text-base: 0.875rem;
+  --it-text-md: 0.95rem;
+  --it-text-lg: 1.125rem;
+  --it-text-xl: 1.35rem;
+  --it-text-2xl: 1.65rem;
+  --it-leading-tight: 1.25;
+  --it-leading-snug: 1.35;
+  --it-leading-normal: 1.5;
+  --it-weight-regular: 400;
+  --it-weight-medium: 500;
+  --it-weight-semibold: 600;
+  --it-weight-bold: 700;
+
+  /* Optical icon sizes */
+  --it-icon-xs: 14px;
+  --it-icon-sm: 16px;
+  --it-icon-md: 20px;
+  --it-icon-lg: 24px;
+
+  /* 4px / 8px Material-aligned spacing scale */
+  --it-space-0: 0px;
+  --it-space-1: 4px;
+  --it-space-2: 8px;
+  --it-space-3: 12px;
+  --it-space-4: 16px;
+  --it-space-5: 20px;
+  --it-space-6: 24px;
+  --it-space-8: 32px;
+
+  /* Border radii (Modern default) */
+  --it-radius-xs: 4px;
+  --it-radius-sm: 6px;
+  --it-radius-md: 10px;
+  --it-radius-lg: 14px;
+  --it-radius-pill: 999px;
+
+  /* Motion */
+  --it-ease-fast: 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --it-ease-med: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --it-ease-swap: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Z-index tiers */
+  --it-z-leaf: -1;
+  --it-z-base: 0;
+  --it-z-raised: 4;
+  --it-z-sidebar: 15;
+  --it-z-topbar: 20;
+  --it-z-banner: 25;
+  --it-z-drawer: 55;
+  --it-z-modal: 80;
+  --it-z-popover: 120;
+  --it-z-toast: 160;
+  --it-z-shutdown: 200;
+
+  /* Ambient glow defaults (Off) */
+  --it-ambient-glow-primary: color-mix(in oklch, var(--it-accent-primary) 20%, transparent);
+  --it-ambient-glow-secondary: color-mix(in oklch, var(--it-accent-secondary) 14%, transparent);
+  --it-ambient-glow-opacity: 0;
+
+  /* Glass defaults (Crisp, 0px blur gaming-safe) */
+  --it-glass-surface: var(--it-bg-surface);
+  --it-glass-surface-elevated: var(--it-bg-elevated);
+  --it-glass-recessed: var(--it-bg-canvas);
+  --it-glass-chrome: var(--it-bg-surface);
+  --it-glass-popover: var(--it-bg-elevated);
+  --it-glass-rim-highlight: transparent;
+  --it-glass-rim-accent: color-mix(in oklch, var(--it-accent-primary) 40%, transparent);
+  --it-glass-sheen: none;
+  --it-glass-blur: 0px;
+  --it-glass-saturate: 100%;
+
+  /* Elevation / shadow tiers */
+  --it-shadow-none: none;
+  --it-shadow-card: none;
+  --it-shadow-popover: 0 8px 24px -4px color-mix(in oklch, var(--it-bg-canvas) 65%, transparent);
+  --it-shadow-modal: 0 18px 48px -8px color-mix(in oklch, var(--it-bg-canvas) 76%, transparent);
+
+  /* Comfortable density defaults */
+  --it-control-h: max(34px, 2.125rem);
+  --it-btn-h: var(--it-control-h);
+  --it-input-h: var(--it-control-h);
+  --it-control-h-sm: max(28px, 1.75rem);
+  --it-btn-pad: 0 14px;
+  --it-btn-pad-sm: 0 10px;
+  --it-btn-gap: 8px;
+  --it-icon-btn-size: 34px;
+  --it-icon-btn-size-sm: 28px;
+  --it-input-pad: 0 12px;
+  --it-select-pad: 0 30px 0 12px;
+  --it-textarea-pad: 10px 12px;
+  --it-topbar-h: 52px;
+  --it-topbar-pad: 0 16px;
+  --it-sidebar-w: 216px;
+  --it-sidebar-w-collapsed: 60px;
+  --it-nav-item-h: 36px;
+  --it-nav-item-pad: 0 10px;
+  --it-nav-item-gap: 10px;
+  --it-footer-h: 28px;
+  --it-footer-pad: 0 12px;
+  --it-strip-h: 40px;
+  --it-strip-pad: 0 12px;
+  --it-card-pad: 16px;
+  --it-card-gap: 12px;
+  --it-kpi-pad: 12px 14px;
+  --it-page-gap: 16px;
+  --it-table-row-h: 38px;
+  --it-table-head-h: 34px;
+  --it-table-cell-y: 8px;
+  --it-table-cell-x: 12px;
+  --it-table-cell-pad: var(--it-table-cell-y) var(--it-table-cell-x);
+  --it-modal-pad: 20px 24px;
+  --it-drawer-w: 340px;
+  --it-drawer-w-overlay: 420px;
+  --it-drawer-pad: 12px;
+  --it-disclosure-pad: 10px 12px;
+  --it-tab-pad: 0 12px;
+  --it-radio-card-pad: 14px 16px;
+  --it-badge-pad: 2px 8px;
+  --it-banner-pad: 10px 14px;
+  --it-empty-pad: 24px 16px;
+  --it-popover-pad: 10px 12px;
+  --it-segmented-pad: 3px;
+  --it-segmented-btn-h: 28px;
+  --it-toast-pad: 12px;
+  --it-swatch-size: 28px;
+  --it-dot-size: 8px;
+}

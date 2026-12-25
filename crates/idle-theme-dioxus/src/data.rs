@@ -1,0 +1,272 @@
+//! Category D (Part 1) — Data table, list/rows, badge/status dot, progress bar, key-value strip.
+
+use dioxus::prelude::*;
+use idle_theme_icons::{IconId, IconSize};
+
+use crate::icon::ItIcon;
+use crate::util::{bool_attr, fmt_pct, join_classes};
+
+pub use crate::data_table::{ItDataTable, ItSortDirection, ItTableColumn, ItTableRow};
+
+/// Semantic tones shared across badges, status dots, progress bars, and logs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum ItTone {
+    #[default]
+    Neutral,
+    Accent,
+    Safe,
+    Warn,
+    Danger,
+    Info,
+    Muted,
+}
+
+impl ItTone {
+    pub(crate) const fn badge_class(self) -> &'static str {
+        match self {
+            Self::Neutral => "is-neutral",
+            Self::Accent => "is-accent",
+            Self::Safe => "is-safe",
+            Self::Warn => "is-warn",
+            Self::Danger => "is-danger",
+            Self::Info => "is-info",
+            Self::Muted => "is-muted",
+        }
+    }
+
+    const fn dot_class(self) -> &'static str {
+        match self {
+            Self::Neutral | Self::Muted => "is-muted",
+            Self::Accent | Self::Info => "is-info",
+            Self::Safe => "is-safe",
+            Self::Warn => "is-warn",
+            Self::Danger => "is-danger",
+        }
+    }
+
+    const fn progress_class(self) -> &'static str {
+        match self {
+            Self::Safe => "is-safe",
+            Self::Warn => "is-warn",
+            Self::Danger => "is-danger",
+            Self::Neutral | Self::Accent | Self::Info | Self::Muted => "is-accent",
+        }
+    }
+}
+
+/// Height variants for [`ItProgressBar`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum ItProgressSize {
+    Sm,
+    #[default]
+    Md,
+    Lg,
+}
+
+impl ItProgressSize {
+    const fn class_name(self) -> &'static str {
+        match self {
+            Self::Sm => "is-sm",
+            Self::Md => "is-md",
+            Self::Lg => "is-lg",
+        }
+    }
+}
+
+/// One segment inside a multi-segment [`ItProgressBar`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct ItProgressSegment {
+    /// Percentage width clamped to `0.0..=100.0`.
+    pub pct: f64,
+    /// Segment semantic tone.
+    pub tone: ItTone,
+}
+
+/// One entry in [`ItKeyValueStrip`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ItKeyValueItem {
+    /// Label / key text.
+    pub key: String,
+    /// Value text.
+    pub value: String,
+    /// Applies `.it-num` tabular numerals on value.
+    pub numeric: bool,
+}
+
+/// Bordered vertical list container for [`ItListRow`] items.
+#[component]
+pub fn ItList(#[props(optional, into)] class: Option<String>, children: Element) -> Element {
+    let classes = join_classes(&["it-list"], class.as_deref());
+    rsx! {
+        ul { class: "{classes}", role: "list",
+            {children}
+        }
+    }
+}
+
+/// Single row inside [`ItList`] with main text, optional subtitle, and trailing metadata slot.
+#[component]
+pub fn ItListRow(
+    #[props(into)] primary: String,
+    #[props(optional, into)] secondary: Option<String>,
+    #[props(optional)] meta: Option<Element>,
+    #[props(default)] interactive: bool,
+    #[props(default)] active: bool,
+    #[props(optional)] onclick: Option<EventHandler<MouseEvent>>,
+    #[props(optional, into)] class: Option<String>,
+) -> Element {
+    let interactive_cls = if interactive { "is-interactive" } else { "" };
+    let active_cls = if active { "is-active" } else { "" };
+    let classes = join_classes(
+        &["it-list-row", interactive_cls, active_cls],
+        class.as_deref(),
+    );
+    rsx! {
+        li {
+            class: "{classes}",
+            tabindex: interactive.then_some("0"),
+            onclick: move |evt| {
+                if interactive && let Some(handler) = &onclick {
+                    handler.call(evt);
+                }
+            },
+            div { class: "it-list-row-main",
+                span { "{primary}" }
+                if let Some(sub) = secondary {
+                    span { class: "it-list-row-sub", "{sub}" }
+                }
+            }
+            if let Some(meta_el) = meta {
+                div { class: "it-list-row-meta",
+                    {meta_el}
+                }
+            }
+        }
+    }
+}
+
+/// Pure-CSS semantic status dot (`.it-dot`).
+#[component]
+pub fn ItStatusDot(
+    #[props(default)] tone: ItTone,
+    #[props(default)] pulse: bool,
+    #[props(optional, into)] aria_label: Option<String>,
+    #[props(optional, into)] class: Option<String>,
+) -> Element {
+    let pulse_cls = if pulse { "is-pulse" } else { "" };
+    let classes = join_classes(&["it-dot", tone.dot_class(), pulse_cls], class.as_deref());
+    let has_label = aria_label.as_deref().is_some_and(|s| !s.trim().is_empty());
+    rsx! {
+        span {
+            class: "{classes}",
+            role: has_label.then_some("status"),
+            aria_label: has_label.then_some(aria_label.unwrap_or_default()),
+            aria_hidden: (!has_label).then_some(bool_attr(true)),
+        }
+    }
+}
+
+/// Semantic pill badge with optional leading dot, icon, uppercase, and pulse animation.
+#[component]
+pub fn ItBadge(
+    #[props(default)] tone: ItTone,
+    #[props(default)] leading_dot: bool,
+    #[props(optional)] leading_icon: Option<IconId>,
+    #[props(default)] uppercase: bool,
+    #[props(default)] pulse: bool,
+    #[props(default)] live: bool,
+    #[props(optional, into)] class: Option<String>,
+    children: Element,
+) -> Element {
+    let upper_cls = if uppercase { "is-uppercase" } else { "" };
+    let pulse_cls = if pulse { "is-pulse" } else { "" };
+    let classes = join_classes(
+        &["it-badge", tone.badge_class(), upper_cls, pulse_cls],
+        class.as_deref(),
+    );
+    rsx! {
+        span {
+            class: "{classes}",
+            role: live.then_some("status"),
+            aria_live: live.then_some("polite"),
+            if leading_dot {
+                ItStatusDot { tone: tone, pulse: pulse }
+            } else if let Some(icon_id) = leading_icon {
+                ItIcon { id: icon_id, size: IconSize::Xs }
+            }
+            {children}
+        }
+    }
+}
+
+/// Single-value or multi-segment progress bar using bounded percentage width styles.
+#[component]
+pub fn ItProgressBar(
+    #[props(default = 0.0)] value_pct: f64,
+    #[props(default)] segments: Vec<ItProgressSegment>,
+    #[props(default)] size: ItProgressSize,
+    #[props(default)] tone: ItTone,
+    #[props(optional, into)] aria_label: Option<String>,
+    #[props(optional, into)] class: Option<String>,
+) -> Element {
+    let classes = join_classes(&["it-progress", size.class_name()], class.as_deref());
+    let computed_now = if segments.is_empty() {
+        value_pct
+    } else {
+        segments.iter().map(|s| s.pct.max(0.0)).sum()
+    };
+    let now_str = fmt_pct(computed_now);
+
+    rsx! {
+        div {
+            class: "{classes}",
+            role: "progressbar",
+            aria_label: aria_label,
+            aria_valuemin: "0",
+            aria_valuemax: "100",
+            aria_valuenow: "{now_str}",
+            if segments.is_empty() {
+                div {
+                    class: "it-progress-fill {tone.progress_class()}",
+                    style: "width: {now_str}%;",
+                }
+            } else {
+                for (idx, seg) in segments.into_iter().enumerate() {
+                    {
+                        let seg_pct = fmt_pct(seg.pct);
+                        let seg_cls = seg.tone.progress_class();
+                        rsx! {
+                            div {
+                                key: "{idx}",
+                                class: "it-progress-seg {seg_cls}",
+                                style: "width: {seg_pct}%;",
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Horizontal metadata strip rendered as a semantic `<dl>` definition list.
+#[component]
+pub fn ItKeyValueStrip(
+    items: Vec<ItKeyValueItem>,
+    #[props(optional, into)] class: Option<String>,
+) -> Element {
+    let classes = join_classes(&["it-kv-strip"], class.as_deref());
+    rsx! {
+        dl { class: "{classes}",
+            for (idx, item) in items.into_iter().enumerate() {
+                div { key: "{idx}", class: "it-kv-item",
+                    dt { class: "it-kv-key", "{item.key}" }
+                    dd {
+                        class: if item.numeric { "it-kv-value it-num" } else { "it-kv-value" },
+                        "{item.value}"
+                    }
+                }
+            }
+        }
+    }
+}

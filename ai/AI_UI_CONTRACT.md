@@ -1,0 +1,118 @@
+# idle-theme AI UI Contract
+
+- Version: `0.1.0` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`
+- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `71` icons / `36` groups, `167` vars, `175` classes).
+
+## Top 10 Non-Negotiable UI Rules
+
+1. Use only `--it-*` CSS tokens (`color-mix(in oklch, ...)` for derived tints); zero raw hex/rgb/hsl/oklch literals.
+2. Use only `.it-*` classes listed in `DEFINED_IT_CLASSES` and canonical `It*` primitives / TS bridge helpers.
+3. Use tokenized spacing, radii, typography, motion, and z-index variables (zero raw px/rem dimensions outside allowlists).
+4. Use `idle-theme-icons::IconId` (or TS `createIconSvg`/`createItIcon`); never inline UI `<svg>` (charts require `data-it-chart="true"`).
+5. Zero banned emoji or Unicode UI icon glyphs (`IT004`).
+6. Single-Tooltip Rule (`IT005`): never emit native `title=`/`title:`/`.title =` or non-`<head>` `<title>`; use `ItInfoTip`/`aria-label`.
+7. Button Parity Rule (`IT006`): every button carries a canonical `.it-*` class; `.it-icon-btn` requires `aria-label`.
+8. 3-Plane Blur Budget (`IT008`): `backdrop-filter` is restricted to Plane 2 leaf selectors only.
+9. Apply `.it-num` (tabular numerals) to prices, metrics, timers, and numeric table columns.
+10. COEP-safe local/system fonts only (`IT010`), zero local path leaks, `#![forbid(unsafe_code)]`, UTF-8 LF-only (`IT011`), line caps (`IT012`).
+
+## Density Tokens
+
+| Density | Control H | Control Sm H | TopBar H | Card Pad | Page Gap | Table Row H |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `comfortable` | `34px` | `28px` | `52px` | `16px` | `16px` | `38px` |
+| `compact` | `28px` | `24px` | `44px` | `12px` | `12px` | `30px` |
+
+## Built-In Themes (16, Programmatic WCAG 2.1 Ratios)
+
+| ID | Name | Kind | `text_primary`/surface | `text_muted`/surface | Alias |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `idle-midnight` | Idle Midnight | `dark` | `14.81` | `6.01` | `dark` |
+| `obsidian-emerald` | Obsidian Emerald | `dark` | `16.72` | `6.47` | - |
+| `midnight-cobalt` | Midnight Cobalt | `dark` | `16.35` | `6.51` | - |
+| `aurora-rose` | Aurora Rose | `dark` | `16.64` | `6.17` | - |
+| `kit-violet-dark` | Royal Violet | `dark` | `16.23` | `6.11` | - |
+| `oled-stealth` | OLED Stealth | `dark` | `17.87` | `6.21` | - |
+| `tokyo-night` | Tokyo Night | `dark` | `9.02` | `6.03` | - |
+| `catppuccin-mocha` | Catppuccin Mocha | `dark` | `10.22` | `5.91` | - |
+| `nord-frost` | Nord Frost | `dark` | `10.84` | `6.37` | - |
+| `amber-terminal` | Amber Terminal | `dark` | `14.71` | `6.02` | - |
+| `idle-daylight` | Idle Daylight | `light` | `17.74` | `6.39` | `light` |
+| `frosted-quartz` | Frosted Quartz | `light` | `17.85` | `6.39` | - |
+| `kit-violet-light` | Royal Violet Daylight | `light` | `17.74` | `6.24` | - |
+| `catppuccin-latte` | Catppuccin Latte | `light` | `12.36` | `6.56` | - |
+| `warm-paper` | Warm Paper | `light` | `15.42` | `6.81` | - |
+| `nord-snow` | Nord Snow | `light` | `11.84` | `6.30` | - |
+
+## Polarity-Aware Accent Swatches (11)
+
+| ID | Name | Dark Hex | Light Hex |
+| :--- | :--- | :---: | :---: |
+| `electric-teal` | Electric Teal | `#2dd4bf` | `#0d5650` |
+| `obsidian-emerald` | Emerald | `#34d399` | `#045d43` |
+| `sapphire-ice` | Sapphire | `#6cb4ff` | `#1e40af` |
+| `soft-lavender` | Soft Lavender | `#c4b5fd` | `#5b21b6` |
+| `aurora-rose` | Aurora Rose | `#f98ca5` | `#9f1239` |
+| `amber-gold` | Amber Gold | `#fbbf24` | `#78430b` |
+| `cyan-pulse` | Cyan Pulse | `#38bdf8` | `#035388` |
+| `coral-flame` | Coral Flame | `#fb923c` | `#92300f` |
+| `orchid-violet` | Orchid | `#e879f9` | `#86198f` |
+| `mint-frost` | Mint Frost | `#5eead4` | `#0d5550` |
+| `lime-spark` | Lime Spark | `#a3e635` | `#365314` |
+
+## Canonical Components (by Category)
+
+- **Actions & Controls:** `ItButton`, `ItButtonGroup`, `ItIconButton`, `ItSegmented`, `ItSwitch`, `ItCheckbox`, `ItRadioGroup`, `ItRadioCard`, `ItInput`, `ItSearchInput`, `ItTextarea`, `ItSelect`, `ItSlider`, `ItSlideToConfirm`, `ItColorPicker`
+- **App Shell:** `ItAppShell`, `ItTopBar`, `ItSidebar`, `ItStatusFooter`, `ItContextualStrip`, `ItSplitPane`, `ItSettingsShell`
+- **Containers:** `ItCard`, `ItPanel`, `ItKpiTile`, `ItDisclosure`, `ItTabBar`
+- **Data & Media:** `ItDataTable`, `ItList`, `ItKeyValueStrip`, `ItBadge`, `ItStatusDot`, `ItProgressBar`, `ItChartFrame`, `ItMediaFrame`, `ItLogConsole`
+- **Feedback & Overlays:** `ItModal`, `ItDrawer`, `ItInfoTip`, `ItTooltip`, `ItPopover`, `ItToast`, `ItBanner`, `ItEmptyState`, `ItErrorState`, `ItSpinner`, `ItSkeleton`
+- **Provider & Icons:** `ItThemeProvider`, `ItDensityZone`, `ItIcon`
+- **Settings:** `ItAppearanceSettingsPanel`
+
+## Icons (71 SVG Variants across 36 Semantic Groups)
+
+- **nav (21):** settings, sun, moon, panel-left, close, info, search, layout-grid, home, arrow-left, arrow-right, arrow-up, arrow-down, arrow-left-right, chevron-left, chevron-right, chevron-down, chevron-up, chevrons-up-down, more-horizontal, grip-vertical
+- **actions (21):** refresh, play, pause, stop, plus, minus, pin, check, alert-triangle, alert-circle, x-circle, external-link, star, star-filled, copy, trash, save, folder-open, download, upload, loader
+- **domain (18):** terminal, activity, thermometer, zap, shield-check, lock, key-round, send, mail, cpu, memory, gpu, network, hard-drive, list-tree, trending-up, tv, layers
+- **lab (11):** flask, users, swords, crosshair, brain, trophy, dice, bar-chart, line-chart, scroll-text, repeat
+- Group 33 (`status_presence_dot`): CSS `.it-dot`. Group 36 (`app_branding_tray`): app-owned brand assets.
+
+## Allowlisted Domain Namespaces
+
+| App | Variables |
+| :--- | :--- |
+| `idle-market` | `--series-price`, `--series-vwap`, `--series-bull`, `--series-spy`, `--series-shadow`, `--series-volume`, `--series-bear`, `--series-signal` |
+| `idle-resource` | `--series-cpu`, `--series-ram`, `--series-gpu`, `--series-net-down`, `--series-net-up`, `--series-disk`, `--series-temp`, `--series-pinned` |
+| `idle-sim-craft` | `--status-cliff`, `--burst-*`, `--elem-*`, `--ol-*` |
+| `idle-sync` | `--is-chrome-height`, `--is-pairing-banner-height`, `--is-waiting-strip-height`, `--is-browse-strip-height`, `--is-slideover-width`, `--is-settings-rail-width` |
+
+## Guardrail Rules (`IT001`-`IT012`)
+
+- `IT001`: `no-raw-colors`
+- `IT002`: `no-raw-dimensions`
+- `IT003`: `no-raw-inline-svg`
+- `IT004`: `no-banned-unicode-icons`
+- `IT005`: `single-tooltip`
+- `IT006`: `button-parity`
+- `IT007`: `approved-classes-and-vars`
+- `IT008`: `no-nested-backdrop-filter`
+- `IT009`: `no-legacy-unprefixed-vars`
+- `IT010`: `no-external-urls-or-local-paths`
+- `IT011`: `safety-and-hygiene`
+- `IT012`: `file-line-caps`
+
+## Stop-and-Propose Protocol
+
+If a required component, variant, token, or icon does not exist in `ai/manifest.json`, STOP before inventing bespoke CSS, raw colors, raw dimensions, inline SVGs, or emoji icons, and emit:
+
+```markdown
+[IDLE-THEME PROPOSAL]
+- Consuming App & Screen: <app-id> — <repo-relative file path / route>
+- Gap Type: <Component | Variant | Token | Icon | Domain Namespace Extension>
+- Requested Name: <e.g., IconId::Filter / .it-stepper / --it-z-banner>
+- Closest Existing Primitive: <existing It* / IconId / --it-* token and why it falls short>
+- Scope Assessment: <Reusable across 2+ apps (add to idle-theme) | App-domain only (allowlist in idle-theme-check.toml)>
+- Proposed Spec: <API/props, states, Comfortable vs Compact sizing, ARIA/keyboard, WCAG notes>
+- Workaround Blocked: Confirm whether I should (A) add this to idle-theme & tag a release, (B) allowlist as app-domain in idle-theme-check.toml, or (C) reuse the closest existing primitive.
+```

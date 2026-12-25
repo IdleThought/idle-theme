@@ -1,0 +1,17 @@
+[package]
+name = "idle-theme-icons"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+description = "Unified monochrome SVG icon registry keyed by IconId for idle-theme"
+
+[features]
+default = []
+serde = ["dep:serde"]
+
+[dependencies]
+serde = { workspace = true, optional = true }
+
+[lints]
+workspace = true

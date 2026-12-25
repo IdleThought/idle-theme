@@ -1,0 +1,147 @@
+//! Markdown renderer for `ai/AI_UI_CONTRACT.md` (strictly `<= 250` lines).
+
+use core::fmt::Write as _;
+use std::collections::BTreeMap;
+
+use idle_theme_core::{BUILTIN_SWATCHES, BUILTIN_THEMES, evaluate_theme_wcag, round2};
+use idle_theme_css::{DEFINED_IT_CLASSES, DEFINED_IT_VARS};
+use idle_theme_icons::{ALL_ICONS, IconCategory, IconGroup};
+
+use crate::component_meta::canonical_components;
+use crate::model::LintRuleId;
+
+const TOP_10_RULES: &[&str] = &[
+    "Use only `--it-*` CSS tokens (`color-mix(in oklch, ...)` for derived tints); zero raw hex/rgb/hsl/oklch literals.",
+    "Use only `.it-*` classes listed in `DEFINED_IT_CLASSES` and canonical `It*` primitives / TS bridge helpers.",
+    "Use tokenized spacing, radii, typography, motion, and z-index variables (zero raw px/rem dimensions outside allowlists).",
+    "Use `idle-theme-icons::IconId` (or TS `createIconSvg`/`createItIcon`); never inline UI `<svg>` (charts require `data-it-chart=\"true\"`).",
+    "Zero banned emoji or Unicode UI icon glyphs (`IT004`).",
+    "Single-Tooltip Rule (`IT005`): never emit native `title=`/`title:`/`.title =` or non-`<head>` `<title>`; use `ItInfoTip`/`aria-label`.",
+    "Button Parity Rule (`IT006`): every button carries a canonical `.it-*` class; `.it-icon-btn` requires `aria-label`.",
+    "3-Plane Blur Budget (`IT008`): `backdrop-filter` is restricted to Plane 2 leaf selectors only.",
+    "Apply `.it-num` (tabular numerals) to prices, metrics, timers, and numeric table columns.",
+    "COEP-safe local/system fonts only (`IT010`), zero local path leaks, `#![forbid(unsafe_code)]`, UTF-8 LF-only (`IT011`), line caps (`IT012`).",
+];
+
+/// Renders the deterministic, concise `ai/AI_UI_CONTRACT.md` document.
+#[must_use]
+pub(crate) fn build_contract_markdown() -> String {
+    let mut out = String::with_capacity(8192);
+    let _ = writeln!(out, "# idle-theme AI UI Contract\n");
+    let _ = writeln!(
+        out,
+        "- Version: `{}` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`",
+        env!("CARGO_PKG_VERSION")
+    );
+    let _ = writeln!(
+        out,
+        "- Machine catalog: `ai/manifest.json` (`{}` themes, `{}` swatches, `{}` icons / `{}` groups, `{}` vars, `{}` classes).",
+        BUILTIN_THEMES.len(),
+        BUILTIN_SWATCHES.len(),
+        ALL_ICONS.len(),
+        IconGroup::ALL.len(),
+        DEFINED_IT_VARS.len(),
+        DEFINED_IT_CLASSES.len()
+    );
+    out.push_str("\n## Top 10 Non-Negotiable UI Rules\n\n");
+    for (idx, rule) in TOP_10_RULES.iter().enumerate() {
+        let _ = writeln!(out, "{}. {rule}", idx + 1);
+    }
+
+    out.push_str("\n## Density Tokens\n\n");
+    out.push_str(
+        "| Density | Control H | Control Sm H | TopBar H | Card Pad | Page Gap | Table Row H |\n",
+    );
+    out.push_str("| :--- | :---: | :---: | :---: | :---: | :---: | :---: |\n");
+    out.push_str("| `comfortable` | `34px` | `28px` | `52px` | `16px` | `16px` | `38px` |\n");
+    out.push_str("| `compact` | `28px` | `24px` | `44px` | `12px` | `12px` | `30px` |\n");
+
+    out.push_str("\n## Built-In Themes (16, Programmatic WCAG 2.1 Ratios)\n\n");
+    out.push_str("| ID | Name | Kind | `text_primary`/surface | `text_muted`/surface | Alias |\n");
+    out.push_str("| :--- | :--- | :---: | :---: | :---: | :---: |\n");
+    for t in &BUILTIN_THEMES {
+        let r = evaluate_theme_wcag(t);
+        let alias = match t.id.as_str() {
+            "idle-midnight" => "`dark`",
+            "idle-daylight" => "`light`",
+            _ => "-",
+        };
+        let _ = writeln!(
+            out,
+            "| `{}` | {} | `{}` | `{:.2}` | `{:.2}` | {} |",
+            t.id.as_str(),
+            t.name.as_ref(),
+            t.kind.as_str(),
+            round2(r.text_primary_on_surface.ratio),
+            round2(r.text_muted_on_surface.ratio),
+            alias
+        );
+    }
+
+    out.push_str("\n## Polarity-Aware Accent Swatches (11)\n\n");
+    out.push_str("| ID | Name | Dark Hex | Light Hex |\n| :--- | :--- | :---: | :---: |\n");
+    for s in &BUILTIN_SWATCHES {
+        let _ = writeln!(
+            out,
+            "| `{}` | {} | `{}` | `{}` |",
+            s.id.as_str(),
+            s.name,
+            s.dark_hex,
+            s.light_hex
+        );
+    }
+
+    out.push_str("\n## Canonical Components (by Category)\n\n");
+    let mut by_cat: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for c in canonical_components() {
+        by_cat.entry(c.category).or_default().push(c.id);
+    }
+    for (cat, ids) in by_cat {
+        let joined = ids
+            .iter()
+            .map(|id| format!("`{id}`"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let _ = writeln!(out, "- **{cat}:** {joined}");
+    }
+
+    out.push_str("\n## Icons (71 SVG Variants across 36 Semantic Groups)\n\n");
+    for cat in IconCategory::ALL {
+        let slugs: Vec<&str> = ALL_ICONS
+            .iter()
+            .filter(|s| s.category == cat)
+            .map(|s| s.slug)
+            .collect();
+        let _ = writeln!(
+            out,
+            "- **{} ({}):** {}",
+            cat.as_str(),
+            slugs.len(),
+            slugs.join(", ")
+        );
+    }
+    out.push_str("- Group 33 (`status_presence_dot`): CSS `.it-dot`. Group 36 (`app_branding_tray`): app-owned brand assets.\n");
+
+    out.push_str("\n## Allowlisted Domain Namespaces\n\n| App | Variables |\n| :--- | :--- |\n");
+    out.push_str("| `idle-market` | `--series-price`, `--series-vwap`, `--series-bull`, `--series-spy`, `--series-shadow`, `--series-volume`, `--series-bear`, `--series-signal` |\n");
+    out.push_str("| `idle-resource` | `--series-cpu`, `--series-ram`, `--series-gpu`, `--series-net-down`, `--series-net-up`, `--series-disk`, `--series-temp`, `--series-pinned` |\n");
+    out.push_str("| `idle-sim-craft` | `--status-cliff`, `--burst-*`, `--elem-*`, `--ol-*` |\n");
+    out.push_str("| `idle-sync` | `--is-chrome-height`, `--is-pairing-banner-height`, `--is-waiting-strip-height`, `--is-browse-strip-height`, `--is-slideover-width`, `--is-settings-rail-width` |\n");
+
+    out.push_str("\n## Guardrail Rules (`IT001`-`IT012`)\n\n");
+    for rule in LintRuleId::ALL {
+        let _ = writeln!(out, "- `{}`: `{}`", rule.as_str(), rule.slug());
+    }
+
+    out.push_str("\n## Stop-and-Propose Protocol\n\n");
+    out.push_str("If a required component, variant, token, or icon does not exist in `ai/manifest.json`, STOP before inventing bespoke CSS, raw colors, raw dimensions, inline SVGs, or emoji icons, and emit:\n\n");
+    out.push_str("```markdown\n[IDLE-THEME PROPOSAL]\n");
+    out.push_str("- Consuming App & Screen: <app-id> — <repo-relative file path / route>\n");
+    out.push_str("- Gap Type: <Component | Variant | Token | Icon | Domain Namespace Extension>\n");
+    out.push_str("- Requested Name: <e.g., IconId::Filter / .it-stepper / --it-z-banner>\n");
+    out.push_str("- Closest Existing Primitive: <existing It* / IconId / --it-* token and why it falls short>\n");
+    out.push_str("- Scope Assessment: <Reusable across 2+ apps (add to idle-theme) | App-domain only (allowlist in idle-theme-check.toml)>\n");
+    out.push_str("- Proposed Spec: <API/props, states, Comfortable vs Compact sizing, ARIA/keyboard, WCAG notes>\n");
+    out.push_str("- Workaround Blocked: Confirm whether I should (A) add this to idle-theme & tag a release, (B) allowlist as app-domain in idle-theme-check.toml, or (C) reuse the closest existing primitive.\n```\n");
+    out
+}

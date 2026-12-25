@@ -1,0 +1,104 @@
+/* Lightweight floating toast stylesheet (also exported standalone for idle-sync toast.html). */
+
+.it-toast-stack {
+  position: fixed;
+  right: var(--it-space-4);
+  bottom: var(--it-space-4);
+  z-index: var(--it-z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-2);
+  width: 360px;
+  max-width: calc(100vw - var(--it-space-6));
+  pointer-events: none;
+}
+
+.it-toast {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--it-space-3);
+  padding: var(--it-toast-pad);
+  border: 1px solid var(--it-border-strong);
+  border-radius: var(--it-radius-md);
+  background: var(--it-bg-elevated);
+  box-shadow: var(--it-shadow-popover);
+  color: var(--it-text-primary);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.it-toast.is-info {
+  border-color: color-mix(in oklch, var(--it-status-info) 50%, transparent);
+}
+
+.it-toast.is-safe {
+  border-color: color-mix(in oklch, var(--it-status-safe) 50%, transparent);
+}
+
+.it-toast.is-warn {
+  border-color: color-mix(in oklch, var(--it-status-warn) 50%, transparent);
+}
+
+.it-toast.is-danger {
+  border-color: color-mix(in oklch, var(--it-status-danger) 55%, transparent);
+}
+
+.it-toast-thumb {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--it-radius-sm);
+  background: var(--it-bg-inset);
+  overflow: hidden;
+}
+
+.it-toast-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-1);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.it-toast-title {
+  margin: 0;
+  font-size: var(--it-text-sm);
+  font-weight: var(--it-weight-semibold);
+  color: var(--it-text-primary);
+}
+
+.it-toast-body {
+  margin: 0;
+  font-size: var(--it-text-xs);
+  color: var(--it-text-secondary);
+}
+
+.it-toast-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--it-space-1);
+  margin-top: var(--it-space-1);
+}
+
+.it-toast-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--it-accent-primary);
+  transform-origin: left center;
+}
+
+.it-toast.is-safe .it-toast-progress {
+  background: var(--it-status-safe);
+}
+
+.it-toast.is-warn .it-toast-progress {
+  background: var(--it-status-warn);
+}
+
+.it-toast.is-danger .it-toast-progress {
+  background: var(--it-status-danger);
+}

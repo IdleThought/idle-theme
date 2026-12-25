@@ -1,0 +1,5 @@
+.it-panel {
+  color: #38bdf8;
+  background: var(--bg-surface);
+  border-color: var(--it-does-not-exist);
+}

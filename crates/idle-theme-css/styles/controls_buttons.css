@@ -1,0 +1,348 @@
+/* Category C (Part 1) — Buttons, icon buttons, segmented, switch, checkbox, radio card. */
+
+.it-btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--it-space-2);
+  flex-wrap: wrap;
+}
+
+.it-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--it-btn-gap);
+  height: var(--it-btn-h);
+  padding: var(--it-btn-pad);
+  border: 1px solid var(--it-border-default);
+  border-radius: var(--it-radius-sm);
+  background: var(--it-bg-elevated);
+  color: var(--it-text-primary);
+  font-family: var(--it-font-sans);
+  font-size: var(--it-text-sm);
+  font-weight: var(--it-weight-medium);
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  transition: background var(--it-ease-fast), border-color var(--it-ease-fast), color var(--it-ease-fast);
+}
+
+.it-btn:hover {
+  background: var(--it-bg-hover);
+  border-color: var(--it-border-strong);
+}
+
+.it-btn:active {
+  transform: translateY(1px);
+}
+
+.it-btn.is-sm {
+  height: var(--it-control-h-sm);
+  padding: var(--it-btn-pad-sm);
+  font-size: var(--it-text-xs);
+}
+
+.it-btn.is-primary {
+  background: var(--it-accent-primary);
+  border-color: var(--it-accent-primary);
+  color: var(--it-accent-ink);
+}
+
+.it-btn.is-primary:hover {
+  background: var(--it-accent-hover);
+  border-color: var(--it-accent-hover);
+}
+
+.it-btn.is-danger {
+  background: var(--it-status-danger);
+  border-color: var(--it-status-danger);
+  color: var(--it-status-danger-ink);
+}
+
+.it-btn.is-warn {
+  background: var(--it-status-warn);
+  border-color: var(--it-status-warn);
+  color: var(--it-status-warn-ink);
+}
+
+.it-btn.is-safe {
+  background: var(--it-status-safe);
+  border-color: var(--it-status-safe);
+  color: var(--it-status-safe-ink);
+}
+
+.it-btn.is-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--it-text-secondary);
+}
+
+.it-btn.is-ghost:hover {
+  background: var(--it-bg-hover);
+  color: var(--it-text-primary);
+}
+
+.it-btn.is-active {
+  background: var(--it-bg-active);
+  border-color: var(--it-accent-border);
+  color: var(--it-text-primary);
+}
+
+.it-btn.is-loading {
+  cursor: progress;
+}
+
+.it-btn:disabled,
+.it-btn[aria-disabled="true"] {
+  opacity: 0.48;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Strict 1:1 square icon button */
+.it-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--it-icon-btn-size);
+  height: var(--it-icon-btn-size);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--it-border-default);
+  border-radius: var(--it-radius-sm);
+  background: var(--it-bg-elevated);
+  color: var(--it-text-secondary);
+  cursor: pointer;
+  transition: background var(--it-ease-fast), border-color var(--it-ease-fast), color var(--it-ease-fast);
+}
+
+.it-icon-btn:hover {
+  background: var(--it-bg-hover);
+  border-color: var(--it-border-strong);
+  color: var(--it-text-primary);
+}
+
+.it-icon-btn.is-sm {
+  width: var(--it-icon-btn-size-sm);
+  height: var(--it-icon-btn-size-sm);
+}
+
+.it-icon-btn.is-ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+.it-icon-btn.is-danger {
+  color: var(--it-status-danger);
+}
+
+.it-icon-btn.is-active {
+  background: var(--it-bg-active);
+  border-color: var(--it-accent-border);
+  color: var(--it-text-primary);
+}
+
+.it-icon-btn:disabled,
+.it-icon-btn[aria-disabled="true"] {
+  opacity: 0.48;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Segmented Control */
+.it-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--it-space-1);
+  padding: var(--it-segmented-pad);
+  border: 1px solid var(--it-border-default);
+  border-radius: var(--it-radius-pill);
+  background: var(--it-bg-inset);
+}
+
+.it-segmented.is-full {
+  display: flex;
+  width: 100%;
+}
+
+.it-segmented-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--it-space-1);
+  flex: 1 1 auto;
+  height: var(--it-segmented-btn-h);
+  padding: var(--it-btn-pad-sm);
+  border: 1px solid transparent;
+  border-radius: var(--it-radius-pill);
+  background: transparent;
+  color: var(--it-text-secondary);
+  font-family: var(--it-font-sans);
+  font-size: var(--it-text-xs);
+  font-weight: var(--it-weight-medium);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--it-ease-med), color var(--it-ease-med), border-color var(--it-ease-med);
+}
+
+.it-segmented-btn:hover {
+  color: var(--it-text-primary);
+}
+
+.it-segmented-btn.is-active {
+  background: var(--it-bg-elevated);
+  border-color: var(--it-accent-border);
+  color: var(--it-text-primary);
+}
+
+.it-segmented-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Pill Toggle Switch */
+.it-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--it-space-2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--it-text-primary);
+  font-family: var(--it-font-sans);
+  font-size: var(--it-text-sm);
+  cursor: pointer;
+  text-align: left;
+}
+
+.it-switch-track {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  border: 1px solid var(--it-border-strong);
+  border-radius: var(--it-radius-pill);
+  background: var(--it-bg-inset);
+  transition: background var(--it-ease-med), border-color var(--it-ease-med);
+}
+
+.it-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--it-radius-pill);
+  background: var(--it-text-secondary);
+  transition: transform var(--it-ease-med), background var(--it-ease-med);
+}
+
+.it-switch[aria-checked="true"] .it-switch-track,
+.it-switch.is-checked .it-switch-track {
+  background: var(--it-accent-primary);
+  border-color: var(--it-accent-primary);
+}
+
+.it-switch[aria-checked="true"] .it-switch-thumb,
+.it-switch.is-checked .it-switch-thumb {
+  transform: translateX(16px);
+  background: var(--it-accent-ink);
+}
+
+.it-switch-label {
+  font-weight: var(--it-weight-medium);
+}
+
+.it-switch-desc {
+  display: block;
+  font-size: var(--it-text-xs);
+  color: var(--it-text-muted);
+}
+
+.it-switch:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Checkbox */
+.it-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--it-space-2);
+  min-height: var(--it-control-h-sm);
+  font-size: var(--it-text-sm);
+  color: var(--it-text-primary);
+  cursor: pointer;
+}
+
+.it-checkbox-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.it-checkbox-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--it-border-strong);
+  border-radius: var(--it-radius-xs);
+  background: var(--it-bg-inset);
+  color: var(--it-accent-ink);
+  transition: background var(--it-ease-fast), border-color var(--it-ease-fast);
+}
+
+.it-checkbox-input:checked + .it-checkbox-box {
+  background: var(--it-accent-primary);
+  border-color: var(--it-accent-primary);
+}
+
+.it-checkbox-input:focus-visible + .it-checkbox-box {
+  box-shadow: var(--it-focus-ring);
+}
+
+.it-checkbox-input:disabled + .it-checkbox-box {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* Radio Card */
+.it-radio-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-1);
+  padding: var(--it-radio-card-pad);
+  border: 1px solid var(--it-border-default);
+  border-radius: var(--it-radius-md);
+  background: var(--it-bg-surface);
+  color: var(--it-text-primary);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color var(--it-ease-fast), background var(--it-ease-fast);
+}
+
+.it-radio-card:hover {
+  border-color: var(--it-border-strong);
+  background: var(--it-bg-hover);
+}
+
+.it-radio-card.is-selected {
+  background: var(--it-bg-active);
+  border-color: var(--it-accent-primary);
+}
+
+.it-radio-card.is-locked,
+.it-radio-card:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  pointer-events: none;
+}

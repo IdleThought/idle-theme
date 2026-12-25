@@ -1,0 +1,294 @@
+//! Positive and negative fixture tests covering IT001-IT012 across all 4 consuming app patterns.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use idle_theme_check::{
+    FALLBACK_CONFIG_FILE, LegacyStage, LintConfig, LintRuleId, PRIMARY_CONFIG_FILE, Severity,
+    discover_config_path, run_lint,
+};
+
+fn fixtures_root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures")
+}
+
+fn workspace_root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .unwrap_or_else(|_| PathBuf::from("../.."))
+}
+
+fn temp_dir(label: &str) -> PathBuf {
+    static COUNTER: AtomicUsize = AtomicUsize::new(0);
+    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
+    let dir = std::env::temp_dir().join(format!(
+        "idle-theme-check-test-{label}-{}-{n}",
+        std::process::id()
+    ));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).expect("create temp fixture dir");
+    dir
+}
+
+fn write_file(root: &Path, rel: &str, bytes: &[u8]) {
+    let path = root.join(rel);
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).expect("create parent dir");
+    }
+    fs::write(path, bytes).expect("write fixture file");
+}
+
+fn rule_hits(
+    report: &idle_theme_check::LintReport,
+    rule: LintRuleId,
+) -> Vec<&idle_theme_check::Violation> {
+    report
+        .violations
+        .iter()
+        .filter(|v| v.rule == rule)
+        .collect()
+}
+
+#[test]
+fn config_discovery_and_legacy_stage_aliases() {
+    let dir = temp_dir("cfg-discovery");
+    assert_eq!(discover_config_path(&dir), None);
+
+    write_file(
+        &dir,
+        FALLBACK_CONFIG_FILE,
+        b"schema_version = 1\nlegacy_stage = \"a\"\n",
+    );
+    let fb = discover_config_path(&dir).expect("fallback config found");
+    assert!(fb.ends_with(FALLBACK_CONFIG_FILE));
+    let cfg_a = LintConfig::load_for_root(&dir, None).expect("load fallback");
+    assert_eq!(cfg_a.legacy_stage, LegacyStage::Compat);
+
+    write_file(
+        &dir,
+        PRIMARY_CONFIG_FILE,
+        b"schema_version = 1\nlegacy_stage = \"b\"\n",
+    );
+    let pri = discover_config_path(&dir).expect("primary config preferred");
+    assert!(pri.ends_with(PRIMARY_CONFIG_FILE));
+    let cfg_b = LintConfig::load_for_root(&dir, None).expect("load primary");
+    assert_eq!(cfg_b.legacy_stage, LegacyStage::Strict);
+
+    let compat = LintConfig::from_toml_str("legacy_stage = \"compat\"").expect("compat");
+    assert_eq!(compat.legacy_stage, LegacyStage::Compat);
+    let strict = LintConfig::from_toml_str("legacy_stage = \"strict\"").expect("strict");
+    assert_eq!(strict.legacy_stage, LegacyStage::Strict);
+    assert!(LintConfig::from_toml_str("schema_version = 99").is_err());
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn idle_market_fixtures_cover_series_chart_exemption_blur_and_button_parity() {
+    let cfg = LintConfig::from_toml_str(
+        r#"
+schema_version = 1
+app_id = "idle-market"
+scan_paths = ["idle_market"]
+allow_var_prefixes = ["--series-"]
+"#,
+    )
+    .expect("config");
+
+    let report = run_lint(&fixtures_root(), &cfg).expect("lint");
+    assert_eq!(rule_hits(&report, LintRuleId::It007).len(), 1);
+    assert_eq!(rule_hits(&report, LintRuleId::It008).len(), 1);
+    assert_eq!(rule_hits(&report, LintRuleId::It003).len(), 1);
+    let it006 = rule_hits(&report, LintRuleId::It006);
+    assert_eq!(it006.len(), 3, "expected 3 IT006 hits, got {it006:?}");
+    assert!(
+        it006.iter().any(|v| v.message.contains("aria-label")),
+        "expected missing aria-label on .it-icon-btn"
+    );
+    assert!(
+        report
+            .violations
+            .iter()
+            .all(|v| !v.message.contains("--series-price")),
+        "--series-price should be allowlisted"
+    );
+}
+
+#[test]
+fn idle_resource_fixtures_cover_raw_color_legacy_stages_and_rust_safety() {
+    let compat_cfg = LintConfig::from_toml_str(
+        r#"
+schema_version = 1
+app_id = "idle-resource"
+legacy_stage = "a"
+scan_paths = ["idle_resource"]
+"#,
+    )
+    .expect("compat config");
+
+    let compat = run_lint(&fixtures_root(), &compat_cfg).expect("lint compat");
+    assert_eq!(rule_hits(&compat, LintRuleId::It001).len(), 1);
+    assert_eq!(rule_hits(&compat, LintRuleId::It007).len(), 1);
+    let it009_compat = rule_hits(&compat, LintRuleId::It009);
+    assert_eq!(it009_compat.len(), 1);
+    assert_eq!(it009_compat[0].severity, Severity::Warning);
+
+    // Production unsafe + unwrap + expect + panic! = 4; #[cfg(test)] hits ignored.
+    let it011 = rule_hits(&compat, LintRuleId::It011);
+    assert_eq!(it011.len(), 4, "expected 4 IT011 hits, got {it011:?}");
+
+    let strict_cfg = LintConfig::from_toml_str(
+        r#"
+schema_version = 1
+app_id = "idle-resource"
+legacy_stage = "b"
+scan_paths = ["idle_resource"]
+"#,
+    )
+    .expect("strict config");
+    let strict = run_lint(&fixtures_root(), &strict_cfg).expect("lint strict");
+    let it009_strict = rule_hits(&strict, LintRuleId::It009);
+    assert_eq!(it009_strict.len(), 1);
+    assert_eq!(it009_strict[0].severity, Severity::Error);
+}
+
+#[test]
+fn idle_sync_fixtures_cover_layout_vars_dims_emoji_title_and_create_element() {
+    let cfg = LintConfig::from_toml_str(
+        r#"
+schema_version = 1
+app_id = "idle-sync"
+scan_paths = ["idle_sync"]
+allow_domain_files = ["idle_sync/domain_layout.css"]
+allow_layout_files = ["idle_sync/domain_layout.css"]
+allow_var_prefixes = ["--is-"]
+"#,
+    )
+    .expect("config");
+
+    let report = run_lint(&fixtures_root(), &cfg).expect("lint");
+    assert!(
+        report
+            .violations
+            .iter()
+            .all(|v| !v.file.ends_with("domain_layout.css")),
+        "domain_layout.css should be clean: {:?}",
+        report.violations
+    );
+    assert_eq!(rule_hits(&report, LintRuleId::It002).len(), 3);
+    assert_eq!(rule_hits(&report, LintRuleId::It004).len(), 1);
+    assert_eq!(rule_hits(&report, LintRuleId::It005).len(), 1);
+    assert_eq!(rule_hits(&report, LintRuleId::It006).len(), 1);
+}
+
+#[test]
+fn idle_sim_craft_fixtures_cover_status_cliff_coep_and_native_title() {
+    let cfg = LintConfig::from_toml_str(
+        r#"
+schema_version = 1
+app_id = "idle-sim-craft"
+scan_paths = ["idle_sim_craft"]
+allow_domain_files = ["idle_sim_craft/domain_nikke.css"]
+"#,
+    )
+    .expect("config");
+
+    // Without allow_vars = ["--status-cliff"], domain_nikke.css is allow_domain_files (local def ok),
+    // while normal.css MUST reject var(--status-cliff) with IT007.
+    let report = run_lint(&fixtures_root(), &cfg).expect("lint");
+    assert!(
+        report
+            .violations
+            .iter()
+            .all(|v| !v.file.ends_with("domain_nikke.css")),
+        "domain_nikke.css should be clean: {:?}",
+        report.violations
+    );
+    let it007 = rule_hits(&report, LintRuleId::It007);
+    assert_eq!(it007.len(), 1);
+    assert!(it007[0].file.ends_with("normal.css"));
+    assert_eq!(rule_hits(&report, LintRuleId::It010).len(), 2);
+    assert_eq!(rule_hits(&report, LintRuleId::It005).len(), 2);
+    assert_eq!(rule_hits(&report, LintRuleId::It003).len(), 1);
+}
+
+#[test]
+fn dynamic_hygiene_path_leak_patch_override_line_caps_and_rule_overrides() {
+    let dir = temp_dir("hygiene");
+    write_file(&dir, "bom_crlf.css", b"\xEF\xBB\xBF.it-card {\r\n}\r\n");
+
+    let mut big_rs = String::new();
+    for i in 0..405 {
+        big_rs.push_str(&format!("pub const N_{i}: usize = {i};\n"));
+    }
+    write_file(&dir, "oversized.rs", big_rs.as_bytes());
+
+    let leak_win = format!(
+        "pub const LEAK: &str = \"{}:\\\\Users\\\\example\\\\f.rs\";\n",
+        "C"
+    );
+    let leak_unix = format!(
+        "pub const UNIX_LEAK: &str = \"/{}/example/project\";\n",
+        "home"
+    );
+    write_file(
+        &dir,
+        "leaks.rs",
+        format!("{leak_win}{leak_unix}").as_bytes(),
+    );
+
+    write_file(
+        &dir,
+        ".cargo/config.toml",
+        b"[patch.\"https://github.com/IdleThought/idle-theme.git\"]\nidle-theme-core = { path = \"../idle-theme/crates/idle-theme-core\" }\n",
+    );
+
+    let cfg = LintConfig::from_toml_str(
+        r#"
+schema_version = 1
+[rules]
+IT012 = "warn"
+"#,
+    )
+    .expect("config");
+
+    let report = run_lint(&dir, &cfg).expect("lint");
+    assert_eq!(rule_hits(&report, LintRuleId::It010).len(), 2);
+    assert!(
+        rule_hits(&report, LintRuleId::It011).len() >= 3,
+        "expected BOM + CRLF + local [patch], got {:?}",
+        rule_hits(&report, LintRuleId::It011)
+    );
+    let it012 = rule_hits(&report, LintRuleId::It012);
+    assert_eq!(it012.len(), 1);
+    assert_eq!(it012[0].severity, Severity::Warning);
+
+    // Disable IT012 via rule override and confirm it disappears.
+    let off_cfg = LintConfig::from_toml_str("[rules]\nIT012 = \"off\"\n").expect("off config");
+    let off_report = run_lint(&dir, &off_cfg).expect("lint off");
+    assert!(rule_hits(&off_report, LintRuleId::It012).is_empty());
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn workspace_self_lint_passes_with_zero_errors_and_zero_warnings() {
+    let root = workspace_root();
+    let cfg = LintConfig::load_for_root(&root, None).expect("load root .idle-theme-check.toml");
+    let report = run_lint(&root, &cfg).expect("self-lint workspace");
+    assert_eq!(
+        report.error_count,
+        0,
+        "unexpected errors:\n{}",
+        report.format_text()
+    );
+    assert_eq!(
+        report.warning_count,
+        0,
+        "unexpected warnings:\n{}",
+        report.format_text()
+    );
+    assert!(report.scanned_files > 40);
+}

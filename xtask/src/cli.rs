@@ -1,0 +1,163 @@
+//! Clap command definitions and dispatch for `cargo xtask`.
+
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+use clap::{Parser, Subcommand};
+
+use crate::{TaskResult, check, export, release};
+
+/// Top-level CLI arguments for `cargo xtask`.
+#[derive(Debug, Parser)]
+#[command(
+    name = "xtask",
+    version,
+    about = "Workspace automation CLI for idle-theme"
+)]
+pub struct Cli {
+    /// Automation subcommand to execute.
+    #[command(subcommand)]
+    pub command: Command,
+}
+
+/// Supported `cargo xtask` subcommands.
+#[derive(Debug, Subcommand)]
+pub enum Command {
+    /// Run the full 10-step workspace acceptance gate.
+    Check {
+        /// Pass --offline to child cargo commands.
+        #[arg(long)]
+        offline: bool,
+    },
+    /// Run idle-theme-check (IT001-IT012) against a repository root.
+    Lint {
+        /// Repository root directory to scan.
+        #[arg(long, alias = "path", default_value = ".")]
+        root: PathBuf,
+        /// Optional explicit config path.
+        #[arg(long)]
+        config: Option<PathBuf>,
+        /// Emit structured JSON report instead of text.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Regenerate (or verify) ai/AI_UI_CONTRACT.md and ai/manifest.json.
+    ExportContract {
+        /// Output directory for AI contract artifacts.
+        #[arg(long, alias = "out-dir", default_value = "ai")]
+        out: PathBuf,
+        /// Verify existing files match freshly generated output without writing.
+        #[arg(long)]
+        check: bool,
+    },
+    /// Regenerate (or verify) deterministic TypeScript/CSS bridge artifacts.
+    ExportTs {
+        /// Output directory for TS/CSS bridge artifacts.
+        #[arg(long, alias = "out-dir", default_value = "ts")]
+        out: PathBuf,
+        /// Verify existing files match freshly generated output without writing.
+        #[arg(long)]
+        check: bool,
+        /// Append legacy_aliases.css into idle-theme.css (Phase 4 Stage A).
+        #[arg(long)]
+        legacy_aliases: bool,
+    },
+    /// Verify byte-for-byte SHA-256 equality for all 8 generated ai/ and ts/ files.
+    VerifyDeterminism {
+        /// Directory containing AI contract files.
+        #[arg(long, default_value = "ai")]
+        ai_dir: PathBuf,
+        /// Directory containing TS/CSS bridge files.
+        #[arg(long, default_value = "ts")]
+        ts_dir: PathBuf,
+    },
+    /// Verify the 16x11 WCAG 2.1 AA/AAA contrast matrix.
+    VerifyWcag,
+    /// Read-only release readiness check, SemVer check, and manual tag checklist.
+    #[command(alias = "release")]
+    ReleasePrep {
+        /// Optional target SemVer version (e.g. 0.2.0).
+        #[arg(long)]
+        version: Option<String>,
+        /// Explicit dry-run flag (release-prep is always read-only).
+        #[arg(long)]
+        dry_run: bool,
+        /// Optional positional target SemVer version (e.g. 0.2.0).
+        version_pos: Option<String>,
+    },
+    /// Update workspace.package.version in root Cargo.toml (SemVer validated).
+    Bump {
+        /// New SemVer version (e.g. 0.2.0).
+        version: String,
+        /// Validate and preview the bump without writing Cargo.toml.
+        #[arg(long)]
+        dry_run: bool,
+    },
+}
+
+/// Parses CLI arguments from an arbitrary iterator (used by tests).
+pub fn parse_from<I, T>(args: I) -> Result<Cli, clap::Error>
+where
+    I: IntoIterator<Item = T>,
+    T: Into<std::ffi::OsString> + Clone,
+{
+    Cli::try_parse_from(args)
+}
+
+/// Resolves optional `--version` and positional version arguments for `release-prep`.
+pub fn resolve_release_version<'a>(
+    flag: Option<&'a str>,
+    pos: Option<&'a str>,
+) -> TaskResult<Option<&'a str>> {
+    match (flag, pos) {
+        (Some(a), Some(b)) if a != b => Err(format!(
+            "conflicting versions supplied to release-prep: --version {a} vs positional {b}"
+        )),
+        (Some(a), _) => Ok(Some(a)),
+        (None, Some(b)) => Ok(Some(b)),
+        (None, None) => Ok(None),
+    }
+}
+
+/// Parses process arguments, executes the selected command, and maps errors to exit status.
+pub fn run() -> ExitCode {
+    let cli = Cli::parse();
+    let root = crate::workspace_root();
+    match dispatch(cli.command, &root) {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => ExitCode::FAILURE,
+        Err(err) => {
+            eprintln!("[FAIL] {err}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// Dispatches a parsed `Command` against `ws_root`.
+pub fn dispatch(command: Command, ws_root: &Path) -> TaskResult<bool> {
+    match command {
+        Command::Check { offline } => check::run_check(ws_root, offline),
+        Command::Lint { root, config, json } => {
+            export::run_lint_cmd(ws_root, &root, config.as_deref(), json)
+        }
+        Command::ExportContract { out, check } => export::run_export_contract(ws_root, &out, check),
+        Command::ExportTs {
+            out,
+            check,
+            legacy_aliases,
+        } => export::run_export_ts(ws_root, &out, check, legacy_aliases),
+        Command::VerifyDeterminism { ai_dir, ts_dir } => {
+            export::run_verify_determinism(ws_root, &ai_dir, &ts_dir)
+        }
+        Command::VerifyWcag => export::run_verify_wcag(),
+        Command::ReleasePrep {
+            version,
+            dry_run,
+            version_pos,
+        } => {
+            let target = resolve_release_version(version.as_deref(), version_pos.as_deref())?;
+            release::run_release_prep(ws_root, target, dry_run)
+        }
+        Command::Bump { version, dry_run } => release::run_bump(ws_root, &version, dry_run),
+    }
+}

@@ -1,0 +1,273 @@
+//! Core diagnostic, rule identifier, error, and report types for `idle-theme-check`.
+
+use core::fmt::{self, Write as _};
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use thiserror::Error;
+
+/// Errors returned by configuration loading, scanning, linting, and artifact export.
+#[derive(Debug, Error)]
+pub enum CheckError {
+    #[error("I/O error at {path}: {source}")]
+    Io {
+        path: String,
+        #[source]
+        source: std::io::Error,
+    },
+    #[error("failed to parse config {path}: {message}")]
+    ConfigParse { path: String, message: String },
+    #[error("unsupported config schema_version {found}; expected 1")]
+    UnsupportedSchemaVersion { found: u32 },
+    #[error("JSON serialization failed: {0}")]
+    Json(#[from] serde_json::Error),
+    #[error("determinism check failed: {0}")]
+    DeterminismDrift(String),
+}
+
+/// Diagnostic severity level.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Severity {
+    Error,
+    Warning,
+}
+
+impl fmt::Display for Severity {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Error => f.write_str("error"),
+            Self::Warning => f.write_str("warning"),
+        }
+    }
+}
+
+/// Identifier for all 12 static guardrail rules (`IT001`..`IT012`).
+#[non_exhaustive]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum LintRuleId {
+    It001,
+    It002,
+    It003,
+    It004,
+    It005,
+    It006,
+    It007,
+    It008,
+    It009,
+    It010,
+    It011,
+    It012,
+}
+
+impl LintRuleId {
+    /// Complete ordered list of rules `IT001`..`IT012`.
+    pub const ALL: [Self; 12] = [
+        Self::It001,
+        Self::It002,
+        Self::It003,
+        Self::It004,
+        Self::It005,
+        Self::It006,
+        Self::It007,
+        Self::It008,
+        Self::It009,
+        Self::It010,
+        Self::It011,
+        Self::It012,
+    ];
+
+    /// Canonical uppercase rule code (e.g. `"IT001"`).
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::It001 => "IT001",
+            Self::It002 => "IT002",
+            Self::It003 => "IT003",
+            Self::It004 => "IT004",
+            Self::It005 => "IT005",
+            Self::It006 => "IT006",
+            Self::It007 => "IT007",
+            Self::It008 => "IT008",
+            Self::It009 => "IT009",
+            Self::It010 => "IT010",
+            Self::It011 => "IT011",
+            Self::It012 => "IT012",
+        }
+    }
+
+    /// Short kebab-case rule slug used in docs and JSON reports.
+    #[must_use]
+    pub const fn slug(self) -> &'static str {
+        match self {
+            Self::It001 => "no-raw-colors",
+            Self::It002 => "no-raw-dimensions",
+            Self::It003 => "no-raw-inline-svg",
+            Self::It004 => "no-banned-unicode-icons",
+            Self::It005 => "single-tooltip",
+            Self::It006 => "button-parity",
+            Self::It007 => "approved-classes-and-vars",
+            Self::It008 => "no-nested-backdrop-filter",
+            Self::It009 => "no-legacy-unprefixed-vars",
+            Self::It010 => "no-external-urls-or-local-paths",
+            Self::It011 => "safety-and-hygiene",
+            Self::It012 => "file-line-caps",
+        }
+    }
+
+    /// Parses a rule code case-insensitively (`"IT001"` or `"it001"`).
+    #[must_use]
+    pub fn from_code(code: &str) -> Option<Self> {
+        let upper = code.trim().to_ascii_uppercase();
+        Self::ALL.into_iter().find(|rule| rule.as_str() == upper)
+    }
+}
+
+impl fmt::Display for LintRuleId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl Serialize for LintRuleId {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> Deserialize<'de> for LintRuleId {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let raw = String::deserialize(deserializer)?;
+        Self::from_code(&raw)
+            .ok_or_else(|| serde::de::Error::custom(format!("unknown lint rule id '{raw}'")))
+    }
+}
+
+/// One deterministic diagnostic produced by `idle-theme-check`.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub struct Violation {
+    pub file: String,
+    pub line: usize,
+    pub col: usize,
+    pub rule: LintRuleId,
+    pub severity: Severity,
+    pub message: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub snippet: Option<String>,
+}
+
+/// Complete sorted lint report with summary counts.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LintReport {
+    pub scanned_files: usize,
+    pub error_count: usize,
+    pub warning_count: usize,
+    pub counts_by_rule: BTreeMap<String, usize>,
+    pub violations: Vec<Violation>,
+}
+
+impl LintReport {
+    /// Builds a sorted report and populates counts from `violations`.
+    #[must_use]
+    pub fn from_violations(scanned_files: usize, mut violations: Vec<Violation>) -> Self {
+        violations.sort();
+        let mut error_count = 0usize;
+        let mut warning_count = 0usize;
+        let mut counts_by_rule = BTreeMap::new();
+        for v in &violations {
+            match v.severity {
+                Severity::Error => error_count += 1,
+                Severity::Warning => warning_count += 1,
+            }
+            *counts_by_rule
+                .entry(v.rule.as_str().to_string())
+                .or_insert(0) += 1;
+        }
+        Self {
+            scanned_files,
+            error_count,
+            warning_count,
+            counts_by_rule,
+            violations,
+        }
+    }
+
+    /// Returns `true` when at least one `error` diagnostic was emitted.
+    #[must_use]
+    pub const fn has_errors(&self) -> bool {
+        self.error_count > 0
+    }
+
+    /// Formats deterministic human-readable diagnostics with rule-count summary.
+    #[must_use]
+    pub fn format_text(&self) -> String {
+        let mut out = String::new();
+        for v in &self.violations {
+            let _ = writeln!(
+                out,
+                "{}:{}:{}: {} [{}] {}",
+                v.file, v.line, v.col, v.severity, v.rule, v.message
+            );
+            if let Some(snip) = &v.snippet {
+                let _ = writeln!(out, "  | {}", snip.trim());
+            }
+        }
+        let _ = writeln!(
+            out,
+            "Checked {} files: {} errors, {} warnings.",
+            self.scanned_files, self.error_count, self.warning_count
+        );
+        if !self.counts_by_rule.is_empty() {
+            out.push_str("By rule:");
+            for (rule, count) in &self.counts_by_rule {
+                let _ = write!(out, " {rule}={count}");
+            }
+            out.push('\n');
+        }
+        out
+    }
+
+    /// Formats this report as sorted pretty JSON with trailing LF.
+    pub fn to_json_pretty(&self) -> Result<String, CheckError> {
+        let mut json = serde_json::to_string_pretty(self)?;
+        json.push('\n');
+        Ok(json)
+    }
+}
+
+/// Comparison status for one exported artifact file.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DeterminismStatus {
+    Match,
+    Missing,
+    Drift,
+    GeneratorMismatch,
+}
+
+/// SHA-256 verification entry for an exported `ai/` or `ts/` artifact.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FileHashEntry {
+    pub path: String,
+    pub sha256: String,
+    pub status: DeterminismStatus,
+}
+
+/// Result of verifying byte-for-byte reproducibility of generated artifacts.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DeterminismReport {
+    pub ok: bool,
+    pub entries: Vec<FileHashEntry>,
+}
+
+/// Programmatic WCAG 2.1 matrix verification summary across built-in themes and swatches.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct WcagMatrixSummary {
+    pub themes_checked: usize,
+    pub swatches_checked: usize,
+    pub min_theme_ratio: f64,
+    pub max_theme_ratio: f64,
+    pub min_swatch_ratio: f64,
+    pub max_swatch_ratio: f64,
+    pub failures: Vec<String>,
+}

@@ -1,0 +1,16 @@
+[package]
+name = "xtask"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+description = "Pure-Rust workspace automation CLI for idle-theme"
+
+[dependencies]
+clap = { workspace = true }
+idle-theme-check = { workspace = true, default-features = false }
+walkdir = { workspace = true }
+
+[lints]
+workspace = true

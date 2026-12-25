@@ -1,0 +1,4 @@
+.it-card {
+  color: var(--series-price);
+  backdrop-filter: blur(12px);
+}

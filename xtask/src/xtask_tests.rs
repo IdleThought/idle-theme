@@ -1,0 +1,187 @@
+//! Unit and integration tests for `xtask`.
+
+use std::path::PathBuf;
+
+use crate::cli::{Command, parse_from, resolve_release_version};
+use crate::hygiene::{check_run_xml_basic, find_local_path_leak, find_username_leak};
+use crate::purity::{BANNED_DIOXUS_CRATES, validate_banned_crates, validate_direct_deps};
+use crate::release::{
+    is_valid_semver, read_workspace_version, run_release_prep, update_workspace_version,
+};
+
+#[test]
+fn cli_parses_all_subcommands_and_flags() {
+    assert!(matches!(
+        parse_from(["xtask", "check"]).unwrap().command,
+        Command::Check { offline: false }
+    ));
+    assert!(matches!(
+        parse_from(["xtask", "check", "--offline"]).unwrap().command,
+        Command::Check { offline: true }
+    ));
+    assert!(matches!(
+        parse_from(["xtask", "lint", "--path", "crates"])
+            .unwrap()
+            .command,
+        Command::Lint { .. }
+    ));
+    assert!(matches!(
+        parse_from(["xtask", "export-contract", "--check"])
+            .unwrap()
+            .command,
+        Command::ExportContract { check: true, .. }
+    ));
+    assert!(matches!(
+        parse_from([
+            "xtask",
+            "export-ts",
+            "--out",
+            "target/ts-bridge",
+            "--legacy-aliases"
+        ])
+        .unwrap()
+        .command,
+        Command::ExportTs {
+            legacy_aliases: true,
+            ..
+        }
+    ));
+    assert!(matches!(
+        parse_from(["xtask", "verify-determinism"]).unwrap().command,
+        Command::VerifyDeterminism { .. }
+    ));
+    assert!(matches!(
+        parse_from(["xtask", "verify-wcag"]).unwrap().command,
+        Command::VerifyWcag
+    ));
+    assert!(matches!(
+        parse_from(["xtask", "release-prep", "--version", "0.2.0"])
+            .unwrap()
+            .command,
+        Command::ReleasePrep { .. }
+    ));
+    assert!(matches!(
+        parse_from(["xtask", "release-prep", "--dry-run", "0.1.0"])
+            .unwrap()
+            .command,
+        Command::ReleasePrep { dry_run: true, .. }
+    ));
+    assert!(matches!(
+        parse_from(["xtask", "release", "--dry-run"])
+            .unwrap()
+            .command,
+        Command::ReleasePrep { dry_run: true, .. }
+    ));
+    assert!(matches!(
+        parse_from(["xtask", "bump", "0.2.0", "--dry-run"])
+            .unwrap()
+            .command,
+        Command::Bump { dry_run: true, .. }
+    ));
+    assert_eq!(
+        resolve_release_version(Some("0.2.0"), None).unwrap(),
+        Some("0.2.0")
+    );
+    assert!(resolve_release_version(Some("0.2.0"), Some("0.3.0")).is_err());
+}
+
+#[test]
+fn semver_validation_accepts_valid_and_rejects_invalid() {
+    for good in [
+        "0.1.0",
+        "1.2.3",
+        "1.0.0-alpha.1",
+        "2.0.0+build.42",
+        "0.2.0-rc.1+abc",
+    ] {
+        assert!(is_valid_semver(good), "expected valid SemVer: {good}");
+    }
+    for bad in ["", "v0.1.0", "01.0.0", "1.0", "1.0.0.0", "1.0.0-", "1.0.0+"] {
+        assert!(!is_valid_semver(bad), "expected invalid SemVer: {bad}");
+    }
+}
+
+#[test]
+fn workspace_version_update_preserves_lf_and_comments() {
+    let sample = "[workspace]\nresolver = \"3\"\n\n[workspace.package]\n# keep comment\nversion = \"0.1.0\"\nedition = \"2024\"\n";
+    let updated = update_workspace_version(sample, "0.2.0").unwrap();
+    assert_eq!(read_workspace_version(sample).unwrap(), "0.1.0");
+    assert_eq!(read_workspace_version(&updated).unwrap(), "0.2.0");
+    assert!(updated.contains("version = \"0.2.0\""));
+    assert!(updated.contains("# keep comment"));
+    assert!(!updated.contains('\r'));
+    assert!(updated.ends_with('\n'));
+    assert!(update_workspace_version(sample, "v0.2.0").is_err());
+}
+
+#[test]
+fn purity_validators_match_exact_deps_and_allow_windows_link() {
+    let core_tree = "idle-theme-core v0.1.0\nserde v1.0.230\nthiserror v2.0.21\n";
+    assert!(validate_direct_deps("idle-theme-core", core_tree, &["serde", "thiserror"]).is_ok());
+    assert!(
+        validate_direct_deps(
+            "idle-theme-core",
+            "idle-theme-core v0.1.0\nserde v1.0.0\n",
+            &["serde", "thiserror"]
+        )
+        .is_err()
+    );
+
+    let headless_ok = "idle-theme-dioxus v0.1.0\ndioxus v0.7.10\nwindows-link v0.2.1\n";
+    assert!(validate_banned_crates("idle-theme-dioxus", headless_ok, BANNED_DIOXUS_CRATES).is_ok());
+
+    for bad in [
+        "wry v0.50.0",
+        "dioxus-desktop v0.7.10",
+        "windows-sys v0.59.0",
+        "webkit2gtk-sys v2.0.0",
+    ] {
+        let tree = format!("idle-theme-dioxus v0.1.0\n{bad}\n");
+        assert!(
+            validate_banned_crates("idle-theme-dioxus", &tree, BANNED_DIOXUS_CRATES).is_err(),
+            "expected banned hit for {bad}"
+        );
+    }
+}
+
+#[test]
+fn hygiene_detects_path_and_username_leaks_without_false_positives() {
+    let win_path = format!("{}:{}Users{}alice{}repo", "C", "\\", "\\", "\\");
+    let unix_path = format!("/{}/{}/repo", "Users", "alice");
+    let file_uri = format!("{}://{}/repo", "file", "/C");
+    assert!(find_local_path_leak(&win_path).is_some());
+    assert!(find_local_path_leak(&unix_path).is_some());
+    assert!(find_local_path_leak(&file_uri).is_some());
+    assert!(find_local_path_leak("workingDirectory=\"file://$PROJECT_DIR$\"").is_none());
+    assert!(find_local_path_leak("emit:\\n").is_none());
+
+    assert!(find_username_leak("https://github.com/IdleThought/repo.git", Some("idle")).is_none());
+    assert!(find_username_leak("owned by idle locally", Some("idle")).is_some());
+    assert!(find_username_leak("owned by alice locally", Some("alice")).is_some());
+    assert!(
+        find_username_leak(
+            "https://github.com/IdleThought/idle-theme.git",
+            Some("alice")
+        )
+        .is_none()
+    );
+}
+
+#[test]
+fn run_xml_basic_validates_markers_and_entities() {
+    let good = "<component name=\"ProjectRunConfigurationManager\">\n  <configuration name=\"A &amp; B\" type=\"CargoCommandRunConfiguration\">\n    <option name=\"workingDirectory\" value=\"file://$PROJECT_DIR$\" />\n  </configuration>\n</component>\n";
+    assert!(check_run_xml_basic(".run/ok.run.xml", good).is_empty());
+
+    let bad = "<component name=\"ProjectRunConfigurationManager\">\n  <configuration name=\"A & B\" type=\"CargoCommandRunConfiguration\">\n    <option name=\"workingDirectory\" value=\"file://$PROJECT_DIR$\" />\n  </configuration>\n</component>\n";
+    assert!(!check_run_xml_basic(".run/bad.run.xml", bad).is_empty());
+}
+
+#[test]
+fn release_prep_runs_read_only_on_workspace_root() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .to_path_buf();
+    let ok = run_release_prep(&root, None, true).unwrap();
+    assert!(ok);
+}

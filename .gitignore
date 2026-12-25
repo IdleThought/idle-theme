@@ -1,0 +1,39 @@
+# Build output
+target/
+
+# Local-only audit artifacts (never commit to public repo)
+docs/spec/000-ecosystem-audit.md
+docs/spec/000-ecosystem-inventory.json
+
+# IDE local state
+.idea/workspace.xml
+.idea/shelf/
+.idea/dataSources/
+
+# Local Cargo overrides (never commit local [patch] paths)
+.cargo/config.local.toml
+
+# Logs and temporary files
+*.log
+*.tmp
+**/*.rs.bk
+
+# OS and editor temp files
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
+*.swo
+
+# Explicitly tracked shared project files
+!.run/
+!.run/*.run.xml
+!.cargo/config.toml
+!Cargo.lock
+!ai/
+!ts/
+!docs/spec/001*.md
+!docs/spec/002*.md
+!docs/spec/003*.md
+!docs/plans/*.md

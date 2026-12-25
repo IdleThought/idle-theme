@@ -1,0 +1,4075 @@
+{
+  "$schema": "urn:idle-theme:schema:manifest-v1",
+  "accent_swatches": [
+    {
+      "dark_hex": "#2dd4bf",
+      "id": "electric-teal",
+      "light_hex": "#0d5650",
+      "name": "Electric Teal",
+      "wcag_dark_ink_on_accent": 10.17,
+      "wcag_dark_on_idle_midnight": 9.38,
+      "wcag_light_ink_on_accent": 8.52,
+      "wcag_light_on_idle_daylight": 8.52
+    },
+    {
+      "dark_hex": "#34d399",
+      "id": "obsidian-emerald",
+      "light_hex": "#045d43",
+      "name": "Emerald",
+      "wcag_dark_ink_on_accent": 9.85,
+      "wcag_dark_on_idle_midnight": 9.08,
+      "wcag_light_ink_on_accent": 7.92,
+      "wcag_light_on_idle_daylight": 7.92
+    },
+    {
+      "dark_hex": "#6cb4ff",
+      "id": "sapphire-ice",
+      "light_hex": "#1e40af",
+      "name": "Sapphire",
+      "wcag_dark_ink_on_accent": 8.67,
+      "wcag_dark_on_idle_midnight": 7.99,
+      "wcag_light_ink_on_accent": 8.72,
+      "wcag_light_on_idle_daylight": 8.72
+    },
+    {
+      "dark_hex": "#c4b5fd",
+      "id": "soft-lavender",
+      "light_hex": "#5b21b6",
+      "name": "Soft Lavender",
+      "wcag_dark_ink_on_accent": 10.26,
+      "wcag_dark_on_idle_midnight": 9.46,
+      "wcag_light_ink_on_accent": 8.98,
+      "wcag_light_on_idle_daylight": 8.98
+    },
+    {
+      "dark_hex": "#f98ca5",
+      "id": "aurora-rose",
+      "light_hex": "#9f1239",
+      "name": "Aurora Rose",
+      "wcag_dark_ink_on_accent": 8.41,
+      "wcag_dark_on_idle_midnight": 7.75,
+      "wcag_light_ink_on_accent": 8.02,
+      "wcag_light_on_idle_daylight": 8.02
+    },
+    {
+      "dark_hex": "#fbbf24",
+      "id": "amber-gold",
+      "light_hex": "#78430b",
+      "name": "Amber Gold",
+      "wcag_dark_ink_on_accent": 11.35,
+      "wcag_dark_on_idle_midnight": 10.46,
+      "wcag_light_ink_on_accent": 8.06,
+      "wcag_light_on_idle_daylight": 8.06
+    },
+    {
+      "dark_hex": "#38bdf8",
+      "id": "cyan-pulse",
+      "light_hex": "#035388",
+      "name": "Cyan Pulse",
+      "wcag_dark_ink_on_accent": 8.84,
+      "wcag_dark_on_idle_midnight": 8.15,
+      "wcag_light_ink_on_accent": 8.09,
+      "wcag_light_on_idle_daylight": 8.09
+    },
+    {
+      "dark_hex": "#fb923c",
+      "id": "coral-flame",
+      "light_hex": "#92300f",
+      "name": "Coral Flame",
+      "wcag_dark_ink_on_accent": 8.37,
+      "wcag_dark_on_idle_midnight": 7.71,
+      "wcag_light_ink_on_accent": 7.92,
+      "wcag_light_on_idle_daylight": 7.92
+    },
+    {
+      "dark_hex": "#e879f9",
+      "id": "orchid-violet",
+      "light_hex": "#86198f",
+      "name": "Orchid",
+      "wcag_dark_ink_on_accent": 7.7,
+      "wcag_dark_on_idle_midnight": 7.09,
+      "wcag_light_ink_on_accent": 8.24,
+      "wcag_light_on_idle_daylight": 8.24
+    },
+    {
+      "dark_hex": "#5eead4",
+      "id": "mint-frost",
+      "light_hex": "#0d5550",
+      "name": "Mint Frost",
+      "wcag_dark_ink_on_accent": 12.8,
+      "wcag_dark_on_idle_midnight": 11.8,
+      "wcag_light_ink_on_accent": 8.63,
+      "wcag_light_on_idle_daylight": 8.63
+    },
+    {
+      "dark_hex": "#a3e635",
+      "id": "lime-spark",
+      "light_hex": "#365314",
+      "name": "Lime Spark",
+      "wcag_dark_ink_on_accent": 12.56,
+      "wcag_dark_on_idle_midnight": 11.58,
+      "wcag_light_ink_on_accent": 8.73,
+      "wcag_light_on_idle_daylight": 8.73
+    }
+  ],
+  "allowlisted_domain_namespaces": {
+    "idle-market": [
+      "--series-price",
+      "--series-vwap",
+      "--series-bull",
+      "--series-spy",
+      "--series-shadow",
+      "--series-volume",
+      "--series-bear",
+      "--series-signal"
+    ],
+    "idle-resource": [
+      "--series-cpu",
+      "--series-ram",
+      "--series-gpu",
+      "--series-net-down",
+      "--series-net-up",
+      "--series-disk",
+      "--series-temp",
+      "--series-pinned"
+    ],
+    "idle-sim-craft": [
+      "--status-cliff",
+      "--burst-*",
+      "--elem-*",
+      "--ol-*"
+    ],
+    "idle-sync": [
+      "--is-chrome-height",
+      "--is-pairing-banner-height",
+      "--is-waiting-strip-height",
+      "--is-browse-strip-height",
+      "--is-slideover-width",
+      "--is-settings-rail-width"
+    ]
+  },
+  "class_prefix": "it-",
+  "components": [
+    {
+      "aria_requirements": "Sets data-it-* root attributes and injects stylesheets.",
+      "category": "Provider & Icons",
+      "css_classes": [
+        ".it-root"
+      ],
+      "id": "ItThemeProvider",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "aria_requirements": "Applies per-subtree data-it-density overrides.",
+      "category": "Provider & Icons",
+      "css_classes": [
+        ".it-density-zone"
+      ],
+      "id": "ItDensityZone",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "comfortable",
+        "compact"
+      ]
+    },
+    {
+      "aria_requirements": "Decorative: aria-hidden=\"true\"; labeled: role=\"img\" aria-label.",
+      "category": "Provider & Icons",
+      "css_classes": [
+        ".it-icon"
+      ],
+      "id": "ItIcon",
+      "sizes": [
+        "xs",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "decorative",
+        "labeled"
+      ]
+    },
+    {
+      "aria_requirements": "Semantic shell frame for header, nav, main, and footer.",
+      "category": "App Shell",
+      "css_classes": [
+        ".it-app-shell",
+        ".it-app-shell-body",
+        ".it-app-shell-main"
+      ],
+      "id": "ItAppShell",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Uses <header role=\"banner\"> with three layout zones.",
+      "category": "App Shell",
+      "css_classes": [
+        ".it-topbar",
+        ".it-topbar-zone"
+      ],
+      "id": "ItTopBar",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "sticky",
+        "glass-leaf"
+      ]
+    },
+    {
+      "aria_requirements": "Uses <nav aria-label>, aria-current=\"page\", and aria-expanded.",
+      "category": "App Shell",
+      "css_classes": [
+        ".it-sidebar",
+        ".it-nav-group",
+        ".it-nav-group-label",
+        ".it-nav-item",
+        ".it-nav-divider",
+        ".it-sidebar-footer"
+      ],
+      "id": "ItSidebar",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "expanded",
+        "collapsed"
+      ]
+    },
+    {
+      "aria_requirements": "Uses <footer role=\"contentinfo\"> with tabular numerals.",
+      "category": "App Shell",
+      "css_classes": [
+        ".it-footer",
+        ".it-footer-item"
+      ],
+      "id": "ItStatusFooter",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"region\" or role=\"status\" when live.",
+      "category": "App Shell",
+      "css_classes": [
+        ".it-strip",
+        ".it-strip-actions"
+      ],
+      "id": "ItContextualStrip",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "accent",
+        "safe",
+        "warn",
+        "danger"
+      ]
+    },
+    {
+      "aria_requirements": "Preserves logical DOM reading order.",
+      "category": "App Shell",
+      "css_classes": [
+        ".it-split-pane"
+      ],
+      "id": "ItSplitPane",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "master-detail",
+        "equal",
+        "aside-right"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"tablist\" with keyboard navigation.",
+      "category": "App Shell",
+      "css_classes": [
+        ".it-settings-shell",
+        ".it-settings-rail",
+        ".it-settings-stack"
+      ],
+      "id": "ItSettingsShell",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "vertical-rail",
+        "horizontal-tabs"
+      ]
+    },
+    {
+      "aria_requirements": "Uses <section> with heading; Plane 1 never blurs.",
+      "category": "Containers",
+      "css_classes": [
+        ".it-card",
+        ".it-card-head",
+        ".it-card-title",
+        ".it-card-body",
+        ".it-card-foot"
+      ],
+      "id": "ItCard",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible"
+      ],
+      "variants": [
+        "default",
+        "elevated",
+        "hero",
+        "dashed",
+        "accent"
+      ]
+    },
+    {
+      "aria_requirements": "Structured section panel with optional heading.",
+      "category": "Containers",
+      "css_classes": [
+        ".it-panel",
+        ".it-panel-head",
+        ".it-panel-title",
+        ".it-panel-desc"
+      ],
+      "id": "ItPanel",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Uses .it-num on quantitative values.",
+      "category": "Containers",
+      "css_classes": [
+        ".it-kpi",
+        ".it-kpi-label",
+        ".it-kpi-value",
+        ".it-kpi-delta"
+      ],
+      "id": "ItKpiTile",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default",
+        "bordered",
+        "safe",
+        "warn",
+        "danger"
+      ]
+    },
+    {
+      "aria_requirements": "Uses native <details>/<summary> for keyboard toggling.",
+      "category": "Containers",
+      "css_classes": [
+        ".it-disclosure",
+        ".it-disclosure-summary",
+        ".it-disclosure-body",
+        ".it-disclosure-chevron"
+      ],
+      "id": "ItDisclosure",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible"
+      ],
+      "variants": [
+        "subtle",
+        "card",
+        "inline-row"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"tablist\", role=\"tab\", and aria-selected.",
+      "category": "Containers",
+      "css_classes": [
+        ".it-tabs",
+        ".it-tab"
+      ],
+      "id": "ItTabBar",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "underline",
+        "pill",
+        "rail"
+      ]
+    },
+    {
+      "aria_requirements": "Defaults to type=\"button\"; sets aria-busy when loading.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-btn"
+      ],
+      "id": "ItButton",
+      "sizes": [
+        "default",
+        "sm"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled",
+        "loading"
+      ],
+      "variants": [
+        "default",
+        "primary",
+        "danger",
+        "warn",
+        "safe",
+        "ghost"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"group\" with optional aria-label.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-btn-group"
+      ],
+      "id": "ItButtonGroup",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Requires non-optional aria_label; never emits HTML title.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-icon-btn"
+      ],
+      "id": "ItIconButton",
+      "sizes": [
+        "default",
+        "sm"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "default",
+        "ghost",
+        "danger"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"radiogroup\" / role=\"radio\" / aria-checked.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-segmented",
+        ".it-segmented-btn"
+      ],
+      "id": "ItSegmented",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "default",
+        "full-width"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"switch\" with aria-checked.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-switch",
+        ".it-switch-track",
+        ".it-switch-thumb",
+        ".it-switch-label",
+        ".it-switch-desc"
+      ],
+      "id": "ItSwitch",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Native <input type=\"checkbox\"> preserving Space/label.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-checkbox",
+        ".it-checkbox-input",
+        ".it-checkbox-box"
+      ],
+      "id": "ItCheckbox",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"radiogroup\" with descriptive aria-label.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-radio-group"
+      ],
+      "id": "ItRadioGroup",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"radio\" with aria-checked.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-radio-card"
+      ],
+      "id": "ItRadioCard",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "default",
+        "selected",
+        "locked"
+      ]
+    },
+    {
+      "aria_requirements": "Supports aria-invalid and error feedback text.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-input",
+        ".it-input-wrap",
+        ".it-input-icon",
+        ".it-input-trailing",
+        ".it-input-error"
+      ],
+      "id": "ItInput",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "text",
+        "search",
+        "number",
+        "password"
+      ]
+    },
+    {
+      "aria_requirements": "Uses IconId::Search leading glyph and clear ItIconButton.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-input-wrap",
+        ".it-input",
+        ".it-input-icon"
+      ],
+      "id": "ItSearchInput",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "search"
+      ]
+    },
+    {
+      "aria_requirements": "Pairs with visible label and aria-invalid on error.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-textarea"
+      ],
+      "id": "ItTextarea",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Native <select> with pointer-events-none ChevronDown.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-select-wrap",
+        ".it-select",
+        ".it-select-chevron"
+      ],
+      "id": "ItSelect",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Native range input supporting Arrow/Home/End keys.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-slider",
+        ".it-slider-row"
+      ],
+      "id": "ItSlider",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"slider\" with aria-valuemin/max/valuenow.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-slide-confirm",
+        ".it-slide-track",
+        ".it-slide-thumb",
+        ".it-slide-label"
+      ],
+      "id": "ItSlideToConfirm",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "default",
+        "danger"
+      ]
+    },
+    {
+      "aria_requirements": "11 polarity-aware swatches with live WCAG readout.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-color-picker",
+        ".it-swatch-grid",
+        ".it-swatch-btn",
+        ".it-swatch-dot",
+        ".it-color-input",
+        ".it-color-hex",
+        ".it-wcag-meter",
+        ".it-wcag-pair"
+      ],
+      "id": "ItColorPicker",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "default",
+        "compact"
+      ]
+    },
+    {
+      "aria_requirements": "Uses <table scope=\"col\">, aria-sort, and .it-num.",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-table-wrap",
+        ".it-table",
+        ".it-th-btn",
+        ".it-tr-child"
+      ],
+      "id": "ItDataTable",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible"
+      ],
+      "variants": [
+        "default",
+        "sticky-header"
+      ]
+    },
+    {
+      "aria_requirements": "Semantic list container with structured row slots.",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-list",
+        ".it-list-row",
+        ".it-list-row-main",
+        ".it-list-row-sub",
+        ".it-list-row-meta"
+      ],
+      "id": "ItList",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Compact key-value readout strip with .it-num values.",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-kv-strip",
+        ".it-kv-item",
+        ".it-kv-key",
+        ".it-kv-value"
+      ],
+      "id": "ItKeyValueStrip",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Text-bearing status pill; optional dot or IconId.",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-badge"
+      ],
+      "id": "ItBadge",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "neutral",
+        "accent",
+        "safe",
+        "warn",
+        "danger",
+        "info",
+        "muted"
+      ]
+    },
+    {
+      "aria_requirements": "Pure-CSS status dot (Group 33).",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-dot"
+      ],
+      "id": "ItStatusDot",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "safe",
+        "warn",
+        "danger",
+        "info",
+        "muted",
+        "pulse"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"progressbar\" with aria-valuemin/max/valuenow.",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-progress",
+        ".it-progress-fill",
+        ".it-progress-seg"
+      ],
+      "id": "ItProgressBar",
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "single",
+        "segmented"
+      ]
+    },
+    {
+      "aria_requirements": "Wraps app-domain SVGs marked data-it-chart=\"true\".",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-chart-frame",
+        ".it-chart-head",
+        ".it-chart-legend",
+        ".it-chart-legend-item",
+        ".it-chart-canvas",
+        ".it-chart-yaxis",
+        ".it-chart-hover-pill"
+      ],
+      "id": "ItChartFrame",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Zero-blur container for embedded media viewports.",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-media-frame",
+        ".it-media-frame-head",
+        ".it-media-frame-viewport"
+      ],
+      "id": "ItMediaFrame",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "crisp"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"log\" with aria-live=\"off\" or \"polite\".",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-console",
+        ".it-console-toolbar",
+        ".it-console-list",
+        ".it-console-row"
+      ],
+      "id": "ItLogConsole",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "paused",
+        "live"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"dialog\" aria-modal=\"true\"; Plane 1 opaque.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-modal-backdrop",
+        ".it-modal",
+        ".it-modal-head",
+        ".it-modal-body",
+        ".it-modal-foot"
+      ],
+      "id": "ItModal",
+      "sizes": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ]
+    },
+    {
+      "aria_requirements": "Push uses role=\"complementary\"; overlay uses dialog.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-drawer",
+        ".it-drawer-backdrop",
+        ".it-drawer-head",
+        ".it-drawer-body"
+      ],
+      "id": "ItDrawer",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "push",
+        "overlay"
+      ]
+    },
+    {
+      "aria_requirements": "Single-Tooltip replacement with aria-expanded.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-infotip-btn",
+        ".it-infotip-popover"
+      ],
+      "id": "ItInfoTip",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible"
+      ],
+      "variants": [
+        "auto"
+      ]
+    },
+    {
+      "aria_requirements": "Custom tooltip wrapper avoiding native HTML title.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-tooltip-wrap",
+        ".it-tooltip"
+      ],
+      "id": "ItTooltip",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Plane 2 leaf popover supporting Escape dismissal.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-popover"
+      ],
+      "id": "ItPopover",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"status\" or role=\"alert\" for danger.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-toast-stack",
+        ".it-toast",
+        ".it-toast-thumb",
+        ".it-toast-content",
+        ".it-toast-title",
+        ".it-toast-body",
+        ".it-toast-actions",
+        ".it-toast-progress"
+      ],
+      "id": "ItToast",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "info",
+        "safe",
+        "warn",
+        "danger"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"status\" or role=\"alert\" for danger.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-banner",
+        ".it-banner-body",
+        ".it-banner-actions"
+      ],
+      "id": "ItBanner",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "info",
+        "safe",
+        "warn",
+        "danger"
+      ]
+    },
+    {
+      "aria_requirements": "Displays IconId, title, description, and CTA slot.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-empty",
+        ".it-empty-title",
+        ".it-empty-desc"
+      ],
+      "id": "ItEmptyState",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"alert\" with actionable recovery slot.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-error-state",
+        ".it-error-title",
+        ".it-error-desc"
+      ],
+      "id": "ItErrorState",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"status\" aria-label=\"Loading\".",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-spinner"
+      ],
+      "id": "ItSpinner",
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Decorative placeholder with aria-hidden=\"true\".",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-skeleton"
+      ],
+      "id": "ItSkeleton",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "rect",
+        "circle"
+      ]
+    },
+    {
+      "aria_requirements": "9-section unified appearance panel with WCAG meter.",
+      "category": "Settings",
+      "css_classes": [
+        ".it-settings-panel",
+        ".it-settings-header",
+        ".it-settings-meta",
+        ".it-settings-profile-bar",
+        ".it-settings-group-head",
+        ".it-settings-controls-grid",
+        ".it-settings-row",
+        ".it-preview-scope",
+        ".it-preview-grid",
+        ".it-preview-shell",
+        ".it-preview-topbar",
+        ".it-preview-chart",
+        ".it-preview-chart-svg",
+        ".it-preview-chart-area",
+        ".it-preview-chart-line",
+        ".it-theme-grid",
+        ".it-theme-card",
+        ".it-theme-card-strip",
+        ".it-theme-card-dots",
+        ".it-theme-card-meta",
+        ".it-theme-card-name",
+        ".it-font-scale-row",
+        ".it-vibe-grid",
+        ".it-studio-editor",
+        ".it-studio-toolbar",
+        ".it-slot-grid",
+        ".it-slot-row",
+        ".it-slot-label",
+        ".it-slot-key"
+      ],
+      "id": "ItAppearanceSettingsPanel",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "single-profile",
+        "dual-profile"
+      ]
+    }
+  ],
+  "css_prefix": "--it-",
+  "densities": {
+    "comfortable": {
+      "card_pad_px": 16,
+      "control_h_px": 34,
+      "control_h_sm_px": 28,
+      "page_gap_px": 16,
+      "table_row_h_px": 38,
+      "topbar_h_px": 52
+    },
+    "compact": {
+      "card_pad_px": 12,
+      "control_h_px": 28,
+      "control_h_sm_px": 24,
+      "page_gap_px": 12,
+      "table_row_h_px": 30,
+      "topbar_h_px": 44
+    }
+  },
+  "glass_modes": [
+    "liquid",
+    "subtle",
+    "crisp"
+  ],
+  "icon_groups": [
+    {
+      "disposition": "Svg",
+      "icons": [
+        "settings"
+      ],
+      "id": "settings"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "sun",
+        "moon"
+      ],
+      "id": "theme_toggle"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "panel-left"
+      ],
+      "id": "sidebar_toggle"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "close"
+      ],
+      "id": "close_dismiss"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "info"
+      ],
+      "id": "info_help"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "search"
+      ],
+      "id": "search_browse"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "refresh"
+      ],
+      "id": "refresh_reload"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "play"
+      ],
+      "id": "play_resume"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "pause"
+      ],
+      "id": "pause"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "stop"
+      ],
+      "id": "stop_cancel"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "layout-grid",
+        "home"
+      ],
+      "id": "navigate_home_overview"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "arrow-left",
+        "arrow-right",
+        "chevron-left",
+        "chevron-right"
+      ],
+      "id": "navigate_back_forward"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "chevron-down",
+        "chevron-up",
+        "chevron-right"
+      ],
+      "id": "expand_collapse_chevron"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "more-horizontal"
+      ],
+      "id": "overflow_more"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "grip-vertical",
+        "arrow-up",
+        "arrow-down",
+        "arrow-left-right"
+      ],
+      "id": "reorder_drag_arrows"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "plus",
+        "pin"
+      ],
+      "id": "add_pin_create"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "minus",
+        "plus"
+      ],
+      "id": "decrement_increment"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "check"
+      ],
+      "id": "confirm_check"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "alert-triangle"
+      ],
+      "id": "warning_alert"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "alert-circle",
+        "x-circle"
+      ],
+      "id": "error_danger"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "external-link"
+      ],
+      "id": "external_link"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "star",
+        "star-filled"
+      ],
+      "id": "favorite_star"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "copy"
+      ],
+      "id": "copy_clipboard"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "trash"
+      ],
+      "id": "delete_clear"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "save",
+        "folder-open",
+        "download",
+        "upload"
+      ],
+      "id": "save_export_import"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "terminal"
+      ],
+      "id": "console_terminal"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "activity",
+        "thermometer",
+        "zap"
+      ],
+      "id": "activity_telemetry"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "flask",
+        "users",
+        "swords",
+        "crosshair",
+        "brain",
+        "trophy",
+        "dice",
+        "bar-chart",
+        "line-chart",
+        "scroll-text",
+        "repeat"
+      ],
+      "id": "lab_experiments"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "shield-check",
+        "lock",
+        "key-round"
+      ],
+      "id": "safety_shield"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "send"
+      ],
+      "id": "send_share"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "mail"
+      ],
+      "id": "inbox_notifications"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "chevron-up",
+        "chevron-down",
+        "chevrons-up-down"
+      ],
+      "id": "sort_direction"
+    },
+    {
+      "disposition": "CssStatusDot",
+      "icons": [],
+      "id": "status_presence_dot"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "loader"
+      ],
+      "id": "loading_spinner"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "cpu",
+        "memory",
+        "gpu",
+        "network",
+        "hard-drive",
+        "list-tree",
+        "trending-up",
+        "tv",
+        "layers"
+      ],
+      "id": "hardware_monitors"
+    },
+    {
+      "disposition": "AppOwnedBrand",
+      "icons": [],
+      "id": "app_branding_tray"
+    }
+  ],
+  "icons": [
+    {
+      "aria_hint": "Settings",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "settings",
+      "id": "Settings",
+      "slug": "settings"
+    },
+    {
+      "aria_hint": "Switch to light theme",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "theme_toggle",
+      "id": "Sun",
+      "slug": "sun"
+    },
+    {
+      "aria_hint": "Switch to dark theme",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "theme_toggle",
+      "id": "Moon",
+      "slug": "moon"
+    },
+    {
+      "aria_hint": "Toggle sidebar",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "sidebar_toggle",
+      "id": "PanelLeft",
+      "slug": "panel-left"
+    },
+    {
+      "aria_hint": "Close",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "close_dismiss",
+      "id": "Close",
+      "slug": "close"
+    },
+    {
+      "aria_hint": "More information",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "info_help",
+      "id": "Info",
+      "slug": "info"
+    },
+    {
+      "aria_hint": "Search",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "search_browse",
+      "id": "Search",
+      "slug": "search"
+    },
+    {
+      "aria_hint": "Overview",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "navigate_home_overview",
+      "id": "LayoutGrid",
+      "slug": "layout-grid"
+    },
+    {
+      "aria_hint": "Home",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "navigate_home_overview",
+      "id": "Home",
+      "slug": "home"
+    },
+    {
+      "aria_hint": "Back",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "navigate_back_forward",
+      "id": "ArrowLeft",
+      "slug": "arrow-left"
+    },
+    {
+      "aria_hint": "Forward",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "navigate_back_forward",
+      "id": "ArrowRight",
+      "slug": "arrow-right"
+    },
+    {
+      "aria_hint": "Move up",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "reorder_drag_arrows",
+      "id": "ArrowUp",
+      "slug": "arrow-up"
+    },
+    {
+      "aria_hint": "Move down",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "reorder_drag_arrows",
+      "id": "ArrowDown",
+      "slug": "arrow-down"
+    },
+    {
+      "aria_hint": "Swap",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "reorder_drag_arrows",
+      "id": "ArrowLeftRight",
+      "slug": "arrow-left-right"
+    },
+    {
+      "aria_hint": "Back",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "navigate_back_forward",
+      "id": "ChevronLeft",
+      "slug": "chevron-left"
+    },
+    {
+      "aria_hint": "Expand",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "expand_collapse_chevron",
+      "id": "ChevronRight",
+      "slug": "chevron-right"
+    },
+    {
+      "aria_hint": "Expand",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "expand_collapse_chevron",
+      "id": "ChevronDown",
+      "slug": "chevron-down"
+    },
+    {
+      "aria_hint": "Collapse",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "expand_collapse_chevron",
+      "id": "ChevronUp",
+      "slug": "chevron-up"
+    },
+    {
+      "aria_hint": "Sort",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "sort_direction",
+      "id": "ChevronsUpDown",
+      "slug": "chevrons-up-down"
+    },
+    {
+      "aria_hint": "More actions",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "overflow_more",
+      "id": "MoreHorizontal",
+      "slug": "more-horizontal"
+    },
+    {
+      "aria_hint": "Drag to reorder",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "reorder_drag_arrows",
+      "id": "GripVertical",
+      "slug": "grip-vertical"
+    },
+    {
+      "aria_hint": "Refresh",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "refresh_reload",
+      "id": "Refresh",
+      "slug": "refresh"
+    },
+    {
+      "aria_hint": "Play",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "play_resume",
+      "id": "Play",
+      "slug": "play"
+    },
+    {
+      "aria_hint": "Pause",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "pause",
+      "id": "Pause",
+      "slug": "pause"
+    },
+    {
+      "aria_hint": "Stop",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "stop_cancel",
+      "id": "Stop",
+      "slug": "stop"
+    },
+    {
+      "aria_hint": "Add",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "add_pin_create",
+      "id": "Plus",
+      "slug": "plus"
+    },
+    {
+      "aria_hint": "Decrease",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "decrement_increment",
+      "id": "Minus",
+      "slug": "minus"
+    },
+    {
+      "aria_hint": "Pin",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "add_pin_create",
+      "id": "Pin",
+      "slug": "pin"
+    },
+    {
+      "aria_hint": "Confirmed",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "confirm_check",
+      "id": "Check",
+      "slug": "check"
+    },
+    {
+      "aria_hint": "Warning",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "warning_alert",
+      "id": "AlertTriangle",
+      "slug": "alert-triangle"
+    },
+    {
+      "aria_hint": "Error",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "error_danger",
+      "id": "AlertCircle",
+      "slug": "alert-circle"
+    },
+    {
+      "aria_hint": "Error",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "error_danger",
+      "id": "XCircle",
+      "slug": "x-circle"
+    },
+    {
+      "aria_hint": "Opens in external browser",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "external_link",
+      "id": "ExternalLink",
+      "slug": "external-link"
+    },
+    {
+      "aria_hint": "Favorite",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "favorite_star",
+      "id": "Star",
+      "slug": "star"
+    },
+    {
+      "aria_hint": "Favorited",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "favorite_star",
+      "id": "StarFilled",
+      "slug": "star-filled"
+    },
+    {
+      "aria_hint": "Copy to clipboard",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "copy_clipboard",
+      "id": "Copy",
+      "slug": "copy"
+    },
+    {
+      "aria_hint": "Delete",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "delete_clear",
+      "id": "Trash",
+      "slug": "trash"
+    },
+    {
+      "aria_hint": "Save",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "save_export_import",
+      "id": "Save",
+      "slug": "save"
+    },
+    {
+      "aria_hint": "Open folder",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "save_export_import",
+      "id": "FolderOpen",
+      "slug": "folder-open"
+    },
+    {
+      "aria_hint": "Export",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "save_export_import",
+      "id": "Download",
+      "slug": "download"
+    },
+    {
+      "aria_hint": "Import",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "save_export_import",
+      "id": "Upload",
+      "slug": "upload"
+    },
+    {
+      "aria_hint": "Loading",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "loading_spinner",
+      "id": "Loader",
+      "slug": "loader"
+    },
+    {
+      "aria_hint": "Console",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "console_terminal",
+      "id": "Terminal",
+      "slug": "terminal"
+    },
+    {
+      "aria_hint": "Activity",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "activity_telemetry",
+      "id": "Activity",
+      "slug": "activity"
+    },
+    {
+      "aria_hint": "Temperature",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "activity_telemetry",
+      "id": "Thermometer",
+      "slug": "thermometer"
+    },
+    {
+      "aria_hint": "Hardware acceleration",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "activity_telemetry",
+      "id": "Zap",
+      "slug": "zap"
+    },
+    {
+      "aria_hint": "Safety",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "safety_shield",
+      "id": "ShieldCheck",
+      "slug": "shield-check"
+    },
+    {
+      "aria_hint": "Locked",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "safety_shield",
+      "id": "Lock",
+      "slug": "lock"
+    },
+    {
+      "aria_hint": "Authentication",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "safety_shield",
+      "id": "KeyRound",
+      "slug": "key-round"
+    },
+    {
+      "aria_hint": "Send",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "send_share",
+      "id": "Send",
+      "slug": "send"
+    },
+    {
+      "aria_hint": "Inbox",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "inbox_notifications",
+      "id": "Mail",
+      "slug": "mail"
+    },
+    {
+      "aria_hint": "CPU",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "hardware_monitors",
+      "id": "Cpu",
+      "slug": "cpu"
+    },
+    {
+      "aria_hint": "Memory",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "hardware_monitors",
+      "id": "Memory",
+      "slug": "memory"
+    },
+    {
+      "aria_hint": "GPU",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "hardware_monitors",
+      "id": "Gpu",
+      "slug": "gpu"
+    },
+    {
+      "aria_hint": "Network",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "hardware_monitors",
+      "id": "Network",
+      "slug": "network"
+    },
+    {
+      "aria_hint": "Storage",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "hardware_monitors",
+      "id": "HardDrive",
+      "slug": "hard-drive"
+    },
+    {
+      "aria_hint": "Processes",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "hardware_monitors",
+      "id": "ListTree",
+      "slug": "list-tree"
+    },
+    {
+      "aria_hint": "Market trend",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "hardware_monitors",
+      "id": "TrendingUp",
+      "slug": "trending-up"
+    },
+    {
+      "aria_hint": "Stream",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "hardware_monitors",
+      "id": "Tv",
+      "slug": "tv"
+    },
+    {
+      "aria_hint": "Layers",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "hardware_monitors",
+      "id": "Layers",
+      "slug": "layers"
+    },
+    {
+      "aria_hint": "Experiments",
+      "category": "lab",
+      "default_size_px": 16,
+      "group": "lab_experiments",
+      "id": "Flask",
+      "slug": "flask"
+    },
+    {
+      "aria_hint": "Roster",
+      "category": "lab",
+      "default_size_px": 16,
+      "group": "lab_experiments",
+      "id": "Users",
+      "slug": "users"
+    },
+    {
+      "aria_hint": "Combat",
+      "category": "lab",
+      "default_size_px": 16,
+      "group": "lab_experiments",
+      "id": "Swords",
+      "slug": "swords"
+    },
+    {
+      "aria_hint": "Target",
+      "category": "lab",
+      "default_size_px": 16,
+      "group": "lab_experiments",
+      "id": "Crosshair",
+      "slug": "crosshair"
+    },
+    {
+      "aria_hint": "Strategy",
+      "category": "lab",
+      "default_size_px": 16,
+      "group": "lab_experiments",
+      "id": "Brain",
+      "slug": "brain"
+    },
+    {
+      "aria_hint": "Rankings",
+      "category": "lab",
+      "default_size_px": 16,
+      "group": "lab_experiments",
+      "id": "Trophy",
+      "slug": "trophy"
+    },
+    {
+      "aria_hint": "Simulation",
+      "category": "lab",
+      "default_size_px": 16,
+      "group": "lab_experiments",
+      "id": "Dice",
+      "slug": "dice"
+    },
+    {
+      "aria_hint": "Bar chart",
+      "category": "lab",
+      "default_size_px": 16,
+      "group": "lab_experiments",
+      "id": "BarChart",
+      "slug": "bar-chart"
+    },
+    {
+      "aria_hint": "Line chart",
+      "category": "lab",
+      "default_size_px": 16,
+      "group": "lab_experiments",
+      "id": "LineChart",
+      "slug": "line-chart"
+    },
+    {
+      "aria_hint": "Logs",
+      "category": "lab",
+      "default_size_px": 16,
+      "group": "lab_experiments",
+      "id": "ScrollText",
+      "slug": "scroll-text"
+    },
+    {
+      "aria_hint": "Repeat",
+      "category": "lab",
+      "default_size_px": 16,
+      "group": "lab_experiments",
+      "id": "Repeat",
+      "slug": "repeat"
+    }
+  ],
+  "idle_theme_version": "0.1.0",
+  "lint_rules": [
+    "IT001",
+    "IT002",
+    "IT003",
+    "IT004",
+    "IT005",
+    "IT006",
+    "IT007",
+    "IT008",
+    "IT009",
+    "IT010",
+    "IT011",
+    "IT012"
+  ],
+  "msrv": "1.95",
+  "schema_version": "1.0.0",
+  "themes": [
+    {
+      "aliases": [
+        "dark"
+      ],
+      "id": "idle-midnight",
+      "kind": "dark",
+      "name": "Idle Midnight",
+      "palette": {
+        "accent_primary": "#2dd4bf",
+        "accent_secondary": "#38bdf8",
+        "bg_canvas": "#0d1117",
+        "bg_elevated": "#1c2433",
+        "bg_surface": "#141a24",
+        "border_default": "#2a3447",
+        "series_1": "#2dd4bf",
+        "series_2": "#38bdf8",
+        "series_3": "#34d399",
+        "series_4": "#22d3ee",
+        "series_5": "#f472b6",
+        "series_6": "#fb923c",
+        "series_7": "#f87171",
+        "series_8": "#fde047",
+        "status_danger": "#f87171",
+        "status_safe": "#34d399",
+        "status_warn": "#fbbf24",
+        "text_muted": "#8899b0",
+        "text_primary": "#e6edf7",
+        "text_secondary": "#9fb0c7"
+      },
+      "wcag": {
+        "accent_ink_on_accent": {
+          "grade": "AAA",
+          "ratio": 10.17
+        },
+        "accent_on_elevated": {
+          "grade": "AAA",
+          "ratio": 8.36
+        },
+        "accent_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.38
+        },
+        "status_danger_on_surface": {
+          "grade": "AA",
+          "ratio": 6.31
+        },
+        "status_safe_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.08
+        },
+        "status_warn_on_surface": {
+          "grade": "AAA",
+          "ratio": 10.46
+        },
+        "text_muted_on_canvas": {
+          "grade": "AA",
+          "ratio": 6.52
+        },
+        "text_muted_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.36
+        },
+        "text_muted_on_surface": {
+          "grade": "AA",
+          "ratio": 6.01
+        },
+        "text_primary_on_canvas": {
+          "grade": "AAA",
+          "ratio": 16.06
+        },
+        "text_primary_on_elevated": {
+          "grade": "AAA",
+          "ratio": 13.21
+        },
+        "text_primary_on_surface": {
+          "grade": "AAA",
+          "ratio": 14.81
+        },
+        "text_secondary_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.9
+        }
+      },
+      "wcag_text_muted_on_surface": 6.01,
+      "wcag_text_primary_on_surface": 14.81
+    },
+    {
+      "aliases": [],
+      "id": "obsidian-emerald",
+      "kind": "dark",
+      "name": "Obsidian Emerald",
+      "palette": {
+        "accent_primary": "#34d399",
+        "accent_secondary": "#2dd4bf",
+        "bg_canvas": "#080b10",
+        "bg_elevated": "#17202d",
+        "bg_surface": "#0f151e",
+        "border_default": "#334155",
+        "series_1": "#34d399",
+        "series_2": "#2dd4bf",
+        "series_3": "#34d399",
+        "series_4": "#38bdf8",
+        "series_5": "#f472b6",
+        "series_6": "#fb923c",
+        "series_7": "#f87171",
+        "series_8": "#fde047",
+        "status_danger": "#f87171",
+        "status_safe": "#34d399",
+        "status_warn": "#fbbf24",
+        "text_muted": "#8b9bb0",
+        "text_primary": "#f1f5f9",
+        "text_secondary": "#b6c4d6"
+      },
+      "wcag": {
+        "accent_ink_on_accent": {
+          "grade": "AAA",
+          "ratio": 9.85
+        },
+        "accent_on_elevated": {
+          "grade": "AAA",
+          "ratio": 8.53
+        },
+        "accent_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.53
+        },
+        "status_danger_on_surface": {
+          "grade": "AA",
+          "ratio": 6.62
+        },
+        "status_safe_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.53
+        },
+        "status_warn_on_surface": {
+          "grade": "AAA",
+          "ratio": 10.97
+        },
+        "text_muted_on_canvas": {
+          "grade": "AA",
+          "ratio": 6.96
+        },
+        "text_muted_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.79
+        },
+        "text_muted_on_surface": {
+          "grade": "AA",
+          "ratio": 6.47
+        },
+        "text_primary_on_canvas": {
+          "grade": "AAA",
+          "ratio": 17.99
+        },
+        "text_primary_on_elevated": {
+          "grade": "AAA",
+          "ratio": 14.96
+        },
+        "text_primary_on_surface": {
+          "grade": "AAA",
+          "ratio": 16.72
+        },
+        "text_secondary_on_surface": {
+          "grade": "AAA",
+          "ratio": 10.34
+        }
+      },
+      "wcag_text_muted_on_surface": 6.47,
+      "wcag_text_primary_on_surface": 16.72
+    },
+    {
+      "aliases": [],
+      "id": "midnight-cobalt",
+      "kind": "dark",
+      "name": "Midnight Cobalt",
+      "palette": {
+        "accent_primary": "#6cb4ff",
+        "accent_secondary": "#7dd3fc",
+        "bg_canvas": "#090d16",
+        "bg_elevated": "#182236",
+        "bg_surface": "#101726",
+        "border_default": "#364563",
+        "series_1": "#6cb4ff",
+        "series_2": "#7dd3fc",
+        "series_3": "#34d399",
+        "series_4": "#22d3ee",
+        "series_5": "#f472b6",
+        "series_6": "#fb923c",
+        "series_7": "#f87171",
+        "series_8": "#fde047",
+        "status_danger": "#f87171",
+        "status_safe": "#34d399",
+        "status_warn": "#fbbf24",
+        "text_muted": "#8c9db8",
+        "text_primary": "#f0f5fc",
+        "text_secondary": "#b4c2d9"
+      },
+      "wcag": {
+        "accent_ink_on_accent": {
+          "grade": "AAA",
+          "ratio": 8.67
+        },
+        "accent_on_elevated": {
+          "grade": "AAA",
+          "ratio": 7.28
+        },
+        "accent_on_surface": {
+          "grade": "AAA",
+          "ratio": 8.2
+        },
+        "status_danger_on_surface": {
+          "grade": "AA",
+          "ratio": 6.47
+        },
+        "status_safe_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.32
+        },
+        "status_warn_on_surface": {
+          "grade": "AAA",
+          "ratio": 10.73
+        },
+        "text_muted_on_canvas": {
+          "grade": "AAA",
+          "ratio": 7.06
+        },
+        "text_muted_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.78
+        },
+        "text_muted_on_surface": {
+          "grade": "AA",
+          "ratio": 6.51
+        },
+        "text_primary_on_canvas": {
+          "grade": "AAA",
+          "ratio": 17.74
+        },
+        "text_primary_on_elevated": {
+          "grade": "AAA",
+          "ratio": 14.51
+        },
+        "text_primary_on_surface": {
+          "grade": "AAA",
+          "ratio": 16.35
+        },
+        "text_secondary_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.94
+        }
+      },
+      "wcag_text_muted_on_surface": 6.51,
+      "wcag_text_primary_on_surface": 16.35
+    },
+    {
+      "aliases": [],
+      "id": "aurora-rose",
+      "kind": "dark",
+      "name": "Aurora Rose",
+      "palette": {
+        "accent_primary": "#f98ca5",
+        "accent_secondary": "#f0abfc",
+        "bg_canvas": "#0d0a12",
+        "bg_elevated": "#20182c",
+        "bg_surface": "#16111f",
+        "border_default": "#47395c",
+        "series_1": "#f98ca5",
+        "series_2": "#f0abfc",
+        "series_3": "#34d399",
+        "series_4": "#38bdf8",
+        "series_5": "#c4b5fd",
+        "series_6": "#fb923c",
+        "series_7": "#fb7185",
+        "series_8": "#fde047",
+        "status_danger": "#fb7185",
+        "status_safe": "#34d399",
+        "status_warn": "#fbbf24",
+        "text_muted": "#a18fa6",
+        "text_primary": "#f7f1f6",
+        "text_secondary": "#cab9c9"
+      },
+      "wcag": {
+        "accent_ink_on_accent": {
+          "grade": "AAA",
+          "ratio": 8.41
+        },
+        "accent_on_elevated": {
+          "grade": "AAA",
+          "ratio": 7.59
+        },
+        "accent_on_surface": {
+          "grade": "AAA",
+          "ratio": 8.22
+        },
+        "status_danger_on_surface": {
+          "grade": "AA",
+          "ratio": 6.88
+        },
+        "status_safe_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.63
+        },
+        "status_warn_on_surface": {
+          "grade": "AAA",
+          "ratio": 11.09
+        },
+        "text_muted_on_canvas": {
+          "grade": "AA",
+          "ratio": 6.54
+        },
+        "text_muted_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.69
+        },
+        "text_muted_on_surface": {
+          "grade": "AA",
+          "ratio": 6.17
+        },
+        "text_primary_on_canvas": {
+          "grade": "AAA",
+          "ratio": 17.65
+        },
+        "text_primary_on_elevated": {
+          "grade": "AAA",
+          "ratio": 15.36
+        },
+        "text_primary_on_surface": {
+          "grade": "AAA",
+          "ratio": 16.64
+        },
+        "text_secondary_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.96
+        }
+      },
+      "wcag_text_muted_on_surface": 6.17,
+      "wcag_text_primary_on_surface": 16.64
+    },
+    {
+      "aliases": [],
+      "id": "kit-violet-dark",
+      "kind": "dark",
+      "name": "Royal Violet",
+      "palette": {
+        "accent_primary": "#c4b5fd",
+        "accent_secondary": "#b49bf8",
+        "bg_canvas": "#0d0f16",
+        "bg_elevated": "#1b2030",
+        "bg_surface": "#141824",
+        "border_default": "#3d4866",
+        "series_1": "#c4b5fd",
+        "series_2": "#e879f9",
+        "series_3": "#34d399",
+        "series_4": "#38bdf8",
+        "series_5": "#f472b6",
+        "series_6": "#fb923c",
+        "series_7": "#f87171",
+        "series_8": "#fde047",
+        "status_danger": "#f87171",
+        "status_safe": "#34d399",
+        "status_warn": "#fbbf24",
+        "text_muted": "#8e98ad",
+        "text_primary": "#f3f5fa",
+        "text_secondary": "#b6bfce"
+      },
+      "wcag": {
+        "accent_ink_on_accent": {
+          "grade": "AAA",
+          "ratio": 10.26
+        },
+        "accent_on_elevated": {
+          "grade": "AAA",
+          "ratio": 8.78
+        },
+        "accent_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.59
+        },
+        "status_danger_on_surface": {
+          "grade": "AA",
+          "ratio": 6.4
+        },
+        "status_safe_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.21
+        },
+        "status_warn_on_surface": {
+          "grade": "AAA",
+          "ratio": 10.61
+        },
+        "text_muted_on_canvas": {
+          "grade": "AA",
+          "ratio": 6.6
+        },
+        "text_muted_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.59
+        },
+        "text_muted_on_surface": {
+          "grade": "AA",
+          "ratio": 6.11
+        },
+        "text_primary_on_canvas": {
+          "grade": "AAA",
+          "ratio": 17.55
+        },
+        "text_primary_on_elevated": {
+          "grade": "AAA",
+          "ratio": 14.86
+        },
+        "text_primary_on_surface": {
+          "grade": "AAA",
+          "ratio": 16.23
+        },
+        "text_secondary_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.56
+        }
+      },
+      "wcag_text_muted_on_surface": 6.11,
+      "wcag_text_primary_on_surface": 16.23
+    },
+    {
+      "aliases": [],
+      "id": "oled-stealth",
+      "kind": "dark",
+      "name": "OLED Stealth",
+      "palette": {
+        "accent_primary": "#2dd4bf",
+        "accent_secondary": "#60a5fa",
+        "bg_canvas": "#000000",
+        "bg_elevated": "#141820",
+        "bg_surface": "#0a0c10",
+        "border_default": "#222834",
+        "series_1": "#2dd4bf",
+        "series_2": "#c084fc",
+        "series_3": "#4ade80",
+        "series_4": "#60a5fa",
+        "series_5": "#f472b6",
+        "series_6": "#fb923c",
+        "series_7": "#fb7185",
+        "series_8": "#facc15",
+        "status_danger": "#fb7185",
+        "status_safe": "#4ade80",
+        "status_warn": "#facc15",
+        "text_muted": "#8592a6",
+        "text_primary": "#f1f5f9",
+        "text_secondary": "#a1aec2"
+      },
+      "wcag": {
+        "accent_ink_on_accent": {
+          "grade": "AAA",
+          "ratio": 10.17
+        },
+        "accent_on_elevated": {
+          "grade": "AAA",
+          "ratio": 9.55
+        },
+        "accent_on_surface": {
+          "grade": "AAA",
+          "ratio": 10.51
+        },
+        "status_danger_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.27
+        },
+        "status_safe_on_surface": {
+          "grade": "AAA",
+          "ratio": 11.23
+        },
+        "status_warn_on_surface": {
+          "grade": "AAA",
+          "ratio": 12.78
+        },
+        "text_muted_on_canvas": {
+          "grade": "AA",
+          "ratio": 6.66
+        },
+        "text_muted_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.64
+        },
+        "text_muted_on_surface": {
+          "grade": "AA",
+          "ratio": 6.21
+        },
+        "text_primary_on_canvas": {
+          "grade": "AAA",
+          "ratio": 19.17
+        },
+        "text_primary_on_elevated": {
+          "grade": "AAA",
+          "ratio": 16.23
+        },
+        "text_primary_on_surface": {
+          "grade": "AAA",
+          "ratio": 17.87
+        },
+        "text_secondary_on_surface": {
+          "grade": "AAA",
+          "ratio": 8.71
+        }
+      },
+      "wcag_text_muted_on_surface": 6.21,
+      "wcag_text_primary_on_surface": 17.87
+    },
+    {
+      "aliases": [],
+      "id": "tokyo-night",
+      "kind": "dark",
+      "name": "Tokyo Night",
+      "palette": {
+        "accent_primary": "#8cb4ff",
+        "accent_secondary": "#c7aaff",
+        "bg_canvas": "#1a1b26",
+        "bg_elevated": "#2a2f45",
+        "bg_surface": "#24283b",
+        "border_default": "#3b4261",
+        "series_1": "#8cb4ff",
+        "series_2": "#c7aaff",
+        "series_3": "#a6d872",
+        "series_4": "#7dcfff",
+        "series_5": "#f7768e",
+        "series_6": "#ff9e64",
+        "series_7": "#db4b4b",
+        "series_8": "#e0af68",
+        "status_danger": "#ff99ab",
+        "status_safe": "#a6d872",
+        "status_warn": "#ebbd75",
+        "text_muted": "#9ba6c9",
+        "text_primary": "#c0caf5",
+        "text_secondary": "#9aa5ce"
+      },
+      "wcag": {
+        "accent_ink_on_accent": {
+          "grade": "AAA",
+          "ratio": 9.1
+        },
+        "accent_on_elevated": {
+          "grade": "AA",
+          "ratio": 6.34
+        },
+        "accent_on_surface": {
+          "grade": "AA",
+          "ratio": 7.0
+        },
+        "status_danger_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.21
+        },
+        "status_safe_on_surface": {
+          "grade": "AAA",
+          "ratio": 8.8
+        },
+        "status_warn_on_surface": {
+          "grade": "AAA",
+          "ratio": 8.37
+        },
+        "text_muted_on_canvas": {
+          "grade": "AAA",
+          "ratio": 7.07
+        },
+        "text_muted_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.46
+        },
+        "text_muted_on_surface": {
+          "grade": "AA",
+          "ratio": 6.03
+        },
+        "text_primary_on_canvas": {
+          "grade": "AAA",
+          "ratio": 10.59
+        },
+        "text_primary_on_elevated": {
+          "grade": "AAA",
+          "ratio": 8.18
+        },
+        "text_primary_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.02
+        },
+        "text_secondary_on_surface": {
+          "grade": "AA",
+          "ratio": 6.0
+        }
+      },
+      "wcag_text_muted_on_surface": 6.03,
+      "wcag_text_primary_on_surface": 9.02
+    },
+    {
+      "aliases": [],
+      "id": "catppuccin-mocha",
+      "kind": "dark",
+      "name": "Catppuccin Mocha",
+      "palette": {
+        "accent_primary": "#98bfff",
+        "accent_secondary": "#d2b0ff",
+        "bg_canvas": "#1e1e2e",
+        "bg_elevated": "#2d2e42",
+        "bg_surface": "#26263a",
+        "border_default": "#45475a",
+        "series_1": "#98bfff",
+        "series_2": "#d2b0ff",
+        "series_3": "#a6e3a1",
+        "series_4": "#89dceb",
+        "series_5": "#f5c2e7",
+        "series_6": "#fab387",
+        "series_7": "#fa9bb5",
+        "series_8": "#f9e2af",
+        "status_danger": "#fa9bb5",
+        "status_safe": "#a6e3a1",
+        "status_warn": "#f9e2af",
+        "text_muted": "#9da3bc",
+        "text_primary": "#cdd6f4",
+        "text_secondary": "#a6adc8"
+      },
+      "wcag": {
+        "accent_ink_on_accent": {
+          "grade": "AAA",
+          "ratio": 10.13
+        },
+        "accent_on_elevated": {
+          "grade": "AAA",
+          "ratio": 7.1
+        },
+        "accent_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.91
+        },
+        "status_danger_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.33
+        },
+        "status_safe_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.94
+        },
+        "status_warn_on_surface": {
+          "grade": "AAA",
+          "ratio": 11.63
+        },
+        "text_muted_on_canvas": {
+          "grade": "AA",
+          "ratio": 6.56
+        },
+        "text_muted_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.31
+        },
+        "text_muted_on_surface": {
+          "grade": "AA",
+          "ratio": 5.91
+        },
+        "text_primary_on_canvas": {
+          "grade": "AAA",
+          "ratio": 11.34
+        },
+        "text_primary_on_elevated": {
+          "grade": "AAA",
+          "ratio": 9.18
+        },
+        "text_primary_on_surface": {
+          "grade": "AAA",
+          "ratio": 10.22
+        },
+        "text_secondary_on_surface": {
+          "grade": "AA",
+          "ratio": 6.64
+        }
+      },
+      "wcag_text_muted_on_surface": 5.91,
+      "wcag_text_primary_on_surface": 10.22
+    },
+    {
+      "aliases": [],
+      "id": "nord-frost",
+      "kind": "dark",
+      "name": "Nord Frost",
+      "palette": {
+        "accent_primary": "#96d0e2",
+        "accent_secondary": "#abc9ea",
+        "bg_canvas": "#242933",
+        "bg_elevated": "#343b4a",
+        "bg_surface": "#2e3440",
+        "border_default": "#4c566a",
+        "series_1": "#96d0e2",
+        "series_2": "#b48ead",
+        "series_3": "#b4d49b",
+        "series_4": "#8fbcbb",
+        "series_5": "#81a1c1",
+        "series_6": "#d08770",
+        "series_7": "#bf616a",
+        "series_8": "#ebcb8b",
+        "status_danger": "#ffa8b0",
+        "status_safe": "#b4d49b",
+        "status_warn": "#f2d596",
+        "text_muted": "#aebace",
+        "text_primary": "#eceff4",
+        "text_secondary": "#d8dee9"
+      },
+      "wcag": {
+        "accent_ink_on_accent": {
+          "grade": "AAA",
+          "ratio": 11.2
+        },
+        "accent_on_elevated": {
+          "grade": "AA",
+          "ratio": 6.64
+        },
+        "accent_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.39
+        },
+        "status_danger_on_surface": {
+          "grade": "AA",
+          "ratio": 6.83
+        },
+        "status_safe_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.63
+        },
+        "status_warn_on_surface": {
+          "grade": "AAA",
+          "ratio": 8.76
+        },
+        "text_muted_on_canvas": {
+          "grade": "AAA",
+          "ratio": 7.44
+        },
+        "text_muted_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.73
+        },
+        "text_muted_on_surface": {
+          "grade": "AA",
+          "ratio": 6.37
+        },
+        "text_primary_on_canvas": {
+          "grade": "AAA",
+          "ratio": 12.65
+        },
+        "text_primary_on_elevated": {
+          "grade": "AAA",
+          "ratio": 9.74
+        },
+        "text_primary_on_surface": {
+          "grade": "AAA",
+          "ratio": 10.84
+        },
+        "text_secondary_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.25
+        }
+      },
+      "wcag_text_muted_on_surface": 6.37,
+      "wcag_text_primary_on_surface": 10.84
+    },
+    {
+      "aliases": [],
+      "id": "amber-terminal",
+      "kind": "dark",
+      "name": "Amber Terminal",
+      "palette": {
+        "accent_primary": "#ffb000",
+        "accent_secondary": "#f59e0b",
+        "bg_canvas": "#120f0a",
+        "bg_elevated": "#261f15",
+        "bg_surface": "#1b160f",
+        "border_default": "#3f3322",
+        "series_1": "#ffb000",
+        "series_2": "#e879f9",
+        "series_3": "#84cc16",
+        "series_4": "#38bdf8",
+        "series_5": "#fb7185",
+        "series_6": "#f97316",
+        "series_7": "#ef4444",
+        "series_8": "#fde047",
+        "status_danger": "#ff7875",
+        "status_safe": "#84cc16",
+        "status_warn": "#ffb000",
+        "text_muted": "#a69370",
+        "text_primary": "#f7e7c4",
+        "text_secondary": "#c9b287"
+      },
+      "wcag": {
+        "accent_ink_on_accent": {
+          "grade": "AAA",
+          "ratio": 10.34
+        },
+        "accent_on_elevated": {
+          "grade": "AAA",
+          "ratio": 8.89
+        },
+        "accent_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.81
+        },
+        "status_danger_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.02
+        },
+        "status_safe_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.1
+        },
+        "status_warn_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.81
+        },
+        "text_muted_on_canvas": {
+          "grade": "AA",
+          "ratio": 6.4
+        },
+        "text_muted_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.45
+        },
+        "text_muted_on_surface": {
+          "grade": "AA",
+          "ratio": 6.02
+        },
+        "text_primary_on_canvas": {
+          "grade": "AAA",
+          "ratio": 15.64
+        },
+        "text_primary_on_elevated": {
+          "grade": "AAA",
+          "ratio": 13.33
+        },
+        "text_primary_on_surface": {
+          "grade": "AAA",
+          "ratio": 14.71
+        },
+        "text_secondary_on_surface": {
+          "grade": "AAA",
+          "ratio": 8.73
+        }
+      },
+      "wcag_text_muted_on_surface": 6.02,
+      "wcag_text_primary_on_surface": 14.71
+    },
+    {
+      "aliases": [
+        "light"
+      ],
+      "id": "idle-daylight",
+      "kind": "light",
+      "name": "Idle Daylight",
+      "palette": {
+        "accent_primary": "#036094",
+        "accent_secondary": "#6d28d9",
+        "bg_canvas": "#f4f6fa",
+        "bg_elevated": "#edf1f7",
+        "bg_surface": "#ffffff",
+        "border_default": "#d2dae6",
+        "series_1": "#0284c7",
+        "series_2": "#7c3aed",
+        "series_3": "#059669",
+        "series_4": "#0891b2",
+        "series_5": "#db2777",
+        "series_6": "#ea580c",
+        "series_7": "#dc2626",
+        "series_8": "#a16207",
+        "status_danger": "#b91c1c",
+        "status_safe": "#046c4e",
+        "status_warn": "#92400e",
+        "text_muted": "#526074",
+        "text_primary": "#111827",
+        "text_secondary": "#475569"
+      },
+      "wcag": {
+        "accent_ink_on_accent": {
+          "grade": "AA",
+          "ratio": 6.76
+        },
+        "accent_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.97
+        },
+        "accent_on_surface": {
+          "grade": "AA",
+          "ratio": 6.76
+        },
+        "status_danger_on_surface": {
+          "grade": "AA",
+          "ratio": 6.47
+        },
+        "status_safe_on_surface": {
+          "grade": "AA",
+          "ratio": 6.44
+        },
+        "status_warn_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.09
+        },
+        "text_muted_on_canvas": {
+          "grade": "AA",
+          "ratio": 5.91
+        },
+        "text_muted_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.64
+        },
+        "text_muted_on_surface": {
+          "grade": "AA",
+          "ratio": 6.39
+        },
+        "text_primary_on_canvas": {
+          "grade": "AAA",
+          "ratio": 16.4
+        },
+        "text_primary_on_elevated": {
+          "grade": "AAA",
+          "ratio": 15.65
+        },
+        "text_primary_on_surface": {
+          "grade": "AAA",
+          "ratio": 17.74
+        },
+        "text_secondary_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.58
+        }
+      },
+      "wcag_text_muted_on_surface": 6.39,
+      "wcag_text_primary_on_surface": 17.74
+    },
+    {
+      "aliases": [],
+      "id": "frosted-quartz",
+      "kind": "light",
+      "name": "Frosted Quartz",
+      "palette": {
+        "accent_primary": "#3730a3",
+        "accent_secondary": "#0d6861",
+        "bg_canvas": "#f5f7fb",
+        "bg_elevated": "#edf1f7",
+        "bg_surface": "#ffffff",
+        "border_default": "#cfd7e3",
+        "series_1": "#3730a3",
+        "series_2": "#0d6861",
+        "series_3": "#046c4e",
+        "series_4": "#035388",
+        "series_5": "#be185d",
+        "series_6": "#c2410c",
+        "series_7": "#b91c1c",
+        "series_8": "#a16207",
+        "status_danger": "#b91c1c",
+        "status_safe": "#046c4e",
+        "status_warn": "#92400e",
+        "text_muted": "#526074",
+        "text_primary": "#0f172a",
+        "text_secondary": "#3b4758"
+      },
+      "wcag": {
+        "accent_ink_on_accent": {
+          "grade": "AAA",
+          "ratio": 9.93
+        },
+        "accent_on_elevated": {
+          "grade": "AAA",
+          "ratio": 8.76
+        },
+        "accent_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.93
+        },
+        "status_danger_on_surface": {
+          "grade": "AA",
+          "ratio": 6.47
+        },
+        "status_safe_on_surface": {
+          "grade": "AA",
+          "ratio": 6.44
+        },
+        "status_warn_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.09
+        },
+        "text_muted_on_canvas": {
+          "grade": "AA",
+          "ratio": 5.96
+        },
+        "text_muted_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.64
+        },
+        "text_muted_on_surface": {
+          "grade": "AA",
+          "ratio": 6.39
+        },
+        "text_primary_on_canvas": {
+          "grade": "AAA",
+          "ratio": 16.65
+        },
+        "text_primary_on_elevated": {
+          "grade": "AAA",
+          "ratio": 15.75
+        },
+        "text_primary_on_surface": {
+          "grade": "AAA",
+          "ratio": 17.85
+        },
+        "text_secondary_on_surface": {
+          "grade": "AAA",
+          "ratio": 9.42
+        }
+      },
+      "wcag_text_muted_on_surface": 6.39,
+      "wcag_text_primary_on_surface": 17.85
+    },
+    {
+      "aliases": [],
+      "id": "kit-violet-light",
+      "kind": "light",
+      "name": "Royal Violet Daylight",
+      "palette": {
+        "accent_primary": "#6d28d9",
+        "accent_secondary": "#5b21b6",
+        "bg_canvas": "#f8f9fc",
+        "bg_elevated": "#f0f2f8",
+        "bg_surface": "#ffffff",
+        "border_default": "#d5dae6",
+        "series_1": "#6d28d9",
+        "series_2": "#a21caf",
+        "series_3": "#046c4e",
+        "series_4": "#0369a1",
+        "series_5": "#be185d",
+        "series_6": "#c2410c",
+        "series_7": "#b91c1c",
+        "series_8": "#a16207",
+        "status_danger": "#b91c1c",
+        "status_safe": "#046c4e",
+        "status_warn": "#92400e",
+        "text_muted": "#586172",
+        "text_primary": "#111827",
+        "text_secondary": "#4b5563"
+      },
+      "wcag": {
+        "accent_ink_on_accent": {
+          "grade": "AAA",
+          "ratio": 7.1
+        },
+        "accent_on_elevated": {
+          "grade": "AA",
+          "ratio": 6.35
+        },
+        "accent_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.1
+        },
+        "status_danger_on_surface": {
+          "grade": "AA",
+          "ratio": 6.47
+        },
+        "status_safe_on_surface": {
+          "grade": "AA",
+          "ratio": 6.44
+        },
+        "status_warn_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.09
+        },
+        "text_muted_on_canvas": {
+          "grade": "AA",
+          "ratio": 5.92
+        },
+        "text_muted_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.57
+        },
+        "text_muted_on_surface": {
+          "grade": "AA",
+          "ratio": 6.24
+        },
+        "text_primary_on_canvas": {
+          "grade": "AAA",
+          "ratio": 16.85
+        },
+        "text_primary_on_elevated": {
+          "grade": "AAA",
+          "ratio": 15.85
+        },
+        "text_primary_on_surface": {
+          "grade": "AAA",
+          "ratio": 17.74
+        },
+        "text_secondary_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.56
+        }
+      },
+      "wcag_text_muted_on_surface": 6.24,
+      "wcag_text_primary_on_surface": 17.74
+    },
+    {
+      "aliases": [],
+      "id": "catppuccin-latte",
+      "kind": "light",
+      "name": "Catppuccin Latte",
+      "palette": {
+        "accent_primary": "#1347b5",
+        "accent_secondary": "#6120c4",
+        "bg_canvas": "#eff1f5",
+        "bg_elevated": "#eaedf3",
+        "bg_surface": "#f7f8fb",
+        "border_default": "#ccd0da",
+        "series_1": "#1e66f5",
+        "series_2": "#8839ef",
+        "series_3": "#2f7d20",
+        "series_4": "#037ea8",
+        "series_5": "#b83295",
+        "series_6": "#c84b00",
+        "series_7": "#d20f39",
+        "series_8": "#9e6006",
+        "status_danger": "#a00b2c",
+        "status_safe": "#1c5c13",
+        "status_warn": "#7c4004",
+        "text_muted": "#555870",
+        "text_primary": "#2c2f45",
+        "text_secondary": "#4c4f69"
+      },
+      "wcag": {
+        "accent_ink_on_accent": {
+          "grade": "AAA",
+          "ratio": 8.09
+        },
+        "accent_on_elevated": {
+          "grade": "AA",
+          "ratio": 6.9
+        },
+        "accent_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.62
+        },
+        "status_danger_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.67
+        },
+        "status_safe_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.64
+        },
+        "status_warn_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.63
+        },
+        "text_muted_on_canvas": {
+          "grade": "AA",
+          "ratio": 6.16
+        },
+        "text_muted_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.94
+        },
+        "text_muted_on_surface": {
+          "grade": "AA",
+          "ratio": 6.56
+        },
+        "text_primary_on_canvas": {
+          "grade": "AAA",
+          "ratio": 11.61
+        },
+        "text_primary_on_elevated": {
+          "grade": "AAA",
+          "ratio": 11.19
+        },
+        "text_primary_on_surface": {
+          "grade": "AAA",
+          "ratio": 12.36
+        },
+        "text_secondary_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.52
+        }
+      },
+      "wcag_text_muted_on_surface": 6.56,
+      "wcag_text_primary_on_surface": 12.36
+    },
+    {
+      "aliases": [],
+      "id": "warm-paper",
+      "kind": "light",
+      "name": "Warm Paper",
+      "palette": {
+        "accent_primary": "#8f4107",
+        "accent_secondary": "#0d665f",
+        "bg_canvas": "#f7f3eb",
+        "bg_elevated": "#efe9dc",
+        "bg_surface": "#fdfbf7",
+        "border_default": "#d8cfbe",
+        "series_1": "#b45309",
+        "series_2": "#7e22ce",
+        "series_3": "#15803d",
+        "series_4": "#0f766e",
+        "series_5": "#be185d",
+        "series_6": "#c2410c",
+        "series_7": "#b91c1c",
+        "series_8": "#a16207",
+        "status_danger": "#a81818",
+        "status_safe": "#116931",
+        "status_warn": "#8f4107",
+        "text_muted": "#635747",
+        "text_primary": "#272119",
+        "text_secondary": "#574c3f"
+      },
+      "wcag": {
+        "accent_ink_on_accent": {
+          "grade": "AAA",
+          "ratio": 7.17
+        },
+        "accent_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.93
+        },
+        "accent_on_surface": {
+          "grade": "AA",
+          "ratio": 6.94
+        },
+        "status_danger_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.23
+        },
+        "status_safe_on_surface": {
+          "grade": "AA",
+          "ratio": 6.58
+        },
+        "status_warn_on_surface": {
+          "grade": "AA",
+          "ratio": 6.94
+        },
+        "text_muted_on_canvas": {
+          "grade": "AA",
+          "ratio": 6.36
+        },
+        "text_muted_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.82
+        },
+        "text_muted_on_surface": {
+          "grade": "AA",
+          "ratio": 6.81
+        },
+        "text_primary_on_canvas": {
+          "grade": "AAA",
+          "ratio": 14.4
+        },
+        "text_primary_on_elevated": {
+          "grade": "AAA",
+          "ratio": 13.17
+        },
+        "text_primary_on_surface": {
+          "grade": "AAA",
+          "ratio": 15.42
+        },
+        "text_secondary_on_surface": {
+          "grade": "AAA",
+          "ratio": 8.09
+        }
+      },
+      "wcag_text_muted_on_surface": 6.81,
+      "wcag_text_primary_on_surface": 15.42
+    },
+    {
+      "aliases": [],
+      "id": "nord-snow",
+      "kind": "light",
+      "name": "Nord Snow",
+      "palette": {
+        "accent_primary": "#284b75",
+        "accent_secondary": "#214f6b",
+        "bg_canvas": "#eceff4",
+        "bg_elevated": "#eaeef5",
+        "bg_surface": "#f7f9fc",
+        "border_default": "#cbd4e1",
+        "series_1": "#5e81ac",
+        "series_2": "#8f5e88",
+        "series_3": "#4f7a43",
+        "series_4": "#3b8796",
+        "series_5": "#6b5b95",
+        "series_6": "#ba6347",
+        "series_7": "#bf4b56",
+        "series_8": "#b87c1c",
+        "status_danger": "#941e2a",
+        "status_safe": "#24581e",
+        "status_warn": "#784105",
+        "text_muted": "#525d70",
+        "text_primary": "#2e3440",
+        "text_secondary": "#434c5e"
+      },
+      "wcag": {
+        "accent_ink_on_accent": {
+          "grade": "AAA",
+          "ratio": 8.92
+        },
+        "accent_on_elevated": {
+          "grade": "AAA",
+          "ratio": 7.67
+        },
+        "accent_on_surface": {
+          "grade": "AAA",
+          "ratio": 8.46
+        },
+        "status_danger_on_surface": {
+          "grade": "AAA",
+          "ratio": 8.03
+        },
+        "status_safe_on_surface": {
+          "grade": "AAA",
+          "ratio": 8.0
+        },
+        "status_warn_on_surface": {
+          "grade": "AAA",
+          "ratio": 7.79
+        },
+        "text_muted_on_canvas": {
+          "grade": "AA",
+          "ratio": 5.77
+        },
+        "text_muted_on_elevated": {
+          "grade": "AA",
+          "ratio": 5.71
+        },
+        "text_muted_on_surface": {
+          "grade": "AA",
+          "ratio": 6.3
+        },
+        "text_primary_on_canvas": {
+          "grade": "AAA",
+          "ratio": 10.84
+        },
+        "text_primary_on_elevated": {
+          "grade": "AAA",
+          "ratio": 10.73
+        },
+        "text_primary_on_surface": {
+          "grade": "AAA",
+          "ratio": 11.84
+        },
+        "text_secondary_on_surface": {
+          "grade": "AAA",
+          "ratio": 8.18
+        }
+      },
+      "wcag_text_muted_on_surface": 6.3,
+      "wcag_text_primary_on_surface": 11.84
+    }
+  ],
+  "tokens": {
+    "all_defined_vars": [
+      "--it-accent-border",
+      "--it-accent-hover",
+      "--it-accent-ink",
+      "--it-accent-primary",
+      "--it-accent-secondary",
+      "--it-accent-secondary-soft",
+      "--it-accent-soft",
+      "--it-ambient-glow-opacity",
+      "--it-ambient-glow-primary",
+      "--it-ambient-glow-secondary",
+      "--it-badge-pad",
+      "--it-banner-pad",
+      "--it-bg-active",
+      "--it-bg-canvas",
+      "--it-bg-elevated",
+      "--it-bg-hover",
+      "--it-bg-inset",
+      "--it-bg-popover",
+      "--it-bg-scrim",
+      "--it-bg-surface",
+      "--it-border-default",
+      "--it-border-strong",
+      "--it-border-subtle",
+      "--it-btn-gap",
+      "--it-btn-h",
+      "--it-btn-pad",
+      "--it-btn-pad-sm",
+      "--it-card-gap",
+      "--it-card-pad",
+      "--it-chart-area-opacity",
+      "--it-chart-stroke-width",
+      "--it-control-h",
+      "--it-control-h-sm",
+      "--it-disclosure-pad",
+      "--it-dot-size",
+      "--it-drawer-pad",
+      "--it-drawer-w",
+      "--it-drawer-w-overlay",
+      "--it-ease-fast",
+      "--it-ease-med",
+      "--it-ease-swap",
+      "--it-empty-pad",
+      "--it-focus-ring",
+      "--it-font-mono",
+      "--it-font-sans",
+      "--it-font-scale",
+      "--it-footer-h",
+      "--it-footer-pad",
+      "--it-glass-blur",
+      "--it-glass-chrome",
+      "--it-glass-popover",
+      "--it-glass-recessed",
+      "--it-glass-rim-accent",
+      "--it-glass-rim-highlight",
+      "--it-glass-saturate",
+      "--it-glass-sheen",
+      "--it-glass-surface",
+      "--it-glass-surface-elevated",
+      "--it-icon-btn-size",
+      "--it-icon-btn-size-sm",
+      "--it-icon-lg",
+      "--it-icon-md",
+      "--it-icon-sm",
+      "--it-icon-xs",
+      "--it-input-h",
+      "--it-input-pad",
+      "--it-kpi-pad",
+      "--it-leading-normal",
+      "--it-leading-snug",
+      "--it-leading-tight",
+      "--it-modal-pad",
+      "--it-nav-item-gap",
+      "--it-nav-item-h",
+      "--it-nav-item-pad",
+      "--it-page-gap",
+      "--it-popover-pad",
+      "--it-radio-card-pad",
+      "--it-radius-lg",
+      "--it-radius-md",
+      "--it-radius-pill",
+      "--it-radius-sm",
+      "--it-radius-xs",
+      "--it-scrollbar-size",
+      "--it-scrollbar-thumb",
+      "--it-scrollbar-thumb-hover",
+      "--it-segmented-btn-h",
+      "--it-segmented-pad",
+      "--it-select-pad",
+      "--it-series-1",
+      "--it-series-1-fill",
+      "--it-series-2",
+      "--it-series-2-fill",
+      "--it-series-3",
+      "--it-series-3-fill",
+      "--it-series-4",
+      "--it-series-4-fill",
+      "--it-series-5",
+      "--it-series-5-fill",
+      "--it-series-6",
+      "--it-series-6-fill",
+      "--it-series-7",
+      "--it-series-7-fill",
+      "--it-series-8",
+      "--it-series-8-fill",
+      "--it-shadow-card",
+      "--it-shadow-modal",
+      "--it-shadow-none",
+      "--it-shadow-popover",
+      "--it-sidebar-w",
+      "--it-sidebar-w-collapsed",
+      "--it-space-0",
+      "--it-space-1",
+      "--it-space-2",
+      "--it-space-3",
+      "--it-space-4",
+      "--it-space-5",
+      "--it-space-6",
+      "--it-space-8",
+      "--it-status-danger",
+      "--it-status-danger-ink",
+      "--it-status-danger-soft",
+      "--it-status-info",
+      "--it-status-info-soft",
+      "--it-status-safe",
+      "--it-status-safe-ink",
+      "--it-status-safe-soft",
+      "--it-status-warn",
+      "--it-status-warn-ink",
+      "--it-status-warn-soft",
+      "--it-strip-h",
+      "--it-strip-pad",
+      "--it-swatch-size",
+      "--it-tab-pad",
+      "--it-table-cell-pad",
+      "--it-table-cell-x",
+      "--it-table-cell-y",
+      "--it-table-head-h",
+      "--it-table-row-h",
+      "--it-text-2xl",
+      "--it-text-base",
+      "--it-text-lg",
+      "--it-text-md",
+      "--it-text-muted",
+      "--it-text-primary",
+      "--it-text-secondary",
+      "--it-text-sm",
+      "--it-text-xl",
+      "--it-text-xs",
+      "--it-textarea-pad",
+      "--it-toast-pad",
+      "--it-topbar-h",
+      "--it-topbar-pad",
+      "--it-weight-bold",
+      "--it-weight-medium",
+      "--it-weight-regular",
+      "--it-weight-semibold",
+      "--it-z-banner",
+      "--it-z-base",
+      "--it-z-drawer",
+      "--it-z-leaf",
+      "--it-z-modal",
+      "--it-z-popover",
+      "--it-z-raised",
+      "--it-z-shutdown",
+      "--it-z-sidebar",
+      "--it-z-toast",
+      "--it-z-topbar"
+    ],
+    "colors": [
+      "--it-accent-border",
+      "--it-accent-hover",
+      "--it-accent-ink",
+      "--it-accent-primary",
+      "--it-accent-secondary",
+      "--it-accent-secondary-soft",
+      "--it-accent-soft",
+      "--it-bg-active",
+      "--it-bg-canvas",
+      "--it-bg-elevated",
+      "--it-bg-hover",
+      "--it-bg-inset",
+      "--it-bg-popover",
+      "--it-bg-scrim",
+      "--it-bg-surface",
+      "--it-border-default",
+      "--it-border-strong",
+      "--it-border-subtle",
+      "--it-series-1",
+      "--it-series-1-fill",
+      "--it-series-2",
+      "--it-series-2-fill",
+      "--it-series-3",
+      "--it-series-3-fill",
+      "--it-series-4",
+      "--it-series-4-fill",
+      "--it-series-5",
+      "--it-series-5-fill",
+      "--it-series-6",
+      "--it-series-6-fill",
+      "--it-series-7",
+      "--it-series-7-fill",
+      "--it-series-8",
+      "--it-series-8-fill",
+      "--it-status-danger",
+      "--it-status-danger-ink",
+      "--it-status-danger-soft",
+      "--it-status-info",
+      "--it-status-info-soft",
+      "--it-status-safe",
+      "--it-status-safe-ink",
+      "--it-status-safe-soft",
+      "--it-status-warn",
+      "--it-status-warn-ink",
+      "--it-status-warn-soft",
+      "--it-text-2xl",
+      "--it-text-base",
+      "--it-text-lg",
+      "--it-text-md",
+      "--it-text-muted",
+      "--it-text-primary",
+      "--it-text-secondary",
+      "--it-text-sm",
+      "--it-text-xl",
+      "--it-text-xs"
+    ],
+    "defined_classes": [
+      "it-app-shell",
+      "it-app-shell-body",
+      "it-app-shell-main",
+      "it-badge",
+      "it-banner",
+      "it-banner-actions",
+      "it-banner-body",
+      "it-btn",
+      "it-btn-group",
+      "it-card",
+      "it-card-body",
+      "it-card-foot",
+      "it-card-head",
+      "it-card-title",
+      "it-chart-canvas",
+      "it-chart-frame",
+      "it-chart-head",
+      "it-chart-hover-pill",
+      "it-chart-legend",
+      "it-chart-legend-item",
+      "it-chart-yaxis",
+      "it-checkbox",
+      "it-checkbox-box",
+      "it-checkbox-input",
+      "it-color-hex",
+      "it-color-input",
+      "it-color-picker",
+      "it-console",
+      "it-console-list",
+      "it-console-row",
+      "it-console-toolbar",
+      "it-density-zone",
+      "it-disclosure",
+      "it-disclosure-body",
+      "it-disclosure-chevron",
+      "it-disclosure-summary",
+      "it-dot",
+      "it-drawer",
+      "it-drawer-backdrop",
+      "it-drawer-body",
+      "it-drawer-head",
+      "it-empty",
+      "it-empty-desc",
+      "it-empty-title",
+      "it-error-desc",
+      "it-error-state",
+      "it-error-title",
+      "it-font-scale-row",
+      "it-footer",
+      "it-footer-item",
+      "it-icon",
+      "it-icon-btn",
+      "it-infotip-btn",
+      "it-infotip-popover",
+      "it-input",
+      "it-input-error",
+      "it-input-icon",
+      "it-input-trailing",
+      "it-input-wrap",
+      "it-kpi",
+      "it-kpi-delta",
+      "it-kpi-label",
+      "it-kpi-value",
+      "it-kv-item",
+      "it-kv-key",
+      "it-kv-strip",
+      "it-kv-value",
+      "it-list",
+      "it-list-row",
+      "it-list-row-main",
+      "it-list-row-meta",
+      "it-list-row-sub",
+      "it-media-frame",
+      "it-media-frame-head",
+      "it-media-frame-viewport",
+      "it-modal",
+      "it-modal-backdrop",
+      "it-modal-body",
+      "it-modal-foot",
+      "it-modal-head",
+      "it-nav-divider",
+      "it-nav-group",
+      "it-nav-group-label",
+      "it-nav-item",
+      "it-num",
+      "it-panel",
+      "it-panel-desc",
+      "it-panel-head",
+      "it-panel-title",
+      "it-popover",
+      "it-preview-chart",
+      "it-preview-chart-area",
+      "it-preview-chart-line",
+      "it-preview-chart-svg",
+      "it-preview-grid",
+      "it-preview-scope",
+      "it-preview-shell",
+      "it-preview-topbar",
+      "it-progress",
+      "it-progress-fill",
+      "it-progress-seg",
+      "it-radio-card",
+      "it-radio-group",
+      "it-root",
+      "it-segmented",
+      "it-segmented-btn",
+      "it-select",
+      "it-select-chevron",
+      "it-select-wrap",
+      "it-settings-controls-grid",
+      "it-settings-group-head",
+      "it-settings-header",
+      "it-settings-meta",
+      "it-settings-panel",
+      "it-settings-profile-bar",
+      "it-settings-rail",
+      "it-settings-row",
+      "it-settings-shell",
+      "it-settings-stack",
+      "it-sidebar",
+      "it-sidebar-footer",
+      "it-skeleton",
+      "it-slide-confirm",
+      "it-slide-label",
+      "it-slide-thumb",
+      "it-slide-track",
+      "it-slider",
+      "it-slider-row",
+      "it-slot-grid",
+      "it-slot-key",
+      "it-slot-label",
+      "it-slot-row",
+      "it-spinner",
+      "it-split-pane",
+      "it-sr-only",
+      "it-strip",
+      "it-strip-actions",
+      "it-studio-editor",
+      "it-studio-toolbar",
+      "it-swatch-btn",
+      "it-swatch-dot",
+      "it-swatch-grid",
+      "it-switch",
+      "it-switch-desc",
+      "it-switch-label",
+      "it-switch-thumb",
+      "it-switch-track",
+      "it-tab",
+      "it-table",
+      "it-table-wrap",
+      "it-tabs",
+      "it-textarea",
+      "it-th-btn",
+      "it-theme-card",
+      "it-theme-card-dots",
+      "it-theme-card-meta",
+      "it-theme-card-name",
+      "it-theme-card-strip",
+      "it-theme-grid",
+      "it-toast",
+      "it-toast-actions",
+      "it-toast-body",
+      "it-toast-content",
+      "it-toast-progress",
+      "it-toast-stack",
+      "it-toast-thumb",
+      "it-toast-title",
+      "it-tooltip",
+      "it-tooltip-wrap",
+      "it-topbar",
+      "it-topbar-zone",
+      "it-tr-child",
+      "it-vibe-grid",
+      "it-wcag-meter",
+      "it-wcag-pair"
+    ],
+    "density_vars": [
+      "--it-btn-gap",
+      "--it-btn-h",
+      "--it-btn-pad",
+      "--it-btn-pad-sm",
+      "--it-card-gap",
+      "--it-card-pad",
+      "--it-control-h",
+      "--it-control-h-sm",
+      "--it-drawer-pad",
+      "--it-drawer-w",
+      "--it-drawer-w-overlay",
+      "--it-footer-h",
+      "--it-footer-pad",
+      "--it-icon-btn-size",
+      "--it-icon-btn-size-sm",
+      "--it-input-h",
+      "--it-input-pad",
+      "--it-kpi-pad",
+      "--it-modal-pad",
+      "--it-nav-item-gap",
+      "--it-nav-item-h",
+      "--it-nav-item-pad",
+      "--it-page-gap",
+      "--it-sidebar-w",
+      "--it-sidebar-w-collapsed",
+      "--it-strip-h",
+      "--it-strip-pad",
+      "--it-table-cell-pad",
+      "--it-table-cell-x",
+      "--it-table-cell-y",
+      "--it-table-head-h",
+      "--it-table-row-h",
+      "--it-topbar-h",
+      "--it-topbar-pad"
+    ],
+    "glass_plane2_leaf_selectors": [
+      ".it-topbar::before",
+      ".it-sidebar::before",
+      ".it-popover",
+      ".it-infotip-popover"
+    ],
+    "motion": [
+      "--it-ease-fast",
+      "--it-ease-med",
+      "--it-ease-swap"
+    ],
+    "radii": [
+      "--it-radius-lg",
+      "--it-radius-md",
+      "--it-radius-pill",
+      "--it-radius-sm",
+      "--it-radius-xs"
+    ],
+    "shadows": [
+      "--it-shadow-card",
+      "--it-shadow-modal",
+      "--it-shadow-none",
+      "--it-shadow-popover"
+    ],
+    "spacing": [
+      "--it-space-0",
+      "--it-space-1",
+      "--it-space-2",
+      "--it-space-3",
+      "--it-space-4",
+      "--it-space-5",
+      "--it-space-6",
+      "--it-space-8"
+    ],
+    "typography": [
+      "--it-font-mono",
+      "--it-font-sans",
+      "--it-font-scale",
+      "--it-leading-normal",
+      "--it-leading-snug",
+      "--it-leading-tight",
+      "--it-text-2xl",
+      "--it-text-base",
+      "--it-text-lg",
+      "--it-text-md",
+      "--it-text-muted",
+      "--it-text-primary",
+      "--it-text-secondary",
+      "--it-text-sm",
+      "--it-text-xl",
+      "--it-text-xs",
+      "--it-weight-bold",
+      "--it-weight-medium",
+      "--it-weight-regular",
+      "--it-weight-semibold"
+    ],
+    "z_index": [
+      "--it-z-banner",
+      "--it-z-base",
+      "--it-z-drawer",
+      "--it-z-leaf",
+      "--it-z-modal",
+      "--it-z-popover",
+      "--it-z-raised",
+      "--it-z-shutdown",
+      "--it-z-sidebar",
+      "--it-z-toast",
+      "--it-z-topbar"
+    ]
+  }
+}

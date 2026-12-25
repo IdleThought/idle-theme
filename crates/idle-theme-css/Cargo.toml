@@ -1,0 +1,16 @@
+[package]
+name = "idle-theme-css"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+description = "Zero-bundler static CSS modules and runtime :root/scoped theme emitter for idle-theme"
+
+[features]
+default = []
+
+[dependencies]
+idle-theme-core = { workspace = true }
+
+[lints]
+workspace = true

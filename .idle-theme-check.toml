@@ -1,0 +1,38 @@
+# Self-lint configuration for the idle-theme repository.
+schema_version = 1
+app_id = "idle-theme"
+legacy_stage = "strict"
+scan_paths = ["crates", "xtask", ".cargo/config.toml"]
+ignore_globs = [
+  "target/**",
+  ".git/**",
+  "ai/**",
+  "ts/**",
+  "crates/idle-theme-check/tests/fixtures/**",
+]
+allow_token_files = [
+  "crates/idle-theme-core/src/color.rs",
+  "crates/idle-theme-core/src/palettes_dark.rs",
+  "crates/idle-theme-core/src/palettes_light.rs",
+  "crates/idle-theme-core/src/swatches.rs",
+  "crates/idle-theme-core/src/wcag.rs",
+  "crates/idle-theme-css/styles/tokens.css",
+  "crates/idle-theme-css/styles/modifiers.css",
+  "crates/idle-theme-css/styles/legacy_aliases.css",
+]
+allow_layout_files = [
+  "crates/idle-theme-css/styles/tokens.css",
+  "crates/idle-theme-css/styles/modifiers.css",
+]
+allow_svg_files = [
+  "crates/idle-theme-icons/src/**",
+  "crates/idle-theme-dioxus/src/icon.rs",
+]
+allow_var_prefixes = ["--series-"]
+
+[max_lines]
+css = 350
+rs_main = 120
+rs_mod = 120
+rs = 400
+rs_test = 600

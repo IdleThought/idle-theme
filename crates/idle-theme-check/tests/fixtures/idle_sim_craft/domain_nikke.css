@@ -1,0 +1,7 @@
+:root {
+  --status-cliff: #f97316;
+}
+
+.it-badge {
+  color: var(--status-cliff);
+}

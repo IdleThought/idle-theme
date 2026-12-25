@@ -1,0 +1,12 @@
+:root {
+  --is-chrome-height: 44px;
+  --is-pairing-banner-height: 44px;
+  --is-waiting-strip-height: 40px;
+  --is-browse-strip-height: 40px;
+  --is-slideover-width: 340px;
+  --is-settings-rail-width: 220px;
+}
+
+.it-topbar {
+  height: var(--is-chrome-height);
+}

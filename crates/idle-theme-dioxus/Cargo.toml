@@ -1,0 +1,23 @@
+[package]
+name = "idle-theme-dioxus"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+description = "Headless Dioxus 0.7.10 core UI primitives and ItAppearanceSettingsPanel for idle-theme"
+
+[features]
+default = []
+legacy-aliases = []
+
+[dependencies]
+dioxus = { workspace = true }
+idle-theme-core = { workspace = true, features = ["json"] }
+idle-theme-css = { workspace = true }
+idle-theme-icons = { workspace = true }
+
+[dev-dependencies]
+dioxus-ssr = { workspace = true }
+
+[lints]
+workspace = true

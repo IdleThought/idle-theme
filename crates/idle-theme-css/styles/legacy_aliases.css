@@ -1,0 +1,111 @@
+/* Opt-in Phase 4 Stage A migration bridge mapping legacy unprefixed vars to --it-*. */
+
+:root,
+.it-preview-scope {
+  /* Surfaces */
+  --bg-canvas: var(--it-bg-canvas);
+  --bg-surface: var(--it-bg-surface);
+  --bg-elevated: var(--it-bg-elevated);
+  --bg-inset: var(--it-bg-inset);
+  --bg-input: var(--it-bg-inset);
+  --bg-hover: var(--it-bg-hover);
+  --bg-active: var(--it-bg-active);
+  --bg-popover: var(--it-bg-popover);
+  --bg-scrim: var(--it-bg-scrim);
+  --bg-overlay: var(--it-bg-scrim);
+
+  /* Borders */
+  --border-subtle: var(--it-border-subtle);
+  --border-default: var(--it-border-default);
+  --border-strong: var(--it-border-strong);
+
+  /* Text */
+  --text-primary: var(--it-text-primary);
+  --text-secondary: var(--it-text-secondary);
+  --text-muted: var(--it-text-muted);
+  --text-on-accent: var(--it-accent-ink);
+
+  /* Accents */
+  --accent-primary: var(--it-accent-primary);
+  --accent-secondary: var(--it-accent-secondary);
+  --accent-soft: var(--it-accent-soft);
+  --accent-hover: var(--it-accent-hover);
+  --accent-border: var(--it-accent-border);
+  --accent-ink: var(--it-accent-ink);
+  --accent-secondary-soft: var(--it-accent-secondary-soft);
+
+  /* Semantic statuses (domain-specific cliff status lives exclusively in app domain CSS) */
+  --status-safe: var(--it-status-safe);
+  --status-warn: var(--it-status-warn);
+  --status-danger: var(--it-status-danger);
+  --status-info: var(--it-status-info);
+  --status-safe-soft: var(--it-status-safe-soft);
+  --status-warn-soft: var(--it-status-warn-soft);
+  --status-danger-soft: var(--it-status-danger-soft);
+  --status-safe-ink: var(--it-status-safe-ink);
+  --status-warn-ink: var(--it-status-warn-ink);
+  --status-danger-ink: var(--it-status-danger-ink);
+
+  /* Typography */
+  --font-sans: var(--it-font-sans);
+  --font-mono: var(--it-font-mono);
+  --text-xs: var(--it-text-xs);
+  --text-sm: var(--it-text-sm);
+  --text-base: var(--it-text-base);
+  --text-md: var(--it-text-md);
+  --text-lg: var(--it-text-lg);
+  --text-xl: var(--it-text-xl);
+
+  /* Spacing & radii */
+  --space-1: var(--it-space-1);
+  --space-2: var(--it-space-2);
+  --space-3: var(--it-space-3);
+  --space-4: var(--it-space-4);
+  --space-5: var(--it-space-5);
+  --space-6: var(--it-space-6);
+  --radius-xs: var(--it-radius-xs);
+  --radius-sm: var(--it-radius-sm);
+  --radius-md: var(--it-radius-md);
+  --radius-lg: var(--it-radius-lg);
+  --radius-pill: var(--it-radius-pill);
+  --card-pad: var(--it-card-pad);
+  --card-gap: var(--it-card-gap);
+  --page-gap: var(--it-page-gap);
+  --table-cell-y: var(--it-table-cell-y);
+
+  /* Glass, ambient glow, and elevation */
+  --glass-surface: var(--it-glass-surface);
+  --glass-surface-elevated: var(--it-glass-surface-elevated);
+  --glass-recessed: var(--it-glass-recessed);
+  --glass-chrome: var(--it-glass-chrome);
+  --glass-popover: var(--it-glass-popover);
+  --glass-rim-highlight: var(--it-glass-rim-highlight);
+  --glass-rim-accent: var(--it-glass-rim-accent);
+  --glass-sheen: var(--it-glass-sheen);
+  --glass-blur: var(--it-glass-blur);
+  --glass-saturate: var(--it-glass-saturate);
+  --ambient-glow-primary: var(--it-ambient-glow-primary);
+  --ambient-glow-secondary: var(--it-ambient-glow-secondary);
+  --ambient-glow-opacity: var(--it-ambient-glow-opacity);
+  --shadow-card: var(--it-shadow-card);
+  --shadow-popover: var(--it-shadow-popover);
+  --shadow-md: var(--it-shadow-popover);
+  --shadow-modal: var(--it-shadow-modal);
+
+  /* Motion & z-index */
+  --ease-fast: var(--it-ease-fast);
+  --ease-med: var(--it-ease-med);
+  --ease-swap: var(--it-ease-swap);
+  --z-sidebar: var(--it-z-sidebar);
+  --z-topbar: var(--it-z-topbar);
+  --z-modal: var(--it-z-modal);
+  --z-popover: var(--it-z-popover);
+  --z-shutdown: var(--it-z-shutdown);
+
+  /* Charts & scrollbars */
+  --chart-stroke-width: var(--it-chart-stroke-width);
+  --chart-area-opacity: var(--it-chart-area-opacity);
+  --scrollbar-size: var(--it-scrollbar-size);
+  --scrollbar-thumb: var(--it-scrollbar-thumb);
+  --scrollbar-thumb-hover: var(--it-scrollbar-thumb-hover);
+}

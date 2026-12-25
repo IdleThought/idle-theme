@@ -1,0 +1,112 @@
+# idle-theme
+
+Unified design system, pure-Rust token engine, monochrome SVG icon registry, headless Dioxus `0.7.10` UI primitives, zero-Node Tauri/TypeScript bridge, and mechanical AI guardrails shared across `idle-market`, `idle-resource`, `idle-sync`, and `idle-sim-craft`.
+
+- **Toolchain:** Rust Edition `2024` | Cargo Resolver `3` | MSRV `1.95` | `#![forbid(unsafe_code)]`
+- **Status:** Phase 2 complete (`6` active workspace crates, `ai/` contract, `ts/` bridge, `xtask`, `.run/` configs). Phase 3 adds the `idle-theme-studio` desktop workbench.
+- **Design Guarantees:** Zero Node.js/npm inside this repo, zero external font/CSS CDNs (`COEP: require-corp` safe), UTF-8 (no BOM), LF-only line endings, and strict per-file line-count caps.
+
+## Key Capabilities
+
+- **16 Canonical Themes (10 Dark / 6 Light)** with 20 semantic palette slots, cross-app `series_1`..`series_8` serde aliases, and legacy `"dark"`/`"light"` alias resolution.
+- **11 Polarity-Aware Accent Swatches** (including `mint-frost` and `lime-spark`), automatic WCAG 2.1 ink selection, and programmatic AA/AAA matrix verification across all 16 x 11 combinations.
+- **36-Group / 71-Icon Monochrome SVG Registry** (`24x24` `viewBox`, `[2, 22]` safe grid, `stroke-width="1.75"`, round cap/join) with typed Rust primitives (`SvgPrimitive`) and Trusted-Types-safe `createElementNS` TS output.
+- **Zero-Bundler Modular CSS (`--it-*` / `.it-*`)** compiled with `include_str!` + `concat!`, `color-mix(in oklch, ...)` derived tints, strict 3-plane blur budget, `comfortable`/`compact` density modifiers, and `prefers-reduced-motion` / `prefers-reduced-transparency` support.
+- **100% Headless Dioxus `0.7.10` Primitives** across 5 component categories plus the 9-section `ItAppearanceSettingsPanel` with zero desktop/WebView/GTK/Tokio dependencies.
+- **Deterministic Exports & AI Guardrails** (`IT001`-`IT012`) enforced by `idle-theme-check` and `cargo xtask check`.
+
+## Workspace Crate Map
+
+| Path | Role | Phase |
+| :--- | :--- | :---: |
+| `crates/idle-theme-core` | Pure-Rust color math, 16 themes, 11 swatches, config, resolution, WCAG 2.1 (`serde` + `thiserror`; optional `json`) | Phase 2 |
+| `crates/idle-theme-css` | Zero-bundler static CSS modules (`<= 350` lines each), dynamic `:root`/scoped emitter, token catalog | Phase 2 |
+| `crates/idle-theme-icons` | Zero-dep monochrome SVG icon registry (`71` `IconId` variants across `36` semantic groups) | Phase 2 |
+| `crates/idle-theme-dioxus` | Headless Dioxus `0.7.10` UI primitives and 9-section `ItAppearanceSettingsPanel` | Phase 2 |
+| `crates/idle-theme-check` | Library + CLI linter (`IT001`-`IT012`), WCAG matrix checker, AI contract & TS bridge exporter | Phase 2 |
+| `xtask` | Workspace automation CLI (`check`, `lint`, `export-contract`, `export-ts`, `verify-determinism`, `verify-wcag`, `release-prep`, `bump`) | Phase 2 |
+| `crates/idle-theme-studio` | Native desktop workbench UI (commented out in `Cargo.toml`) | Phase 3 |
+| `ai/` | Deterministically generated `AI_UI_CONTRACT.md` and `manifest.json` | Phase 2 |
+| `ts/` | Deterministically generated zero-Node CSS/TS bridge (`idle-sync`) | Phase 2 |
+
+## Consuming `idle-theme`
+
+### Tagged HTTPS Git Dependency (Default / CI / Docker)
+
+```toml
+[workspace.dependencies]
+idle-theme-core   = { git = "https://github.com/IdleThought/idle-theme.git", tag = "v0.1.0" }
+idle-theme-css    = { git = "https://github.com/IdleThought/idle-theme.git", tag = "v0.1.0" }
+idle-theme-icons  = { git = "https://github.com/IdleThought/idle-theme.git", tag = "v0.1.0" }
+idle-theme-dioxus = { git = "https://github.com/IdleThought/idle-theme.git", tag = "v0.1.0" } # omit in idle-sync
+idle-theme-check  = { git = "https://github.com/IdleThought/idle-theme.git", tag = "v0.1.0", default-features = false }
+```
+
+### Local Pre-Release Iteration (Uncommitted `[patch]`)
+
+Place temporary local overrides in a gitignored `.cargo/config.local.toml` (never in committed `.cargo/config.toml`; rule `IT011` rejects committed local `[patch]` paths pointing at `idle-theme.git`):
+
+```toml
+[patch."https://github.com/IdleThought/idle-theme.git"]
+idle-theme-core   = { path = "../idle-theme/crates/idle-theme-core" }
+idle-theme-css    = { path = "../idle-theme/crates/idle-theme-css" }
+idle-theme-icons  = { path = "../idle-theme/crates/idle-theme-icons" }
+idle-theme-dioxus = { path = "../idle-theme/crates/idle-theme-dioxus" }
+idle-theme-check  = { path = "../idle-theme/crates/idle-theme-check" }
+```
+
+Run Cargo with `--config .cargo/config.local.toml` while iterating locally.
+
+## Workspace Commands (`cargo xtask`)
+
+`.cargo/config.toml` defines `xtask = "run --package xtask --"`.
+
+| Command | Description |
+| :--- | :--- |
+| `cargo xtask check [--offline]` | Runs all 10 gates: `fmt --check`, `clippy` (default & `--all-features`), `test` (default & `--all-features`), `idle-theme-check` lint, `verify-determinism`, `verify-wcag`, dependency purity, and repo hygiene. |
+| `cargo xtask lint [--path <dir>] [--config <file>] [--json]` | Runs `idle-theme-check` rules `IT001`-`IT012` against the workspace or a target repo. |
+| `cargo xtask export-contract [--out <dir>] [--check]` | Regenerates (or verifies) `ai/AI_UI_CONTRACT.md` and `ai/manifest.json`. |
+| `cargo xtask export-ts [--out <dir>] [--check] [--legacy-aliases]` | Regenerates (or verifies) the 6-file zero-Node TS/CSS bridge under `ts/`. |
+| `cargo xtask verify-determinism` | Regenerates `ai/` and `ts/` twice in memory and asserts SHA-256 byte-for-byte parity with disk (`8/8`). |
+| `cargo xtask verify-wcag` | Verifies WCAG 2.1 AA/AAA contrast across all 16 built-in themes x 11 swatches. |
+| `cargo xtask release-prep [--version <X.Y.Z>] [--dry-run]` | Read-only release readiness check (SemVer validation, prerequisite checks, manual tag checklist, consumer snippet). Never modifies files or runs mutating git commands. |
+| `cargo xtask bump <X.Y.Z> [--dry-run]` | Validates SemVer and updates `workspace.package.version` in root `Cargo.toml`. |
+
+## IntelliJ / RustRover Run Configurations (`.run/`)
+
+| File | Name | Cargo Command | Status |
+| :--- | :--- | :--- | :---: |
+| `.run/1_Run_Studio_Release.run.xml` | `1. Run Studio (Desktop - Release)` | `run --release -p idle-theme-studio` | Phase 3 |
+| `.run/2_Run_Studio_Debug.run.xml` | `2. Run Studio (Desktop - Debug + Logs)` | `run -p idle-theme-studio` | Phase 3 |
+| `.run/3_Check_Workspace_All.run.xml` | `3. Check: Workspace All (xtask check)` | `run -p xtask -- check` | Active |
+| `.run/4_Test_Workspace_All.run.xml` | `4. Test: Workspace All` | `test --workspace` | Active |
+| `.run/5_Check_Clippy_Workspace.run.xml` | `5. Check: Clippy (Workspace -D warnings)` | `clippy --workspace --all-targets -- -D warnings` | Active |
+| `.run/6_Export_AI_Contract.run.xml` | `6. Export: AI Contract & Manifest` | `run -p xtask -- export-contract` | Active |
+| `.run/7_Export_TS_Bridge.run.xml` | `7. Export: TS Bridge (idle-sync Preview)` | `run -p xtask -- export-ts --out target/ts-bridge` | Active |
+| `.run/8_Release_Prep_DryRun.run.xml` | `8. Release: Prep Dry-Run` | `run -p xtask -- release-prep --dry-run` | Active |
+
+## AI Guardrails & Stop-and-Propose Protocol
+
+Generated artifacts [`ai/AI_UI_CONTRACT.md`](ai/AI_UI_CONTRACT.md) and [`ai/manifest.json`](ai/manifest.json) are the single source of truth for automated UI enforcement across `IT001`-`IT012` (raw colors, raw dimensions, inline SVGs, banned Unicode icons, Single-Tooltip, button parity, approved `--it-*`/`.it-*` symbols, 3-plane blur budget, legacy unprefixed vars, COEP external URLs & local path leaks, safety/UTF-8/LF hygiene, and line caps).
+
+If a required component, variant, token, or icon does not exist in `ai/manifest.json`, stop before inventing bespoke CSS, raw colors, raw dimensions, inline SVGs, or emoji icons, and emit:
+
+```markdown
+[IDLE-THEME PROPOSAL]
+- Consuming App & Screen: <app-id> — <repo-relative file path / route>
+- Gap Type: <Component | Variant | Token | Icon | Domain Namespace Extension>
+- Requested Name: <e.g., IconId::Filter / .it-stepper / --it-z-banner>
+- Closest Existing Primitive: <existing It* / IconId / --it-* token and why it falls short>
+- Scope Assessment: <Reusable across 2+ apps (add to idle-theme) | App-domain only (allowlist in idle-theme-check.toml)>
+- Proposed Spec: <API/props, states, Comfortable vs Compact sizing, ARIA/keyboard, WCAG notes>
+- Workaround Blocked: Confirm whether I should (A) add this to idle-theme & tag a release, (B) allowlist as app-domain in idle-theme-check.toml, or (C) reuse the closest existing primitive.
+```
+
+## Documentation Index
+
+- [`docs/spec/001-architecture.md`](docs/spec/001-architecture.md) — Workspace architecture, crate DAG, and app consumption model
+- [`docs/spec/002-tokens-density-guidelines.md`](docs/spec/002-tokens-density-guidelines.md) — Tokens, palettes, swatches, density, and WCAG specifications
+- [`docs/spec/003-component-icon-catalog.md`](docs/spec/003-component-icon-catalog.md) — Canonical 36-group icon and 35-type component catalog
+- [`docs/plans/001-core-and-guardrails-plan.md`](docs/plans/001-core-and-guardrails-plan.md) — Phase 2 implementation plan (Waves 1-6)
+- [`ai/AI_UI_CONTRACT.md`](ai/AI_UI_CONTRACT.md) — Compact AI ruleset, theme WCAG ratios, and proposal protocol
+- Phase 3 (`docs/plans/002-studio-ui-plan.md`, upcoming) introduces the `crates/idle-theme-studio` desktop workbench.

@@ -1,0 +1,23 @@
+[package]
+name = "idle-theme-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+description = "Pure-Rust color math, canonical themes, accent swatches, config, and WCAG 2.1 engine for idle-theme"
+
+[features]
+default = []
+json = ["dep:serde_json"]
+
+[dependencies]
+serde = { workspace = true }
+thiserror = { workspace = true }
+serde_json = { workspace = true, optional = true }
+
+[lints]
+workspace = true
+
+[[test]]
+name = "serde_compat_tests"
+required-features = ["json"]

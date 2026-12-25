@@ -1,0 +1,269 @@
+/* Category C (Part 2) — Inputs, textarea, select, slider, slide-to-confirm, color picker. */
+
+.it-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.it-input {
+  width: 100%;
+  height: var(--it-input-h);
+  padding: var(--it-input-pad);
+  border: 1px solid var(--it-border-default);
+  border-radius: var(--it-radius-sm);
+  background: var(--it-glass-recessed);
+  color: var(--it-text-primary);
+  font-family: var(--it-font-sans);
+  font-size: var(--it-text-sm);
+  transition: border-color var(--it-ease-fast), background var(--it-ease-fast);
+}
+
+.it-input::placeholder,
+.it-textarea::placeholder {
+  color: var(--it-text-muted);
+}
+
+.it-input:hover,
+.it-textarea:hover,
+.it-select:hover {
+  border-color: var(--it-border-strong);
+}
+
+.it-input:focus-visible,
+.it-textarea:focus-visible,
+.it-select:focus-visible {
+  border-color: var(--it-accent-primary);
+}
+
+.it-input.is-error,
+.it-textarea.is-error,
+.it-select.is-error {
+  border-color: var(--it-status-danger);
+}
+
+.it-input:disabled,
+.it-textarea:disabled,
+.it-select:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.it-textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: var(--it-textarea-pad);
+  border: 1px solid var(--it-border-default);
+  border-radius: var(--it-radius-sm);
+  background: var(--it-glass-recessed);
+  color: var(--it-text-primary);
+  font-family: var(--it-font-sans);
+  font-size: var(--it-text-sm);
+  line-height: var(--it-leading-normal);
+  resize: vertical;
+}
+
+/* Custom Select with reserved chevron zone */
+.it-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+}
+
+.it-select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: var(--it-input-h);
+  padding: var(--it-select-pad);
+  border: 1px solid var(--it-border-default);
+  border-radius: var(--it-radius-sm);
+  background: var(--it-glass-recessed);
+  color: var(--it-text-primary);
+  font-family: var(--it-font-sans);
+  font-size: var(--it-text-sm);
+  cursor: pointer;
+}
+
+.it-select-chevron {
+  position: absolute;
+  right: var(--it-space-2);
+  pointer-events: none;
+  color: var(--it-text-muted);
+}
+
+/* Range Slider */
+.it-slider-row {
+  display: flex;
+  align-items: center;
+  gap: var(--it-space-2);
+  min-height: var(--it-control-h-sm);
+}
+
+.it-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1 1 auto;
+  height: 4px;
+  border-radius: var(--it-radius-pill);
+  background: var(--it-border-strong);
+  cursor: pointer;
+}
+
+.it-slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--it-bg-surface);
+  border-radius: var(--it-radius-pill);
+  background: var(--it-accent-primary);
+  transition: transform var(--it-ease-fast);
+}
+
+.it-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+.it-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--it-bg-surface);
+  border-radius: var(--it-radius-pill);
+  background: var(--it-accent-primary);
+}
+
+.it-slider:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* Slide-to-Confirm high-stakes control */
+.it-slide-confirm {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: var(--it-space-1);
+  border: 1px solid var(--it-border-strong);
+  border-radius: var(--it-radius-pill);
+  background: var(--it-bg-inset);
+  overflow: hidden;
+  user-select: none;
+}
+
+.it-slide-confirm.is-danger {
+  border-color: color-mix(in oklch, var(--it-status-danger) 55%, transparent);
+  background: var(--it-status-danger-soft);
+}
+
+.it-slide-confirm.is-confirmed {
+  border-color: color-mix(in oklch, var(--it-status-safe) 55%, transparent);
+  background: var(--it-status-safe-soft);
+}
+
+.it-slide-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.it-slide-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--it-radius-pill);
+  background: var(--it-accent-primary);
+  color: var(--it-accent-ink);
+  cursor: grab;
+  transition: transform var(--it-ease-fast), background var(--it-ease-fast);
+}
+
+.it-slide-confirm.is-danger .it-slide-thumb {
+  background: var(--it-status-danger);
+  color: var(--it-status-danger-ink);
+}
+
+.it-slide-confirm.is-confirmed .it-slide-thumb {
+  background: var(--it-status-safe);
+  color: var(--it-status-safe-ink);
+}
+
+.it-slide-label {
+  flex: 1 1 auto;
+  text-align: center;
+  font-size: var(--it-text-xs);
+  font-weight: var(--it-weight-semibold);
+  color: var(--it-text-secondary);
+}
+
+/* Color & Swatch Picker */
+.it-color-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-3);
+}
+
+.it-swatch-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--it-space-2);
+}
+
+.it-swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--it-space-1);
+  min-width: var(--it-swatch-size);
+  height: var(--it-swatch-size);
+  padding: 0 var(--it-space-1);
+  border: 1px solid var(--it-border-default);
+  border-radius: var(--it-radius-pill);
+  background: var(--it-bg-surface);
+  color: var(--it-text-secondary);
+  font-size: var(--it-text-xs);
+  cursor: pointer;
+  transition: border-color var(--it-ease-fast), background var(--it-ease-fast);
+}
+
+.it-swatch-btn:hover {
+  border-color: var(--it-border-strong);
+}
+
+.it-swatch-btn.is-selected {
+  border-color: var(--it-accent-primary);
+  box-shadow: var(--it-focus-ring);
+  color: var(--it-text-primary);
+}
+
+.it-swatch-dot {
+  width: var(--it-icon-sm);
+  height: var(--it-icon-sm);
+  border-radius: var(--it-radius-pill);
+  border: 1px solid color-mix(in oklch, var(--it-text-primary) 20%, transparent);
+}
+
+.it-color-input {
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--it-border-default);
+  border-radius: var(--it-radius-xs);
+  background: transparent;
+  cursor: pointer;
+}
+
+.it-color-hex {
+  width: 112px;
+  font-family: var(--it-font-mono);
+}

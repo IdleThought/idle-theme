@@ -1,0 +1,228 @@
+/* Attribute modifier rules: corners, glow, glass, per-zone density, and reduced accessibility modes. */
+
+/* Corner style presets */
+[data-it-corners="sharp"] {
+  --it-radius-xs: 2px;
+  --it-radius-sm: 4px;
+  --it-radius-md: 6px;
+  --it-radius-lg: 8px;
+}
+
+[data-it-corners="modern"] {
+  --it-radius-xs: 4px;
+  --it-radius-sm: 6px;
+  --it-radius-md: 10px;
+  --it-radius-lg: 14px;
+}
+
+[data-it-corners="soft"] {
+  --it-radius-xs: 6px;
+  --it-radius-sm: 10px;
+  --it-radius-md: 14px;
+  --it-radius-lg: 20px;
+}
+
+/* Ambient glow presets */
+[data-it-glow="off"] {
+  --it-ambient-glow-opacity: 0;
+}
+
+[data-it-glow="subtle"] {
+  --it-ambient-glow-primary: color-mix(in oklch, var(--it-accent-primary) 20%, transparent);
+  --it-ambient-glow-secondary: color-mix(in oklch, var(--it-accent-secondary) 14%, transparent);
+  --it-ambient-glow-opacity: 1;
+}
+
+[data-it-glow="vivid"] {
+  --it-ambient-glow-primary: color-mix(in oklch, var(--it-accent-primary) 32%, transparent);
+  --it-ambient-glow-secondary: color-mix(in oklch, var(--it-accent-secondary) 22%, transparent);
+  --it-ambient-glow-opacity: 1;
+}
+
+/* Glass intensity presets */
+[data-it-glass="crisp"] {
+  --it-glass-surface: var(--it-bg-surface);
+  --it-glass-surface-elevated: var(--it-bg-elevated);
+  --it-glass-recessed: var(--it-bg-canvas);
+  --it-glass-chrome: var(--it-bg-surface);
+  --it-glass-popover: var(--it-bg-elevated);
+  --it-glass-rim-highlight: transparent;
+  --it-glass-sheen: none;
+  --it-glass-blur: 0px;
+  --it-glass-saturate: 100%;
+  --it-shadow-card: none;
+  --it-shadow-popover: 0 8px 24px -4px color-mix(in oklch, var(--it-bg-canvas) 65%, transparent);
+  --it-shadow-modal: 0 18px 48px -8px color-mix(in oklch, var(--it-bg-canvas) 76%, transparent);
+}
+
+[data-it-glass="subtle"] {
+  --it-glass-surface: color-mix(in oklch, var(--it-bg-surface) 86%, transparent);
+  --it-glass-surface-elevated: color-mix(in oklch, var(--it-bg-elevated) 90%, transparent);
+  --it-glass-recessed: color-mix(in oklch, var(--it-bg-canvas) 74%, var(--it-bg-surface));
+  --it-glass-chrome: color-mix(in oklch, var(--it-bg-surface) 80%, transparent);
+  --it-glass-popover: color-mix(in oklch, var(--it-bg-elevated) 88%, transparent);
+  --it-glass-rim-highlight: color-mix(in oklch, var(--it-text-primary) 12%, transparent);
+  --it-glass-sheen: linear-gradient(180deg, color-mix(in oklch, var(--it-text-primary) 3%, transparent), transparent);
+  --it-glass-blur: 12px;
+  --it-glass-saturate: 145%;
+  --it-shadow-card: inset 0 1px 0 var(--it-glass-rim-highlight), inset 0 0 0 1px color-mix(in oklch, var(--it-text-primary) 7%, transparent), 0 10px 28px -10px color-mix(in oklch, var(--it-bg-canvas) 50%, transparent);
+  --it-shadow-popover: inset 0 1px 0 var(--it-glass-rim-highlight), 0 14px 36px -8px color-mix(in oklch, var(--it-bg-canvas) 72%, transparent);
+  --it-shadow-modal: 0 20px 56px -12px color-mix(in oklch, var(--it-bg-canvas) 82%, transparent);
+}
+
+[data-it-glass="liquid"] {
+  --it-glass-surface: color-mix(in oklch, var(--it-bg-surface) 72%, transparent);
+  --it-glass-surface-elevated: color-mix(in oklch, var(--it-bg-elevated) 78%, transparent);
+  --it-glass-recessed: color-mix(in oklch, var(--it-bg-canvas) 62%, var(--it-bg-surface));
+  --it-glass-chrome: color-mix(in oklch, var(--it-bg-surface) 62%, transparent);
+  --it-glass-popover: color-mix(in oklch, var(--it-bg-elevated) 76%, transparent);
+  --it-glass-rim-highlight: color-mix(in oklch, var(--it-text-primary) 22%, transparent);
+  --it-glass-sheen: linear-gradient(180deg, color-mix(in oklch, var(--it-text-primary) 8%, transparent), transparent);
+  --it-glass-blur: 20px;
+  --it-glass-saturate: 180%;
+  --it-shadow-card: inset 0 1px 0 var(--it-glass-rim-highlight), inset 0 0 0 1px color-mix(in oklch, var(--it-text-primary) 7%, transparent), 0 10px 28px -10px color-mix(in oklch, var(--it-bg-canvas) 50%, transparent);
+  --it-shadow-popover: inset 0 1px 0 var(--it-glass-rim-highlight), 0 14px 36px -8px color-mix(in oklch, var(--it-bg-canvas) 72%, transparent);
+  --it-shadow-modal: 0 20px 56px -12px color-mix(in oklch, var(--it-bg-canvas) 82%, transparent);
+}
+
+/* Per-zone density overrides (works on any subtree element in either nesting direction) */
+[data-it-density="comfortable"] {
+  --it-control-h: max(34px, 2.125rem);
+  --it-btn-h: var(--it-control-h);
+  --it-input-h: var(--it-control-h);
+  --it-control-h-sm: max(28px, 1.75rem);
+  --it-btn-pad: 0 14px;
+  --it-btn-pad-sm: 0 10px;
+  --it-btn-gap: 8px;
+  --it-icon-btn-size: 34px;
+  --it-icon-btn-size-sm: 28px;
+  --it-input-pad: 0 12px;
+  --it-select-pad: 0 30px 0 12px;
+  --it-topbar-h: 52px;
+  --it-topbar-pad: 0 16px;
+  --it-sidebar-w: 216px;
+  --it-sidebar-w-collapsed: 60px;
+  --it-nav-item-h: 36px;
+  --it-nav-item-pad: 0 10px;
+  --it-nav-item-gap: 10px;
+  --it-footer-h: 28px;
+  --it-footer-pad: 0 12px;
+  --it-strip-h: 40px;
+  --it-strip-pad: 0 12px;
+  --it-card-pad: 16px;
+  --it-card-gap: 12px;
+  --it-kpi-pad: 12px 14px;
+  --it-page-gap: 16px;
+  --it-table-row-h: 38px;
+  --it-table-head-h: 34px;
+  --it-table-cell-y: 8px;
+  --it-table-cell-x: 12px;
+  --it-table-cell-pad: var(--it-table-cell-y) var(--it-table-cell-x);
+  --it-modal-pad: 20px 24px;
+  --it-drawer-w: 340px;
+  --it-drawer-w-overlay: 420px;
+  --it-disclosure-pad: 10px 12px;
+  --it-tab-pad: 0 12px;
+  --it-radio-card-pad: 14px 16px;
+  --it-badge-pad: 2px 8px;
+  --it-banner-pad: 10px 14px;
+  --it-empty-pad: 24px 16px;
+  --it-segmented-btn-h: 28px;
+  --it-scrollbar-size: 8px;
+  --it-swatch-size: 28px;
+  --it-dot-size: 8px;
+}
+
+[data-it-density="compact"] {
+  --it-control-h: max(28px, 1.75rem);
+  --it-btn-h: var(--it-control-h);
+  --it-input-h: var(--it-control-h);
+  --it-control-h-sm: max(24px, 1.5rem);
+  --it-btn-pad: 0 10px;
+  --it-btn-pad-sm: 0 8px;
+  --it-btn-gap: 6px;
+  --it-icon-btn-size: 28px;
+  --it-icon-btn-size-sm: 24px;
+  --it-input-pad: 0 10px;
+  --it-select-pad: 0 26px 0 10px;
+  --it-topbar-h: 44px;
+  --it-topbar-pad: 0 12px;
+  --it-sidebar-w: 188px;
+  --it-sidebar-w-collapsed: 52px;
+  --it-nav-item-h: 30px;
+  --it-nav-item-pad: 0 8px;
+  --it-nav-item-gap: 8px;
+  --it-footer-h: 24px;
+  --it-footer-pad: 0 10px;
+  --it-strip-h: 36px;
+  --it-strip-pad: 0 10px;
+  --it-card-pad: 12px;
+  --it-card-gap: 8px;
+  --it-kpi-pad: 8px 10px;
+  --it-page-gap: 12px;
+  --it-table-row-h: 30px;
+  --it-table-head-h: 28px;
+  --it-table-cell-y: 5px;
+  --it-table-cell-x: 10px;
+  --it-table-cell-pad: var(--it-table-cell-y) var(--it-table-cell-x);
+  --it-modal-pad: 16px 20px;
+  --it-drawer-w: 320px;
+  --it-drawer-w-overlay: 380px;
+  --it-disclosure-pad: 8px 10px;
+  --it-tab-pad: 0 10px;
+  --it-radio-card-pad: 10px 12px;
+  --it-badge-pad: 1px 6px;
+  --it-banner-pad: 8px 12px;
+  --it-empty-pad: 16px 12px;
+  --it-segmented-btn-h: 22px;
+  --it-scrollbar-size: 6px;
+  --it-swatch-size: 22px;
+  --it-dot-size: 6px;
+}
+
+/* Reduced motion & transparency accessibility collapses */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  .it-preview-scope {
+    --it-ease-fast: 0ms;
+    --it-ease-med: 0ms;
+    --it-ease-swap: 0ms;
+  }
+}
+
+[data-it-reduced-motion="true"] {
+  --it-ease-fast: 0ms;
+  --it-ease-med: 0ms;
+  --it-ease-swap: 0ms;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:root,
+  .it-preview-scope,
+  [data-it-glass] {
+    --it-glass-surface: var(--it-bg-surface);
+    --it-glass-surface-elevated: var(--it-bg-elevated);
+    --it-glass-recessed: var(--it-bg-canvas);
+    --it-glass-chrome: var(--it-bg-surface);
+    --it-glass-popover: var(--it-bg-elevated);
+    --it-glass-rim-highlight: transparent;
+    --it-glass-sheen: none;
+    --it-glass-blur: 0px;
+    --it-glass-saturate: 100%;
+    --it-shadow-card: none;
+  }
+}
+
+[data-it-reduced-transparency="true"],
+[data-it-reduced-transparency="true"] [data-it-glass] {
+  --it-glass-surface: var(--it-bg-surface);
+  --it-glass-surface-elevated: var(--it-bg-elevated);
+  --it-glass-recessed: var(--it-bg-canvas);
+  --it-glass-chrome: var(--it-bg-surface);
+  --it-glass-popover: var(--it-bg-elevated);
+  --it-glass-rim-highlight: transparent;
+  --it-glass-sheen: none;
+  --it-glass-blur: 0px;
+  --it-glass-saturate: 100%;
+  --it-shadow-card: none;
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module type="JAVA_MODULE" version="4">
+  <component name="NewModuleRootManager" inherit-compiler-output="true">
+    <exclude-output />
+    <content url="file://$MODULE_DIR$">
+      <sourceFolder url="file://$MODULE_DIR$/crates/idle-theme-check/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/crates/idle-theme-check/tests" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/crates/idle-theme-core/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/crates/idle-theme-core/tests" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/crates/idle-theme-css/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/crates/idle-theme-css/tests" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/crates/idle-theme-dioxus/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/crates/idle-theme-dioxus/tests" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/crates/idle-theme-icons/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/crates/idle-theme-icons/tests" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/xtask/src" isTestSource="false" />
+      <excludeFolder url="file://$MODULE_DIR$/target" />
+    </content>
+    <orderEntry type="inheritedJdk" />
+    <orderEntry type="sourceFolder" forTests="false" />
+  </component>
+</module>
