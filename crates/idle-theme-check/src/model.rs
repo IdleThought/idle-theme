@@ -19,6 +19,8 @@ pub enum CheckError {
     ConfigParse { path: String, message: String },
     #[error("unsupported config schema_version {found}; expected 1")]
     UnsupportedSchemaVersion { found: u32 },
+    #[error("invalid config value for '{field}': {message}")]
+    InvalidConfig { field: String, message: String },
     #[error("JSON serialization failed: {0}")]
     Json(#[from] serde_json::Error),
     #[error("determinism check failed: {0}")]

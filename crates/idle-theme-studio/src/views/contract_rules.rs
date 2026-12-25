@@ -158,7 +158,7 @@ pub const GUARDRAIL_RULES: [GuardrailRuleMeta; 12] = [
         false,
         "CSS & Rust files",
         "Hard file-size caps: css<=350, main/lib/mod<=120, rs<=400, tests<=600.",
-        "[max_lines] overrides",
+        "[max_lines] / allow_long_files (exact paths)",
     ),
 ];
 

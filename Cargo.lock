@@ -1972,7 +1972,7 @@ checksum = "b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39"
 
 [[package]]
 name = "idle-theme-check"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clap",
  "idle-theme-core",
@@ -1989,7 +1989,7 @@ dependencies = [
 
 [[package]]
 name = "idle-theme-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -1998,14 +1998,14 @@ dependencies = [
 
 [[package]]
 name = "idle-theme-css"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "idle-theme-core",
 ]
 
 [[package]]
 name = "idle-theme-dioxus"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dioxus",
  "dioxus-ssr",
@@ -2016,14 +2016,14 @@ dependencies = [
 
 [[package]]
 name = "idle-theme-icons"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "idle-theme-studio"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dioxus",
  "dioxus-ssr",
@@ -5359,7 +5359,7 @@ checksum = "b9cc00251562a284751c9973bace760d86c0276c471b4be569fe6b068ee97a56"
 
 [[package]]
 name = "xtask"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clap",
  "idle-theme-check",

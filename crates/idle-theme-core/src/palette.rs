@@ -135,8 +135,8 @@ pub struct ThemeDefinition {
     pub kind: ThemeKind,
     /// 20-slot color palette.
     pub palette: ThemePalette,
-    /// `true` for locked built-in themes.
-    #[serde(default)]
+    /// `true` for locked built-in themes; also accepts legacy `"builtin"` key in JSON.
+    #[serde(default, alias = "builtin")]
     pub is_builtin: bool,
 }
 

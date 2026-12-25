@@ -1,8 +1,8 @@
 //! Profile metadata, key-value builders, and state transition helpers for View 6.
 
 use idle_theme_core::{
-    AppearanceMode, DEFAULT_DARK_THEME_ID, DEFAULT_LIGHT_THEME_ID, ThemeConfig, ThemeDefinition,
-    ThemeKind, ThemeRegistry, enforce_distinct_profile_themes,
+    DEFAULT_DARK_THEME_ID, DEFAULT_LIGHT_THEME_ID, ThemeConfig, ThemeDefinition, ThemeKind,
+    ThemeRegistry,
 };
 use idle_theme_css::SeriesNamespace;
 use idle_theme_dioxus::{ItAlertTone, ItDualProfileState, ItKeyValueItem, ItProfileKind};
@@ -157,46 +157,49 @@ pub fn apply_profile_switch(
     config: &mut ThemeConfig,
     dual: &mut DualProfileRecord,
     target: ItProfileKind,
-    kind: ThemeKind,
+    _kind: ThemeKind,
 ) {
-    dual.active_kit = target == ItProfileKind::Kit31d;
-    let _ = enforce_distinct_profile_themes(&dual.standard_theme_id, &mut dual.kit_theme_id, kind);
-    let selected_id = if dual.active_kit {
-        dual.kit_theme_id.clone()
-    } else {
-        dual.standard_theme_id.clone()
-    };
-    apply_theme_id_for_kind(config, selected_id, kind);
+    let mut dp = dual.to_dual_profile_state();
+    dp.active_profile = target;
+    dp.enforce_distinct_pairs();
+    dp.apply_to_config(config);
+    *dual = DualProfileRecord::from_dual_profile_state(&dp);
 }
 
 pub fn apply_profile_swap(
     config: &mut ThemeConfig,
     dual: &mut DualProfileRecord,
     mut swapped: ItDualProfileState,
-    kind: ThemeKind,
+    _kind: ThemeKind,
 ) {
-    let _ = enforce_distinct_profile_themes(
-        &swapped.standard_theme_id,
-        &mut swapped.kit_theme_id,
-        kind,
-    );
+    swapped.enforce_distinct_pairs();
+    swapped.apply_to_config(config);
     *dual = DualProfileRecord::from_dual_profile_state(&swapped);
-    let selected_id = if dual.active_kit {
-        dual.kit_theme_id.clone()
-    } else {
-        dual.standard_theme_id.clone()
-    };
-    apply_theme_id_for_kind(config, selected_id, kind);
 }
 
 pub fn sync_dual_from_config(dual: &mut DualProfileRecord, config: &ThemeConfig, kind: ThemeKind) {
+    let mut dp = dual.to_dual_profile_state();
     let active_id = config.active_theme_id_for_kind(kind).to_string();
-    if dual.active_kit {
-        dual.kit_theme_id = active_id;
+    let _ = dp.set_theme_for_profile(dp.active_profile, active_id, kind);
+    dp.set_accent_override(dp.active_profile, config.vibe.accent_override);
+    dp.enforce_distinct_pairs();
+    *dual = DualProfileRecord::from_dual_profile_state(&dp);
+}
+
+pub fn store_dual_record(
+    mut state: Signal<StudioState>,
+    synced: bool,
+    mut sb: SandboxSignals,
+    dp: ItDualProfileState,
+) {
+    let record = DualProfileRecord::from_dual_profile_state(&dp);
+    if synced {
+        let mut w = state.write();
+        w.dual_profile = record;
+        w.persist_now();
     } else {
-        dual.standard_theme_id = active_id;
+        sb.dual.set(record);
     }
-    let _ = enforce_distinct_profile_themes(&dual.standard_theme_id, &mut dual.kit_theme_id, kind);
 }
 
 #[must_use]
@@ -350,19 +353,6 @@ pub fn handle_delete_custom(
                 "Delete failed",
                 Some(err.to_string()),
             ),
-        }
-    }
-}
-
-fn apply_theme_id_for_kind(config: &mut ThemeConfig, theme_id: String, kind: ThemeKind) {
-    match kind {
-        ThemeKind::Dark => {
-            config.appearance = AppearanceMode::Dark;
-            config.active_dark_theme_id = theme_id;
-        }
-        ThemeKind::Light => {
-            config.appearance = AppearanceMode::Light;
-            config.active_light_theme_id = theme_id;
         }
     }
 }

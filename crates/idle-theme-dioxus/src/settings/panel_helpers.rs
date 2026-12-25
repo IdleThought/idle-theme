@@ -3,7 +3,7 @@
 use dioxus::prelude::*;
 use idle_theme_core::{
     AppThemeDefaults, AppearanceMode, HexColor, ThemeConfig, ThemeDefinition, ThemeKind,
-    ThemeRegistry, enforce_distinct_profile_themes,
+    ThemeRegistry,
 };
 use idle_theme_icons::IconId;
 
@@ -14,9 +14,10 @@ use crate::controls_buttons::{
 use crate::data::{ItBadge, ItTone};
 use crate::feedback::{ItAlertTone, ItBanner};
 
+use super::dual_profile::{ItDualProfileState, ItProfileAccentChange, ItProfileKind};
 use super::types::{
-    ItDualProfileState, ItProfileKind, ItSettingsBanner, delete_custom_theme,
-    duplicate_theme_for_studio, import_custom_theme_from_json, wcag_headline_badge,
+    ItSettingsBanner, delete_custom_theme, duplicate_theme_for_studio,
+    import_custom_theme_from_json, wcag_headline_badge,
 };
 
 /// Section 1: Header row with live WCAG pill and inline reset-to-defaults confirmation.
@@ -82,11 +83,20 @@ pub(crate) fn DualProfileSection(
     on_select: EventHandler<ItProfileKind>,
     on_swap: EventHandler<()>,
 ) -> Element {
-    let distinct = state.standard_theme_id != state.kit_theme_id;
+    let distinct = state.is_distinct_for_kind(kind);
     let invariant_note = if distinct {
         "Distinct profile themes active"
+    } else if !state.enforce_distinct_profile_themes {
+        "Shared themes allowed"
     } else {
         "Profiles will be separated automatically"
+    };
+    let badge_tone = if distinct {
+        ItTone::Safe
+    } else if !state.enforce_distinct_profile_themes {
+        ItTone::Info
+    } else {
+        ItTone::Warn
     };
     let polarity_note = match kind {
         ThemeKind::Dark => "Dark profile pair",
@@ -126,7 +136,7 @@ pub(crate) fn DualProfileSection(
                     on_change: move |val: String| on_select.call(ItProfileKind::from_option_str(&val)),
                 }
                 ItBadge {
-                    tone: if distinct { ItTone::Safe } else { ItTone::Warn },
+                    tone: badge_tone,
                     leading_icon: if distinct {
                         IconId::Check
                     } else {
@@ -155,27 +165,20 @@ pub(crate) fn build_effective_registry(
 
 pub(crate) fn default_dual_profile(
     config: &ThemeConfig,
-    os_prefers_dark: bool,
+    _os_prefers_dark: bool,
 ) -> ItDualProfileState {
-    let kind = match config.appearance {
-        AppearanceMode::Dark => ThemeKind::Dark,
-        AppearanceMode::Light => ThemeKind::Light,
-        AppearanceMode::FollowWindows => {
-            if os_prefers_dark {
-                ThemeKind::Dark
-            } else {
-                ThemeKind::Light
-            }
-        }
-    };
-    let standard_theme_id = config.active_theme_id_for_kind(kind).to_string();
-    let mut kit_theme_id = standard_theme_id.clone();
-    let _ = enforce_distinct_profile_themes(&standard_theme_id, &mut kit_theme_id, kind);
-    ItDualProfileState {
-        active_profile: ItProfileKind::Standard,
-        standard_theme_id,
-        kit_theme_id,
-    }
+    let mut state = ItDualProfileState::new(
+        ItProfileKind::Standard,
+        config.active_dark_theme_id.clone(),
+        config.active_dark_theme_id.clone(),
+    )
+    .with_light_themes(
+        config.active_light_theme_id.clone(),
+        config.active_light_theme_id.clone(),
+    )
+    .with_accent_overrides(config.vibe.accent_override, None);
+    state.enforce_distinct_pairs();
+    state
 }
 
 pub(crate) fn apply_theme_selection(
@@ -184,26 +187,48 @@ pub(crate) fn apply_theme_selection(
     kind: ThemeKind,
     defaults: AppThemeDefaults,
     dual: &mut ItDualProfileState,
-) -> ThemeConfig {
+) -> Option<ThemeConfig> {
+    if defaults.supports_dual_profile {
+        if !dual.set_theme_for_profile(dual.active_profile, id.clone(), kind) {
+            return None;
+        }
+        dual.enforce_distinct_pairs();
+    }
     match kind {
         ThemeKind::Dark => {
-            cfg.active_dark_theme_id = id.clone();
+            cfg.active_dark_theme_id = id;
             cfg.appearance = AppearanceMode::Dark;
         }
         ThemeKind::Light => {
-            cfg.active_light_theme_id = id.clone();
+            cfg.active_light_theme_id = id;
             cfg.appearance = AppearanceMode::Light;
         }
     }
-    if defaults.supports_dual_profile {
-        match dual.active_profile {
-            ItProfileKind::Standard => dual.standard_theme_id = id,
-            ItProfileKind::Kit31d => dual.kit_theme_id = id,
-        }
-        let _ =
-            enforce_distinct_profile_themes(&dual.standard_theme_id, &mut dual.kit_theme_id, kind);
+    Some(cfg)
+}
+
+pub(crate) fn sync_profile_accent(
+    supports_dual: bool,
+    mut local_dual: Signal<ItDualProfileState>,
+    accent_swatch_id: Option<String>,
+    accent_override: Option<HexColor>,
+    on_change_profile_accent: Option<EventHandler<ItProfileAccentChange>>,
+) {
+    if !supports_dual {
+        return;
     }
-    cfg
+    let mut dp = local_dual.peek().clone();
+    let profile = dp.active_profile;
+    dp.set_accent_override(profile, accent_override);
+    local_dual.set(dp.clone());
+    if let Some(handler) = on_change_profile_accent {
+        handler.call(ItProfileAccentChange {
+            profile,
+            accent_swatch_id,
+            accent_override,
+            dual_profile: dp,
+        });
+    }
 }
 
 pub(crate) fn activate_theme_in_config(mut cfg: ThemeConfig, def: &ThemeDefinition) -> ThemeConfig {
@@ -306,22 +331,29 @@ pub(crate) fn handle_hex_change(
     local_config: Signal<ThemeConfig>,
     mut hex_error: Signal<Option<String>>,
     on_change: Option<EventHandler<ThemeConfig>>,
-) {
+) -> Option<(Option<String>, Option<HexColor>)> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
         hex_error.set(None);
         let mut next = local_config.peek().clone();
         next.vibe.accent_override = None;
+        let swatch = next.accent_swatch_id.clone();
         emit_cfg(local_config, on_change, next);
+        Some((swatch, None))
     } else {
         match HexColor::parse(trimmed) {
             Ok(color) => {
                 hex_error.set(None);
                 let mut next = local_config.peek().clone();
                 next.vibe.accent_override = Some(color);
+                let swatch = next.accent_swatch_id.clone();
                 emit_cfg(local_config, on_change, next);
+                Some((swatch, Some(color)))
             }
-            Err(err) => hex_error.set(Some(err.to_string())),
+            Err(err) => {
+                hex_error.set(Some(err.to_string()));
+                None
+            }
         }
     }
 }

@@ -4,8 +4,9 @@ use dioxus::prelude::*;
 use idle_theme_core::{ThemeConfig, ThemeDefinition, ThemeKind, resolve_theme, round2};
 use idle_theme_dioxus::{
     ItAlertTone, ItAppearanceSettingsPanel, ItBadge, ItBanner, ItButton, ItButtonSize,
-    ItButtonVariant, ItCard, ItDualProfileState, ItKeyValueStrip, ItPanel, ItProfileKind,
-    ItSegmented, ItSegmentedOption, ItSwitch, ItTone, wcag_headline_badge,
+    ItButtonVariant, ItCard, ItDualProfileState, ItKeyValueStrip, ItPanel, ItProfileAccentChange,
+    ItProfileKind, ItProfileThemeSelection, ItSegmented, ItSegmentedOption, ItSwitch, ItTone,
+    wcag_headline_badge,
 };
 use idle_theme_icons::IconId;
 
@@ -13,7 +14,7 @@ use crate::state::{AppProfileId, DualProfileRecord, StudioState};
 use crate::views::settings_preview_meta::{
     SandboxSignals, SettingsPreviewInit, SettingsSyncMode, apply_profile_swap,
     apply_profile_switch, handle_cfg_change, handle_delete_custom, handle_save_custom,
-    profile_key_values, profile_notes, profile_tagline,
+    profile_key_values, profile_notes, profile_tagline, store_dual_record,
 };
 
 /// Default route component for View 6 (`Settings Panel Preview`).
@@ -298,42 +299,49 @@ fn LiveSettingsHost(
                 reset_active_profile(state, sync_mode, sb, active_profile, reset_cfg, "Reset to app defaults");
             },
             on_select_profile: move |profile: ItProfileKind| {
-                if *sync_mode.peek() == SettingsSyncMode::SyncShell {
+                let synced = *sync_mode.peek() == SettingsSyncMode::SyncShell;
+                let msg = format!("{} profile: {}", if synced { "Switched to" } else { "Sandbox" }, profile.label());
+                if synced {
                     let mut w = state.write();
-                    let mut cfg = w.config.clone();
-                    let mut dp = w.dual_profile.clone();
+                    let (mut cfg, mut dp) = (w.config.clone(), w.dual_profile.clone());
                     apply_profile_switch(&mut cfg, &mut dp, profile, active_kind);
-                    w.config = cfg;
-                    w.dual_profile = dp;
+                    (w.config, w.dual_profile) = (cfg, dp);
                     w.persist_now();
-                    w.push_toast(ItAlertTone::Info, format!("Switched to {} profile", profile.label()), None);
+                    w.push_toast(ItAlertTone::Info, msg, None);
                 } else {
-                    let mut cfg = sb.config.peek().clone();
-                    let mut dp = sb.dual.peek().clone();
+                    let (mut cfg, mut dp) = (sb.config.peek().clone(), sb.dual.peek().clone());
                     apply_profile_switch(&mut cfg, &mut dp, profile, active_kind);
                     sb.config.set(cfg);
                     sb.dual.set(dp);
-                    state.write().push_toast(ItAlertTone::Info, format!("Sandbox profile: {}", profile.label()), None);
+                    state.write().push_toast(ItAlertTone::Info, msg, None);
                 }
             },
             on_swap_profiles: move |swapped: ItDualProfileState| {
-                if *sync_mode.peek() == SettingsSyncMode::SyncShell {
+                let synced = *sync_mode.peek() == SettingsSyncMode::SyncShell;
+                let title = if synced { "Swapped dual profiles" } else { "Swapped sandbox profiles" };
+                let body = Some("Standard and KIT (31d) themes exchanged.".to_string());
+                if synced {
                     let mut w = state.write();
-                    let mut cfg = w.config.clone();
-                    let mut dp = w.dual_profile.clone();
+                    let (mut cfg, mut dp) = (w.config.clone(), w.dual_profile.clone());
                     apply_profile_swap(&mut cfg, &mut dp, swapped, active_kind);
-                    w.config = cfg;
-                    w.dual_profile = dp;
+                    (w.config, w.dual_profile) = (cfg, dp);
                     w.persist_now();
-                    w.push_toast(ItAlertTone::Safe, "Swapped dual profiles", Some("Standard and KIT (31d) themes exchanged.".to_string()));
+                    w.push_toast(ItAlertTone::Safe, title, body);
                 } else {
-                    let mut cfg = sb.config.peek().clone();
-                    let mut dp = sb.dual.peek().clone();
+                    let (mut cfg, mut dp) = (sb.config.peek().clone(), sb.dual.peek().clone());
                     apply_profile_swap(&mut cfg, &mut dp, swapped, active_kind);
                     sb.config.set(cfg);
                     sb.dual.set(dp);
-                    state.write().push_toast(ItAlertTone::Safe, "Swapped sandbox profiles", Some("Standard and KIT (31d) themes exchanged.".to_string()));
+                    state.write().push_toast(ItAlertTone::Safe, title, body);
                 }
+            },
+            on_select_theme_for_profile: move |sel: ItProfileThemeSelection| {
+                let synced = *sync_mode.peek() == SettingsSyncMode::SyncShell;
+                store_dual_record(state, synced, sb, sel.dual_profile);
+            },
+            on_change_profile_accent: move |chg: ItProfileAccentChange| {
+                let synced = *sync_mode.peek() == SettingsSyncMode::SyncShell;
+                store_dual_record(state, synced, sb, chg.dual_profile);
             },
         }
     }

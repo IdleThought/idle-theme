@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::glob::matches_any_glob;
+use crate::glob::{matches_any_glob, normalize_pattern};
 use crate::model::{CheckError, LintRuleId, Severity};
 
 /// Primary configuration filename checked first under `--root`.
@@ -101,6 +101,8 @@ pub struct LintConfig {
     pub allow_local_path_files: Vec<String>,
     pub allow_vars: Vec<String>,
     pub allow_var_prefixes: Vec<String>,
+    #[serde(default)]
+    pub allow_long_files: Vec<String>,
     pub rules: BTreeMap<LintRuleId, RuleSeverityOverride>,
     pub max_lines: MaxLinesConfig,
 }
@@ -125,6 +127,7 @@ impl Default for LintConfig {
             allow_local_path_files: Vec::new(),
             allow_vars: Vec::new(),
             allow_var_prefixes: Vec::new(),
+            allow_long_files: Vec::new(),
             rules: BTreeMap::new(),
             max_lines: MaxLinesConfig::default(),
         }
@@ -178,13 +181,26 @@ impl LintConfig {
         Ok(cfg)
     }
 
-    fn validate(&self) -> Result<(), CheckError> {
+    /// Validates config schema version and strict exact-path rules for `allow_long_files`.
+    pub fn validate(&self) -> Result<(), CheckError> {
         if self.schema_version != 1 {
             return Err(CheckError::UnsupportedSchemaVersion {
                 found: self.schema_version,
             });
         }
+        for entry in &self.allow_long_files {
+            validate_exact_rel_file_path(entry)?;
+        }
         Ok(())
+    }
+
+    /// Returns `true` when `rel_path` matches an exact normalized entry in `allow_long_files`.
+    #[must_use]
+    pub fn is_long_file_allowed(&self, rel_path: &str) -> bool {
+        let norm = normalize_pattern(rel_path);
+        self.allow_long_files
+            .iter()
+            .any(|allowed| normalize_pattern(allowed) == norm)
     }
 
     /// Returns `true` when `rel_path` is allowlisted as a token definition file.
@@ -233,4 +249,44 @@ impl LintConfig {
             None => Some(default_sev),
         }
     }
+}
+
+fn validate_exact_rel_file_path(entry: &str) -> Result<(), CheckError> {
+    let err = |message: String| CheckError::InvalidConfig {
+        field: "allow_long_files".to_string(),
+        message,
+    };
+    let trimmed = entry.trim();
+    if trimmed.is_empty() {
+        return Err(err("entries must not be empty".to_string()));
+    }
+    if let Some(meta) = trimmed
+        .chars()
+        .find(|ch| matches!(ch, '*' | '?' | '[' | ']' | '{' | '}'))
+    {
+        return Err(err(format!(
+            "wildcard/glob character '{meta}' is forbidden in '{trimmed}'; list exact repo-relative file paths only"
+        )));
+    }
+    let bytes = trimmed.as_bytes();
+    let has_drive_prefix = bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':';
+    if trimmed.starts_with('/') || trimmed.starts_with('\\') || has_drive_prefix {
+        return Err(err(format!(
+            "absolute path '{trimmed}' is forbidden; use a repo-relative file path"
+        )));
+    }
+    if trimmed.ends_with('/') || trimmed.ends_with('\\') {
+        return Err(err(format!(
+            "directory path '{trimmed}' is forbidden; list an exact file path"
+        )));
+    }
+    let normalized = trimmed.replace('\\', "/");
+    for seg in normalized.split('/') {
+        if seg.is_empty() || seg == ".." {
+            return Err(err(format!(
+                "invalid path segment in '{trimmed}'; use a normalized repo-relative file path"
+            )));
+        }
+    }
+    Ok(())
 }

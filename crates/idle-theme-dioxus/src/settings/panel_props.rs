@@ -6,7 +6,10 @@ use dioxus::prelude::*;
 use idle_theme_core::{AppThemeDefaults, ThemeConfig, ThemeDefinition, ThemeRegistry};
 use idle_theme_css::SeriesNamespace;
 
-use super::types::{ItDualProfileState, ItProfileKind, ItSettingsBanner};
+use super::dual_profile::{
+    ItDualProfileState, ItProfileAccentChange, ItProfileKind, ItProfileThemeSelection,
+};
+use super::types::ItSettingsBanner;
 
 /// Properties for [`super::panel::ItAppearanceSettingsPanel`].
 #[derive(Props, Clone)]
@@ -65,6 +68,12 @@ pub struct ItAppearanceSettingsPanelProps {
     /// Invoked when the user swaps themes between dual profiles.
     #[props(optional)]
     pub on_swap_profiles: Option<EventHandler<ItDualProfileState>>,
+    /// Invoked with full profile context when a theme card is selected in dual-profile mode.
+    #[props(optional)]
+    pub on_select_theme_for_profile: Option<EventHandler<ItProfileThemeSelection>>,
+    /// Invoked with full profile context when swatch or custom accent changes in dual-profile mode.
+    #[props(optional)]
+    pub on_change_profile_accent: Option<EventHandler<ItProfileAccentChange>>,
     /// Optional extra CSS classes appended to `.it-settings-panel`.
     #[props(optional, into)]
     pub class: Option<String>,

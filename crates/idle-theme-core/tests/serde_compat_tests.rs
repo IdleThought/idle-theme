@@ -215,3 +215,76 @@ fn registry_json_import_rejects_builtin_override_and_bad_hex() {
         Err(ThemeError::Json { .. })
     ));
 }
+
+#[test]
+fn legacy_builtin_key_deserializes_and_roundtrips_to_is_builtin() {
+    let base_template = |builtin_line: &str| {
+        format!(
+            r##"{{
+        "id": "legacy-builtin-theme",
+        "name": "Legacy Builtin Fixture",
+        "kind": "dark",
+        {builtin_line}
+        "palette": {{
+            "bg_canvas": "#0d1117",
+            "bg_surface": "#141a24",
+            "bg_elevated": "#1c2433",
+            "border_default": "#2a3447",
+            "text_primary": "#e6edf7",
+            "text_secondary": "#9fb0c7",
+            "text_muted": "#8899b0",
+            "accent_primary": "#2dd4bf",
+            "accent_secondary": "#38bdf8",
+            "status_safe": "#34d399",
+            "status_warn": "#fbbf24",
+            "status_danger": "#f87171",
+            "series_1": "#2dd4bf",
+            "series_2": "#38bdf8",
+            "series_3": "#34d399",
+            "series_4": "#22d3ee",
+            "series_5": "#f472b6",
+            "series_6": "#fb923c",
+            "series_7": "#f87171",
+            "series_8": "#fde047"
+        }}
+    }}"##
+        )
+    };
+
+    let false_json = base_template("\"builtin\": false,");
+    let def_false = ThemeDefinition::from_json_str(&false_json).expect("parse builtin=false");
+    assert!(!def_false.is_builtin);
+    let ser_false = def_false.to_json_pretty().expect("serialize false");
+    assert!(ser_false.contains("\"is_builtin\": false"));
+    assert!(!ser_false.contains("\"builtin\":"));
+    assert_eq!(
+        ThemeDefinition::from_json_str(&ser_false).expect("roundtrip false"),
+        def_false
+    );
+
+    let true_json = base_template("\"builtin\": true,");
+    let def_true = ThemeDefinition::from_json_str(&true_json).expect("parse builtin=true");
+    assert!(def_true.is_builtin);
+    let ser_true = def_true.to_json_pretty().expect("serialize true");
+    assert!(ser_true.contains("\"is_builtin\": true"));
+    assert!(!ser_true.contains("\"builtin\":"));
+    assert_eq!(
+        ThemeDefinition::from_json_str(&ser_true).expect("roundtrip true"),
+        def_true
+    );
+
+    let omitted_json = base_template("");
+    let def_omitted = ThemeDefinition::from_json_str(&omitted_json).expect("parse omitted");
+    assert!(!def_omitted.is_builtin);
+
+    let mut reg = ThemeRegistry::new();
+    let imported_false = reg
+        .import_custom_json(&false_json)
+        .expect("import custom builtin=false");
+    assert!(!imported_false.is_builtin);
+
+    let imported_true = reg
+        .import_custom_json(&true_json)
+        .expect("import custom builtin=true normalized");
+    assert!(!imported_true.is_builtin);
+}

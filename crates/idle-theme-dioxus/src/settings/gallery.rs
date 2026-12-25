@@ -6,7 +6,6 @@ use std::collections::BTreeMap;
 use dioxus::prelude::*;
 use idle_theme_core::{
     DARK_THEMES, HexColor, LIGHT_THEMES, ResolvedTheme, ThemeConfig, ThemeDefinition, ThemeKind,
-    resolve_theme_alias,
 };
 use idle_theme_icons::{IconId, IconSize};
 
@@ -38,10 +37,6 @@ pub fn ThemeGallerySection(
 ) -> Element {
     let preview_css = build_gallery_stylesheet(&custom_themes);
     let total_count = DARK_THEMES.len() + LIGHT_THEMES.len() + custom_themes.len();
-    let other_profile = dual_profile.as_ref().map(|dp| {
-        let (label, id) = dp.other_profile_theme_id();
-        (label, resolve_theme_alias(id).to_string())
-    });
 
     rsx! {
         ItCard {
@@ -57,7 +52,7 @@ pub fn ThemeGallerySection(
                 themes: DARK_THEMES.to_vec(),
                 active_theme_id: active_theme_id.clone(),
                 theme_label_overrides: theme_label_overrides.clone(),
-                other_profile: other_profile.clone(),
+                dual_profile: dual_profile.clone(),
                 on_select_theme: on_select_theme,
             }
             ThemeGroup {
@@ -65,7 +60,7 @@ pub fn ThemeGallerySection(
                 themes: LIGHT_THEMES.to_vec(),
                 active_theme_id: active_theme_id.clone(),
                 theme_label_overrides: theme_label_overrides.clone(),
-                other_profile: other_profile.clone(),
+                dual_profile: dual_profile.clone(),
                 on_select_theme: on_select_theme,
             }
             if !custom_themes.is_empty() {
@@ -74,7 +69,7 @@ pub fn ThemeGallerySection(
                     themes: custom_themes,
                     active_theme_id: active_theme_id,
                     theme_label_overrides: theme_label_overrides,
-                    other_profile: other_profile,
+                    dual_profile: dual_profile,
                     on_select_theme: on_select_theme,
                 }
             }
@@ -88,7 +83,7 @@ fn ThemeGroup(
     themes: Vec<ThemeDefinition>,
     #[props(into)] active_theme_id: String,
     theme_label_overrides: BTreeMap<String, String>,
-    other_profile: Option<(&'static str, String)>,
+    dual_profile: Option<ItDualProfileState>,
     on_select_theme: EventHandler<(String, ThemeKind)>,
 ) -> Element {
     let count = themes.len();
@@ -121,10 +116,13 @@ fn ThemeGroup(
                         ThemeKind::Dark => "DARK",
                         ThemeKind::Light => "LIGHT",
                     };
-                    let in_use_by = other_profile
+                    let in_use_by = dual_profile
                         .as_ref()
-                        .filter(|(_, other_id)| other_id == &id)
-                        .map(|(label, _)| *label);
+                        .and_then(|dp| dp.in_use_by_other_profile(&id, kind));
+                    let is_locked = dual_profile
+                        .as_ref()
+                        .and_then(|dp| dp.locked_by_other_profile(&id, kind))
+                        .is_some();
 
                     rsx! {
                         button {
@@ -132,8 +130,14 @@ fn ThemeGroup(
                             r#type: "button",
                             class: "{card_cls}",
                             "data-it-card-theme": "{id}",
+                            disabled: is_locked,
+                            aria_disabled: is_locked.then_some("true"),
                             aria_pressed: bool_attr(is_active),
-                            onclick: move |_| on_select_theme.call((id_for_cb.clone(), kind)),
+                            onclick: move |_| {
+                                if !is_locked {
+                                    on_select_theme.call((id_for_cb.clone(), kind));
+                                }
+                            },
                             div { class: "it-theme-card-strip",
                                 span { class: "it-theme-card-dots",
                                     for dot_idx in 0..5 {

@@ -12,86 +12,9 @@ use idle_theme_icons::IconId;
 use crate::data::ItTone;
 use crate::feedback::ItAlertTone;
 
-/// Profile selector option used by dual-profile applications (`idle-market`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub enum ItProfileKind {
-    #[default]
-    Standard,
-    Kit31d,
-}
-
-impl ItProfileKind {
-    /// Returns the canonical option value string.
-    #[must_use]
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Standard => "standard",
-            Self::Kit31d => "kit-31d",
-        }
-    }
-
-    /// Returns the human-readable profile label.
-    #[must_use]
-    pub const fn label(self) -> &'static str {
-        match self {
-            Self::Standard => "Standard",
-            Self::Kit31d => "KIT (31d)",
-        }
-    }
-
-    /// Parses a profile kind from its canonical option value string.
-    #[must_use]
-    pub fn from_option_str(value: &str) -> Self {
-        match value {
-            "kit-31d" => Self::Kit31d,
-            _ => Self::Standard,
-        }
-    }
-}
-
-/// Dual-profile theme pairing state for apps with `supports_dual_profile == true`.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ItDualProfileState {
-    /// Currently edited profile slot.
-    pub active_profile: ItProfileKind,
-    /// Theme ID assigned to the `Standard` profile.
-    pub standard_theme_id: String,
-    /// Theme ID assigned to the `KIT (31d)` profile.
-    pub kit_theme_id: String,
-}
-
-impl ItDualProfileState {
-    /// Returns a copy with `standard_theme_id` and `kit_theme_id` swapped.
-    #[must_use]
-    pub fn swapped(&self) -> Self {
-        Self {
-            active_profile: self.active_profile,
-            standard_theme_id: self.kit_theme_id.clone(),
-            kit_theme_id: self.standard_theme_id.clone(),
-        }
-    }
-
-    /// Returns the active profile's theme ID.
-    #[must_use]
-    pub fn active_theme_id(&self) -> &str {
-        match self.active_profile {
-            ItProfileKind::Standard => self.standard_theme_id.as_str(),
-            ItProfileKind::Kit31d => self.kit_theme_id.as_str(),
-        }
-    }
-
-    /// Returns the label and theme ID of the inactive profile.
-    #[must_use]
-    pub fn other_profile_theme_id(&self) -> (&'static str, &str) {
-        match self.active_profile {
-            ItProfileKind::Standard => (ItProfileKind::Kit31d.label(), self.kit_theme_id.as_str()),
-            ItProfileKind::Kit31d => (
-                ItProfileKind::Standard.label(),
-                self.standard_theme_id.as_str(),
-            ),
-        }
-    }
-}
+pub use super::dual_profile::{
+    ItDualProfileState, ItProfileAccentChange, ItProfileKind, ItProfileThemeSelection,
+};
 
 /// Structured status banner payload surfaced inside the Custom Theme Studio section.
 #[derive(Debug, Clone, PartialEq, Eq)]

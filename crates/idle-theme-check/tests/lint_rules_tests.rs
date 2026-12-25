@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use idle_theme_check::{
-    FALLBACK_CONFIG_FILE, LegacyStage, LintConfig, LintRuleId, PRIMARY_CONFIG_FILE, Severity,
-    discover_config_path, run_lint,
+    CheckError, FALLBACK_CONFIG_FILE, LegacyStage, LintConfig, LintRuleId, PRIMARY_CONFIG_FILE,
+    Severity, discover_config_path, run_lint,
 };
 
 fn fixtures_root() -> PathBuf {
@@ -274,9 +274,73 @@ IT012 = "warn"
 }
 
 #[test]
+fn allow_long_files_exempts_exact_paths_and_rejects_wildcards() {
+    let dir = temp_dir("allow-long");
+    let mut big_rs = String::new();
+    for i in 0..405 {
+        big_rs.push_str(&format!("pub const LINE_{i}: usize = {i};\n"));
+    }
+    write_file(&dir, "crates/app/src/legacy_screen.rs", big_rs.as_bytes());
+    write_file(&dir, "crates/app/src/other_screen.rs", big_rs.as_bytes());
+
+    let cfg = LintConfig::from_toml_str(
+        r#"
+schema_version = 1
+allow_long_files = ["crates/app/src/legacy_screen.rs"]
+"#,
+    )
+    .expect("exact allow_long_files config should parse");
+
+    let report = run_lint(&dir, &cfg).expect("lint with exact allowlist");
+    let it012 = rule_hits(&report, LintRuleId::It012);
+    assert_eq!(
+        it012.len(),
+        1,
+        "expected only other_screen.rs IT012, got {it012:?}"
+    );
+    assert_eq!(it012[0].file, "crates/app/src/other_screen.rs");
+    assert_eq!(it012[0].severity, Severity::Error);
+
+    let invalid_entries = [
+        "crates/**/*.rs",
+        "crates/app/src/screen_?.rs",
+        "crates/app/src/screen_[12].rs",
+        "crates/app/src/{a,b}.rs",
+        "",
+        "crates/app/src/",
+        "/crates/app/src/a.rs",
+        "../outside.rs",
+    ];
+    for bad in invalid_entries {
+        let toml_cfg = format!("schema_version = 1\nallow_long_files = [\"{bad}\"]\n");
+        let err = LintConfig::from_toml_str(&toml_cfg)
+            .expect_err(&format!("expected allow_long_files to reject '{bad}'"));
+        assert!(
+            matches!(err, CheckError::InvalidConfig { .. }),
+            "expected InvalidConfig for '{bad}', got {err:?}"
+        );
+    }
+
+    let programmatic = LintConfig {
+        allow_long_files: vec!["crates/**/*.rs".to_string()],
+        ..LintConfig::default()
+    };
+    assert!(matches!(
+        run_lint(&dir, &programmatic),
+        Err(CheckError::InvalidConfig { .. })
+    ));
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn workspace_self_lint_passes_with_zero_errors_and_zero_warnings() {
     let root = workspace_root();
     let cfg = LintConfig::load_for_root(&root, None).expect("load root .idle-theme-check.toml");
+    assert!(
+        cfg.allow_long_files.is_empty(),
+        "root .idle-theme-check.toml must keep allow_long_files empty"
+    );
     let report = run_lint(&root, &cfg).expect("self-lint workspace");
     assert_eq!(
         report.error_count,

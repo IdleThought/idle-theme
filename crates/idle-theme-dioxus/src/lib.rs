@@ -57,10 +57,10 @@ pub use provider::{
     use_it_theme,
 };
 pub use settings::{
-    ItAppearanceSettingsPanel, ItAppearanceSettingsPanelProps, ItDualProfileState, ItProfileKind,
-    ItSettingsBanner, delete_custom_theme, display_name_for, duplicate_theme_for_studio,
-    export_theme_to_json, import_custom_theme_from_json, series_slot_label, update_palette_slot,
-    wcag_headline_badge,
+    ItAppearanceSettingsPanel, ItAppearanceSettingsPanelProps, ItDualProfileState,
+    ItProfileAccentChange, ItProfileKind, ItProfileThemeSelection, ItSettingsBanner,
+    delete_custom_theme, display_name_for, duplicate_theme_for_studio, export_theme_to_json,
+    import_custom_theme_from_json, series_slot_label, update_palette_slot, wcag_headline_badge,
 };
 pub use shell::{
     ItAppShell, ItContextualStrip, ItNavGroup, ItNavItem, ItSettingsLayout, ItSettingsShell,

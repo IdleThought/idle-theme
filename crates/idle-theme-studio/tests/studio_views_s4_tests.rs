@@ -254,6 +254,42 @@ fn assert_html_contract(label: &str, html: &str, forbid_raw_hex: bool) {
     }
 }
 
+fn assert_market_dual_profile_lockout(market_body: &str) {
+    assert!(
+        market_body.contains("In use by KIT (31d)"),
+        "idle-market missing sibling lockout badge"
+    );
+    let kit_tag = market_body
+        .split("<button")
+        .skip(1)
+        .filter_map(|seg| seg.split('>').next())
+        .find(|tag| tag.contains("data-it-card-theme=\"kit-violet-dark\""))
+        .expect("kit-violet-dark card button rendered");
+    assert!(
+        kit_tag.contains("disabled=\"true\"")
+            || kit_tag.contains(" disabled ")
+            || kit_tag.contains(" disabled>"),
+        "kit card should be disabled: {kit_tag}"
+    );
+    assert!(
+        kit_tag.contains("aria-disabled=\"true\""),
+        "kit card missing aria-disabled"
+    );
+    let std_tag = market_body
+        .split("<button")
+        .skip(1)
+        .filter_map(|seg| seg.split('>').next())
+        .find(|tag| tag.contains("data-it-card-theme=\"idle-midnight\""))
+        .expect("idle-midnight card button rendered");
+    assert!(std_tag.contains("aria-pressed=\"true\""));
+    assert!(
+        !std_tag.contains("disabled=\"true\"")
+            && !std_tag.contains(" disabled ")
+            && !std_tag.contains(" disabled>"),
+        "active card must stay enabled: {std_tag}"
+    );
+}
+
 #[test]
 fn view6_settings_preview_renders_all_four_profiles_and_sync_modes() {
     let market_html = render_view(
@@ -288,6 +324,7 @@ fn view6_settings_preview_renders_all_four_profiles_and_sync_modes() {
             "idle-market missing '{marker}'"
         );
     }
+    assert_market_dual_profile_lockout(&market_body);
     assert_html_contract("view6-market", &market_html, true);
 
     let resource_html = render_view(
@@ -366,6 +403,7 @@ fn view6_settings_preview_renders_all_four_profiles_and_sync_modes() {
         active_kit: false,
         standard_theme_id: "idle-midnight".to_string(),
         kit_theme_id: "idle-midnight".to_string(),
+        ..DualProfileRecord::default()
     };
     apply_profile_switch(&mut cfg, &mut dual, ItProfileKind::Kit31d, ThemeKind::Dark);
     assert!(dual.active_kit);
@@ -378,6 +416,7 @@ fn view6_settings_preview_renders_all_four_profiles_and_sync_modes() {
         active_profile: ItProfileKind::Kit31d,
         standard_theme_id: prev_kit.clone(),
         kit_theme_id: prev_std.clone(),
+        ..ItDualProfileState::default()
     };
     apply_profile_swap(&mut cfg, &mut dual, swapped, ThemeKind::Dark);
     assert_eq!(dual.standard_theme_id, prev_kit);

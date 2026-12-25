@@ -5,8 +5,8 @@ use std::path::PathBuf;
 
 use idle_theme_check::LintRuleId;
 use idle_theme_core::{
-    AppThemeDefaults, DEFAULT_DARK_THEME_ID, IDLE_MARKET_DEFAULTS, IDLE_RESOURCE_DEFAULTS,
-    IDLE_SIM_CRAFT_DEFAULTS, IDLE_SYNC_DEFAULTS,
+    AppThemeDefaults, DEFAULT_DARK_THEME_ID, DEFAULT_LIGHT_THEME_ID, HexColor,
+    IDLE_MARKET_DEFAULTS, IDLE_RESOURCE_DEFAULTS, IDLE_SIM_CRAFT_DEFAULTS, IDLE_SYNC_DEFAULTS,
 };
 use idle_theme_css::SeriesNamespace;
 use idle_theme_dioxus::{ItAlertTone, ItDualProfileState, ItProfileKind};
@@ -220,13 +220,38 @@ impl AppProfileId {
     }
 }
 
+const fn default_true() -> bool {
+    true
+}
+
+fn default_kit_dark_theme_id() -> String {
+    "kit-violet-dark".to_string()
+}
+
+fn default_std_light_theme_id() -> String {
+    DEFAULT_LIGHT_THEME_ID.to_string()
+}
+
+fn default_kit_light_theme_id() -> String {
+    "kit-violet-light".to_string()
+}
+
 /// Serializable mirror of [`ItDualProfileState`] stored in `studio_state.json`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct DualProfileRecord {
     pub active_kit: bool,
     pub standard_theme_id: String,
+    #[serde(default = "default_kit_dark_theme_id")]
     pub kit_theme_id: String,
+    #[serde(default = "default_std_light_theme_id")]
+    pub standard_light_theme_id: String,
+    #[serde(default = "default_kit_light_theme_id")]
+    pub kit_light_theme_id: String,
+    pub standard_accent_override: Option<HexColor>,
+    pub kit_accent_override: Option<HexColor>,
+    #[serde(default = "default_true")]
+    pub enforce_distinct_profile_themes: bool,
 }
 
 impl Default for DualProfileRecord {
@@ -234,7 +259,12 @@ impl Default for DualProfileRecord {
         Self {
             active_kit: false,
             standard_theme_id: DEFAULT_DARK_THEME_ID.to_string(),
-            kit_theme_id: "kit-violet-dark".to_string(),
+            kit_theme_id: default_kit_dark_theme_id(),
+            standard_light_theme_id: default_std_light_theme_id(),
+            kit_light_theme_id: default_kit_light_theme_id(),
+            standard_accent_override: None,
+            kit_accent_override: None,
+            enforce_distinct_profile_themes: true,
         }
     }
 }
@@ -251,6 +281,11 @@ impl DualProfileRecord {
             },
             standard_theme_id: self.standard_theme_id.clone(),
             kit_theme_id: self.kit_theme_id.clone(),
+            standard_light_theme_id: Some(self.standard_light_theme_id.clone()),
+            kit_light_theme_id: Some(self.kit_light_theme_id.clone()),
+            standard_accent_override: self.standard_accent_override,
+            kit_accent_override: self.kit_accent_override,
+            enforce_distinct_profile_themes: self.enforce_distinct_profile_themes,
         }
     }
 
@@ -261,6 +296,17 @@ impl DualProfileRecord {
             active_kit: dp.active_profile == ItProfileKind::Kit31d,
             standard_theme_id: dp.standard_theme_id.clone(),
             kit_theme_id: dp.kit_theme_id.clone(),
+            standard_light_theme_id: dp
+                .standard_light_theme_id
+                .clone()
+                .unwrap_or_else(default_std_light_theme_id),
+            kit_light_theme_id: dp
+                .kit_light_theme_id
+                .clone()
+                .unwrap_or_else(default_kit_light_theme_id),
+            standard_accent_override: dp.standard_accent_override,
+            kit_accent_override: dp.kit_accent_override,
+            enforce_distinct_profile_themes: dp.enforce_distinct_profile_themes,
         }
     }
 }

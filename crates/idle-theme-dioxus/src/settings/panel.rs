@@ -3,8 +3,7 @@
 use dioxus::prelude::*;
 use idle_theme_core::{
     AmbientGlowLevel, AppearanceMode, BUILTIN_THEMES, CornerStyle, Density, GlassIntensity,
-    ThemeConfig, ThemeDefinition, ThemeKind, VibeTweaks, enforce_distinct_profile_themes,
-    resolve_theme,
+    ThemeConfig, ThemeDefinition, ThemeKind, VibeTweaks, resolve_theme,
 };
 
 use crate::feedback::ItAlertTone;
@@ -12,16 +11,17 @@ use crate::provider::try_use_it_theme;
 use crate::util::join_classes;
 
 use super::controls::{AppearanceModeSection, MaterialAndDensityGrid, VibeTweaksSection};
+use super::dual_profile::{ItProfileKind, ItProfileThemeSelection};
 use super::gallery::{AccentPickerSection, ThemeGallerySection};
 use super::panel_helpers::{
     DualProfileSection, PanelHeaderSection, apply_theme_selection, build_effective_registry,
     default_dual_profile, emit_cfg, handle_delete_action, handle_duplicate_action,
-    handle_hex_change, handle_import_action,
+    handle_hex_change, handle_import_action, sync_profile_accent,
 };
 pub use super::panel_props::ItAppearanceSettingsPanelProps;
 use super::preview::PreviewStrip;
 use super::studio_editor::StudioEditorSection;
-use super::types::{ItProfileKind, ItSettingsBanner, display_name_for, export_theme_to_json};
+use super::types::{ItSettingsBanner, display_name_for, export_theme_to_json};
 
 /// Canonical 9-section drop-in Appearance & Theme settings panel.
 #[component]
@@ -108,6 +108,10 @@ pub fn ItAppearanceSettingsPanel(props: ItAppearanceSettingsPanelProps) -> Eleme
         .or_else(|| props.status_banner.clone());
     let panel_cls = join_classes(&["it-settings-panel"], props.class.as_deref());
     let on_change = props.on_change;
+    let on_select_profile = props.on_select_profile;
+    let on_swap_profiles = props.on_swap_profiles;
+    let on_select_theme_for_profile = props.on_select_theme_for_profile;
+    let on_change_profile_accent = props.on_change_profile_accent;
     let active_id_for_dup = active_theme.id.as_str().to_string();
 
     rsx! {
@@ -134,26 +138,28 @@ pub fn ItAppearanceSettingsPanel(props: ItAppearanceSettingsPanelProps) -> Eleme
                     on_select: move |profile: ItProfileKind| {
                         let mut next = local_dual.peek().clone();
                         next.active_profile = profile;
-                        let _ = enforce_distinct_profile_themes(
-                            &next.standard_theme_id,
-                            &mut next.kit_theme_id,
-                            resolved.kind,
-                        );
-                        local_dual.set(next);
-                        if let Some(handler) = &props.on_select_profile {
+                        next.enforce_distinct_pairs();
+                        local_dual.set(next.clone());
+                        let mut cfg = local_config.peek().clone();
+                        next.apply_to_config(&mut cfg);
+                        local_config.set(cfg.clone());
+                        if let Some(handler) = on_select_profile {
                             handler.call(profile);
+                        } else if let Some(handler) = on_change {
+                            handler.call(cfg);
                         }
                     },
                     on_swap: move |_| {
                         let mut swapped = local_dual.peek().swapped();
-                        let _ = enforce_distinct_profile_themes(
-                            &swapped.standard_theme_id,
-                            &mut swapped.kit_theme_id,
-                            resolved.kind,
-                        );
+                        swapped.enforce_distinct_pairs();
                         local_dual.set(swapped.clone());
-                        if let Some(handler) = &props.on_swap_profiles {
+                        let mut cfg = local_config.peek().clone();
+                        swapped.apply_to_config(&mut cfg);
+                        local_config.set(cfg.clone());
+                        if let Some(handler) = on_swap_profiles {
                             handler.call(swapped);
+                        } else if let Some(handler) = on_change {
+                            handler.call(cfg);
                         }
                     },
                 }
@@ -169,6 +175,9 @@ pub fn ItAppearanceSettingsPanel(props: ItAppearanceSettingsPanelProps) -> Eleme
                 on_change: move |mode: AppearanceMode| {
                     let mut next = local_config.peek().clone();
                     next.appearance = mode;
+                    if defaults.supports_dual_profile {
+                        local_dual.peek().apply_themes_to_config(&mut next);
+                    }
                     emit_cfg(local_config, on_change, next);
                 },
             }
@@ -179,15 +188,26 @@ pub fn ItAppearanceSettingsPanel(props: ItAppearanceSettingsPanelProps) -> Eleme
                 dual_profile: dual_state,
                 on_select_theme: move |(id, kind): (String, ThemeKind)| {
                     let mut dp = local_dual.peek().clone();
-                    let next = apply_theme_selection(
+                    let Some(next) = apply_theme_selection(
                         local_config.peek().clone(),
-                        id,
+                        id.clone(),
                         kind,
                         defaults,
                         &mut dp,
-                    );
+                    ) else {
+                        return;
+                    };
                     if defaults.supports_dual_profile {
-                        local_dual.set(dp);
+                        let profile = dp.active_profile;
+                        local_dual.set(dp.clone());
+                        if let Some(handler) = on_select_theme_for_profile {
+                            handler.call(ItProfileThemeSelection {
+                                profile,
+                                theme_id: id,
+                                kind,
+                                dual_profile: dp,
+                            });
+                        }
                     }
                     emit_cfg(local_config, on_change, next);
                 },
@@ -199,17 +219,42 @@ pub fn ItAppearanceSettingsPanel(props: ItAppearanceSettingsPanelProps) -> Eleme
                 on_select_swatch: move |swatch: Option<String>| {
                     hex_error.set(None);
                     let mut next = local_config.peek().clone();
-                    next.accent_swatch_id = swatch;
+                    next.accent_swatch_id = swatch.clone();
                     next.vibe.accent_override = None;
+                    sync_profile_accent(
+                        defaults.supports_dual_profile,
+                        local_dual,
+                        swatch,
+                        None,
+                        on_change_profile_accent,
+                    );
                     emit_cfg(local_config, on_change, next);
                 },
                 on_change_hex: move |raw: String| {
-                    handle_hex_change(&raw, local_config, hex_error, on_change);
+                    if let Some((swatch, accent_override)) =
+                        handle_hex_change(&raw, local_config, hex_error, on_change)
+                    {
+                        sync_profile_accent(
+                            defaults.supports_dual_profile,
+                            local_dual,
+                            swatch,
+                            accent_override,
+                            on_change_profile_accent,
+                        );
+                    }
                 },
                 on_clear_override: move |_| {
                     hex_error.set(None);
                     let mut next = local_config.peek().clone();
                     next.vibe.accent_override = None;
+                    let swatch = next.accent_swatch_id.clone();
+                    sync_profile_accent(
+                        defaults.supports_dual_profile,
+                        local_dual,
+                        swatch,
+                        None,
+                        on_change_profile_accent,
+                    );
                     emit_cfg(local_config, on_change, next);
                 },
             }

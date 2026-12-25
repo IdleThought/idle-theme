@@ -75,6 +75,9 @@ pub(crate) fn check_line_caps(
     text: &str,
     out: &mut Vec<Violation>,
 ) {
+    if ctx.config.is_long_file_allowed(rel) {
+        return;
+    }
     let caps = ctx.config.max_lines;
     let limit = match kind {
         FileKind::Css => caps.css,

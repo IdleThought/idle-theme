@@ -94,9 +94,16 @@
   transition: border-color var(--it-ease-fast), background var(--it-ease-fast);
 }
 
-.it-theme-card:hover {
+.it-theme-card:hover:not(:disabled) {
   border-color: var(--it-border-strong);
   background: var(--it-bg-hover);
+}
+
+.it-theme-card:disabled,
+.it-theme-card[aria-disabled="true"] {
+  opacity: 0.48;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 .it-theme-card.is-active {

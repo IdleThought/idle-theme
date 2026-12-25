@@ -115,6 +115,7 @@ impl<'a> RuleContext<'a> {
 
 /// Executes all rules `IT001`..`IT012` against files selected under `root` and `config`.
 pub fn run_lint(root: &Path, config: &LintConfig) -> Result<LintReport, CheckError> {
+    config.validate()?;
     let files = walk_files(root, config)?;
     let ctx = RuleContext::new(config);
     let mut violations = Vec::new();

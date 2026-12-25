@@ -217,7 +217,13 @@ fn read_manifest_version(path: &Path) -> Option<String> {
     None
 }
 
-fn check_tag_available(root: &Path, tag: &str) -> bool {
+/// Returns `true` when `git tag -l <tag>` stdout reports no matching tags.
+pub(crate) fn is_tag_list_empty(stdout: &str) -> bool {
+    stdout.trim().is_empty()
+}
+
+/// Checks whether `tag` is currently unused in git (fails open if git is unavailable).
+pub(crate) fn check_tag_available(root: &Path, tag: &str) -> bool {
     let Ok(out) = Command::new("git")
         .current_dir(root)
         .args(["tag", "-l", tag])
@@ -228,7 +234,7 @@ fn check_tag_available(root: &Path, tag: &str) -> bool {
     if !out.status.success() {
         return true;
     }
-    String::from_utf8_lossy(&out.stdout).trim().is_empty()
+    is_tag_list_empty(&String::from_utf8_lossy(&out.stdout))
 }
 
 fn count_dirty_paths(root: &Path) -> Option<usize> {

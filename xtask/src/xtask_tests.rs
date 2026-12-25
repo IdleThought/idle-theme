@@ -6,8 +6,8 @@ use crate::cli::{Command, parse_from, resolve_release_version};
 use crate::hygiene::{check_run_xml_basic, find_local_path_leak, find_username_leak};
 use crate::purity::{BANNED_DIOXUS_CRATES, validate_banned_crates, validate_direct_deps};
 use crate::release::{
-    format_manual_checklist, is_valid_semver, read_workspace_version, run_release_prep,
-    update_workspace_version,
+    check_tag_available, format_manual_checklist, is_tag_list_empty, is_valid_semver,
+    read_workspace_version, run_release_prep, update_workspace_version,
 };
 
 #[test]
@@ -212,6 +212,40 @@ fn release_prep_runs_read_only_on_workspace_root() {
         .parent()
         .unwrap()
         .to_path_buf();
-    let ok = run_release_prep(&root, None, true).unwrap();
+    let ok = run_release_prep(&root, Some("99.99.99"), true).unwrap();
     assert!(ok);
+    assert!(check_tag_available(&root, "v99.99.99"));
+    assert!(!run_release_prep(&root, Some("not-a-semver"), true).unwrap());
+}
+
+#[test]
+fn release_prep_detects_existing_tags_read_only() {
+    assert!(is_tag_list_empty(""));
+    assert!(is_tag_list_empty("   \n"));
+    assert!(!is_tag_list_empty("v0.1.0\n"));
+
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .to_path_buf();
+    let Ok(out) = std::process::Command::new("git")
+        .current_dir(&root)
+        .args(["tag", "-l", "v*"])
+        .output()
+    else {
+        return;
+    };
+    if !out.status.success() {
+        return;
+    }
+    let tags = String::from_utf8_lossy(&out.stdout);
+    if let Some(existing_tag) = tags
+        .lines()
+        .map(str::trim)
+        .find(|tag| tag.strip_prefix('v').is_some_and(is_valid_semver))
+    {
+        let ver = existing_tag.trim_start_matches('v');
+        assert!(!check_tag_available(&root, existing_tag));
+        assert!(!run_release_prep(&root, Some(ver), true).unwrap());
+    }
 }
