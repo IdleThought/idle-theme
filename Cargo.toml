@@ -11,8 +11,8 @@ members = [
   "crates/idle-theme-check",
   # Wave 6:
   "xtask",
-  # Phase 3 (deferred):
-  # "crates/idle-theme-studio",
+  # Phase 3:
+  "crates/idle-theme-studio",
 ]
 
 [workspace.package]

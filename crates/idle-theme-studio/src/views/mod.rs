@@ -1,0 +1,44 @@
+//! Studio view module exports and route dispatcher.
+
+pub mod contract_artifacts;
+pub mod contract_data;
+pub mod contract_inspector;
+pub mod contract_rules;
+pub mod density_lab;
+pub mod density_lab_panes;
+pub mod editor;
+pub mod editor_audit;
+pub mod editor_export;
+pub mod editor_slots;
+pub mod gallery;
+pub mod gallery_controls;
+pub mod gallery_data;
+pub mod gallery_feedback;
+pub mod gallery_shell;
+pub mod icons;
+pub mod icons_detail;
+pub mod overview;
+pub mod overview_palette;
+pub mod overview_sections;
+pub mod settings_preview;
+pub mod settings_preview_meta;
+
+use dioxus::prelude::*;
+
+use crate::state::{StudioState, StudioView};
+
+/// Dispatches the active Studio route to its full interactive workbench view.
+pub fn render_active_view(state: Signal<StudioState>) -> Element {
+    let view = state.read().active_view;
+    match view {
+        StudioView::OverviewTokens => rsx! { overview::OverviewView { state } },
+        StudioView::ThemeEditor => rsx! { editor::ThemeEditorView { state } },
+        StudioView::ComponentGallery => rsx! { gallery::ComponentGalleryView { state } },
+        StudioView::IconBrowser => rsx! { icons::IconBrowserView { state } },
+        StudioView::DensityLab => rsx! { density_lab::DensityLabView { state } },
+        StudioView::SettingsPreview => rsx! { settings_preview::SettingsPreviewView { state } },
+        StudioView::ContractInspector => {
+            rsx! { contract_inspector::ContractInspectorView { state } }
+        }
+    }
+}

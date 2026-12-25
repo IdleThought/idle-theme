@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="7. Export: TS Bridge (idle-sync Preview)" type="CargoCommandRunConfiguration" factoryName="Cargo Command">
-    <option name="command" value="run -p xtask -- export-ts --out target/ts-bridge" />
+  <configuration default="false" name="7. Export: TS Bridge (idle-sync ts/)" type="CargoCommandRunConfiguration" factoryName="Cargo Command">
+    <option name="command" value="run -p xtask -- export-ts" />
     <option name="workingDirectory" value="file://$PROJECT_DIR$" />
     <envs />
     <option name="emulateTerminal" value="true" />
@@ -17,3 +17,4 @@
     </method>
   </configuration>
 </component>
+

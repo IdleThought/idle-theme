@@ -253,19 +253,31 @@ fn print_status(label: &str, ok: bool) {
     println!("  [{tag}] {label}");
 }
 
+/// Builds sequentially numbered manual release checklist lines (`1..=5` or `1..=7`).
+#[must_use]
+pub fn format_manual_checklist(current: &str, target: &str, tag: &str) -> Vec<String> {
+    let mut steps = Vec::with_capacity(7);
+    if current != target {
+        steps.push(format!("cargo xtask bump {target}"));
+        steps.push("cargo xtask export-contract && cargo xtask export-ts --out ts".to_string());
+    }
+    steps.push("cargo xtask check".to_string());
+    steps.push("Review git status and stage intended files manually (git add ...)".to_string());
+    steps.push(format!("git commit -m \"release: {tag}\""));
+    steps.push(format!("git tag -a {tag} -m \"idle-theme {tag}\""));
+    steps.push("git push origin main --tags".to_string());
+    steps
+        .into_iter()
+        .enumerate()
+        .map(|(idx, step)| format!("{}. {step}", idx + 1))
+        .collect()
+}
+
 fn print_manual_checklist(current: &str, target: &str, tag: &str) {
     println!("\nManual release checklist:");
-    if current != target {
-        println!("  1. cargo xtask bump {target}");
-        println!("  2. cargo xtask export-contract && cargo xtask export-ts --out ts");
-        println!("  3. cargo xtask check");
-    } else {
-        println!("  1. cargo xtask check");
+    for line in format_manual_checklist(current, target, tag) {
+        println!("  {line}");
     }
-    println!("  4. Review git status and stage intended files manually (git add ...)");
-    println!("  5. git commit -m \"release: {tag}\"");
-    println!("  6. git tag -a {tag} -m \"idle-theme {tag}\"");
-    println!("  7. git push origin main --tags");
     println!("\nConsumer Cargo.toml snippet:");
     println!(
         "  idle-theme-core   = {{ git = \"https://github.com/IdleThought/idle-theme.git\", tag = \"{tag}\" }}"

@@ -1,0 +1,241 @@
+/* Private Wave S3 layout and enhanced spacing-inspector rules for idle-theme-studio. */
+/* Zero raw colors, zero raw dimensions, zero backdrop-filter, and zero custom --* vars. */
+
+.studio-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--it-card-gap);
+  align-items: start;
+}
+
+.studio-gallery-grid-wide {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--it-card-gap);
+  align-items: start;
+}
+
+.studio-gallery-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--it-space-2);
+}
+
+.studio-shell-preview {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--it-border-default);
+  border-radius: var(--it-radius-lg);
+  background: var(--it-bg-canvas);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.studio-shell-preview-body {
+  display: flex;
+  min-height: 15rem;
+  min-width: 0;
+}
+
+.studio-shell-preview-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--it-page-gap);
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-card-gap);
+}
+
+.studio-sticky-preview {
+  max-height: 9rem;
+  overflow-y: auto;
+  border: 1px solid var(--it-border-subtle);
+  border-radius: var(--it-radius-md);
+  background: var(--it-bg-canvas);
+}
+
+.studio-sticky-filler {
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-2);
+  padding: var(--it-space-3);
+}
+
+.studio-drawer-stage {
+  display: flex;
+  min-height: 12rem;
+  border: 1px solid var(--it-border-subtle);
+  border-radius: var(--it-radius-md);
+  background: var(--it-bg-canvas);
+  overflow: hidden;
+}
+
+.studio-drawer-stage-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--it-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-2);
+}
+
+.studio-media-viewport {
+  min-height: 11rem;
+  padding: var(--it-space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--it-space-2);
+  background: var(--it-bg-inset);
+  text-align: center;
+}
+
+.studio-media-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--it-space-2);
+  padding: var(--it-space-2) var(--it-space-3);
+  border-top: 1px solid var(--it-border-subtle);
+  background: var(--it-bg-surface);
+}
+
+.studio-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: var(--it-space-3);
+}
+
+.studio-skeleton-col {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-2);
+  min-width: 0;
+}
+
+.studio-lab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--it-space-2);
+}
+
+.studio-lab-chip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--it-space-1);
+  padding: var(--it-space-1) var(--it-space-2);
+  border-bottom: 1px solid var(--it-border-subtle);
+  background: var(--it-bg-inset);
+}
+
+.studio-lab-drawer-shell {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.studio-lab-media-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--it-page-gap);
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-card-gap);
+}
+
+.studio-rule-list {
+  margin: 0;
+  padding-left: var(--it-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-1);
+  font-size: var(--it-text-sm);
+  color: var(--it-text-secondary);
+}
+
+/* Enhanced Spacing & Padding Overlay Inspector guides (data-it-inspect="spacing") */
+.studio-workspace[data-it-inspect="spacing"] .it-density-zone {
+  outline: 1px dashed color-mix(in oklch, var(--it-accent-primary) 80%, transparent);
+  outline-offset: var(--it-space-1);
+}
+
+.studio-workspace[data-it-inspect="spacing"] .it-kpi,
+.studio-workspace[data-it-inspect="spacing"] .it-table td,
+.studio-workspace[data-it-inspect="spacing"] .it-table th,
+.studio-workspace[data-it-inspect="spacing"] .it-modal,
+.studio-workspace[data-it-inspect="spacing"] .it-drawer,
+.studio-workspace[data-it-inspect="spacing"] .it-strip,
+.studio-workspace[data-it-inspect="spacing"] .it-media-frame-head,
+.studio-workspace[data-it-inspect="spacing"] .it-list-row {
+  box-shadow: inset 0 0 0 var(--it-space-1) color-mix(in oklch, var(--it-status-safe) 28%, transparent);
+}
+
+.studio-workspace[data-it-inspect="spacing"] .it-tabs,
+.studio-workspace[data-it-inspect="spacing"] .it-segmented,
+.studio-workspace[data-it-inspect="spacing"] .it-radio-group,
+.studio-workspace[data-it-inspect="spacing"] .studio-gallery-grid,
+.studio-workspace[data-it-inspect="spacing"] .studio-gallery-grid-wide,
+.studio-workspace[data-it-inspect="spacing"] .studio-lab-controls {
+  outline: 1px dashed color-mix(in oklch, var(--it-accent-secondary) 75%, transparent);
+}
+
+.studio-workspace[data-it-inspect="spacing"] .it-tab,
+.studio-workspace[data-it-inspect="spacing"] .it-nav-item,
+.studio-workspace[data-it-inspect="spacing"] .it-switch,
+.studio-workspace[data-it-inspect="spacing"] .it-segmented-btn {
+  outline: 1px solid color-mix(in oklch, var(--it-accent-primary) 72%, transparent);
+}
+
+/* Wave S4: Settings Panel Preview & Guardrail Contract Inspector */
+.studio-sim-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-3);
+  min-width: 0;
+}
+
+.studio-sim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--it-space-2);
+}
+
+.studio-contract-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: var(--it-card-gap);
+  align-items: start;
+}
+
+.studio-chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--it-space-1);
+}
+
+.studio-var-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--it-badge-pad);
+  border: 1px solid var(--it-border-subtle);
+  border-radius: var(--it-radius-xs);
+  background: var(--it-bg-inset);
+  color: var(--it-text-secondary);
+  font-family: var(--it-font-mono);
+  font-size: var(--it-text-xs);
+}
+
+.studio-workspace[data-it-inspect="spacing"] .studio-contract-grid,
+.studio-workspace[data-it-inspect="spacing"] .studio-sim-controls {
+  outline: 1px dashed color-mix(in oklch, var(--it-accent-secondary) 75%, transparent);
+}

@@ -1,0 +1,27 @@
+[package]
+name = "idle-theme-studio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+description = "Native Dioxus 0.7.10 desktop workbench for idle-theme"
+
+[features]
+default = ["desktop"]
+desktop = ["dioxus/desktop", "dioxus/launch", "dioxus/document"]
+
+[dependencies]
+dioxus = { workspace = true }
+idle-theme-check = { workspace = true, default-features = false }
+idle-theme-core = { workspace = true, features = ["json"] }
+idle-theme-css = { workspace = true }
+idle-theme-dioxus = { path = "../idle-theme-dioxus" }
+idle-theme-icons = { workspace = true, features = ["serde"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+dioxus-ssr = { workspace = true }
+
+[lints]
+workspace = true

@@ -6,7 +6,8 @@ use crate::cli::{Command, parse_from, resolve_release_version};
 use crate::hygiene::{check_run_xml_basic, find_local_path_leak, find_username_leak};
 use crate::purity::{BANNED_DIOXUS_CRATES, validate_banned_crates, validate_direct_deps};
 use crate::release::{
-    is_valid_semver, read_workspace_version, run_release_prep, update_workspace_version,
+    format_manual_checklist, is_valid_semver, read_workspace_version, run_release_prep,
+    update_workspace_version,
 };
 
 #[test]
@@ -174,6 +175,35 @@ fn run_xml_basic_validates_markers_and_entities() {
 
     let bad = "<component name=\"ProjectRunConfigurationManager\">\n  <configuration name=\"A & B\" type=\"CargoCommandRunConfiguration\">\n    <option name=\"workingDirectory\" value=\"file://$PROJECT_DIR$\" />\n  </configuration>\n</component>\n";
     assert!(!check_run_xml_basic(".run/bad.run.xml", bad).is_empty());
+}
+
+#[test]
+fn manual_checklist_numbers_sequentially_for_same_and_bumped_versions() {
+    let same = format_manual_checklist("0.1.0", "0.1.0", "v0.1.0");
+    assert_eq!(same.len(), 5);
+    for (idx, line) in same.iter().enumerate() {
+        let prefix = format!("{}. ", idx + 1);
+        assert!(
+            line.starts_with(&prefix),
+            "expected prefix '{prefix}' in '{line}'"
+        );
+    }
+    assert!(same[0].contains("cargo xtask check"));
+    assert!(
+        same.iter()
+            .all(|line| !line.starts_with("6. ") && !line.starts_with("7. "))
+    );
+
+    let bumped = format_manual_checklist("0.1.0", "0.2.0", "v0.2.0");
+    assert_eq!(bumped.len(), 7);
+    for (idx, line) in bumped.iter().enumerate() {
+        let prefix = format!("{}. ", idx + 1);
+        assert!(
+            line.starts_with(&prefix),
+            "expected prefix '{prefix}' in '{line}'"
+        );
+    }
+    assert!(bumped[0].contains("cargo xtask bump 0.2.0"));
 }
 
 #[test]
