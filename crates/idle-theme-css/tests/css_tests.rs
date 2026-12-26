@@ -292,6 +292,33 @@ fn cascade_layer_wrapping_flexible_heights_and_tooltip_rules() {
     assert!(DEFINED_IT_CLASSES.contains(&"it-tooltip-layer"));
 }
 
+#[test]
+fn vibe_grid_uses_wrapping_flex_layout_without_equal_track_overflow() {
+    let start = SETTINGS_PANEL_CSS
+        .find(".it-vibe-grid {")
+        .expect("missing .it-vibe-grid rule");
+    let block_rest = &SETTINGS_PANEL_CSS[start..];
+    let end = block_rest.find('}').expect("unclosed .it-vibe-grid rule");
+    let block = &block_rest[..=end];
+
+    assert!(
+        block.contains("display: flex;"),
+        ".it-vibe-grid must use display: flex, got:\n{block}"
+    );
+    assert!(
+        block.contains("flex-wrap: wrap;"),
+        ".it-vibe-grid must wrap items, got:\n{block}"
+    );
+    assert!(
+        SETTINGS_PANEL_CSS.contains(".it-vibe-grid > .it-switch {"),
+        "expected .it-vibe-grid > .it-switch rule in SETTINGS_PANEL_CSS"
+    );
+    assert!(
+        !SETTINGS_PANEL_CSS.contains("repeat(auto-fit, minmax(220px, 1fr))"),
+        "SETTINGS_PANEL_CSS must not use equal 220px auto-fit tracks that cause segmented controls to overflow"
+    );
+}
+
 fn strip_comments(css: &str) -> String {
     let mut out = String::with_capacity(css.len());
     let bytes = css.as_bytes();

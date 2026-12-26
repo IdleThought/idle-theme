@@ -7,7 +7,7 @@ use idle_theme_check::{
     DeterminismStatus, LintConfig, run_lint, verify_all_builtin_wcag, verify_determinism,
 };
 
-use crate::{TaskResult, hygiene, purity};
+use crate::{TaskResult, hygiene, purity, release};
 
 /// Result of one acceptance gate step executed by `cargo xtask check`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -77,7 +77,9 @@ pub fn run_check(root: &Path, offline: bool) -> TaskResult<bool> {
         run_workspace_tests(root, offline, true)
     });
     run_step("idle-theme-check lint", &mut || check_lint(root));
-    run_step("verify-determinism", &mut || check_determinism(root));
+    run_step("verify-determinism", &mut || {
+        check_determinism(root, offline)
+    });
     run_step("verify-wcag (16x11)", &mut check_wcag);
     run_step(
         "dependency-purity",
@@ -227,7 +229,15 @@ fn check_lint(root: &Path) -> (bool, String) {
     )
 }
 
-fn check_determinism(root: &Path) -> (bool, String) {
+fn check_determinism(root: &Path, offline: bool) -> (bool, String) {
+    let disk_ver = std::fs::read_to_string(root.join("Cargo.toml"))
+        .ok()
+        .and_then(|text| release::read_workspace_version(&text).ok());
+    if let Some(ver) = disk_ver
+        && ver != env!("CARGO_PKG_VERSION")
+    {
+        return check_determinism_via_subprocess(root, offline);
+    }
     match verify_determinism(&root.join("ai"), &root.join("ts")) {
         Ok(report) => {
             let matched = report
@@ -246,6 +256,45 @@ fn check_determinism(root: &Path) -> (bool, String) {
         }
         Err(err) => (false, format!("determinism error: {err}")),
     }
+}
+
+fn check_determinism_via_subprocess(root: &Path, offline: bool) -> (bool, String) {
+    let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+    let mut cmd = Command::new(cargo);
+    cmd.current_dir(root);
+    if offline {
+        cmd.arg("--offline");
+    }
+    cmd.args([
+        "run",
+        "-p",
+        "idle-theme-check",
+        "--",
+        "verify-determinism",
+        "--ai-dir",
+        "ai",
+        "--ts-dir",
+        "ts",
+    ]);
+    let output = match cmd.output() {
+        Ok(o) => o,
+        Err(err) => return (false, format!("spawn error: {err}")),
+    };
+    if !output.status.success() {
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        let combined = format!(
+            "{}{}",
+            stdout.trim(),
+            if stderr.is_empty() { "" } else { "\n" }
+        );
+        eprintln!("{combined}{}", stderr.trim());
+        return (false, format!("exit status {}", output.status));
+    }
+    (
+        true,
+        "8/8 artifacts match SHA-256 (rebuilt idle-theme-check)".to_string(),
+    )
 }
 
 fn check_wcag() -> (bool, String) {

@@ -12,6 +12,7 @@ const IGNORED_LOCAL_FILES: &[&str] = &[
     "docs/spec/000-ecosystem-audit.md",
     "docs/spec/000-ecosystem-inventory.json",
     ".cargo/config.local.toml",
+    ".idle-theme-consumers.local.toml",
 ];
 const BANNED_NODE_NAMES: &[&str] = &[
     "node_modules",
@@ -208,6 +209,7 @@ fn check_gitignore_entries(root: &Path, issues: &mut Vec<String>) {
     for required in [
         "docs/spec/000-ecosystem-audit.md",
         "docs/spec/000-ecosystem-inventory.json",
+        ".idle-theme-consumers.local.toml",
     ] {
         if !text.lines().any(|line| line.trim() == required) {
             issues.push(format!(".gitignore: missing ignore entry '{required}'"));

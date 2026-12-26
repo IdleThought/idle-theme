@@ -8,9 +8,14 @@ pub mod check;
 pub mod cli;
 pub mod export;
 pub mod hygiene;
+pub mod publish;
+pub mod publish_consumers;
+pub mod publish_manifest;
 pub mod purity;
 pub mod release;
 
+#[cfg(test)]
+mod publish_tests;
 #[cfg(test)]
 mod xtask_tests;
 

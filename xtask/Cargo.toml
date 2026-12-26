@@ -10,6 +10,7 @@ description = "Pure-Rust workspace automation CLI for idle-theme"
 [dependencies]
 clap = { workspace = true }
 idle-theme-check = { workspace = true, default-features = false }
+toml = { workspace = true }
 walkdir = { workspace = true }
 
 [lints]

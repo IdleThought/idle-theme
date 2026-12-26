@@ -24,7 +24,7 @@ Unified design system, pure-Rust token engine, monochrome SVG icon registry, hea
 | `crates/idle-theme-icons` | Zero-dep monochrome SVG icon registry (`71` `IconId` variants across `36` semantic groups) | Phase 2 |
 | `crates/idle-theme-dioxus` | Headless Dioxus `0.7.10` UI primitives and 9-section `ItAppearanceSettingsPanel` | Phase 2 |
 | `crates/idle-theme-check` | Library + CLI linter (`IT001`-`IT012`), WCAG matrix checker, AI contract & TS bridge exporter | Phase 2 |
-| `xtask` | Workspace automation CLI (`check`, `lint`, `export-contract`, `export-ts`, `verify-determinism`, `verify-wcag`, `release-prep`, `bump`) | Phase 2 |
+| `xtask` | Workspace automation CLI (`check`, `lint`, `export-contract`, `export-ts`, `verify-determinism`, `verify-wcag`, `release-prep`, `bump`, `publish`) | Phase 2 |
 | `crates/idle-theme-studio` | Native desktop workbench UI (commented out in `Cargo.toml`) | Phase 3 |
 | `ai/` | Deterministically generated `AI_UI_CONTRACT.md` and `manifest.json` | Phase 2 |
 | `ts/` | Deterministically generated zero-Node CSS/TS bridge (`idle-sync`) | Phase 2 |
@@ -71,6 +71,25 @@ Run Cargo with `--config .cargo/config.local.toml` while iterating locally.
 | `cargo xtask verify-wcag` | Verifies WCAG 2.1 AA/AAA contrast across all 16 built-in themes x 11 swatches. |
 | `cargo xtask release-prep [--version <X.Y.Z>] [--dry-run]` | Read-only release readiness check (SemVer validation, prerequisite checks, manual tag checklist, consumer snippet). Never modifies files or runs mutating git commands. |
 | `cargo xtask bump <X.Y.Z> [--dry-run]` | Validates SemVer and updates `workspace.package.version` in root `Cargo.toml`. |
+| `cargo xtask publish [--bump patch\|minor\|major \| --version <X.Y.Z>] [--message <msg>] [--upgrade-consumers] [--consumers-file <path>] [--dry-run] [--no-push]` | Bumps version, refreshes `Cargo.lock`, regenerates `ai/` + `ts/`, runs the 10/10 `check` gate first (aborting before any git mutation on failure), commits releasable paths, tags `v<target>`, pushes `origin main --tags`, and optionally upgrades clean migrated consumers. |
+
+### Automated Publish & Consumer Upgrades
+
+Running `cargo xtask publish --bump patch --upgrade-consumers` (or clicking `.run/9_Publish_Patch_And_Upgrade_Apps.run.xml`) performs preflight checks on `main`, runs the full 10/10 gate before touching git, publishes the annotated tag, and reads the optional gitignored `.idle-theme-consumers.local.toml` manifest to upgrade every clean `main` consumer repository that references `idle-theme.git`:
+
+```toml
+[[consumer]]
+name = "my-app"
+path = "../my-app"
+copy_ai = true
+sync_cmds = []
+verify_cmds = [["cargo", "xtask", "check-theme"]]
+stage_paths = ["Cargo.toml", "Cargo.lock", "ai"]
+auto_commit = true
+auto_push = true
+```
+
+Consumers whose path is missing, whose `Cargo.toml` does not yet reference `idle-theme.git`, or whose working tree is dirty / not on `main` are skipped cleanly without edits. Always pass `--dry-run` first to preview the version bump, staged paths, and consumer statuses with zero mutations.
 
 ## IntelliJ / RustRover Run Configurations (`.run/`)
 
@@ -84,6 +103,7 @@ Run Cargo with `--config .cargo/config.local.toml` while iterating locally.
 | `.run/6_Export_AI_Contract.run.xml` | `6. Export: AI Contract & Manifest` | `run -p xtask -- export-contract` | Active |
 | `.run/7_Export_TS_Bridge.run.xml` | `7. Export: TS Bridge (idle-sync Preview)` | `run -p xtask -- export-ts --out target/ts-bridge` | Active |
 | `.run/8_Release_Prep_DryRun.run.xml` | `8. Release: Prep Dry-Run` | `run -p xtask -- release-prep --dry-run` | Active |
+| `.run/9_Publish_Patch_And_Upgrade_Apps.run.xml` | `9. Release: Publish Patch & Upgrade Apps` | `run -p xtask -- publish --bump patch --upgrade-consumers` | Active |
 
 ## AI Guardrails & Stop-and-Propose Protocol
 

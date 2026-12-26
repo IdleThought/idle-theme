@@ -5,6 +5,7 @@ use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
 
+use crate::publish::{self, BumpKind, PublishOptions};
 use crate::{TaskResult, check, export, release};
 
 /// Top-level CLI arguments for `cargo xtask`.
@@ -93,6 +94,33 @@ pub enum Command {
         #[arg(long)]
         dry_run: bool,
     },
+    /// Bump version, export ai/ + ts/, run 10/10 check, commit/tag/push, and upgrade consumers.
+    Publish {
+        /// SemVer bump level (defaults to patch when --version is omitted).
+        #[arg(long, value_enum, conflicts_with = "version")]
+        bump: Option<BumpKind>,
+        /// Explicit target SemVer version (e.g. 0.2.0).
+        #[arg(long, conflicts_with = "bump")]
+        version: Option<String>,
+        /// Custom git commit message (defaults to "release: v<target>").
+        #[arg(long)]
+        message: Option<String>,
+        /// Upgrade clean migrated consumer repos from the local consumers manifest.
+        #[arg(long)]
+        upgrade_consumers: bool,
+        /// Path to the local consumers TOML manifest.
+        #[arg(
+            long,
+            default_value = crate::publish_consumers::DEFAULT_CONSUMERS_FILE
+        )]
+        consumers_file: PathBuf,
+        /// Run preflight and consumer inspection without modifying files or git state.
+        #[arg(long)]
+        dry_run: bool,
+        /// Commit and tag locally without pushing or upgrading consumers.
+        #[arg(long)]
+        no_push: bool,
+    },
 }
 
 /// Parses CLI arguments from an arbitrary iterator (used by tests).
@@ -159,5 +187,25 @@ pub fn dispatch(command: Command, ws_root: &Path) -> TaskResult<bool> {
             release::run_release_prep(ws_root, target, dry_run)
         }
         Command::Bump { version, dry_run } => release::run_bump(ws_root, &version, dry_run),
+        Command::Publish {
+            bump,
+            version,
+            message,
+            upgrade_consumers,
+            consumers_file,
+            dry_run,
+            no_push,
+        } => publish::run_publish(
+            ws_root,
+            &PublishOptions {
+                bump,
+                version,
+                message,
+                upgrade_consumers,
+                consumers_file,
+                dry_run,
+                no_push,
+            },
+        ),
     }
 }

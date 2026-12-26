@@ -9,6 +9,7 @@ ignore_globs = [
   "ai/**",
   "ts/**",
   "crates/idle-theme-check/tests/fixtures/**",
+  ".idle-theme-consumers.local.toml",
 ]
 allow_token_files = [
   "crates/idle-theme-core/src/color.rs",

@@ -2991,9 +2991,27 @@
 }
 
 .it-vibe-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--it-space-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--it-space-3) var(--it-space-4);
+}
+
+.it-vibe-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.it-vibe-grid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--it-space-1);
+}
+
+.it-vibe-grid > .it-switch {
+  flex: 1 1 12.5rem;
+  max-width: max-content;
 }
 
 /* 20-slot Custom Theme Studio Editor */
