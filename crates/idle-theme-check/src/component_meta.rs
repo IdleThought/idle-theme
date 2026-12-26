@@ -237,6 +237,15 @@ const CORE_COMPONENTS: &[ComponentSpec] = &[
         "Requires non-optional aria_label; never emits HTML title.",
     ),
     spec(
+        "ItThemeToggle",
+        "Actions & Controls",
+        &[".it-icon-btn", ".it-tooltip-wrap", ".it-tooltip"],
+        &["default", "ghost"],
+        &["default", "sm"],
+        DEFAULT_STATES,
+        "Icon-only Sun/Moon toggle with canonical Switch to light/dark theme aria-label and Single-Tooltip.",
+    ),
+    spec(
         "ItSegmented",
         "Actions & Controls",
         &[".it-segmented", ".it-segmented-btn"],
@@ -351,24 +360,6 @@ const CORE_COMPONENTS: &[ComponentSpec] = &[
         &["default"],
         &["default", "focus-visible", "disabled"],
         "Uses role=\"slider\" with aria-valuemin/max/valuenow.",
-    ),
-    spec(
-        "ItColorPicker",
-        "Actions & Controls",
-        &[
-            ".it-color-picker",
-            ".it-swatch-grid",
-            ".it-swatch-btn",
-            ".it-swatch-dot",
-            ".it-color-input",
-            ".it-color-hex",
-            ".it-wcag-meter",
-            ".it-wcag-pair",
-        ],
-        &["default", "compact"],
-        &["default"],
-        DEFAULT_STATES,
-        "11 polarity-aware swatches with live WCAG readout.",
     ),
 ];
 

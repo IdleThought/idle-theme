@@ -259,6 +259,7 @@ fn collect_expr_strings(expr: &Expr, out: &mut Vec<String>) {
         Expr::Array(arr) => arr.elems.iter().for_each(|e| collect_expr_strings(e, out)),
         Expr::Reference(ExprReference { expr, .. }) => collect_expr_strings(expr, out),
         Expr::Call(ExprCall { args, .. }) => args.iter().for_each(|a| collect_expr_strings(a, out)),
+        Expr::MethodCall(mc) => collect_expr_strings(&mc.receiver, out),
         Expr::If(ExprIf {
             then_branch,
             else_branch,

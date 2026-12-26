@@ -1,6 +1,6 @@
 # idle-theme AI UI Contract
 
-- Version: `0.1.3` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`
+- Version: `0.1.4` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`
 - Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `71` icons / `36` groups, `167` vars, `176` classes).
 
 ## Top 10 Non-Negotiable UI Rules
@@ -11,7 +11,7 @@
 4. Use `idle-theme-icons::IconId` (or TS `createIconSvg`/`createItIcon`); never inline UI `<svg>` (charts require `data-it-chart="true"`).
 5. Zero banned emoji or Unicode UI icon glyphs (`IT004`).
 6. Single-Tooltip Rule (`IT005`): never emit native `title=`/`title:`/`.title =` or non-`<head>` `<title>`; use `ItInfoTip`/`aria-label`.
-7. Button Parity Rule (`IT006`): every button carries a canonical `.it-*` class; `.it-icon-btn` requires `aria-label`.
+7. Button Parity Rule (`IT006`): every button carries a canonical `.it-*` class; `.it-icon-btn` requires `aria-label`; light/dark theme toggles MUST use `ItThemeToggle` (or TS `createItThemeToggle`) with `IconId::Sun`/`IconId::Moon` (never text-only `"Light"`/`"Dark"` buttons).
 8. 3-Plane Blur Budget (`IT008`): `backdrop-filter` is restricted to Plane 2 leaf selectors only.
 9. Apply `.it-num` (tabular numerals) to prices, metrics, timers, and numeric table columns.
 10. COEP-safe local/system fonts only (`IT010`), zero local path leaks, `#![forbid(unsafe_code)]`, UTF-8 LF-only (`IT011`), line caps (`IT012`).
@@ -62,7 +62,7 @@
 
 ## Canonical Components (by Category)
 
-- **Actions & Controls:** `ItButton`, `ItButtonGroup`, `ItIconButton`, `ItSegmented`, `ItSwitch`, `ItCheckbox`, `ItRadioGroup`, `ItRadioCard`, `ItInput`, `ItSearchInput`, `ItTextarea`, `ItSelect`, `ItSlider`, `ItSlideToConfirm`, `ItColorPicker`
+- **Actions & Controls:** `ItButton`, `ItButtonGroup`, `ItIconButton`, `ItThemeToggle`, `ItSegmented`, `ItSwitch`, `ItCheckbox`, `ItRadioGroup`, `ItRadioCard`, `ItInput`, `ItSearchInput`, `ItTextarea`, `ItSelect`, `ItSlider`, `ItSlideToConfirm`, `ItColorPicker`
 - **App Shell:** `ItAppShell`, `ItTopBar`, `ItSidebar`, `ItStatusFooter`, `ItContextualStrip`, `ItSplitPane`, `ItSettingsShell`
 - **Containers:** `ItCard`, `ItPanel`, `ItKpiTile`, `ItDisclosure`, `ItTabBar`
 - **Data & Media:** `ItDataTable`, `ItList`, `ItKeyValueStrip`, `ItBadge`, `ItStatusDot`, `ItProgressBar`, `ItChartFrame`, `ItMediaFrame`, `ItLogConsole`

@@ -17,7 +17,7 @@ const TOP_10_RULES: &[&str] = &[
     "Use `idle-theme-icons::IconId` (or TS `createIconSvg`/`createItIcon`); never inline UI `<svg>` (charts require `data-it-chart=\"true\"`).",
     "Zero banned emoji or Unicode UI icon glyphs (`IT004`).",
     "Single-Tooltip Rule (`IT005`): never emit native `title=`/`title:`/`.title =` or non-`<head>` `<title>`; use `ItInfoTip`/`aria-label`.",
-    "Button Parity Rule (`IT006`): every button carries a canonical `.it-*` class; `.it-icon-btn` requires `aria-label`.",
+    "Button Parity Rule (`IT006`): every button carries a canonical `.it-*` class; `.it-icon-btn` requires `aria-label`; light/dark theme toggles MUST use `ItThemeToggle` (or TS `createItThemeToggle`) with `IconId::Sun`/`IconId::Moon` (never text-only `\"Light\"`/`\"Dark\"` buttons).",
     "3-Plane Blur Budget (`IT008`): `backdrop-filter` is restricted to Plane 2 leaf selectors only.",
     "Apply `.it-num` (tabular numerals) to prices, metrics, timers, and numeric table columns.",
     "COEP-safe local/system fonts only (`IT010`), zero local path leaks, `#![forbid(unsafe_code)]`, UTF-8 LF-only (`IT011`), line caps (`IT012`).",

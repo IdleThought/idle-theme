@@ -109,7 +109,7 @@ pub const GUARDRAIL_RULES: [GuardrailRuleMeta; 12] = [
         "error",
         false,
         "RSX, HTML, TS/JS",
-        "Button Parity rule: requires canonical .it-* button classes and icon aria-label.",
+        "Button Parity rule: requires canonical .it-* button classes, icon aria-label, and icon-only ItThemeToggle.",
         "None (use ItButton)",
     ),
     rule_meta(

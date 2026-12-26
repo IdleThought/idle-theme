@@ -248,8 +248,54 @@ fn write_theme_ts_entry(out: &mut String, theme: &idle_theme_core::ThemeDefiniti
 fn render_theme_apply_ts() -> String {
     let mut out = String::from(TS_HEADER);
     out.push_str(
-        "import type { ThemeBundle } from \"./theme_types\";\n\n\
+        "import { createItIcon, type IconId, type IconSize } from \"./icons\";\n\
+         import type { ThemeBundle, ThemeKind } from \"./theme_types\";\n\n\
          const THEME_STYLE_ID = \"it-theme-vars\";\n\n\
+         export interface ItThemeToggleOptions {\n\
+         \x20 kind: ThemeKind;\n\
+         \x20 size?: \"default\" | \"sm\";\n\
+         \x20 variant?: \"default\" | \"ghost\";\n\
+         \x20 disabled?: boolean;\n\
+         \x20 onToggle?: (nextKind: ThemeKind) => void;\n\
+         }\n\n\
+         export function themeToggleIcon(kind: ThemeKind): IconId {\n\
+         \x20 return kind === \"dark\" ? \"sun\" : \"moon\";\n\
+         }\n\n\
+         export function themeToggleLabel(kind: ThemeKind): string {\n\
+         \x20 return kind === \"dark\" ? \"Switch to light theme\" : \"Switch to dark theme\";\n\
+         }\n\n\
+         export function toggledThemeKind(kind: ThemeKind): ThemeKind {\n\
+         \x20 return kind === \"dark\" ? \"light\" : \"dark\";\n\
+         }\n\n\
+         export function updateItThemeToggle(\n\
+         \x20 button: HTMLButtonElement,\n\
+         \x20 kind: ThemeKind,\n\
+         \x20 size: \"default\" | \"sm\" = \"default\",\n\
+         ): void {\n\
+         \x20 const iconSize: IconSize = size === \"sm\" ? \"xs\" : \"sm\";\n\
+         \x20 button.dataset.itThemeToggle = kind;\n\
+         \x20 button.setAttribute(\"aria-label\", themeToggleLabel(kind));\n\
+         \x20 button.replaceChildren(createItIcon(themeToggleIcon(kind), iconSize));\n\
+         }\n\n\
+         export function createItThemeToggle(options: ItThemeToggleOptions): HTMLButtonElement {\n\
+         \x20 const btn = document.createElement(\"button\");\n\
+         \x20 btn.type = \"button\";\n\
+         \x20 btn.className = \"it-icon-btn\";\n\
+         \x20 btn.setAttribute(\"aria-label\", themeToggleLabel(options.kind));\n\
+         \x20 const size = options.size ?? \"default\";\n\
+         \x20 if (size === \"sm\") btn.classList.add(\"is-sm\");\n\
+         \x20 if (options.variant === \"ghost\") btn.classList.add(\"is-ghost\");\n\
+         \x20 if (options.disabled) btn.disabled = true;\n\
+         \x20 updateItThemeToggle(btn, options.kind, size);\n\
+         \x20 if (options.onToggle) {\n\
+         \x20   btn.addEventListener(\"click\", () => {\n\
+         \x20     if (btn.disabled) return;\n\
+         \x20     const current: ThemeKind = btn.dataset.itThemeToggle === \"light\" ? \"light\" : \"dark\";\n\
+         \x20     options.onToggle?.(toggledThemeKind(current));\n\
+         \x20   });\n\
+         \x20 }\n\
+         \x20 return btn;\n\
+         }\n\n\
          export function applyThemeCssVars(cssVars: string): void {\n\
          \x20 let el = document.getElementById(THEME_STYLE_ID) as HTMLStyleElement | null;\n\
          \x20 if (!el) {\n\

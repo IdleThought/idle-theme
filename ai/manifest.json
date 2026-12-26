@@ -548,6 +548,31 @@
       ]
     },
     {
+      "aria_requirements": "Icon-only Sun/Moon toggle with canonical Switch to light/dark theme aria-label and Single-Tooltip.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-icon-btn",
+        ".it-tooltip-wrap",
+        ".it-tooltip"
+      ],
+      "id": "ItThemeToggle",
+      "sizes": [
+        "default",
+        "sm"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "default",
+        "ghost"
+      ]
+    },
+    {
       "aria_requirements": "Uses role=\"radiogroup\" / role=\"radio\" / aria-checked.",
       "category": "Actions & Controls",
       "css_classes": [
@@ -2196,7 +2221,7 @@
       "slug": "repeat"
     }
   ],
-  "idle_theme_version": "0.1.3",
+  "idle_theme_version": "0.1.4",
   "lint_rules": [
     "IT001",
     "IT002",

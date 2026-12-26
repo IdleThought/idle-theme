@@ -4,6 +4,9 @@
 use crate::glob::matches_any_glob;
 use crate::model::{LintRuleId, Severity, Violation};
 use crate::rules::RuleContext;
+use crate::rules::ui_theme_toggle::{
+    is_non_action_button_class, is_text_theme_toggle, is_text_theme_toggle_label,
+};
 use crate::rules::ui_unicode::check_banned_unicode;
 use crate::scan::rust::{RsxElement, RustScan};
 use crate::scan::web::{HtmlScan, HtmlTag, ScriptScan};
@@ -80,6 +83,19 @@ pub(crate) fn check_rust_ui(
         }
         if elem.tag == "button" {
             check_rsx_button(ctx, rel, elem, out);
+        } else if elem.tag == "ItButton"
+            && is_text_theme_toggle(&elem.text_literals, elem.has_unresolved_text)
+        {
+            ctx.emit(
+                out,
+                LintRuleId::It006,
+                Severity::Error,
+                rel,
+                elem.line,
+                elem.col,
+                "text-only Light/Dark theme toggle button violates icon-only guideline (use ItThemeToggle with IconId::Sun / IconId::Moon)".to_string(),
+                Some(elem.text_literals.join(" / ")),
+            );
         }
     }
 
@@ -168,6 +184,23 @@ pub(crate) fn check_script_ui(
             site.col,
             out,
         );
+        if !site
+            .classes
+            .iter()
+            .any(|c| is_non_action_button_class(c.as_str()))
+            && is_text_theme_toggle(&site.text_literals, false)
+        {
+            ctx.emit(
+                out,
+                LintRuleId::It006,
+                Severity::Error,
+                rel,
+                site.line,
+                site.col,
+                "text-only Light/Dark theme toggle button violates icon-only guideline (use createItThemeToggle with IconId::Sun / IconId::Moon)".to_string(),
+                Some(site.text_literals.join(" / ")),
+            );
+        }
     }
     for span in &scan.strings {
         check_banned_unicode(ctx, rel, &span.text, span.line, span.col, out);
@@ -228,6 +261,23 @@ fn check_html_tag(
             .unwrap_or_default();
         let has_aria = tag.attr("aria-label").is_some();
         check_button_classes(ctx, rel, &classes, has_aria, tag.line, tag.col, out);
+        if !classes
+            .iter()
+            .any(|c| is_non_action_button_class(c.as_str()))
+            && !tag.inner_text.is_empty()
+            && is_text_theme_toggle_label(&tag.inner_text)
+        {
+            ctx.emit(
+                out,
+                LintRuleId::It006,
+                Severity::Error,
+                rel,
+                tag.line,
+                tag.col,
+                "text-only Light/Dark theme toggle button violates icon-only guideline (use ItThemeToggle / createItThemeToggle with Sun / Moon icons)".to_string(),
+                Some(tag.inner_text.clone()),
+            );
+        }
     }
 }
 
@@ -248,6 +298,22 @@ fn check_rsx_button(ctx: &RuleContext<'_>, rel: &str, elem: &RsxElement, out: &m
         }
     }
     check_button_classes(ctx, rel, &classes, has_aria, elem.line, elem.col, out);
+    if !classes
+        .iter()
+        .any(|c| is_non_action_button_class(c.as_str()))
+        && is_text_theme_toggle(&elem.text_literals, elem.has_unresolved_text)
+    {
+        ctx.emit(
+            out,
+            LintRuleId::It006,
+            Severity::Error,
+            rel,
+            elem.line,
+            elem.col,
+            "text-only Light/Dark theme toggle button violates icon-only guideline (use ItThemeToggle with IconId::Sun / IconId::Moon)".to_string(),
+            Some(elem.text_literals.join(" / ")),
+        );
+    }
 }
 
 fn check_button_classes(

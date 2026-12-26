@@ -36,6 +36,24 @@ const SETTINGS_CLASSES: &[&str] = &[
 
 pub(crate) const EXTENDED_COMPONENTS: &[ComponentSpec] = &[
     spec(
+        "ItColorPicker",
+        "Actions & Controls",
+        &[
+            ".it-color-picker",
+            ".it-swatch-grid",
+            ".it-swatch-btn",
+            ".it-swatch-dot",
+            ".it-color-input",
+            ".it-color-hex",
+            ".it-wcag-meter",
+            ".it-wcag-pair",
+        ],
+        &["default", "compact"],
+        &["default"],
+        DEFAULT_STATES,
+        "11 polarity-aware swatches with live WCAG readout.",
+    ),
+    spec(
         "ItDataTable",
         "Data & Media",
         &[".it-table-wrap", ".it-table", ".it-th-btn", ".it-tr-child"],

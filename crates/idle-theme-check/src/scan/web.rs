@@ -9,6 +9,7 @@ pub use crate::scan::script::{ButtonCreateSite, ScriptScan, scan_script};
 pub struct HtmlTag {
     pub name: String,
     pub attrs: Vec<(String, String)>,
+    pub inner_text: String,
     pub in_head: bool,
     pub line: usize,
     pub col: usize,
@@ -54,6 +55,7 @@ pub fn scan_html(source: &str) -> HtmlScan {
     let mut raw_buf = String::new();
     let mut text_buf = String::new();
     let mut text_start = (1usize, 1usize);
+    let mut open_button_idx: Option<usize> = None;
 
     while i < bytes.len() {
         if let Some(end_tag) = in_raw_tag {
@@ -75,12 +77,22 @@ pub fn scan_html(source: &str) -> HtmlScan {
         }
 
         if bytes[i] == b'<' {
-            flush_text(&mut text_buf, text_start, &mut out.texts);
+            let flushed = flush_text(&mut text_buf, text_start, &mut out.texts);
+            if let (Some(btn_idx), Some(seg)) = (open_button_idx, flushed) {
+                let target = &mut out.tags[btn_idx].inner_text;
+                if !target.is_empty() {
+                    target.push(' ');
+                }
+                target.push_str(&seg);
+            }
             if let Some((tag, consumed)) = parse_html_tag(&stripped[i..], line, col, in_head) {
+                let is_self_close = stripped[i..i + consumed].trim_end().ends_with("/>");
                 if tag.name == "head" {
                     in_head = true;
                 } else if tag.name == "/head" {
                     in_head = false;
+                } else if tag.name == "/button" {
+                    open_button_idx = None;
                 } else {
                     if let Some(style_val) = tag.attr("style") {
                         out.inline_styles
@@ -91,7 +103,11 @@ pub fn scan_html(source: &str) -> HtmlScan {
                     } else if tag.name == "script" {
                         in_raw_tag = Some("</script>");
                     }
+                    let is_open_button = tag.name == "button" && !is_self_close;
                     out.tags.push(tag);
+                    if is_open_button {
+                        open_button_idx = Some(out.tags.len() - 1);
+                    }
                 }
                 advance_str(&stripped[i..i + consumed], &mut line, &mut col);
                 i += consumed;
@@ -144,6 +160,7 @@ fn parse_html_tag(slice: &str, line: usize, col: usize, in_head: bool) -> Option
             HtmlTag {
                 name: String::new(),
                 attrs: Vec::new(),
+                inner_text: String::new(),
                 in_head,
                 line,
                 col,
@@ -162,6 +179,7 @@ fn parse_html_tag(slice: &str, line: usize, col: usize, in_head: bool) -> Option
         HtmlTag {
             name,
             attrs,
+            inner_text: String::new(),
             in_head,
             line,
             col,
@@ -226,16 +244,25 @@ pub(crate) fn first_quoted_with_rest(s: &str) -> Option<(String, &str)> {
     None
 }
 
-fn flush_text(buf: &mut String, start: (usize, usize), out: &mut Vec<WebTextSpan>) {
+fn flush_text(
+    buf: &mut String,
+    start: (usize, usize),
+    out: &mut Vec<WebTextSpan>,
+) -> Option<String> {
     let trimmed = buf.trim();
-    if !trimmed.is_empty() {
+    let res = if !trimmed.is_empty() {
+        let text = trimmed.to_string();
         out.push(WebTextSpan {
-            text: trimmed.to_string(),
+            text: text.clone(),
             line: start.0,
             col: start.1,
         });
-    }
+        Some(text)
+    } else {
+        None
+    };
     buf.clear();
+    res
 }
 
 pub(crate) fn advance_str(text: &str, line: &mut usize, col: &mut usize) {

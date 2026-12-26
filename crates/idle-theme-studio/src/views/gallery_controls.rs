@@ -1,12 +1,12 @@
 //! View 3 specimens for Category C (`Actions & Controls`).
 
 use dioxus::prelude::*;
-use idle_theme_core::HexColor;
+use idle_theme_core::{HexColor, ThemeKind};
 use idle_theme_dioxus::{
     ItBadge, ItButton, ItButtonGroup, ItButtonSize, ItButtonVariant, ItCard, ItCheckbox,
     ItColorPicker, ItIconButton, ItIconButtonVariant, ItInput, ItPanel, ItRadioCard, ItRadioGroup,
     ItSearchInput, ItSegmented, ItSegmentedOption, ItSelect, ItSelectOption, ItSlideConfirmVariant,
-    ItSlideToConfirm, ItSlider, ItSwitch, ItTextarea, ItTone, use_it_theme,
+    ItSlideToConfirm, ItSlider, ItSwitch, ItTextarea, ItThemeToggle, ItTone, use_it_theme,
 };
 use idle_theme_icons::IconId;
 
@@ -19,7 +19,7 @@ pub fn ControlsSection(controls: GalleryControls) -> Element {
         div { class: "studio-stack-md",
             ItPanel {
                 heading: "Actions & Controls".to_string(),
-                description: "All 6 ItButton variants, ItIconButton tooltips, segmented/switch/checkbox/radio controls, form inputs, slider, slide-to-confirm, and color picker.".to_string(),
+                description: "All 6 ItButton variants, ItIconButton tooltips, ItThemeToggle, segmented/switch/checkbox/radio controls, form inputs, slider, slide-to-confirm, and color picker.".to_string(),
                 ButtonsAndChoicesCard { controls }
                 div { class: "studio-gallery-grid-wide",
                     InputsAndRangeCard { controls }
@@ -37,6 +37,7 @@ fn ButtonsAndChoicesCard(controls: GalleryControls) -> Element {
     let mut checked = use_signal(|| true);
     let mut unchecked = use_signal(|| false);
     let mut radio_choice = use_signal(|| "standard".to_string());
+    let mut toggle_kind = use_signal(|| ThemeKind::Dark);
     let (lead, trail) = controls.icon_slot.slots_for(IconId::Zap);
 
     let variants = [
@@ -89,6 +90,20 @@ fn ButtonsAndChoicesCard(controls: GalleryControls) -> Element {
                         size: controls.btn_size,
                         disabled: controls.disabled,
                         tooltip: "Danger icon button".to_string(),
+                    }
+                    ItThemeToggle {
+                        kind: Some(*toggle_kind.read()),
+                        variant: ItIconButtonVariant::Default,
+                        size: controls.btn_size,
+                        disabled: controls.disabled,
+                        on_toggle: move |next| toggle_kind.set(next),
+                    }
+                    ItThemeToggle {
+                        kind: Some(*toggle_kind.read()),
+                        variant: ItIconButtonVariant::Ghost,
+                        size: controls.btn_size,
+                        disabled: controls.disabled,
+                        on_toggle: move |next| toggle_kind.set(next),
                     }
                     ItSegmented {
                         options: vec![

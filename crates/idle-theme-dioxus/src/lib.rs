@@ -35,6 +35,7 @@ pub use containers::{
 pub use controls_buttons::{
     ItButton, ItButtonGroup, ItButtonSize, ItButtonType, ItButtonVariant, ItCheckbox, ItIconButton,
     ItIconButtonVariant, ItRadioCard, ItRadioGroup, ItSegmented, ItSegmentedOption, ItSwitch,
+    ItThemeToggle, theme_toggle_icon, theme_toggle_label, toggled_theme_kind,
 };
 pub use controls_inputs::{
     ItInput, ItInputType, ItSearchInput, ItSelect, ItSelectOption, ItSlider, ItTextarea,

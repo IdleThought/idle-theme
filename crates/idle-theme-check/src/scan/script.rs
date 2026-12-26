@@ -12,6 +12,7 @@ pub struct ButtonCreateSite {
     pub col: usize,
     pub classes: Vec<String>,
     pub has_aria_label: bool,
+    pub text_literals: Vec<String>,
 }
 
 /// Result of scanning a `.ts` / `.tsx` / `.js` / `.jsx` / `.mjs` file.
@@ -72,11 +73,13 @@ fn scan_script_lines(cleaned: &str, out: &mut ScriptScan) {
             let window = lines[idx..end].join("\n");
             let classes = extract_js_button_classes(&window);
             let has_aria_label = window.contains("aria-label") || window.contains("ariaLabel");
+            let text_literals = extract_js_button_texts(&window);
             out.button_creates.push(ButtonCreateSite {
                 line: line_no,
                 col: pos + 1,
                 classes,
                 has_aria_label,
+                text_literals,
             });
         }
     }
@@ -171,6 +174,38 @@ fn extract_js_button_classes(window: &str) -> Vec<String> {
         }
     }
     classes
+}
+
+fn extract_js_button_texts(window: &str) -> Vec<String> {
+    let mut texts = Vec::new();
+    for line in window.lines() {
+        for marker in [".textContent", ".innerText"] {
+            let Some(pos) = line.find(marker) else {
+                continue;
+            };
+            let after = line[pos + marker.len()..].trim_start();
+            let Some(rhs) = after.strip_prefix('=') else {
+                continue;
+            };
+            if rhs.starts_with('=') {
+                continue;
+            }
+            let end = rhs.find(';').unwrap_or(rhs.len());
+            let expr = rhs[..end].trim();
+            if expr.contains('+') || expr.contains("${") {
+                continue;
+            }
+            let mut spans = Vec::new();
+            extract_script_strings(expr, &mut spans);
+            for span in spans {
+                let trimmed = span.text.trim();
+                if !trimmed.is_empty() {
+                    texts.push(trimmed.to_string());
+                }
+            }
+        }
+    }
+    texts
 }
 
 fn strip_js_comments(input: &str) -> String {

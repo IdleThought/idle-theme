@@ -288,6 +288,7 @@ fn view3_gallery_renders_all_five_categories_and_primitives() {
         "is-rail",
         "it-btn",
         "it-icon-btn",
+        "Switch to light theme",
         "it-segmented",
         "it-switch",
         "it-checkbox",

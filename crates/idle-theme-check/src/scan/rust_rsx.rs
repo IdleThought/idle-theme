@@ -2,10 +2,13 @@
 
 use std::collections::BTreeMap;
 
-use proc_macro2::{Delimiter, Group, Punct, Spacing, Span, TokenStream, TokenTree};
-use syn::{Block, Lit};
+use proc_macro2::{Delimiter, Group, Punct, Spacing, TokenStream, TokenTree};
 
-use crate::scan::rust::{RustScan, RustStringLit, collect_block_bindings};
+use crate::scan::rust::{RustScan, RustStringLit};
+use crate::scan::rust_rsx_text::{
+    RUST_CONTROL_WORDS, collect_button_text, find_comma, is_punct_pair, is_single_colon,
+    parse_str_lit, resolve_in_scopes, try_parse_attr_name, try_push_block_bindings,
+};
 
 /// One RSX element attribute extracted from `rsx! { tag { attr: value } }`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -17,20 +20,16 @@ pub struct RsxAttr {
     pub col: usize,
 }
 
-/// One lowercase HTML/SVG element discovered inside an `rsx!` macro invocation.
+/// One lowercase HTML/SVG element or canonical `ItButton` discovered inside an `rsx!` macro invocation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RsxElement {
     pub tag: String,
     pub attrs: Vec<RsxAttr>,
+    pub text_literals: Vec<String>,
+    pub has_unresolved_text: bool,
     pub line: usize,
     pub col: usize,
 }
-
-const RUST_CONTROL_WORDS: &[&str] = &[
-    "if", "else", "for", "while", "loop", "match", "unsafe", "async", "move", "let", "return",
-    "in", "as", "fn", "struct", "enum", "impl", "trait", "mod", "pub", "use", "type", "const",
-    "static", "true", "false", "ref", "mut", "where", "crate", "self", "super",
-];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum HeaderMode {
@@ -71,8 +70,8 @@ pub(crate) fn scan_rsx_tokens(
                     continue;
                 }
                 if header_mode == HeaderMode::None
-                    && !is_preceded_by_path_or_field(&tokens, i)
-                    && is_rsx_element_name(&name)
+                    && ((is_rsx_element_name(&name) && !is_preceded_by_path_or_field(&tokens, i))
+                        || (name == "ItButton" && !is_preceded_by_field(&tokens, i)))
                     && let Some(TokenTree::Group(g)) = tokens.get(i + 1)
                     && g.delimiter() == Delimiter::Brace
                 {
@@ -169,7 +168,7 @@ fn advance_header_on_punct(
     1
 }
 
-fn is_infix_continuation(next: Option<&TokenTree>) -> bool {
+pub(crate) fn is_infix_continuation(next: Option<&TokenTree>) -> bool {
     match next {
         Some(TokenTree::Punct(p)) => matches!(
             p.as_char(),
@@ -180,62 +179,14 @@ fn is_infix_continuation(next: Option<&TokenTree>) -> bool {
     }
 }
 
+pub(crate) fn is_preceded_by_field(tokens: &[TokenTree], idx: usize) -> bool {
+    idx > 0 && matches!(&tokens[idx - 1], TokenTree::Punct(p) if p.as_char() == '.')
+}
+
 fn is_preceded_by_path_or_field(tokens: &[TokenTree], idx: usize) -> bool {
     idx > 0
         && (matches!(&tokens[idx - 1], TokenTree::Punct(p) if p.as_char() == '.')
             || (idx >= 2 && is_punct_pair(tokens, idx - 2, ':', ':')))
-}
-
-fn is_single_colon(tokens: &[TokenTree], idx: usize) -> bool {
-    matches!(tokens.get(idx), Some(TokenTree::Punct(p)) if p.as_char() == ':')
-        && !is_punct_pair(tokens, idx, ':', ':')
-}
-
-fn is_punct_pair(tokens: &[TokenTree], idx: usize, first: char, second: char) -> bool {
-    matches!(
-        (tokens.get(idx), tokens.get(idx + 1)),
-        (Some(TokenTree::Punct(p1)), Some(TokenTree::Punct(p2)))
-            if p1.as_char() == first && p1.spacing() == Spacing::Joint && p2.as_char() == second
-    )
-}
-
-fn parse_str_lit(lit: &proc_macro2::Literal) -> Option<String> {
-    match syn::parse_str::<Lit>(&lit.to_string()).ok()? {
-        Lit::Str(s) => Some(s.value()),
-        _ => None,
-    }
-}
-
-fn try_parse_attr_name(tt: &TokenTree) -> Option<(String, Span)> {
-    match tt {
-        TokenTree::Ident(id) => Some((id.to_string(), id.span())),
-        TokenTree::Literal(lit) => Some((parse_str_lit(lit)?, lit.span())),
-        _ => None,
-    }
-}
-
-fn find_comma(tokens: &[TokenTree], start: usize) -> usize {
-    let mut j = start;
-    while j < tokens.len() && !matches!(&tokens[j], TokenTree::Punct(p) if p.as_char() == ',') {
-        j += 1;
-    }
-    j
-}
-
-fn try_push_block_bindings(group: &Group, scopes: &mut Vec<BTreeMap<String, Vec<String>>>) -> bool {
-    let wrapped: TokenStream = std::iter::once(TokenTree::Group(Group::new(
-        Delimiter::Brace,
-        group.stream(),
-    )))
-    .collect();
-    if let Ok(block) = syn::parse2::<Block>(wrapped) {
-        let map = collect_block_bindings(&block);
-        if !map.is_empty() {
-            scopes.push(map);
-            return true;
-        }
-    }
-    false
 }
 
 fn parse_rsx_element(
@@ -248,6 +199,8 @@ fn parse_rsx_element(
 ) -> RsxElement {
     let tokens: Vec<TokenTree> = group.stream().into_iter().collect();
     let mut attrs = Vec::new();
+    let mut text_literals = Vec::new();
+    let mut has_unresolved_text = false;
     let mut i = 0usize;
     while i < tokens.len() {
         if let Some((attr_name, span)) = try_parse_attr_name(&tokens[i])
@@ -286,13 +239,21 @@ fn parse_rsx_element(
             i += 2;
             continue;
         }
-        let remaining: TokenStream = tokens[i..].iter().cloned().collect();
+        let child_tokens = &tokens[i..];
+        if tag == "button" || tag == "ItButton" {
+            let summary = collect_button_text(child_tokens, scopes);
+            text_literals = summary.literals;
+            has_unresolved_text = summary.has_unresolved;
+        }
+        let remaining: TokenStream = child_tokens.iter().cloned().collect();
         scan_rsx_tokens(remaining, scan, scopes);
         break;
     }
     RsxElement {
         tag,
         attrs,
+        text_literals,
+        has_unresolved_text,
         line,
         col,
     }
@@ -375,15 +336,6 @@ fn expand_fmt_placeholders(
         }
         rest = &after[close + 1..];
     }
-}
-
-fn resolve_in_scopes(scopes: &[BTreeMap<String, Vec<String>>], name: &str) -> Vec<String> {
-    scopes
-        .iter()
-        .rev()
-        .find_map(|s| s.get(name))
-        .cloned()
-        .unwrap_or_default()
 }
 
 fn is_rsx_element_name(name: &str) -> bool {

@@ -1,15 +1,13 @@
 //! Global workbench chrome: top bar, collapsible 7-view sidebar, footer, toasts, copy dialog.
 
 use dioxus::prelude::*;
-use idle_theme_core::{
-    BUILTIN_SWATCHES, BUILTIN_THEMES, Density, GlassIntensity, ThemeKind, round2,
-};
+use idle_theme_core::{BUILTIN_SWATCHES, BUILTIN_THEMES, Density, GlassIntensity, round2};
 use idle_theme_css::{DEFINED_IT_CLASSES, DEFINED_IT_VARS};
 use idle_theme_dioxus::{
     ItBadge, ItButton, ItButtonSize, ItButtonVariant, ItIcon, ItIconButton, ItIconButtonVariant,
     ItModal, ItModalSize, ItNavGroup, ItNavItem, ItPopover, ItSegmented, ItSegmentedOption,
     ItSelect, ItSelectOption, ItSidebar, ItStatusDot, ItStatusFooter, ItSwitch, ItTextarea,
-    ItToast, ItToastStack, ItTone, ItTopBar, wcag_headline_badge,
+    ItThemeToggle, ItToast, ItToastStack, ItTone, ItTopBar, wcag_headline_badge,
 };
 use idle_theme_icons::{IconId, IconSize};
 
@@ -75,10 +73,6 @@ pub fn StudioTopBar(state: Signal<StudioState>) -> Element {
         },
     ];
 
-    let polarity_icon = match resolved.kind {
-        ThemeKind::Dark => IconId::Sun,
-        ThemeKind::Light => IconId::Moon,
-    };
     let density_val = match snap.config.density {
         Density::Comfortable => "comfortable",
         Density::Compact => "compact",
@@ -113,12 +107,9 @@ pub fn StudioTopBar(state: Signal<StudioState>) -> Element {
                             state.write().select_theme(&evt.value());
                         },
                     }
-                    ItIconButton {
-                        icon: polarity_icon,
-                        aria_label: "Toggle dark or light polarity".to_string(),
-                        variant: ItIconButtonVariant::Default,
+                    ItThemeToggle {
                         size: ItButtonSize::Sm,
-                        onclick: move |_| state.write().toggle_polarity(),
+                        on_toggle: move |_| state.write().toggle_polarity(),
                     }
                     ItSegmented {
                         options: density_opts,

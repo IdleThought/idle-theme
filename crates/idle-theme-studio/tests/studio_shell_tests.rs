@@ -363,6 +363,8 @@ fn ssr_toggles_inspect_spacing_theme_density_and_glass() {
     assert!(default_body.contains("data-it-density=\"comfortable\""));
     assert!(default_body.contains("data-it-glass=\"crisp\""));
     assert!(default_body.contains("data-it-theme=\"idle-midnight\""));
+    assert!(default_body.contains("aria-label=\"Switch to light theme\""));
+    assert!(default_body.contains("data-it-icon=\"sun\""));
 
     let active = StudioPersistedState {
         inspect_spacing: true,
@@ -390,6 +392,8 @@ fn ssr_toggles_inspect_spacing_theme_density_and_glass() {
     assert!(body.contains("data-it-glass=\"liquid\""));
     assert!(body.contains("data-it-kind=\"light\""));
     assert!(body.contains("data-it-theme=\"idle-daylight\""));
+    assert!(body.contains("aria-label=\"Switch to dark theme\""));
+    assert!(body.contains("data-it-icon=\"moon\""));
     assert!(body.contains("data-it-reduced-motion=\"true\""));
     assert!(body.contains("data-it-reduced-transparency=\"true\""));
     assert!(body.contains("State recovered"));

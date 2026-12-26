@@ -414,6 +414,102 @@ pub fn render_rivals(active_tab: RivalTab, state: RivalState, button: Option<&st
 }
 
 #[test]
+fn it006_flags_text_only_theme_toggle_buttons_without_false_positives() {
+    let dir = temp_dir("theme-toggle-it006");
+    write_file(
+        &dir,
+        "bad_toggles.rs",
+        br#"
+pub fn bad_views(dark: bool, kind: ThemeKind) {
+    let lbl = if dark { "Light".to_string() } else { "Dark".to_string() };
+    let _v = rsx! {
+        div { class: "it-topbar",
+            ItButton { "Light" }
+            ItButton { if dark { "Light" } else { "Dark" } }
+            ItButton { "{lbl}" }
+            ItButton { {lbl} }
+            ItButton {
+                match kind {
+                    ThemeKind::Dark => "Light",
+                    ThemeKind::Light => "Dark",
+                }
+            }
+            button { r#type: "button", class: "it-btn is-sm", span { "Light Mode" } }
+            button { r#type: "button", class: "it-btn", "Toggle Dark / Light Theme" }
+        }
+    };
+}
+"#,
+    );
+    write_file(
+        &dir,
+        "bad.html",
+        br#"<!doctype html><html><body><button class="it-btn">Light</button></body></html>"#,
+    );
+    write_file(
+        &dir,
+        "bad.ts",
+        br#"
+export function makeToggle(isDark: boolean): HTMLButtonElement {
+  const btn = document.createElement("button");
+  btn.className = "it-btn";
+  btn.textContent = isDark ? "Light" : "Dark";
+  return btn;
+}
+"#,
+    );
+    write_file(
+        &dir,
+        "good.rs",
+        br#"
+pub fn good_views(count: usize) {
+    let _v = rsx! {
+        div { class: "it-topbar",
+            ItThemeToggle { on_toggle: move |_| {} }
+            ItButton { "Pause" }
+            ItButton { "Highlight" }
+            ItButton { "Light {count}" }
+            ItButton { span { "Light" } span { "Preset" } }
+            button { r#type: "button", class: "it-segmented-btn", "Light" }
+        }
+    };
+}
+"#,
+    );
+    write_file(
+        &dir,
+        "good.html",
+        br#"<!doctype html><html><body><button class="it-segmented-btn">Light</button></body></html>"#,
+    );
+    let ts_files = idle_theme_check::render_ts_files(false);
+    let theme_apply = ts_files.get("theme_apply.ts").expect("theme_apply.ts");
+    write_file(&dir, "theme_apply.ts", theme_apply.as_bytes());
+
+    let cfg = LintConfig::from_toml_str("schema_version = 1\n").expect("config");
+    let report = run_lint(&dir, &cfg).expect("lint");
+    let it006 = rule_hits(&report, LintRuleId::It006);
+    assert_eq!(
+        it006.len(),
+        9,
+        "expected 9 IT006 toggle hits (7 rs + 1 html + 1 ts), got:\n{}",
+        report.format_text()
+    );
+    assert!(
+        it006
+            .iter()
+            .all(|v| v.message.contains("icon-only guideline")),
+        "expected icon-only theme toggle messages, got: {it006:?}"
+    );
+    assert!(
+        report.violations.iter().all(|v| v.file.starts_with("bad")),
+        "unexpected violations on good files or theme_apply.ts:\n{}",
+        report.format_text()
+    );
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn workspace_self_lint_passes_with_zero_errors_and_zero_warnings() {
     let root = workspace_root();
     let cfg = LintConfig::load_for_root(&root, None).expect("load root .idle-theme-check.toml");

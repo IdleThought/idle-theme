@@ -140,7 +140,10 @@ fn full_showcase() -> Element {
                         ItTopBar {
                             start: rsx! { span { "Start" } },
                             center: rsx! { span { "Center" } },
-                            end: rsx! { ItIconButton { icon: IconId::Settings, aria_label: "Settings", tooltip: "Prefs", tooltip_open: true } },
+                            end: rsx! {
+                                ItThemeToggle { size: ItButtonSize::Sm }
+                                ItIconButton { icon: IconId::Settings, aria_label: "Settings", tooltip: "Prefs", tooltip_open: true }
+                            },
                         }
                     },
                     strip: rsx! {
@@ -267,6 +270,75 @@ fn button_parity_and_icon_button_aria_contract() {
     }
     assert!(button_count > 10, "expected buttons in showcase");
     assert!(icon_btn_count >= 5, "expected icon buttons in showcase");
+}
+
+#[test]
+fn theme_toggle_renders_canonical_icon_and_aria_for_dark_and_light() {
+    assert_eq!(theme_toggle_icon(ThemeKind::Dark), IconId::Sun);
+    assert_eq!(theme_toggle_icon(ThemeKind::Light), IconId::Moon);
+    assert_eq!(theme_toggle_label(ThemeKind::Dark), "Switch to light theme");
+    assert_eq!(theme_toggle_label(ThemeKind::Light), "Switch to dark theme");
+    assert_eq!(toggled_theme_kind(ThemeKind::Dark), ThemeKind::Light);
+    assert_eq!(toggled_theme_kind(ThemeKind::Light), ThemeKind::Dark);
+
+    fn dark_ctx_app() -> Element {
+        rsx! {
+            ItThemeProvider {
+                ItThemeToggle {}
+            }
+        }
+    }
+    let dark_html = render_ssr(dark_ctx_app);
+    let dark_body = strip_style_blocks(&dark_html);
+    assert!(dark_body.contains("class=\"it-icon-btn\""));
+    assert!(dark_body.contains("class=\"it-tooltip-wrap\""));
+    assert!(dark_body.contains("data-it-icon=\"sun\""));
+    assert!(dark_body.contains("aria-label=\"Switch to light theme\""));
+    assert!(!has_native_title_attr(&dark_html));
+    assert!(!dark_body.contains(">Light<"));
+    assert!(!dark_body.contains(">Dark<"));
+
+    fn light_ctx_app() -> Element {
+        let cfg = idle_theme_core::ThemeConfig {
+            appearance: idle_theme_core::AppearanceMode::Light,
+            ..Default::default()
+        };
+        rsx! {
+            ItThemeProvider {
+                config: cfg,
+                ItThemeToggle { tooltip_open: true }
+            }
+        }
+    }
+    let light_html = render_ssr(light_ctx_app);
+    let light_body = strip_style_blocks(&light_html);
+    assert!(light_body.contains("data-it-icon=\"moon\""));
+    assert!(light_body.contains("aria-label=\"Switch to dark theme\""));
+    assert!(light_body.contains("class=\"it-tooltip\""));
+    assert!(light_body.contains(">Switch to dark theme<"));
+    assert!(!light_body.contains(">Light<"));
+    assert!(!light_body.contains(">Dark<"));
+
+    fn explicit_variants_app() -> Element {
+        rsx! {
+            ItThemeToggle {
+                kind: ThemeKind::Light,
+                variant: ItIconButtonVariant::Ghost,
+                size: ItButtonSize::Sm,
+                disabled: true,
+                show_tooltip: false,
+            }
+        }
+    }
+    let var_html = render_ssr(explicit_variants_app);
+    let var_body = strip_style_blocks(&var_html);
+    assert!(var_body.contains("class=\"it-icon-btn is-ghost is-sm\""));
+    assert!(var_body.contains("width=\"14\" height=\"14\""));
+    assert!(var_body.contains("aria-disabled=\"true\""));
+    assert!(var_body.contains("data-it-icon=\"moon\""));
+    assert!(var_body.contains("aria-label=\"Switch to dark theme\""));
+    assert!(!var_body.contains("it-tooltip-wrap"));
+    assert!(!has_native_title_attr(&var_html));
 }
 
 #[test]

@@ -102,6 +102,8 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
     assert!(contract_md.contains("[IDLE-THEME PROPOSAL]"));
     assert!(contract_md.contains("Stop-and-Propose Protocol"));
     assert!(contract_md.contains("Workaround Blocked"));
+    assert!(contract_md.contains("ItThemeToggle"));
+    assert!(contract_md.contains("createItThemeToggle"));
     assert!(contract_md.contains("14.81"));
 
     let manifest: Value = serde_json::from_str(manifest_raw).expect("valid manifest JSON");
@@ -131,7 +133,12 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
     );
 
     let defined_classes: BTreeSet<&str> = DEFINED_IT_CLASSES.iter().copied().collect();
-    for comp in manifest["components"].as_array().expect("components array") {
+    let components = manifest["components"].as_array().expect("components array");
+    assert!(
+        components.iter().any(|c| c["id"] == "ItThemeToggle"),
+        "manifest.json missing ItThemeToggle component"
+    );
+    for comp in components {
         let comp_id = comp["id"].as_str().unwrap_or("?");
         for cls in comp["css_classes"].as_array().expect("css_classes") {
             let raw = cls.as_str().expect("class str");
@@ -164,6 +171,18 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
     assert!(icons_ts.contains("createElementNS"));
     assert!(!icons_ts.contains("innerHTML"));
     assert!(!icons_ts.contains("<title"));
+
+    let apply_ts = ts_files.get("theme_apply.ts").expect("theme_apply.ts");
+    for marker in [
+        "createItThemeToggle",
+        "updateItThemeToggle",
+        "themeToggleIcon",
+        "themeToggleLabel",
+    ] {
+        assert!(apply_ts.contains(marker), "theme_apply.ts missing {marker}");
+    }
+    assert!(!apply_ts.contains("innerHTML"));
+    assert!(!apply_ts.contains("title"));
     for spec in ALL_ICONS {
         assert!(
             icons_ts.contains(&format!("\"{}\": [", spec.slug)),
