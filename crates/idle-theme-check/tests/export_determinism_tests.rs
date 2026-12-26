@@ -6,8 +6,9 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use idle_theme_check::{
-    DeterminismStatus, export_contract, export_ts_bridge, render_contract_files, render_ts_files,
-    sha256_hex, verify_all_builtin_wcag, verify_determinism,
+    DeterminismStatus, canonicalize_json_value, export_contract, export_ts_bridge,
+    render_contract_files, render_ts_files, sha256_hex, verify_all_builtin_wcag,
+    verify_determinism,
 };
 use idle_theme_css::DEFINED_IT_CLASSES;
 use idle_theme_icons::ALL_ICONS;
@@ -192,4 +193,43 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
             "{name} contains forbidden external URL"
         );
     }
+}
+
+fn assert_json_keys_sorted(value: &Value) {
+    match value {
+        Value::Object(map) => {
+            let keys: Vec<&str> = map.keys().map(String::as_str).collect();
+            assert!(
+                keys.windows(2).all(|w| w[0] < w[1]),
+                "object keys are not strictly sorted: {keys:?}"
+            );
+            for v in map.values() {
+                assert_json_keys_sorted(v);
+            }
+        }
+        Value::Array(items) => {
+            for item in items {
+                assert_json_keys_sorted(item);
+            }
+        }
+        _ => {}
+    }
+}
+
+#[test]
+fn canonicalize_json_value_sorts_nested_objects_recursively() {
+    let raw = r#"{"z":1,"a":{"d":4,"b":[{"y":2,"x":1},"s"],"c":null},"m":true}"#;
+    let parsed: Value = serde_json::from_str(raw).expect("parse unsorted JSON");
+    let canonical = canonicalize_json_value(parsed);
+    assert_json_keys_sorted(&canonical);
+    let serialized = serde_json::to_string(&canonical).expect("serialize canonical JSON");
+    assert_eq!(
+        serialized,
+        r#"{"a":{"b":[{"x":1,"y":2},"s"],"c":null,"d":4},"m":true,"z":1}"#
+    );
+
+    let files = render_contract_files().expect("render contract files");
+    let manifest_raw = files.get("manifest.json").expect("manifest.json");
+    let manifest: Value = serde_json::from_str(manifest_raw).expect("parse manifest.json");
+    assert_json_keys_sorted(&manifest);
 }

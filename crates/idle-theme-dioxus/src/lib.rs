@@ -19,10 +19,13 @@ pub mod data_media;
 pub mod data_table;
 pub mod feedback;
 pub mod icon;
+mod overlay_geom;
+mod overlay_portal;
 pub mod overlays;
 pub mod provider;
 pub mod settings;
 pub mod shell;
+mod tooltip;
 mod util;
 
 pub use containers::{
@@ -51,6 +54,7 @@ pub use icon::ItIcon;
 pub use idle_theme_icons::{IconId, IconSize};
 pub use overlays::{
     ItDrawer, ItDrawerMode, ItDrawerSide, ItInfoTip, ItModal, ItModalSize, ItPopover, ItTooltip,
+    ItTooltipPlacement,
 };
 pub use provider::{
     ItDensityZone, ItThemeContext, ItThemeProvider, ItThemeProviderProps, try_use_it_theme,

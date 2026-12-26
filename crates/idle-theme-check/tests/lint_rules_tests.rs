@@ -334,6 +334,86 @@ allow_long_files = ["crates/app/src/legacy_screen.rs"]
 }
 
 #[test]
+fn enum_variant_match_and_if_let_rsx_branches_catch_it005_it006_and_it003() {
+    let dir = temp_dir("enum-variant-rsx");
+    write_file(
+        &dir,
+        "rivals.rs",
+        br#"
+pub enum RivalTab {
+    Overview,
+    Compare(u32),
+    Edit { name: &'static str },
+    Filtered(usize),
+}
+
+pub enum RivalState {
+    Editing(u32),
+    Deleting { id: u32 },
+}
+
+pub fn render_rivals(active_tab: RivalTab, state: RivalState, button: Option<&str>, title: RivalTab) {
+    let _view = rsx! {
+        div { class: "it-card",
+            match active_tab {
+                RivalTab::Overview => rsx! {
+                    button { title: "Native tooltip", "Inspect" }
+                },
+                RivalTab::Compare(id) => rsx! {
+                    svg { view_box: "0 0 24 24" }
+                },
+                RivalTab::Edit { name } => rsx! {
+                    button { "Save {name}" }
+                },
+                RivalTab::Filtered(n) if n > 0 => rsx! {
+                    button { class: "it-btn", "Valid" }
+                },
+                _ => rsx! {},
+            }
+            if let RivalState::Editing(id) = state {
+                button { title: "Edit tip", "Edit {id}" }
+            }
+            if let RivalState::Deleting { id } = state {
+                button { "Delete {id}" }
+            }
+            if let Some(x) = button {
+                span { "{x}" }
+            }
+            match title {
+                RivalTab::Overview => rsx! { span { "ok" } },
+                _ => rsx! { span { "ok" } },
+            }
+        }
+    };
+}
+"#,
+    );
+
+    let cfg = LintConfig::from_toml_str("schema_version = 1\n").expect("config");
+    let report = run_lint(&dir, &cfg).expect("lint");
+    assert_eq!(
+        rule_hits(&report, LintRuleId::It006).len(),
+        4,
+        "expected 4 IT006 hits, got:\n{}",
+        report.format_text()
+    );
+    assert_eq!(
+        rule_hits(&report, LintRuleId::It005).len(),
+        2,
+        "expected 2 IT005 hits, got:\n{}",
+        report.format_text()
+    );
+    assert_eq!(
+        rule_hits(&report, LintRuleId::It003).len(),
+        1,
+        "expected 1 IT003 hit, got:\n{}",
+        report.format_text()
+    );
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn workspace_self_lint_passes_with_zero_errors_and_zero_warnings() {
     let root = workspace_root();
     let cfg = LintConfig::load_for_root(&root, None).expect("load root .idle-theme-check.toml");

@@ -19,7 +19,7 @@ use crate::model::{CheckError, DeterminismStatus, FileHashEntry, LintRuleId};
 
 /// Exports deterministic `AI_UI_CONTRACT.md` and `manifest.json` bytes keyed by filename.
 pub fn render_contract_files() -> Result<BTreeMap<String, String>, CheckError> {
-    let manifest = build_manifest_value()?;
+    let manifest = canonicalize_json_value(build_manifest_value()?);
     let mut manifest_json = serde_json::to_string_pretty(&manifest)?;
     manifest_json.push('\n');
     let contract_md = build_contract_markdown();
@@ -28,6 +28,29 @@ pub fn render_contract_files() -> Result<BTreeMap<String, String>, CheckError> {
     files.insert("AI_UI_CONTRACT.md".to_string(), contract_md);
     files.insert("manifest.json".to_string(), manifest_json);
     Ok(files)
+}
+
+/// Recursively sorts JSON object keys lexicographically so output stays deterministic even when
+/// `serde_json/preserve_order` is enabled through Cargo feature unification.
+#[must_use]
+pub fn canonicalize_json_value(value: Value) -> Value {
+    match value {
+        Value::Object(map) => {
+            let sorted: BTreeMap<String, Value> = map
+                .into_iter()
+                .map(|(k, v)| (k, canonicalize_json_value(v)))
+                .collect();
+            let mut out = serde_json::Map::with_capacity(sorted.len());
+            for (k, v) in sorted {
+                out.insert(k, v);
+            }
+            Value::Object(out)
+        }
+        Value::Array(items) => {
+            Value::Array(items.into_iter().map(canonicalize_json_value).collect())
+        }
+        scalar => scalar,
+    }
 }
 
 /// Writes or verifies `ai/AI_UI_CONTRACT.md` and `ai/manifest.json` under `out_dir`.

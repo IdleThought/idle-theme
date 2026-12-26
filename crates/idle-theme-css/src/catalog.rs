@@ -371,6 +371,7 @@ pub const DEFINED_IT_CLASSES: &[&str] = &[
     "it-toast-thumb",
     "it-toast-title",
     "it-tooltip",
+    "it-tooltip-layer",
     "it-tooltip-wrap",
     "it-topbar",
     "it-topbar-zone",

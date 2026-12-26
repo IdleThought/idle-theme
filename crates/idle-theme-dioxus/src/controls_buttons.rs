@@ -5,7 +5,7 @@ use idle_theme_icons::{IconId, IconSize};
 
 use crate::feedback::{ItSpinner, ItSpinnerSize};
 use crate::icon::ItIcon;
-use crate::overlays::ItTooltip;
+use crate::overlays::{ItTooltip, ItTooltipPlacement};
 use crate::util::{bool_attr, join_classes};
 
 pub use crate::controls_choices::{ItCheckbox, ItRadioCard, ItRadioGroup, ItSwitch};
@@ -183,6 +183,7 @@ pub fn ItIconButton(
     #[props(optional)] expanded: Option<bool>,
     #[props(optional, into)] tooltip: Option<String>,
     #[props(default)] tooltip_open: bool,
+    #[props(default)] tooltip_placement: ItTooltipPlacement,
     #[props(optional)] onclick: Option<EventHandler<MouseEvent>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
@@ -216,7 +217,7 @@ pub fn ItIconButton(
 
     if let Some(tip) = tooltip {
         rsx! {
-            ItTooltip { content: tip, open: tooltip_open,
+            ItTooltip { content: tip, open: tooltip_open, placement: tooltip_placement,
                 {btn}
             }
         }

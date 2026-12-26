@@ -1,11 +1,17 @@
 //! Category E (Part 1) — Modal, drawer, tooltip, InfoTip, and popover overlays.
 
+use std::rc::Rc;
+
 use dioxus::prelude::*;
-use idle_theme_icons::{IconId, IconSize};
+use idle_theme_icons::IconId;
 
 use crate::controls_buttons::{ItButtonSize, ItIconButton, ItIconButtonVariant};
-use crate::icon::ItIcon;
+use crate::overlay_geom::{OverlayPosition, compute_overlay_position, format_position_style};
+use crate::overlay_portal::{ItOverlayContext, measure_trigger_and_viewport};
 use crate::util::{bool_attr, join_classes};
+
+pub use crate::overlay_geom::ItTooltipPlacement;
+pub use crate::tooltip::{ItInfoTip, ItTooltip};
 
 /// Standardized max-width tiers for [`ItModal`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -197,69 +203,42 @@ pub fn ItDrawer(
     }
 }
 
-/// Single-Tooltip wrapper emitting `.it-tooltip` without any native HTML `title` attribute.
-#[component]
-pub fn ItTooltip(
-    #[props(into)] content: String,
-    #[props(default)] open: bool,
-    #[props(optional, into)] class: Option<String>,
-    children: Element,
-) -> Element {
-    let mut hovered = use_signal(|| false);
-    let mut focused = use_signal(|| false);
-    let show = open || *hovered.read() || *focused.read();
-    let classes = join_classes(&["it-tooltip-wrap"], class.as_deref());
-
-    rsx! {
-        span {
-            class: "{classes}",
-            onmouseenter: move |_| hovered.set(true),
-            onmouseleave: move |_| hovered.set(false),
-            onfocusin: move |_| focused.set(true),
-            onfocusout: move |_| focused.set(false),
-            {children}
-            if show {
-                span { class: "it-tooltip", role: "tooltip", "{content}" }
-            }
+fn spawn_popover_measure(
+    ctx: ItOverlayContext,
+    wrap_el: Signal<Option<Rc<MountedData>>>,
+    pop_el: Rc<MountedData>,
+    measure_seq: Signal<u64>,
+    mut measured_pos: Signal<Option<OverlayPosition>>,
+    placement: ItTooltipPlacement,
+) {
+    let seq = ItOverlayContext::bump_seq(measure_seq);
+    let Some(t_el) = wrap_el.try_peek().ok().and_then(|g| g.clone()) else {
+        return;
+    };
+    let Some(l_el) = ctx.layer_el() else {
+        return;
+    };
+    spawn(async move {
+        let Some((trigger_rect, viewport)) = measure_trigger_and_viewport(t_el, l_el).await else {
+            return;
+        };
+        let Ok(pr) = pop_el.get_client_rect().await else {
+            return;
+        };
+        if !ItOverlayContext::seq_matches(measure_seq, seq) {
+            return;
         }
-    }
-}
-
-/// Inline informational trigger button paired with a Plane 2 `.it-infotip-popover`.
-#[component]
-pub fn ItInfoTip(
-    #[props(into)] content: String,
-    #[props(default = "More information".to_string(), into)] aria_label: String,
-    #[props(default)] open: bool,
-    #[props(optional, into)] class: Option<String>,
-) -> Element {
-    let mut toggled = use_signal(|| false);
-    let show = open || *toggled.read();
-    let classes = join_classes(&["it-tooltip-wrap"], class.as_deref());
-
-    rsx! {
-        span { class: "{classes}",
-            button {
-                r#type: "button",
-                class: "it-infotip-btn",
-                aria_label: "{aria_label}",
-                aria_expanded: bool_attr(show),
-                onclick: move |_| {
-                    let next = !*toggled.read();
-                    toggled.set(next);
-                },
-                onkeydown: move |evt| {
-                    if matches!(evt.key(), Key::Escape) {
-                        toggled.set(false);
-                    }
-                },
-                ItIcon { id: IconId::Info, size: IconSize::Xs }
-            }
-            if show {
-                div { class: "it-infotip-popover", role: "tooltip", "{content}" }
-            }
+        let computed = compute_overlay_position(
+            trigger_rect,
+            (pr.size.width, pr.size.height),
+            viewport,
+            placement,
+            true,
+        );
+        if let Ok(mut g) = measured_pos.try_write() {
+            *g = computed;
         }
-    }
+    });
 }
 
 /// Plane 2 popover surface anchored next to a caller-supplied trigger element.
@@ -267,20 +246,57 @@ pub fn ItInfoTip(
 pub fn ItPopover(
     #[props(default)] open: bool,
     #[props(default = "Popover".to_string(), into)] aria_label: String,
+    #[props(default)] placement: ItTooltipPlacement,
     trigger: Element,
     #[props(optional, into)] class: Option<String>,
     children: Element,
 ) -> Element {
+    let overlay_ctx = try_use_context::<ItOverlayContext>();
+    let mut wrap_el = use_signal(|| Option::<Rc<MountedData>>::None);
+    let mut measured_pos = use_signal(|| Option::<OverlayPosition>::None);
+    let measure_seq = use_signal(|| 0u64);
+
+    if !open && measured_pos.try_peek().ok().is_some_and(|g| g.is_some()) {
+        measured_pos.set(None);
+    }
+
+    let live_ctx = overlay_ctx.filter(|_| wrap_el.read().is_some());
+    let pos = *measured_pos.read();
     let classes = join_classes(&["it-tooltip-wrap"], class.as_deref());
+
     rsx! {
-        span { class: "{classes}",
+        span {
+            class: "{classes}",
+            onmounted: move |evt| wrap_el.set(Some(evt.data())),
             {trigger}
             if open {
-                div {
-                    class: "it-popover",
-                    role: "dialog",
-                    aria_label: "{aria_label}",
-                    {children}
+                if let Some(ctx) = live_ctx {
+                    {
+                        let style_str = pos
+                            .map(format_position_style)
+                            .unwrap_or_else(|| "left: 0%; top: 0%;".to_string());
+                        rsx! {
+                            div {
+                                class: "it-popover",
+                                role: "dialog",
+                                aria_label: "{aria_label}",
+                                "data-it-positioned": "true",
+                                "data-it-ready": bool_attr(pos.is_some()),
+                                style: "{style_str}",
+                                onmounted: move |evt| {
+                                    spawn_popover_measure(ctx, wrap_el, evt.data(), measure_seq, measured_pos, placement);
+                                },
+                                {children}
+                            }
+                        }
+                    }
+                } else {
+                    div {
+                        class: "it-popover",
+                        role: "dialog",
+                        aria_label: "{aria_label}",
+                        {children}
+                    }
                 }
             }
         }

@@ -41,7 +41,11 @@ pub const DATA_CSS: &str = include_str!("../styles/data.css");
 /// Feedback and overlay components (`ItModal`, `ItDrawer`, `ItInfoTip`, etc.).
 pub const OVERLAYS_CSS: &str = include_str!("../styles/overlays.css");
 /// Unified `ItAppearanceSettingsPanel` layout and `.it-preview-scope` styles.
-pub const SETTINGS_PANEL_CSS: &str = include_str!("../styles/settings.css");
+pub const SETTINGS_PANEL_CSS: &str = concat!(
+    "@layer idle-theme {\n",
+    include_str!("../styles/settings.css"),
+    "\n}\n",
+);
 /// Lightweight floating toast stylesheet (standalone for `idle-sync` `toast.html`).
 pub const TOAST_CSS: &str = include_str!("../styles/toast.css");
 /// Additive Wave 3 primitive styles (`ItAppShell`, `ItPanel`, `ItList`, `ItTooltip`, etc.).
@@ -49,21 +53,7 @@ pub const PRIMITIVES_EXT_CSS: &str = include_str!("../styles/primitives_ext.css"
 
 /// Combined component stylesheet across all 5 catalog categories plus toast styles.
 pub const COMPONENTS_CSS: &str = concat!(
-    include_str!("../styles/base.css"),
-    include_str!("../styles/shell.css"),
-    include_str!("../styles/containers.css"),
-    include_str!("../styles/controls_buttons.css"),
-    include_str!("../styles/controls_inputs.css"),
-    include_str!("../styles/data.css"),
-    include_str!("../styles/overlays.css"),
-    include_str!("../styles/toast.css"),
-    include_str!("../styles/primitives_ext.css")
-);
-
-/// Full static bundle (`TOKENS_CSS` + `COMPONENTS_CSS` + `SETTINGS_PANEL_CSS`).
-pub const BASE_BUNDLE_CSS: &str = concat!(
-    include_str!("../styles/tokens.css"),
-    include_str!("../styles/modifiers.css"),
+    "@layer idle-theme {\n",
     include_str!("../styles/base.css"),
     include_str!("../styles/shell.css"),
     include_str!("../styles/containers.css"),
@@ -73,17 +63,37 @@ pub const BASE_BUNDLE_CSS: &str = concat!(
     include_str!("../styles/overlays.css"),
     include_str!("../styles/toast.css"),
     include_str!("../styles/primitives_ext.css"),
-    include_str!("../styles/settings.css")
+    "\n}\n",
+);
+
+/// Full static bundle (`TOKENS_CSS` + `COMPONENTS_CSS` + `SETTINGS_PANEL_CSS`).
+pub const BASE_BUNDLE_CSS: &str = concat!(
+    include_str!("../styles/tokens.css"),
+    include_str!("../styles/modifiers.css"),
+    "@layer idle-theme {\n",
+    include_str!("../styles/base.css"),
+    include_str!("../styles/shell.css"),
+    include_str!("../styles/containers.css"),
+    include_str!("../styles/controls_buttons.css"),
+    include_str!("../styles/controls_inputs.css"),
+    include_str!("../styles/data.css"),
+    include_str!("../styles/overlays.css"),
+    include_str!("../styles/toast.css"),
+    include_str!("../styles/primitives_ext.css"),
+    include_str!("../styles/settings.css"),
+    "\n}\n",
 );
 
 /// Lightweight bundle for floating toast windows (`idle-sync` `toast.html`).
 pub const TOAST_BUNDLE_CSS: &str = concat!(
     include_str!("../styles/tokens.css"),
     include_str!("../styles/modifiers.css"),
+    "@layer idle-theme {\n",
     include_str!("../styles/base.css"),
     include_str!("../styles/controls_buttons.css"),
     include_str!("../styles/controls_inputs.css"),
-    include_str!("../styles/toast.css")
+    include_str!("../styles/toast.css"),
+    "\n}\n",
 );
 
 /// Named list of all 13 static CSS module files for hygiene and lint checks.
@@ -98,7 +108,7 @@ pub const STATIC_STYLESHEETS: &[(&str, &str)] = &[
     ("controls_inputs.css", CONTROLS_INPUTS_CSS),
     ("data.css", DATA_CSS),
     ("overlays.css", OVERLAYS_CSS),
-    ("settings.css", SETTINGS_PANEL_CSS),
+    ("settings.css", include_str!("../styles/settings.css")),
     ("toast.css", TOAST_CSS),
     ("primitives_ext.css", PRIMITIVES_EXT_CSS),
 ];

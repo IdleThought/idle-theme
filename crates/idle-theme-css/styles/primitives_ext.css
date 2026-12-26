@@ -239,8 +239,30 @@
   color: var(--it-text-primary);
   font-size: var(--it-text-xs);
   line-height: var(--it-leading-snug);
-  white-space: nowrap;
+  width: max-content;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: left;
   pointer-events: none;
+}
+
+.it-tooltip[data-it-placement="bottom"], .it-topbar .it-tooltip {
+  bottom: auto;
+  top: calc(100% + var(--it-space-1));
+}
+
+.it-tooltip[data-it-placement="left"] {
+  bottom: auto;
+  left: auto;
+  right: calc(100% + var(--it-space-1));
+  top: 50%;
+  transform: translateY(-50%);
+}
+.it-tooltip[data-it-placement="right"] {
+  bottom: auto;
+  left: calc(100% + var(--it-space-1));
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 /* Error State */

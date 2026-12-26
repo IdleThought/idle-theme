@@ -409,6 +409,7 @@
   --it-glass-saturate: 100%;
   --it-shadow-card: none;
 }
+@layer idle-theme {
 /* Scoped base utilities, Plane 0 ambient glow, scrollbars, focus ring, and icon helper. */
 
 .it-root {
@@ -540,7 +541,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--it-btn-gap);
-  height: var(--it-btn-h);
+  min-height: var(--it-btn-h);
   padding: var(--it-btn-pad);
   border: 1px solid var(--it-border-default);
   border-radius: var(--it-radius-sm);
@@ -567,7 +568,7 @@
 }
 
 .it-btn.is-sm {
-  height: var(--it-control-h-sm);
+  min-height: var(--it-control-h-sm);
   padding: var(--it-btn-pad-sm);
   font-size: var(--it-text-xs);
 }
@@ -702,7 +703,7 @@
   justify-content: center;
   gap: var(--it-space-1);
   flex: 1 1 auto;
-  height: var(--it-segmented-btn-h);
+  min-height: var(--it-segmented-btn-h);
   padding: var(--it-btn-pad-sm);
   border: 1px solid transparent;
   border-radius: var(--it-radius-pill);
@@ -1246,4 +1247,6 @@
 
 .it-toast.is-danger .it-toast-progress {
   background: var(--it-status-danger);
+}
+
 }

@@ -1,0 +1,303 @@
+//! Root-scoped portal coordinator and fixed overlay layer for tooltips and InfoTips.
+
+use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use dioxus::prelude::*;
+
+use crate::overlay_geom::{
+    ItTooltipPlacement, OverlayPosition, ViewportRect, compute_overlay_position,
+    format_position_style,
+};
+use crate::util::bool_attr;
+
+static NEXT_OVERLAY_ID: AtomicU64 = AtomicU64::new(1);
+
+pub(crate) fn next_owner_id() -> u64 {
+    NEXT_OVERLAY_ID.fetch_add(1, Ordering::Relaxed)
+}
+
+#[derive(Clone, PartialEq)]
+pub(crate) struct PortalOverlay {
+    pub(crate) owner_id: u64,
+    pub(crate) seq: u64,
+    pub(crate) content: String,
+    pub(crate) placement: ItTooltipPlacement,
+    pub(crate) trigger_rect: ViewportRect,
+    pub(crate) viewport: (f64, f64),
+    pub(crate) pos: Option<OverlayPosition>,
+    pub(crate) ready: bool,
+}
+
+/// Root-scoped coordinator ensuring at most one tooltip and one InfoTip render at once.
+#[derive(Clone, Copy)]
+pub(crate) struct ItOverlayContext {
+    layer_el: Signal<Option<Rc<MountedData>>>,
+    pub(crate) active_tooltip: Signal<Option<PortalOverlay>>,
+    pub(crate) tooltip_seq: Signal<u64>,
+    pub(crate) active_infotip: Signal<Option<PortalOverlay>>,
+    pub(crate) infotip_seq: Signal<u64>,
+}
+
+impl ItOverlayContext {
+    pub(crate) fn new() -> Self {
+        Self {
+            layer_el: Signal::new(None),
+            active_tooltip: Signal::new(None),
+            tooltip_seq: Signal::new(0),
+            active_infotip: Signal::new(None),
+            infotip_seq: Signal::new(0),
+        }
+    }
+
+    pub(crate) fn set_layer_el(&mut self, data: Rc<MountedData>) {
+        if let Ok(mut slot) = self.layer_el.try_write() {
+            *slot = Some(data);
+        }
+    }
+
+    pub(crate) fn layer_el(&self) -> Option<Rc<MountedData>> {
+        self.layer_el.try_peek().ok().and_then(|g| g.clone())
+    }
+
+    pub(crate) fn bump_seq(mut seq_sig: Signal<u64>) -> u64 {
+        if let Ok(mut g) = seq_sig.try_write() {
+            *g = g.wrapping_add(1);
+            *g
+        } else {
+            0
+        }
+    }
+
+    pub(crate) fn seq_matches(seq_sig: Signal<u64>, expected: u64) -> bool {
+        expected != 0 && seq_sig.try_peek().ok().is_some_and(|g| *g == expected)
+    }
+
+    pub(crate) fn next_tooltip_seq(&mut self) -> u64 {
+        let next = Self::bump_seq(self.tooltip_seq);
+        if let Ok(mut active) = self.active_tooltip.try_write() {
+            *active = None;
+        }
+        next
+    }
+
+    pub(crate) fn next_infotip_seq(&mut self) -> u64 {
+        let next = Self::bump_seq(self.infotip_seq);
+        if let Ok(mut active) = self.active_infotip.try_write() {
+            *active = None;
+        }
+        next
+    }
+
+    pub(crate) fn set_tooltip_if_seq(&mut self, overlay: PortalOverlay) {
+        if Self::seq_matches(self.tooltip_seq, overlay.seq)
+            && let Ok(mut active) = self.active_tooltip.try_write()
+        {
+            *active = Some(overlay);
+        }
+    }
+
+    pub(crate) fn set_infotip_if_seq(&mut self, overlay: PortalOverlay) {
+        if Self::seq_matches(self.infotip_seq, overlay.seq)
+            && let Ok(mut active) = self.active_infotip.try_write()
+        {
+            *active = Some(overlay);
+        }
+    }
+
+    pub(crate) fn finish_measure(
+        seq_sig: Signal<u64>,
+        mut active_sig: Signal<Option<PortalOverlay>>,
+        seq: u64,
+        pos: Option<OverlayPosition>,
+    ) {
+        if !Self::seq_matches(seq_sig, seq) {
+            return;
+        }
+        if let Ok(mut active) = active_sig.try_write()
+            && let Some(item) = active.as_mut()
+            && item.seq == seq
+        {
+            if pos.is_some() {
+                item.pos = pos;
+                item.ready = true;
+            } else {
+                *active = None;
+            }
+        }
+    }
+
+    pub(crate) fn dismiss_tooltip(&mut self) {
+        let _ = Self::bump_seq(self.tooltip_seq);
+        if let Ok(mut active) = self.active_tooltip.try_write()
+            && active.is_some()
+        {
+            *active = None;
+        }
+    }
+
+    pub(crate) fn close_tooltip_if_owner(&mut self, owner_id: u64) {
+        let owns = self
+            .active_tooltip
+            .try_peek()
+            .ok()
+            .is_some_and(|g| g.as_ref().is_some_and(|item| item.owner_id == owner_id));
+        if owns {
+            self.dismiss_tooltip();
+        }
+    }
+
+    pub(crate) fn sync_tooltip_content(&mut self, owner_id: u64, content: &str) {
+        let needs_update = self.active_tooltip.try_peek().ok().is_some_and(|g| {
+            g.as_ref()
+                .is_some_and(|item| item.owner_id == owner_id && item.content != content)
+        });
+        if !needs_update {
+            return;
+        }
+        if content.trim().is_empty() {
+            self.dismiss_tooltip();
+        } else if let Ok(mut active) = self.active_tooltip.try_write()
+            && let Some(item) = active.as_mut()
+            && item.owner_id == owner_id
+        {
+            item.content = content.to_string();
+        }
+    }
+
+    pub(crate) fn dismiss_infotip(&mut self) {
+        let _ = Self::bump_seq(self.infotip_seq);
+        if let Ok(mut active) = self.active_infotip.try_write()
+            && active.is_some()
+        {
+            *active = None;
+        }
+    }
+
+    pub(crate) fn close_infotip_if_owner(&mut self, owner_id: u64) {
+        let owns = self
+            .active_infotip
+            .try_peek()
+            .ok()
+            .is_some_and(|g| g.as_ref().is_some_and(|item| item.owner_id == owner_id));
+        if owns {
+            self.dismiss_infotip();
+        }
+    }
+
+    pub(crate) fn dismiss_all(&mut self) {
+        self.dismiss_tooltip();
+        self.dismiss_infotip();
+    }
+
+    pub(crate) fn is_infotip_active(&self, owner_id: u64) -> bool {
+        self.active_infotip
+            .try_read()
+            .ok()
+            .is_some_and(|g| g.as_ref().is_some_and(|item| item.owner_id == owner_id))
+    }
+}
+
+pub(crate) async fn measure_trigger_and_viewport(
+    trigger_el: Rc<MountedData>,
+    layer_el: Rc<MountedData>,
+) -> Option<(ViewportRect, (f64, f64))> {
+    let tr = trigger_el.get_client_rect().await.ok()?;
+    let lr = layer_el.get_client_rect().await.ok()?;
+    if lr.size.width <= 1.0 || lr.size.height <= 1.0 {
+        return None;
+    }
+    let rect = ViewportRect {
+        x: tr.origin.x - lr.origin.x,
+        y: tr.origin.y - lr.origin.y,
+        width: tr.size.width,
+        height: tr.size.height,
+    };
+    Some((rect, (lr.size.width, lr.size.height)))
+}
+
+pub(crate) fn portal_style(overlay: &PortalOverlay) -> String {
+    overlay
+        .pos
+        .filter(|_| overlay.ready)
+        .map(format_position_style)
+        .unwrap_or_else(|| "left: 0%; top: 0%;".to_string())
+}
+
+pub(crate) fn spawn_finish_measure(
+    overlay: PortalOverlay,
+    el: Rc<MountedData>,
+    seq_sig: Signal<u64>,
+    active_sig: Signal<Option<PortalOverlay>>,
+    prefer_below: bool,
+) {
+    spawn(async move {
+        let pos = el.get_client_rect().await.ok().and_then(|rect| {
+            compute_overlay_position(
+                overlay.trigger_rect,
+                (rect.size.width, rect.size.height),
+                overlay.viewport,
+                overlay.placement,
+                prefer_below,
+            )
+        });
+        ItOverlayContext::finish_measure(seq_sig, active_sig, overlay.seq, pos);
+    });
+}
+
+/// Root-level fixed overlay layer escaping scroll containers, clipping, and stacking contexts.
+#[component]
+pub(crate) fn ItTooltipLayer() -> Element {
+    let Some(mut ctx) = try_use_context::<ItOverlayContext>() else {
+        return rsx! {};
+    };
+    let active_tip = ctx.active_tooltip.read().clone();
+    let active_info = ctx.active_infotip.read().clone();
+
+    rsx! {
+        div {
+            class: "it-tooltip-layer",
+            onmounted: move |evt| ctx.set_layer_el(evt.data()),
+            if let Some(tip) = active_tip {
+                {
+                    let style_str = portal_style(&tip);
+                    let tip_mount = tip.clone();
+                    rsx! {
+                        span {
+                            key: "{tip.seq}",
+                            class: "it-tooltip",
+                            role: "tooltip",
+                            "data-it-ready": bool_attr(tip.ready),
+                            style: "{style_str}",
+                            onmounted: move |evt| {
+                                spawn_finish_measure(tip_mount.clone(), evt.data(), ctx.tooltip_seq, ctx.active_tooltip, false);
+                            },
+                            "{tip.content}"
+                        }
+                    }
+                }
+            }
+            if let Some(info) = active_info {
+                {
+                    let style_str = portal_style(&info);
+                    let info_mount = info.clone();
+                    rsx! {
+                        div {
+                            key: "{info.seq}",
+                            class: "it-infotip-popover",
+                            role: "tooltip",
+                            "data-it-ready": bool_attr(info.ready),
+                            style: "{style_str}",
+                            onpointerdown: move |evt| evt.stop_propagation(),
+                            onclick: move |evt| evt.stop_propagation(),
+                            onmounted: move |evt| {
+                                spawn_finish_measure(info_mount.clone(), evt.data(), ctx.infotip_seq, ctx.active_infotip, true);
+                            },
+                            "{info.content}"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

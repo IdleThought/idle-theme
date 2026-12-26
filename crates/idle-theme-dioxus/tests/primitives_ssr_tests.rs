@@ -52,6 +52,10 @@ fn theme_provider_styles_attributes_and_overrides() {
     }
 
     let html = render_ssr(default_app);
+    let tokens_pos = html.find("id=\"it-tokens\"").unwrap_or(usize::MAX);
+    let theme_vars_pos = html.find("id=\"it-theme-vars\"").unwrap_or(0);
+    assert!(tokens_pos < theme_vars_pos);
+    assert!(html.contains("class=\"it-tooltip-layer\""));
     assert!(html.contains("id=\"it-theme-vars\""));
     assert!(html.contains("id=\"it-tokens\""));
     assert!(html.contains("id=\"it-components\""));
@@ -347,7 +351,7 @@ fn action_and_input_controls_render_states() {
                     ItButton { variant: ItButtonVariant::Warn, button_type: ItButtonType::Submit, "Warn" }
                     ItButton { variant: ItButtonVariant::Safe, disabled: true, "Safe" }
                     ItButton { variant: ItButtonVariant::Ghost, "Ghost" }
-                    ItIconButton { icon: IconId::Settings, aria_label: "Settings", variant: ItIconButtonVariant::Ghost, tooltip: "Open settings", tooltip_open: true }
+                    ItIconButton { icon: IconId::Settings, aria_label: "Settings", variant: ItIconButtonVariant::Ghost, tooltip: "Open settings", tooltip_open: true, tooltip_placement: ItTooltipPlacement::Bottom }
                 }
                 ItSegmented { options: segs, value: "dark", full_width: true }
                 ItSwitch { checked: true, label: "OLED Black", description: "Pure black canvas" }
@@ -479,8 +483,8 @@ fn data_media_and_feedback_overlays_render_states() {
                 ItModal { open: true, heading: "Visible Modal", size: ItModalSize::Lg, on_close: move |_| {}, footer: rsx! { ItButton { "Done" } }, "Modal body" }
                 ItDrawer { open: true, heading: "Push Drawer", mode: ItDrawerMode::Push, side: ItDrawerSide::Right, "Push body" }
                 ItDrawer { open: true, heading: "Overlay Drawer", mode: ItDrawerMode::Overlay, side: ItDrawerSide::Left, on_close: move |_| {}, "Overlay body" }
-                ItTooltip { content: "Help text", open: true, span { "Target" } }
-                ItInfoTip { content: "Info text", open: true }
+                ItTooltip { content: "Help text", open: true, placement: ItTooltipPlacement::Right, span { "Target" } }
+                ItInfoTip { content: "Info text", open: true, placement: ItTooltipPlacement::Bottom }
                 ItPopover { open: true, trigger: rsx! { ItButton { "Open" } }, "Popover body" }
                 ItToastStack {
                     ItToast { tone: ItAlertTone::Danger, heading: "Failed", body: "Retry later", progress_pct: 65.0, on_dismiss: move |_| {} }

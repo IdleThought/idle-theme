@@ -222,7 +222,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--it-btn-gap);
-  height: var(--it-control-h);
+  min-height: var(--it-control-h);
   padding: var(--it-tab-pad);
   border: 1px solid transparent;
   border-radius: var(--it-radius-sm);

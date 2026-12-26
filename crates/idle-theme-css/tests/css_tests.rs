@@ -8,9 +8,9 @@ use idle_theme_core::{
     IDLE_RESOURCE_DEFAULTS, LineStrokeStyle, ThemeConfig, ThemeRegistry, resolve_theme,
 };
 use idle_theme_css::{
-    BASE_BUNDLE_CSS, DEFINED_IT_CLASSES, DEFINED_IT_VARS, EmitOptions, LEGACY_ALIAS_CSS,
-    PLANE2_LEAF_SELECTORS, STATIC_STYLESHEETS, SeriesNamespace, TOAST_BUNDLE_CSS, TOKENS_CSS,
-    emit_scoped_theme_css, emit_theme_css,
+    BASE_BUNDLE_CSS, COMPONENTS_CSS, DEFINED_IT_CLASSES, DEFINED_IT_VARS, EmitOptions,
+    LEGACY_ALIAS_CSS, PLANE2_LEAF_SELECTORS, SETTINGS_PANEL_CSS, STATIC_STYLESHEETS,
+    SeriesNamespace, TOAST_BUNDLE_CSS, TOKENS_CSS, emit_scoped_theme_css, emit_theme_css,
 };
 
 #[test]
@@ -268,6 +268,28 @@ fn determinism_across_all_16_themes_densities_and_glass_modes() {
         }
     }
     assert_eq!(combinations, 64);
+}
+
+#[test]
+fn cascade_layer_wrapping_flexible_heights_and_tooltip_rules() {
+    for (name, css) in [
+        ("COMPONENTS_CSS", COMPONENTS_CSS),
+        ("SETTINGS_PANEL_CSS", SETTINGS_PANEL_CSS),
+        ("BASE_BUNDLE_CSS", BASE_BUNDLE_CSS),
+        ("TOAST_BUNDLE_CSS", TOAST_BUNDLE_CSS),
+    ] {
+        assert!(
+            css.contains("@layer idle-theme {"),
+            "{name} must wrap rules in @layer idle-theme"
+        );
+        assert_syntax_balanced(css, name);
+    }
+    assert!(BASE_BUNDLE_CSS.contains("min-height: var(--it-control-h);"));
+    assert!(BASE_BUNDLE_CSS.contains("min-height: var(--it-btn-h);"));
+    assert!(BASE_BUNDLE_CSS.contains("white-space: normal;"));
+    assert!(BASE_BUNDLE_CSS.contains("width: max-content;"));
+    assert!(BASE_BUNDLE_CSS.contains(".it-tooltip-layer {"));
+    assert!(DEFINED_IT_CLASSES.contains(&"it-tooltip-layer"));
 }
 
 fn strip_comments(css: &str) -> String {

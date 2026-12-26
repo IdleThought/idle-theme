@@ -431,7 +431,7 @@ fn view7_contract_inspector_renders_live_kpis_rules_allowlists_proposal_and_dige
         StudioPersistedState::default(),
     );
     let body = strip_style_blocks(&html);
-    for kpi in ["16", "11", "71 / 36", "167", "175", "12", "WCAG 16x11 PASS"] {
+    for kpi in ["16", "11", "71 / 36", "167", "176", "12", "WCAG 16x11 PASS"] {
         assert!(body.contains(kpi), "view7 missing KPI '{kpi}'");
     }
     for rule in LintRuleId::ALL {

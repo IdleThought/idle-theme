@@ -21,7 +21,7 @@ pub use config::{
     FALLBACK_CONFIG_FILE, LegacyStage, LintConfig, MaxLinesConfig, PRIMARY_CONFIG_FILE,
     RuleSeverityOverride, discover_config_path,
 };
-pub use contract::{export_contract, render_contract_files};
+pub use contract::{canonicalize_json_value, export_contract, render_contract_files};
 pub use determinism::{verify_all_builtin_wcag, verify_determinism};
 pub use export_ts::{export_ts_bridge, render_ts_files};
 pub use hash::{sha256_bytes, sha256_hex};

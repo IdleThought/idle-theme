@@ -145,8 +145,11 @@
 
 .it-infotip-popover,
 .it-popover {
-  position: fixed;
+  position: absolute;
+  top: calc(100% + var(--it-space-1));
+  left: 0;
   z-index: var(--it-z-popover);
+  width: max-content;
   max-width: 320px;
   padding: var(--it-popover-pad);
   border: 1px solid var(--it-border-strong);
@@ -175,6 +178,42 @@
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
+}
+
+.it-popover[data-it-positioned="true"] {
+  position: fixed;
+  bottom: auto;
+  right: auto;
+  transform: none;
+}
+
+.it-popover[data-it-ready="false"] {
+  visibility: hidden;
+}
+
+.it-tooltip-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--it-z-popover);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.it-tooltip-layer > .it-tooltip,
+.it-tooltip-layer > .it-infotip-popover {
+  position: fixed;
+  bottom: auto;
+  right: auto;
+  transform: none;
+}
+
+.it-tooltip-layer > .it-infotip-popover {
+  pointer-events: auto;
+}
+
+.it-tooltip-layer > .it-tooltip[data-it-ready="false"],
+.it-tooltip-layer > .it-infotip-popover[data-it-ready="false"] {
+  visibility: hidden;
 }
 
 /* Inline Banner */

@@ -2,7 +2,7 @@
 
 - **Phase:** Phase 4A -> 4B — Cross-App Migration Planning & Wave-Gated Rollout
 - **Status:** Ready for Peer Review — Plan Only (zero edits executed in consuming repos or `idle-theme` crates)
-- **Baseline Release:** `https://github.com/IdleThought/idle-theme.git` (tag `v0.1.1`)
+- **Baseline Release:** `https://github.com/IdleThought/idle-theme.git` (tag `v0.1.2`)
 - **Locked Toolchain:** Rust Edition `2024` | Cargo Resolver `3` | MSRV `1.95` | `#![forbid(unsafe_code)]` | zero Node.js/npm inside `idle-theme` | zero external font/CSS CDNs (`COEP: require-corp` safe) | UTF-8 (no BOM) | LF-only (`\n`)
 - **Rollout Order:** `1. idle-sim-craft` (Pilot #1) -> `2. idle-sync` (Pilot #2) -> `3. idle-resource` (App #3) -> `4. idle-market` (App #4)
 - **Companion Docs:** [001-architecture.md](../spec/001-architecture.md) · [002-tokens-density-guidelines.md](../spec/002-tokens-density-guidelines.md) · [003-component-icon-catalog.md](../spec/003-component-icon-catalog.md) · [001-core-and-guardrails-plan.md](./001-core-and-guardrails-plan.md) · [002-studio-ui-plan.md](./002-studio-ui-plan.md) · [AI_UI_CONTRACT.md](../../ai/AI_UI_CONTRACT.md)
@@ -29,11 +29,11 @@ Every app enters migration via a low-risk, shippable Stage 1 (`compat`) wave tha
 
    ```toml
    [workspace.dependencies]
-   idle-theme-core   = { git = "https://github.com/IdleThought/idle-theme.git", tag = "v0.1.1" }
-   idle-theme-css    = { git = "https://github.com/IdleThought/idle-theme.git", tag = "v0.1.1" }
-   idle-theme-icons  = { git = "https://github.com/IdleThought/idle-theme.git", tag = "v0.1.1" }
-   idle-theme-dioxus = { git = "https://github.com/IdleThought/idle-theme.git", tag = "v0.1.1" } # omit in idle-sync
-   idle-theme-check  = { git = "https://github.com/IdleThought/idle-theme.git", tag = "v0.1.1", default-features = false }
+   idle-theme-core   = { git = "https://github.com/IdleThought/idle-theme.git", tag = "v0.1.2" }
+   idle-theme-css    = { git = "https://github.com/IdleThought/idle-theme.git", tag = "v0.1.2" }
+   idle-theme-icons  = { git = "https://github.com/IdleThought/idle-theme.git", tag = "v0.1.2" }
+   idle-theme-dioxus = { git = "https://github.com/IdleThought/idle-theme.git", tag = "v0.1.2" } # omit in idle-sync
+   idle-theme-check  = { git = "https://github.com/IdleThought/idle-theme.git", tag = "v0.1.2", default-features = false }
    ```
 
 2. **Optional Local Pre-Release Iteration (`.cargo/config.local.toml`, Gitignored):**
@@ -119,7 +119,7 @@ Read-only inspection of all four target repositories on `2026-12-25` established
 
 1. **MSRV & Docker Build Compatibility:**
    - Root `Cargo.toml` currently pins `rust-version = "1.88"`, and `Dockerfile` line 4 uses `FROM rust:1.88-bookworm AS builder`. Both must bump to `1.95` (`FROM rust:1.95-bookworm AS builder`).
-   - `Dockerfile` uses single-context `COPY . .` and runs `cargo build --release -p idle-sim-craft-app --no-default-features --features server`. Fetching `https://github.com/IdleThought/idle-theme.git` at `tag = "v0.1.1"` works over plain public HTTPS with zero secrets/BuildKit SSH forwarding because `rust:1.95-bookworm` ships `git` and `ca-certificates`.
+   - `Dockerfile` uses single-context `COPY . .` and runs `cargo build --release -p idle-sim-craft-app --no-default-features --features server`. Fetching `https://github.com/IdleThought/idle-theme.git` at `tag = "v0.1.2"` works over plain public HTTPS with zero secrets/BuildKit SSH forwarding because `rust:1.95-bookworm` ships `git` and `ca-certificates`.
    - `idle-theme-dioxus` enables only `["macro", "hooks", "html", "signals"]` with `default-features = false`, keeping the `server` binary completely free of `dioxus/desktop`, `wry`, `tao`, `webkit2gtk`, GTK, and X11 dependencies.
 2. **Pre-Mount Dark Flash on Desktop:**
    - `crates/idle-sim-craft-app/src/main.rs:88` hardcodes `.with_background_color((11, 14, 20, 255))`.
@@ -148,10 +148,10 @@ Read-only inspection of all four target repositories on `2026-12-25` established
 
 | File / Path | Wave | Change |
 | :--- | :---: | :--- |
-| `Cargo.toml` | `SC-1` | Bump `rust-version` `1.88` -> `1.95`; add `idle-theme-{core,css,icons,dioxus,check}` under `[workspace.dependencies]` pinned to `tag = "v0.1.1"`. |
+| `Cargo.toml` | `SC-1` | Bump `rust-version` `1.88` -> `1.95`; add `idle-theme-{core,css,icons,dioxus,check}` under `[workspace.dependencies]` pinned to `tag = "v0.1.2"`. |
 | `Dockerfile` | `SC-1` | Bump `FROM rust:1.88-bookworm` -> `FROM rust:1.95-bookworm`; keep single-context `COPY . .` and `--no-default-features --features server`. |
 | `AGENTS.md` | `SC-1` | Add concise `idle-theme` UI Guardrail + Stop-and-Propose Protocol section (stays well under `120`-line ceiling; verify every backticked path exists). |
-| `ai/AI_UI_CONTRACT.md`, `ai/manifest.json` | `SC-1` | Vendor verbatim from `idle-theme` tag `v0.1.1`. |
+| `ai/AI_UI_CONTRACT.md`, `ai/manifest.json` | `SC-1` | Vendor verbatim from `idle-theme` tag `v0.1.2`. |
 | `.idle-theme-check.toml` | `SC-1` / `SC-3` | Stage 1 `compat` config (§3.3); flipped to `strict` in `SC-3`. |
 | `xtask/Cargo.toml`, `xtask/src/main.rs`, `xtask/src/check_theme.rs`, `xtask/src/check_docs.rs` | `SC-1` | Add `cargo xtask check-theme` (runs `idle_theme_check::run_lint` + verifies `ai/` contract parity); update `check_docs.rs` usage/docs if needed. |
 | `crates/idle-sim-craft-core/Cargo.toml`, `crates/idle-sim-craft-core/src/config.rs` | `SC-1` | Depend on `idle-theme-core`; replace `ThemeMode` field in `AppConfig` with `ThemeConfig` decoded via `LegacyOrCanonicalTheme::into_theme_config(IDLE_SIM_CRAFT_DEFAULTS)`; retain `ThemeMode` compat alias/helper if referenced by tests/API. |
@@ -298,7 +298,7 @@ rs_test = 600
 
 - **Wave `SC-1` — Toolchain, Stage 1 `compat`, AI Guardrails & Appearance Settings:**
   - Bump `rust-version = "1.95"` + `Dockerfile` `rust:1.95-bookworm`.
-  - Add `idle-theme-{core,css,icons,dioxus,check}` (`tag = "v0.1.1"`).
+  - Add `idle-theme-{core,css,icons,dioxus,check}` (`tag = "v0.1.2"`).
   - Vendor `ai/AI_UI_CONTRACT.md` + `ai/manifest.json`, update `AGENTS.md`, add Stage 1 `.idle-theme-check.toml`, wire `cargo xtask check-theme`.
   - Create `assets/styles/domain_nikke.css` (21 NIKKE vars) and extract `src/server_auth_popup.rs`.
   - Migrate `AppConfig::theme` via `LegacyOrCanonicalTheme`, wire `canvas_rgba_tuple()`, mount `ItThemeProvider` (`legacy_aliases: true` on desktop, `inject_base_css: false` in LiveView), add `/settings/appearance` with `<ItAppearanceSettingsPanel>`, add missing `/activity`, `/console`, `/settings`, `/settings/appearance` Axum routes.
@@ -487,7 +487,7 @@ rs_test = 600
 
 ### 5.3 Execution Waves & Verification Gates (`idle-resource`)
 
-- **Wave `IR-1` (Stage 1 `compat` + Core Delegation + Tray `VibeTweaks` Fix + Settings Panel):** Wire `idle-theme` crates (`tag = "v0.1.1"`, §7.1 Gap 2 resolved), `.idle-theme-check.toml`, `ai/`, `AGENTS.md`/`SPEC.md`, integrate `idle_theme_check::run_lint` into `cargo xtask check-docs`, fix the 3 `effective_palette()` tray/taskbar sites, mount `ItThemeProvider` (`legacy_aliases: true`) + `<ItAppearanceSettingsPanel>`.
+- **Wave `IR-1` (Stage 1 `compat` + Core Delegation + Tray `VibeTweaks` Fix + Settings Panel):** Wire `idle-theme` crates (`tag = "v0.1.2"`, §7.1 Gap 2 resolved), `.idle-theme-check.toml`, `ai/`, `AGENTS.md`/`SPEC.md`, integrate `idle_theme_check::run_lint` into `cargo xtask check-docs`, fix the 3 `effective_palette()` tray/taskbar sites, mount `ItThemeProvider` (`legacy_aliases: true`) + `<ItAppearanceSettingsPanel>`.
 - **Wave `IR-2` (29 Icons + 7 CSS Fixes + Stage 2 `strict` + Soak):** Migrate all 29 audited icons to `ItIcon`/`IconId`/`ItInfoTip` (adding `data-it-chart="true"` to telemetry/timeline/preview SVGs, keeping `app_icon.ico`/`app_icon_rgba.bin` app-owned), remove `LEGACY_ALIAS_CSS`, flip `legacy_stage = "strict"`, verify `SPEC.md` §11 sync.
 - **Gates:**
   - `cargo fmt --all -- --check`
@@ -571,7 +571,7 @@ rs_test = 1000
 
 ### 6.3 Execution Waves & Verification Gates (`idle-market`)
 
-- **Wave `IM-1` (Stage 1 `compat` + Dep Count `19`->`24` + Dual-Profile Panel + Knowledge Sync):** Pin `idle-theme` `v0.1.1`, update both `== 19` checks to `== 24`, add `theme_guardrails.rs`, `.idle-theme-check.toml`, `ai/`, `AGENT.md` rules, mount `ItThemeProvider` (`legacy_aliases: true`, `IDLE_MARKET_DEFAULTS`, `SeriesNamespace::Market`, `theme_label_overrides`), swap `screens/settings/appearance_{studio_tab,typography_card}.rs` onto `<ItAppearanceSettingsPanel>` keeping `Plain English` & `settings.json` / `themes/<id>.json` compatibility, update `99_COVERAGE_MANIFEST.md` & `ADR-101`.
+- **Wave `IM-1` (Stage 1 `compat` + Dep Count `19`->`24` + Dual-Profile Panel + Knowledge Sync):** Pin `idle-theme` `v0.1.2`, update both `== 19` checks to `== 24`, add `theme_guardrails.rs`, `.idle-theme-check.toml`, `ai/`, `AGENT.md` rules, mount `ItThemeProvider` (`legacy_aliases: true`, `IDLE_MARKET_DEFAULTS`, `SeriesNamespace::Market`, `theme_label_overrides`), swap `screens/settings/appearance_{studio_tab,typography_card}.rs` onto `<ItAppearanceSettingsPanel>` keeping `Plain English` & `settings.json` / `themes/<id>.json` compatibility, update `99_COVERAGE_MANIFEST.md` & `ADR-101`.
 - **Wave `IM-2` (29 Icons + `components.css` Split + `IT008` + Stage 2 `strict`):** Replace all 29 audited icon usages (`sidebar.rs`, `topbar.rs`, `glossary_term.rs`, `slide_to_confirm.rs`, `repair_modal.rs`, `onboarding/*`, `live_unlock_modal/*`, `glass_brain/*`, `screens/*`, `.shutdown-spinner` -> `ItSpinner`; keep `assets/icons/*` & `data-it-chart="true"` on Candlestick + `EquityCurveChart`), decompose `components.css` (`7,169` lines) into `<= 350`-line `assets/styles/domain_*.css` modules fixing `.btn-xs`/`.btn-sm` and duplicate modal/button classes, ensure `IT008` + `static_hygiene.rs` `check_nested_backdrop_filter()` both pass with `floating_glass: false` intact, remove `LEGACY_ALIAS_CSS`, flip `legacy_stage = "strict"`, re-sync `99_COVERAGE_MANIFEST.md`.
 - **Gates:**
   - `cargo fmt --all -- --check`
@@ -582,9 +582,9 @@ rs_test = 1000
 
 ---
 
-## 7. Risk Matrix, `v0.1.1` Upstream Backlog & Acceptance Criteria
+## 7. Risk Matrix, `v0.1.1` / `v0.1.2` Upstream Backlog & Acceptance Criteria
 
-### 7.1 Live `v0.1.0` Gaps Discovered (Resolved in `v0.1.1`)
+### 7.1 Live Gaps Discovered (Resolved in `v0.1.1` & `v0.1.2`)
 
 | # | Location in `idle-theme` | Gap Found During Read-Only Inspection | Status | Resolution in `v0.1.1` |
 | :---: | :--- | :--- | :---: | :--- |
@@ -593,11 +593,21 @@ rs_test = 1000
 | **3** | `crates/idle-theme-dioxus/src/settings/{dual_profile.rs,panel.rs,panel_helpers.rs,gallery.rs}` | Dual-profile `"In use by ..."` cards lacked `disabled` / `aria-disabled` lockout and typed per-profile callbacks. | **Resolved in `v0.1.1`** | Added `disabled` + `aria-disabled="true"` + click guard + CSS disabled styling, `ItDualProfileState` light/accent/enforcement fields, `on_select_theme_for_profile` + `on_change_profile_accent`, Studio View 6 wiring, and `settings_dual_profile_tests.rs`. |
 | **4** | `crates/idle-theme-check/src/{config.rs,model.rs,rules/runner.rs,rules/safety_arch.rs}` (`IT012`) | `LintConfig` supported global `[max_lines]` only with no exact-path exemption list. | **Resolved in `v0.1.1`** | Added `allow_long_files: Vec<String>` with strict exact repo-relative file path validation (rejecting `*`, `?`, `[`, `]`, `{`, `}`, absolute paths, directories, and `..`) while keeping root `.idle-theme-check.toml` empty. |
 
+#### `v0.1.2` Fixes (From `idle-sim-craft` Waves `SC-1` & `SC-2`)
+
+| # | Location in `idle-theme` | Issue Found During Migration | Status | Resolution in `v0.1.2` |
+| :---: | :--- | :--- | :---: | :--- |
+| **5** | `crates/idle-theme-css/styles/*.css`, `crates/idle-theme-dioxus/src/controls_buttons.rs` | Unlayered CSS rules overrode consumer utility specificity, and fixed `height` clipped wrapped button/control labels. | **Resolved in `v0.1.2`** | Wrapped base styles in `@layer idle-theme` and switched controls to `min-height` sizing. |
+| **6** | `crates/idle-theme-dioxus/src/{overlay_portal.rs,tooltip.rs,provider.rs}`, `crates/idle-theme-css/styles/overlays.css` | Inline tooltips and InfoTips could clip inside scroll containers or stacking contexts. | **Resolved in `v0.1.2`** | Added root-scoped `ItOverlayContext` and fixed `ItTooltipLayer` (`.it-tooltip-layer`) portal coordination. |
+| **7** | `crates/idle-theme-dioxus/src/overlay_geom.rs` | Tooltips/InfoTips near viewport edges lacked automatic flip/clamp positioning. | **Resolved in `v0.1.2`** | Added pure viewport-clamped percentage positioning math with edge flipping and unit tests. |
+| **8** | `crates/idle-theme-check/src/contract.rs` | Consumer workspaces unifying `serde_json/preserve_order` (e.g. via `mistralrs-core`) could reorder `ai/manifest.json` keys. | **Resolved in `v0.1.2`** | Added recursive `canonicalize_json_value(Value) -> Value` sorting before pretty-printing in `render_contract_files()` plus regression test. |
+| **9** | `crates/idle-theme-check/src/scan/rust_rsx.rs` | `Enum::Variant` and control-flow headers (`match`, `if let`, `::` paths) inside `rsx!` could misparse `:`/`{}` and skip nested elements. | **Resolved in `v0.1.2`** | Added `HeaderMode` tracking, `::` vs `:` discrimination, child tail scanning, and regression tests for `IT003`/`IT005`/`IT006`. |
+
 ### 7.2 Cross-App Risk Matrix
 
 | Risk | App(s) | Severity | Mitigation |
 | :--- | :--- | :---: | :--- |
-| Docker single-context build fails to fetch `idle-theme` or pulls GTK/X11 | `idle-sim-craft` | High | Pin public HTTPS `tag = "v0.1.1"`, bump `Dockerfile` to `rust:1.95-bookworm`, assert `cargo tree --no-default-features --features server` has zero GUI crates. |
+| Docker single-context build fails to fetch `idle-theme` or pulls GTK/X11 | `idle-sim-craft` | High | Pin public HTTPS `tag = "v0.1.2"`, bump `Dockerfile` to `rust:1.95-bookworm`, assert `cargo tree --no-default-features --features server` has zero GUI crates. |
 | LiveView double CSS injection or `COEP: require-corp` regression | `idle-sim-craft` | High | Serve static bundles via Axum `/assets/*.css`, set `inject_base_css: false` in `liveview_app_root()`, probe headers in `SC-3`, zero external CDNs. |
 | Blablalink OAuth popup SDK blocked or flagged by `IT001`/`IT010` | `idle-sim-craft` | Medium | Extract `get_blablalink_auth_popup()` into `src/server_auth_popup.rs` and allowlist only that file for `IT001` & `IT010`. |
 | Multi-WebView bounds drift or YouTube Trusted-Types breakage | `idle-sync` | High | Mirror exact `webview_bounds.rs` px values in `--is-*`, use generated `createItIcon(...)` (`createElementNS`, zero `innerHTML`), allowlist `youtube_browse_bridge.js`. |
@@ -609,6 +619,6 @@ rs_test = 1000
 
 ### 7.3 Program-Wide Acceptance Criteria & Sign-Off Gates
 
-- [x] **Prerequisite Hygiene:** `idle-theme` `v0.1.1` resolves §7.1 Gap 1 (always green `cargo xtask check`), Gap 2 (`builtin` alias), Gap 3 (dual-profile panel lockout & per-profile callbacks), and Gap 4 (exact-path `allow_long_files` for `IT012`).
+- [x] **Prerequisite Hygiene:** `idle-theme` `v0.1.1` resolves §7.1 Gaps 1-4 (always green `cargo xtask check`, `builtin` alias, dual-profile panel lockout & per-profile callbacks, exact-path `allow_long_files` for `IT012`), and `v0.1.2` resolves §7.1 #5-9 (`@layer idle-theme` + `min-height`, portal `ItOverlayContext` / `.it-tooltip-layer`, viewport-clamped `overlay_geom.rs`, `preserve_order` JSON canonicalization, and `Enum::Variant` RSX traversal).
 - [ ] **Per-App Stage 1 (`compat`) Gate:** Tagged HTTPS git dep pinned (zero committed `[patch]`), `.idle-theme-check.toml` present, `ai/` contract vendored & verified, `AGENT.md`/`AGENTS.md` Stop-and-Propose section added, `ItThemeProvider`/TS bridge + Appearance Settings mounted, app build/tests/clippy green, `idle-theme-check` reports `0 errors`.
 - [ ] **Per-App Stage 2 (`strict`) Gate:** `LEGACY_ALIAS_CSS` removed, all `[rules]` warning overrides cleared, `legacy_stage = "strict"`, `idle-theme-check` exits `0` with **`0 errors, 0 warnings`**, all audited icons replaced (`23` + `23` + `29` + `29` = `104` JSON entries), app-specific runtime gates pass (Docker/COEP/anti-flash, Vite dual entry + hibernation diag, `soak <= 18 MiB`, Dress Rehearsal `INV-91`/`INV-192` + `100%` manifest parity).

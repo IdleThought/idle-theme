@@ -12,6 +12,7 @@ use idle_theme_css::{
     SeriesNamespace, TOKENS_CSS, emit_theme_css,
 };
 
+use crate::overlay_portal::{ItOverlayContext, ItTooltipLayer};
 use crate::util::join_classes;
 
 /// Resolved runtime theme state provided to descendants by [`ItThemeProvider`].
@@ -173,6 +174,7 @@ pub fn ItThemeProvider(props: ItThemeProviderProps) -> Element {
     if *ctx_signal.peek() != next_ctx {
         ctx_signal.set(next_ctx);
     }
+    let mut overlay_ctx = use_context_provider(ItOverlayContext::new);
 
     let emit_opts = EmitOptions {
         scope: ScopeTarget::Root,
@@ -195,7 +197,13 @@ pub fn ItThemeProvider(props: ItThemeProviderProps) -> Element {
             "data-it-reduced-motion": props.reduced_motion.then_some("true"),
             "data-it-reduced-transparency": props.reduced_transparency.then_some("true"),
             "data-it-debug-spacing": props.debug_spacing.then_some("true"),
-            style { id: "it-theme-vars", "{theme_css}" }
+            onpointerdown: move |_| overlay_ctx.dismiss_all(),
+            onwheel: move |_| overlay_ctx.dismiss_tooltip(),
+            onkeydown: move |evt| {
+                if matches!(evt.key(), Key::Escape) {
+                    overlay_ctx.dismiss_all();
+                }
+            },
             if props.inject_base_css {
                 style { id: "it-tokens", "{TOKENS_CSS}" }
                 style { id: "it-components", "{COMPONENTS_CSS}" }
@@ -204,7 +212,9 @@ pub fn ItThemeProvider(props: ItThemeProviderProps) -> Element {
             if props.legacy_aliases {
                 style { id: "it-legacy-aliases", "{LEGACY_ALIAS_CSS}" }
             }
+            style { id: "it-theme-vars", "{theme_css}" }
             {props.children}
+            ItTooltipLayer {}
         }
     }
 }
