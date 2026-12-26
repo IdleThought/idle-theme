@@ -6,7 +6,8 @@ use std::process::ExitCode;
 use clap::{Parser, Subcommand};
 
 use crate::publish::{self, BumpKind, PublishOptions};
-use crate::{TaskResult, check, export, release};
+use crate::sweep_target::{self, SweepOptions};
+use crate::{TaskResult, check, export, release, release_exe};
 
 /// Top-level CLI arguments for `cargo xtask`.
 #[derive(Debug, Parser)]
@@ -121,6 +122,32 @@ pub enum Command {
         #[arg(long)]
         no_push: bool,
     },
+    /// Prune target/ build artifacts (default <= 3 GiB / 2d; --all wipes to ~0 GiB).
+    SweepTarget {
+        /// Preview deletions without removing any files or directories.
+        #[arg(long)]
+        dry_run: bool,
+        /// Maximum age in days for evictable build hashes and incremental sessions.
+        #[arg(long, default_value_t = sweep_target::DEFAULT_MAX_AGE_DAYS)]
+        max_age_days: u64,
+        /// Maximum target/ size budget in GiB for active development.
+        #[arg(long, default_value_t = sweep_target::DEFAULT_MAX_GB)]
+        max_gb: u64,
+        /// Wipe everything under target/ except the running xtask executable.
+        #[arg(long)]
+        all: bool,
+    },
+    /// Build release app, verify 0 loose DLLs, stage runnable-executable/, and clean target/.
+    PackageRelease {
+        /// Keep <= 3 GiB / 2d warm target/debug/ cache instead of wiping target/ to ~0 GiB.
+        #[arg(long, conflicts_with = "clean_all")]
+        keep_debug: bool,
+        /// Explicit alias for the default full ~0 GiB target/ wipe after staging.
+        #[arg(long, conflicts_with = "keep_debug")]
+        clean_all: bool,
+    },
+    /// Launch the packaged executable from runnable-executable/ without invoking Cargo.
+    RunRelease,
 }
 
 /// Parses CLI arguments from an arbitrary iterator (used by tests).
@@ -207,5 +234,25 @@ pub fn dispatch(command: Command, ws_root: &Path) -> TaskResult<bool> {
                 no_push,
             },
         ),
+        Command::SweepTarget {
+            dry_run,
+            max_age_days,
+            max_gb,
+            all,
+        } => sweep_target::run_with_options(
+            ws_root,
+            &SweepOptions {
+                dry_run,
+                max_age_days,
+                max_gb,
+                all,
+            },
+        )
+        .map(|()| true),
+        Command::PackageRelease {
+            keep_debug,
+            clean_all: _,
+        } => release_exe::run_package_release(ws_root, keep_debug).map(|()| true),
+        Command::RunRelease => release_exe::run_release(ws_root).map(|()| true),
     }
 }

@@ -5,6 +5,7 @@ legacy_stage = "strict"
 scan_paths = ["crates", "xtask", ".cargo/config.toml"]
 ignore_globs = [
   "target/**",
+  "runnable-executable/**",
   ".git/**",
   "ai/**",
   "ts/**",

@@ -72,6 +72,9 @@ Run Cargo with `--config .cargo/config.local.toml` while iterating locally.
 | `cargo xtask release-prep [--version <X.Y.Z>] [--dry-run]` | Read-only release readiness check (SemVer validation, prerequisite checks, manual tag checklist, consumer snippet). Never modifies files or runs mutating git commands. |
 | `cargo xtask bump <X.Y.Z> [--dry-run]` | Validates SemVer and updates `workspace.package.version` in root `Cargo.toml`. |
 | `cargo xtask publish [--bump patch\|minor\|major \| --version <X.Y.Z>] [--message <msg>] [--upgrade-consumers] [--consumers-file <path>] [--dry-run] [--no-push]` | Bumps version, refreshes `Cargo.lock`, regenerates `ai/` + `ts/`, runs the 10/10 `check` gate first (aborting before any git mutation on failure), commits releasable paths, tags `v<target>`, pushes `origin main --tags`, and optionally upgrades clean migrated consumers. |
+| `cargo xtask package-release [--keep-debug \| --clean-all]` | Builds `idle-theme-studio` (`--release`), verifies `0` loose `.dll` files, atomically stages `runnable-executable/idle-theme-studio.exe`, and wipes `target/` to ~0 GB by default (`--clean-all` alias). Pass `--keep-debug` to clean only `target/release/` and keep `<= 3 GiB / 2d` warm `target/debug/`. |
+| `cargo xtask run-release` | Launches `runnable-executable/idle-theme-studio.exe` directly without invoking Cargo. |
+| `cargo xtask sweep-target [--dry-run] [--max-age-days <N>] [--max-gb <N>] [--all]` | Prunes `target/` build/incremental caches strictly under `<repo_root>/target` (default `<= 3 GiB / 2d`, always preserving the single newest `build/<crate>/<hash>` per crate). `--all` wipes `target/` to ~0 GB while preserving the running `xtask` executable. |
 
 ### Automated Publish & Consumer Upgrades
 
@@ -93,17 +96,21 @@ Consumers whose path is missing, whose `Cargo.toml` does not yet reference `idle
 
 ## IntelliJ / RustRover Run Configurations (`.run/`)
 
-| File | Name | Cargo Command | Status |
+All `xtask`-backed configs use `buildProfileId="dev"`, the built-in `run --package xtask -- <subcommand>` command (never the terminal alias `xtask ...`), and `<method v="2" />` for IntelliJ IDEA 2026.3 compatibility. `1. Run Studio (Desktop - Release)` uses `ShConfigurationType` to launch `.\runnable-executable\idle-theme-studio.exe` directly without invoking Cargo or recreating `target/`.
+
+| File | Name | Type / Command | Status |
 | :--- | :--- | :--- | :---: |
-| `.run/1_Run_Studio_Release.run.xml` | `1. Run Studio (Desktop - Release)` | `run --release -p idle-theme-studio` | Phase 3 |
-| `.run/2_Run_Studio_Debug.run.xml` | `2. Run Studio (Desktop - Debug + Logs)` | `run -p idle-theme-studio` | Phase 3 |
-| `.run/3_Check_Workspace_All.run.xml` | `3. Check: Workspace All (xtask check)` | `run -p xtask -- check` | Active |
+| `.run/0_Build_Studio_Release.run.xml` | `0. Build Studio (Desktop - Release)` | `run --package xtask -- package-release` | Active |
+| `.run/1_Run_Studio_Release.run.xml` | `1. Run Studio (Desktop - Release)` | `ShConfigurationType`: `.\runnable-executable\idle-theme-studio.exe` | Active |
+| `.run/2_Run_Studio_Debug.run.xml` | `2. Run Studio (Desktop - Debug + Logs)` | `run -p idle-theme-studio` | Active |
+| `.run/3_Check_Workspace_All.run.xml` | `3. Check: Workspace All (xtask check)` | `run --package xtask -- check` | Active |
 | `.run/4_Test_Workspace_All.run.xml` | `4. Test: Workspace All` | `test --workspace` | Active |
 | `.run/5_Check_Clippy_Workspace.run.xml` | `5. Check: Clippy (Workspace -D warnings)` | `clippy --workspace --all-targets -- -D warnings` | Active |
-| `.run/6_Export_AI_Contract.run.xml` | `6. Export: AI Contract & Manifest` | `run -p xtask -- export-contract` | Active |
-| `.run/7_Export_TS_Bridge.run.xml` | `7. Export: TS Bridge (idle-sync Preview)` | `run -p xtask -- export-ts --out target/ts-bridge` | Active |
-| `.run/8_Release_Prep_DryRun.run.xml` | `8. Release: Prep Dry-Run` | `run -p xtask -- release-prep --dry-run` | Active |
-| `.run/9_Publish_Patch_And_Upgrade_Apps.run.xml` | `9. Release: Publish Patch & Upgrade Apps` | `run -p xtask -- publish --bump patch --upgrade-consumers` | Active |
+| `.run/6_Export_AI_Contract.run.xml` | `6. Export: AI Contract & Manifest` | `run --package xtask -- export-contract` | Active |
+| `.run/7_Export_TS_Bridge.run.xml` | `7. Export: TS Bridge (idle-sync ts/)` | `run --package xtask -- export-ts` | Active |
+| `.run/8_Release_Prep_DryRun.run.xml` | `8. Release: Prep Dry-Run` | `run --package xtask -- release-prep --dry-run` | Active |
+| `.run/9_Publish_Patch_And_Upgrade_Apps.run.xml` | `9. Release: Publish Patch & Upgrade Apps` | `run --package xtask -- publish --bump patch --upgrade-consumers` | Active |
+| `.run/10_Sweep_Target_Cache.run.xml` | `10. Maintenance: Sweep Target Cache (<= 3 GB / 2d)` | `run --package xtask -- sweep-target` | Active |
 
 ## AI Guardrails & Stop-and-Propose Protocol
 

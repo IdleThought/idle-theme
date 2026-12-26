@@ -48,6 +48,12 @@ missing_debug_implementations = "warn"
 all = "warn"
 too_many_lines = "warn"
 
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = 0
+
 [profile.release]
 opt-level = 3
 lto = "thin"

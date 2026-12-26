@@ -1,5 +1,6 @@
 # Build output
 target/
+/runnable-executable
 
 # Local-only audit artifacts (never commit to public repo)
 docs/spec/000-ecosystem-audit.md

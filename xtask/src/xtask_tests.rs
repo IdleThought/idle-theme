@@ -3,7 +3,9 @@
 use std::path::PathBuf;
 
 use crate::cli::{Command, parse_from, resolve_release_version};
-use crate::hygiene::{check_run_xml_basic, find_local_path_leak, find_username_leak};
+use crate::hygiene::{
+    check_run_xml_basic, find_local_path_leak, find_username_leak, run_repo_hygiene,
+};
 use crate::purity::{BANNED_DIOXUS_CRATES, validate_banned_crates, validate_direct_deps};
 use crate::release::{
     check_tag_available, format_manual_checklist, is_tag_list_empty, is_valid_semver,
@@ -78,6 +80,65 @@ fn cli_parses_all_subcommands_and_flags() {
             .unwrap()
             .command,
         Command::Bump { dry_run: true, .. }
+    ));
+    assert!(matches!(
+        parse_from(["xtask", "sweep-target"]).unwrap().command,
+        Command::SweepTarget {
+            dry_run: false,
+            max_age_days: 2,
+            max_gb: 3,
+            all: false,
+        }
+    ));
+    assert!(matches!(
+        parse_from([
+            "xtask",
+            "sweep-target",
+            "--dry-run",
+            "--max-age-days",
+            "5",
+            "--max-gb",
+            "7",
+            "--all"
+        ])
+        .unwrap()
+        .command,
+        Command::SweepTarget {
+            dry_run: true,
+            max_age_days: 5,
+            max_gb: 7,
+            all: true,
+        }
+    ));
+    assert!(matches!(
+        parse_from(["xtask", "package-release"]).unwrap().command,
+        Command::PackageRelease {
+            keep_debug: false,
+            clean_all: false,
+        }
+    ));
+    assert!(matches!(
+        parse_from(["xtask", "package-release", "--keep-debug"])
+            .unwrap()
+            .command,
+        Command::PackageRelease {
+            keep_debug: true,
+            clean_all: false,
+        }
+    ));
+    assert!(matches!(
+        parse_from(["xtask", "package-release", "--clean-all"])
+            .unwrap()
+            .command,
+        Command::PackageRelease {
+            keep_debug: false,
+            clean_all: true,
+        }
+    ));
+    assert!(parse_from(["xtask", "package-release", "--keep-debug", "--clean-all"]).is_err());
+    assert!(matches!(
+        parse_from(["xtask", "run-release"]).unwrap().command,
+        Command::RunRelease
     ));
     assert_eq!(
         resolve_release_version(Some("0.2.0"), None).unwrap(),
@@ -175,6 +236,39 @@ fn run_xml_basic_validates_markers_and_entities() {
 
     let bad = "<component name=\"ProjectRunConfigurationManager\">\n  <configuration name=\"A & B\" type=\"CargoCommandRunConfiguration\">\n    <option name=\"workingDirectory\" value=\"file://$PROJECT_DIR$\" />\n  </configuration>\n</component>\n";
     assert!(!check_run_xml_basic(".run/bad.run.xml", bad).is_empty());
+
+    let shell_ok = "<component name=\"ProjectRunConfigurationManager\">\n  <configuration name=\"Run App\" type=\"ShConfigurationType\">\n    <option name=\"SCRIPT_WORKING_DIRECTORY\" value=\"$PROJECT_DIR$\" />\n  </configuration>\n</component>\n";
+    assert!(check_run_xml_basic(".run/shell.run.xml", shell_ok).is_empty());
+
+    let missing_type = "<component name=\"ProjectRunConfigurationManager\">\n  <configuration name=\"NoType\">\n    <option name=\"workingDirectory\" value=\"$PROJECT_DIR$\" />\n  </configuration>\n</component>\n";
+    assert!(!check_run_xml_basic(".run/notype.run.xml", missing_type).is_empty());
+
+    let alias_bad = "<component name=\"ProjectRunConfigurationManager\">\n  <configuration name=\"Alias\" type=\"CargoCommandRunConfiguration\">\n    <option name=\"command\" value=\"xtask sweep-target\" />\n    <option name=\"workingDirectory\" value=\"file://$PROJECT_DIR$\" />\n  </configuration>\n</component>\n";
+    assert!(!check_run_xml_basic(".run/alias.run.xml", alias_bad).is_empty());
+}
+
+#[test]
+fn repo_hygiene_skips_binary_files_in_runnable_executable() {
+    let dir = std::env::temp_dir().join(format!("idle-theme-hygiene-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("runnable-executable")).unwrap();
+    std::fs::write(
+        dir.join(".gitignore"),
+        "/runnable-executable\ndocs/spec/000-ecosystem-audit.md\ndocs/spec/000-ecosystem-inventory.json\n.idle-theme-consumers.local.toml\n",
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("runnable-executable/app.exe"),
+        [0xFFu8, 0xFE, 0x00, 0x01],
+    )
+    .unwrap();
+    let report = run_repo_hygiene(&dir).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(
+        report.issues.is_empty(),
+        "unexpected issues: {:?}",
+        report.issues
+    );
 }
 
 #[test]

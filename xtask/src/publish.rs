@@ -23,6 +23,7 @@ pub const RELEASABLE_PATHS: &[&str] = &[
     ".run",
     "docs",
     "README.md",
+    "AGENT.md",
     ".idle-theme-check.toml",
     ".gitignore",
     ".editorconfig",

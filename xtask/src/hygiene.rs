@@ -7,7 +7,7 @@ use walkdir::WalkDir;
 
 use crate::TaskResult;
 
-const SKIP_DIRS: &[&str] = &[".git", "target", ".idea"];
+const SKIP_DIRS: &[&str] = &[".git", "target", ".idea", "runnable-executable"];
 const IGNORED_LOCAL_FILES: &[&str] = &[
     "docs/spec/000-ecosystem-audit.md",
     "docs/spec/000-ecosystem-inventory.json",
@@ -122,12 +122,23 @@ pub fn check_run_xml_basic(rel: &str, text: &str) -> Vec<String> {
     for required in [
         "<component name=\"ProjectRunConfigurationManager\">",
         "</component>",
-        "CargoCommandRunConfiguration",
         "$PROJECT_DIR$",
     ] {
         if !text.contains(required) {
             issues.push(format!("{rel}: missing required marker '{required}'"));
         }
+    }
+    let is_cargo = text.contains("type=\"CargoCommandRunConfiguration\"");
+    let is_shell = text.contains("type=\"ShConfigurationType\"");
+    if !is_cargo && !is_shell {
+        issues.push(format!(
+            "{rel}: missing required configuration type (CargoCommandRunConfiguration or ShConfigurationType)"
+        ));
+    }
+    if is_cargo && text.contains("name=\"command\" value=\"xtask ") {
+        issues.push(format!(
+            "{rel}: Cargo alias 'xtask ...' is rejected by IntelliJ IDEA 2026.3; use 'run --package xtask -- <subcommand>'"
+        ));
     }
     let bytes = text.as_bytes();
     for (idx, &b) in bytes.iter().enumerate() {
@@ -207,6 +218,7 @@ fn check_gitignore_entries(root: &Path, issues: &mut Vec<String>) {
         return;
     };
     for required in [
+        "/runnable-executable",
         "docs/spec/000-ecosystem-audit.md",
         "docs/spec/000-ecosystem-inventory.json",
         ".idle-theme-consumers.local.toml",

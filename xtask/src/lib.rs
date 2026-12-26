@@ -13,9 +13,16 @@ pub mod publish_consumers;
 pub mod publish_manifest;
 pub mod purity;
 pub mod release;
+pub mod release_exe;
+pub mod sweep_target;
+pub(crate) mod sweep_target_fs;
 
 #[cfg(test)]
 mod publish_tests;
+#[cfg(test)]
+mod release_exe_tests;
+#[cfg(test)]
+mod sweep_target_tests;
 #[cfg(test)]
 mod xtask_tests;
 
