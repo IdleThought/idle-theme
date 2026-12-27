@@ -71,7 +71,7 @@ impl fmt::Display for ParseIconIdError {
 
 impl std::error::Error for ParseIconIdError {}
 
-/// Canonical identifier for all 77 monochrome SVG glyphs across 35 SVG semantic groups.
+/// Canonical identifier for all 84 monochrome SVG glyphs across 35 SVG semantic groups.
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -99,7 +99,7 @@ pub enum IconId {
     ChevronsUpDown,
     MoreHorizontal,
     GripVertical,
-    // Actions (21)
+    // Actions (22)
     Refresh,
     Play,
     Pause,
@@ -121,7 +121,8 @@ pub enum IconId {
     Download,
     Upload,
     Loader,
-    // Domain (24)
+    UserPlus,
+    // Domain (30)
     Terminal,
     Activity,
     Thermometer,
@@ -146,6 +147,12 @@ pub enum IconId {
     HeadphonesOff,
     Volume,
     VolumeMute,
+    VolumeLow,
+    Phone,
+    PhoneCall,
+    PhoneOff,
+    PhoneIncoming,
+    PhoneMissed,
     // Lab (11)
     Flask,
     Users,
@@ -161,8 +168,8 @@ pub enum IconId {
 }
 
 impl IconId {
-    /// Complete ordered list of all 77 canonical icon identifiers.
-    pub const ALL: [Self; 77] = [
+    /// Complete ordered list of all 84 canonical icon identifiers.
+    pub const ALL: [Self; 84] = [
         // Nav (21)
         Self::Settings,
         Self::Sun,
@@ -185,7 +192,7 @@ impl IconId {
         Self::ChevronsUpDown,
         Self::MoreHorizontal,
         Self::GripVertical,
-        // Actions (21)
+        // Actions (22)
         Self::Refresh,
         Self::Play,
         Self::Pause,
@@ -207,7 +214,8 @@ impl IconId {
         Self::Download,
         Self::Upload,
         Self::Loader,
-        // Domain (24)
+        Self::UserPlus,
+        // Domain (30)
         Self::Terminal,
         Self::Activity,
         Self::Thermometer,
@@ -232,6 +240,12 @@ impl IconId {
         Self::HeadphonesOff,
         Self::Volume,
         Self::VolumeMute,
+        Self::VolumeLow,
+        Self::Phone,
+        Self::PhoneCall,
+        Self::PhoneOff,
+        Self::PhoneIncoming,
+        Self::PhoneMissed,
         // Lab (11)
         Self::Flask,
         Self::Users,

@@ -65,7 +65,7 @@ pub struct IconSpec {
     pub primitives: &'static [SvgPrimitive],
 }
 
-/// Ordered catalog of all 77 canonical icon specifications.
+/// Ordered catalog of all 84 canonical icon specifications.
 pub const ALL_ICONS: &[IconSpec] = &[
     // Nav (21)
     defs_nav::SETTINGS,
@@ -89,7 +89,7 @@ pub const ALL_ICONS: &[IconSpec] = &[
     defs_nav::CHEVRONS_UP_DOWN,
     defs_nav::MORE_HORIZONTAL,
     defs_nav::GRIP_VERTICAL,
-    // Actions (21)
+    // Actions (22)
     defs_actions::REFRESH,
     defs_actions::PLAY,
     defs_actions::PAUSE,
@@ -111,7 +111,8 @@ pub const ALL_ICONS: &[IconSpec] = &[
     defs_actions::DOWNLOAD,
     defs_actions::UPLOAD,
     defs_actions::LOADER,
-    // Domain (24)
+    defs_actions::USER_PLUS,
+    // Domain (30)
     defs_domain::TERMINAL,
     defs_domain::ACTIVITY,
     defs_domain::THERMOMETER,
@@ -136,6 +137,12 @@ pub const ALL_ICONS: &[IconSpec] = &[
     defs_audio::HEADPHONES_OFF,
     defs_audio::VOLUME,
     defs_audio::VOLUME_MUTE,
+    defs_audio::VOLUME_LOW,
+    defs_audio::PHONE,
+    defs_audio::PHONE_CALL,
+    defs_audio::PHONE_OFF,
+    defs_audio::PHONE_INCOMING,
+    defs_audio::PHONE_MISSED,
     // Lab (11)
     defs_lab::FLASK,
     defs_lab::USERS,
@@ -196,6 +203,7 @@ pub const fn icon_spec(id: IconId) -> &'static IconSpec {
         IconId::Download => &defs_actions::DOWNLOAD,
         IconId::Upload => &defs_actions::UPLOAD,
         IconId::Loader => &defs_actions::LOADER,
+        IconId::UserPlus => &defs_actions::USER_PLUS,
         IconId::Terminal => &defs_domain::TERMINAL,
         IconId::Activity => &defs_domain::ACTIVITY,
         IconId::Thermometer => &defs_domain::THERMOMETER,
@@ -220,6 +228,12 @@ pub const fn icon_spec(id: IconId) -> &'static IconSpec {
         IconId::HeadphonesOff => &defs_audio::HEADPHONES_OFF,
         IconId::Volume => &defs_audio::VOLUME,
         IconId::VolumeMute => &defs_audio::VOLUME_MUTE,
+        IconId::VolumeLow => &defs_audio::VOLUME_LOW,
+        IconId::Phone => &defs_audio::PHONE,
+        IconId::PhoneCall => &defs_audio::PHONE_CALL,
+        IconId::PhoneOff => &defs_audio::PHONE_OFF,
+        IconId::PhoneIncoming => &defs_audio::PHONE_INCOMING,
+        IconId::PhoneMissed => &defs_audio::PHONE_MISSED,
         IconId::Flask => &defs_lab::FLASK,
         IconId::Users => &defs_lab::USERS,
         IconId::Swords => &defs_lab::SWORDS,

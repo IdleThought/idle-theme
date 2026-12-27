@@ -15,7 +15,7 @@ use idle_theme_css::{
 
 #[test]
 fn static_css_line_caps_coep_and_no_important() {
-    assert_eq!(STATIC_STYLESHEETS.len(), 23);
+    assert_eq!(STATIC_STYLESHEETS.len(), 24);
     for &(name, css) in STATIC_STYLESHEETS {
         assert!(!css.is_empty(), "{name} must not be empty");
         assert!(!css.contains('\r'), "{name} must use LF-only line endings");
@@ -292,6 +292,10 @@ fn cascade_layer_wrapping_flexible_heights_and_tooltip_rules() {
     assert!(DEFINED_IT_CLASSES.contains(&"it-tooltip-layer"));
     assert!(BASE_BUNDLE_CSS.contains("scaleX(var(--it-level-scale))"));
     assert!(BASE_BUNDLE_CSS.contains("--it-slider-detent-pct"));
+    assert!(BASE_BUNDLE_CSS.contains(".it-context-menu {"));
+    assert!(BASE_BUNDLE_CSS.contains(".it-menu-item {"));
+    assert!(BASE_BUNDLE_CSS.contains(".it-slider-field {"));
+    assert!(DEFINED_IT_CLASSES.contains(&"it-context-menu"));
     assert!(BASE_BUNDLE_CSS.contains("@keyframes it-signal-ring"));
     assert!(
         BASE_BUNDLE_CSS.contains("[data-it-reduced-motion=\"true\"] .it-avatar.is-signal-active")

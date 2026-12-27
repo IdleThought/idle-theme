@@ -11,6 +11,8 @@
 
 pub mod charts;
 pub mod containers;
+pub mod context_menu;
+mod context_menu_rows;
 pub mod controls_buttons;
 pub mod controls_choices;
 pub mod controls_inputs;
@@ -80,7 +82,9 @@ pub use hotkey_input::{ItHotkeyInput, format_dioxus_hotkey};
 pub use icon::ItIcon;
 pub use idle_theme_icons::{IconId, IconSize};
 pub use overlays::{
-    ItDrawer, ItDrawerMode, ItDrawerSide, ItInfoTip, ItPopover, ItTooltip, ItTooltipPlacement,
+    ItContextMenu, ItContextMenuControlRow, ItContextMenuDivider, ItContextMenuItem,
+    ItContextMenuSection, ItContextMenuSliderRow, ItDrawer, ItDrawerMode, ItDrawerSide, ItInfoTip,
+    ItPopover, ItSliderRange, ItTooltip, ItTooltipPlacement, compute_context_menu_position,
 };
 pub use provider::{
     ItDensityZone, ItThemeContext, ItThemeProvider, ItThemeProviderProps, try_use_it_theme,

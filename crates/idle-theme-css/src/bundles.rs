@@ -61,6 +61,8 @@ pub const TABLES_CSS: &str = include_str!("../styles/tables.css");
 pub const CHARTS_CSS: &str = include_str!("../styles/charts.css");
 /// Audio/signal meter, slider detent, avatar, chip, signal ring, and hotkey input styles.
 pub const SIGNAL_CSS: &str = include_str!("../styles/signal.css");
+/// Right-click context menu Plane 2 overlay and interactive menu row styles.
+pub const CONTEXT_MENU_CSS: &str = include_str!("../styles/context_menu.css");
 
 /// Combined component stylesheet across all catalog categories plus toast styles.
 pub const COMPONENTS_CSS: &str = concat!(
@@ -79,6 +81,7 @@ pub const COMPONENTS_CSS: &str = concat!(
     include_str!("../styles/charts.css"),
     include_str!("../styles/overlays.css"),
     include_str!("../styles/overlays_ext.css"),
+    include_str!("../styles/context_menu.css"),
     include_str!("../styles/dialogs.css"),
     include_str!("../styles/toast.css"),
     include_str!("../styles/primitives_ext.css"),
@@ -106,6 +109,7 @@ pub const BASE_BUNDLE_CSS: &str = concat!(
     include_str!("../styles/charts.css"),
     include_str!("../styles/overlays.css"),
     include_str!("../styles/overlays_ext.css"),
+    include_str!("../styles/context_menu.css"),
     include_str!("../styles/dialogs.css"),
     include_str!("../styles/toast.css"),
     include_str!("../styles/primitives_ext.css"),
@@ -127,7 +131,7 @@ pub const TOAST_BUNDLE_CSS: &str = concat!(
     "\n}\n",
 );
 
-/// Named list of all 23 static CSS module files for hygiene and lint checks.
+/// Named list of all 24 static CSS module files for hygiene and lint checks.
 pub const STATIC_STYLESHEETS: &[(&str, &str)] = &[
     ("tokens.css", TOKENS_BASE_CSS),
     ("modifiers.css", MODIFIERS_CSS),
@@ -146,6 +150,7 @@ pub const STATIC_STYLESHEETS: &[(&str, &str)] = &[
     ("charts.css", CHARTS_CSS),
     ("overlays.css", OVERLAYS_CSS),
     ("overlays_ext.css", OVERLAYS_EXT_CSS),
+    ("context_menu.css", CONTEXT_MENU_CSS),
     ("dialogs.css", DIALOGS_CSS),
     ("settings.css", include_str!("../styles/settings.css")),
     ("toast.css", TOAST_CSS),

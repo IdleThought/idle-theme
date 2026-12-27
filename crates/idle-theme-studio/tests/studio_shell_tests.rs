@@ -356,7 +356,7 @@ fn ssr_renders_all_seven_views_with_shell_and_active_sidebar() {
         assert!(html.contains("Idle Theme Studio"));
         assert!(html.contains("Inspect Spacing"));
         assert!(html.contains("Session only"));
-        assert!(html.contains("16 themes | 11 swatches | 77 icons"));
+        assert!(html.contains("16 themes | 11 swatches | 84 icons"));
 
         for nav_view in StudioView::ALL {
             let icon_attr = format!("data-it-icon=\"{}\"", nav_view.icon().as_str());

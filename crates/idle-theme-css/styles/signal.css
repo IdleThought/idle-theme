@@ -82,6 +82,40 @@
 
 .it-slider-detent.is-at-detent::after { background: var(--it-accent-primary); }
 
+/* Labeled Slider Field (used by standalone TS createItSlider with label) */
+.it-slider-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-1);
+  min-width: 0;
+  width: 100%;
+}
+
+.it-slider-field.is-disabled { opacity: 0.48; }
+
+.it-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--it-space-2);
+  min-width: 0;
+}
+
+.it-slider-label {
+  font-size: var(--it-text-xs);
+  font-weight: var(--it-weight-medium);
+  color: var(--it-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.it-slider-head > .it-num {
+  font-size: var(--it-text-xs);
+  color: var(--it-text-primary);
+  flex-shrink: 0;
+}
+
 /* Avatar & Compact Participant/Entity Chip */
 .it-avatar {
   display: inline-flex;

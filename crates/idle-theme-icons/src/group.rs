@@ -218,7 +218,7 @@ impl IconGroup {
                 IconId::ArrowDown,
                 IconId::ArrowLeftRight,
             ],
-            Self::AddPinCreate => &[IconId::Plus, IconId::Pin],
+            Self::AddPinCreate => &[IconId::Plus, IconId::Pin, IconId::UserPlus],
             Self::DecrementIncrement => &[IconId::Minus, IconId::Plus],
             Self::ConfirmCheck => &[IconId::Check],
             Self::WarningAlert => &[IconId::AlertTriangle],
@@ -277,6 +277,12 @@ impl IconGroup {
                 IconId::HeadphonesOff,
                 IconId::Volume,
                 IconId::VolumeMute,
+                IconId::VolumeLow,
+                IconId::Phone,
+                IconId::PhoneCall,
+                IconId::PhoneOff,
+                IconId::PhoneIncoming,
+                IconId::PhoneMissed,
             ],
         }
     }

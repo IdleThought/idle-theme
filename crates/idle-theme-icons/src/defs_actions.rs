@@ -1,4 +1,4 @@
-//! Action, media playback, feedback, and file operation icon definitions (21 glyphs).
+//! Action, media playback, feedback, and file operation icon definitions (22 glyphs).
 
 use crate::group::{IconCategory, IconGroup};
 use crate::id::{IconId, IconSize};
@@ -321,4 +321,23 @@ pub const LOADER: IconSpec = IconSpec {
     aria_hint: "Loading",
     default_size: IconSize::Sm,
     primitives: &[path("M20.5 12 A8.5 8.5 0 1 1 12 3.5", false)],
+};
+
+/// User silhouette with plus mark representing adding/inviting a participant.
+pub const USER_PLUS: IconSpec = IconSpec {
+    id: IconId::UserPlus,
+    slug: "user-plus",
+    category: IconCategory::Actions,
+    group: IconGroup::AddPinCreate,
+    aria_hint: "Add participant",
+    default_size: IconSize::Sm,
+    primitives: &[
+        circle(9.0, 7.5, 3.5, false),
+        path(
+            "M3 20 L3 18 A4 4 0 0 1 7 14 L11 14 A4 4 0 0 1 15 18 L15 20",
+            false,
+        ),
+        line(18.5, 8.0, 18.5, 14.0),
+        line(15.5, 11.0, 21.5, 11.0),
+    ],
 };

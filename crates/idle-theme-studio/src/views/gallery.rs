@@ -143,6 +143,7 @@ pub struct GalleryInit {
     pub drawer_mode: ItDrawerMode,
     pub drawer_side: ItDrawerSide,
     pub popover_open: bool,
+    pub context_menu_open: bool,
     pub infotip_open: bool,
     pub tooltip_open: bool,
     pub table_sort_key: Option<String>,
@@ -165,6 +166,7 @@ impl Default for GalleryInit {
             drawer_mode: ItDrawerMode::Overlay,
             drawer_side: ItDrawerSide::Right,
             popover_open: false,
+            context_menu_open: false,
             infotip_open: false,
             tooltip_open: false,
             table_sort_key: None,
@@ -243,7 +245,7 @@ pub fn ComponentGalleryPanel(state: Signal<StudioState>, init: GalleryInit) -> E
                 ContainersSection { controls }
             }
             if active_cat.shows(GalleryCategory::Controls) {
-                ControlsSection { controls }
+                ControlsSection { controls, init_context_menu_open: init.context_menu_open }
             }
             if active_cat.shows(GalleryCategory::DataMedia) {
                 DataMediaSection {

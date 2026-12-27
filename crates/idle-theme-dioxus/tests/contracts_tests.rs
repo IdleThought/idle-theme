@@ -176,6 +176,24 @@ fn full_showcase() -> Element {
                     ItDrawer { open: true, heading: "Drawer", mode: ItDrawerMode::Overlay, on_close: move |_| {}, "Body" }
                     ItInfoTip { content: "Help", open: true }
                     ItPopover { open: true, trigger: rsx! { ItButton { "Pop" } }, "Content" }
+                    ItContextMenu {
+                        open: true,
+                        anchor_x_pct: 40.0,
+                        anchor_y_pct: 40.0,
+                        aria_label: "Participant actions",
+                        on_close: move |_| {},
+                        ItContextMenuSection { title: "Speaker", subtitle: "Connected" }
+                        ItContextMenuSliderRow {
+                            label: "User Volume",
+                            value: 100.0,
+                            range: ItSliderRange::percent_200(),
+                            readout: "100%",
+                        }
+                        ItContextMenuDivider {}
+                        ItContextMenuItem { label: "Mute", icon: IconId::VolumeMute, checked: Some(true) }
+                        ItContextMenuItem { label: "Disabled", disabled: true }
+                        ItContextMenuItem { label: "Disconnect", icon: IconId::PhoneOff, tone: ItTone::Danger }
+                    }
                     ItBanner { tone: ItAlertTone::Info, heading: "Info", on_dismiss: move |_| {}, "Message" }
                     ItToastStack {
                         ItToast { tone: ItAlertTone::Safe, heading: "Toast", body: "Done", thumb: rsx! { span { "T" } }, actions: rsx! { ItButton { size: ItButtonSize::Sm, "View" } }, progress_pct: 80.0, on_dismiss: move |_| {} }

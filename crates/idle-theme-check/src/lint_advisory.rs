@@ -19,12 +19,14 @@ use crate::scan::web::{HtmlScan, ScriptScan};
 
 const EXEMPT_GENERATED_SUFFIXES: &[&str] = &[
     "ts/primitives.ts",
+    "ts/context_menu.ts",
     "ts/tooltip.ts",
     "ts/theme_apply.ts",
     "ts/icons.ts",
     "ts/idle-theme.css",
     "ts/idle-theme-toast.css",
     "theme/primitives.ts",
+    "theme/context_menu.ts",
     "theme/tooltip.ts",
     "theme/theme_apply.ts",
     "theme/icons.ts",

@@ -1866,6 +1866,138 @@
         "recording",
         "disabled"
       ]
+    },
+    {
+      "aria_requirements": "Plane 2 role=\"menu\" fixed overlay positioned via viewport-clamped % coordinates; Escape, outside pointer-down, and Arrow/Home/End navigation.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-context-menu",
+        ".it-context-menu-backdrop",
+        ".it-tooltip-layer"
+      ],
+      "id": "ItContextMenu",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "focus-visible"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Optional role=\"presentation\" header or participant identity block inside ItContextMenu.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-context-menu-section",
+        ".it-context-menu-section-title",
+        ".it-context-menu-section-sub"
+      ],
+      "id": "ItContextMenuSection",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default",
+        "uppercase"
+      ]
+    },
+    {
+      "aria_requirements": "Canonical button with role=\"menuitem\" or role=\"menuitemcheckbox\", aria-checked, and aria-disabled support.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-menu-item",
+        ".it-menu-item-label",
+        ".it-menu-item-check"
+      ],
+      "id": "ItContextMenuItem",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "neutral",
+        "accent",
+        "safe",
+        "warn",
+        "danger",
+        "checkbox"
+      ]
+    },
+    {
+      "aria_requirements": "Horizontal role=\"separator\" divider between context menu groups.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-context-menu-divider"
+      ],
+      "id": "ItContextMenuDivider",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Interactive slot inside ItContextMenu that keeps the menu open during pointer/arrow interactions.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-context-menu-control",
+        ".it-context-menu-control-head",
+        ".it-context-menu-control-label"
+      ],
+      "id": "ItContextMenuControlRow",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Embedded detented range slider with live tabular .it-num readout; dragging does not dismiss the menu.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-context-menu-control",
+        ".it-context-menu-control-head",
+        ".it-context-menu-control-label",
+        ".it-slider-field",
+        ".it-slider-head",
+        ".it-slider-label",
+        ".it-slider",
+        ".it-slider-detent"
+      ],
+      "id": "ItContextMenuSliderRow",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "default",
+        "detent"
+      ]
     }
   ],
   "css_prefix": "--it-",
@@ -2012,7 +2144,8 @@
       "disposition": "Svg",
       "icons": [
         "plus",
-        "pin"
+        "pin",
+        "user-plus"
       ],
       "id": "add_pin_create"
     },
@@ -2190,7 +2323,13 @@
         "headphones",
         "headphones-off",
         "volume",
-        "volume-mute"
+        "volume-mute",
+        "volume-low",
+        "phone",
+        "phone-call",
+        "phone-off",
+        "phone-incoming",
+        "phone-missed"
       ],
       "id": "audio_voice"
     }
@@ -2533,6 +2672,14 @@
       "slug": "loader"
     },
     {
+      "aria_hint": "Add participant",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "add_pin_create",
+      "id": "UserPlus",
+      "slug": "user-plus"
+    },
+    {
       "aria_hint": "Console",
       "category": "domain",
       "default_size_px": 16,
@@ -2725,6 +2872,54 @@
       "slug": "volume-mute"
     },
     {
+      "aria_hint": "Low volume",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "audio_voice",
+      "id": "VolumeLow",
+      "slug": "volume-low"
+    },
+    {
+      "aria_hint": "Call",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "audio_voice",
+      "id": "Phone",
+      "slug": "phone"
+    },
+    {
+      "aria_hint": "Active call",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "audio_voice",
+      "id": "PhoneCall",
+      "slug": "phone-call"
+    },
+    {
+      "aria_hint": "End call",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "audio_voice",
+      "id": "PhoneOff",
+      "slug": "phone-off"
+    },
+    {
+      "aria_hint": "Incoming call",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "audio_voice",
+      "id": "PhoneIncoming",
+      "slug": "phone-incoming"
+    },
+    {
+      "aria_hint": "Missed call",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "audio_voice",
+      "id": "PhoneMissed",
+      "slug": "phone-missed"
+    },
+    {
       "aria_hint": "Experiments",
       "category": "lab",
       "default_size_px": 16,
@@ -2813,7 +3008,7 @@
       "slug": "repeat"
     }
   ],
-  "idle_theme_version": "0.1.8",
+  "idle_theme_version": "0.1.9",
   "lint_rules": [
     "IT001",
     "IT002",
@@ -4474,6 +4669,15 @@
       "it-console-list",
       "it-console-row",
       "it-console-toolbar",
+      "it-context-menu",
+      "it-context-menu-backdrop",
+      "it-context-menu-control",
+      "it-context-menu-control-head",
+      "it-context-menu-control-label",
+      "it-context-menu-divider",
+      "it-context-menu-section",
+      "it-context-menu-section-sub",
+      "it-context-menu-section-title",
       "it-density-zone",
       "it-disclosure",
       "it-disclosure-body",
@@ -4540,6 +4744,9 @@
       "it-media-frame",
       "it-media-frame-head",
       "it-media-frame-viewport",
+      "it-menu-item",
+      "it-menu-item-check",
+      "it-menu-item-label",
       "it-modal",
       "it-modal-backdrop",
       "it-modal-body",
@@ -4617,6 +4824,9 @@
       "it-slide-track",
       "it-slider",
       "it-slider-detent",
+      "it-slider-field",
+      "it-slider-head",
+      "it-slider-label",
       "it-slider-row",
       "it-slider-track-wrap",
       "it-slot-grid",
@@ -4723,7 +4933,8 @@
       ".it-topbar::before",
       ".it-sidebar::before",
       ".it-popover",
-      ".it-infotip-popover"
+      ".it-infotip-popover",
+      ".it-context-menu"
     ],
     "motion": [
       "--it-ease-fast",

@@ -1,0 +1,178 @@
+//! Deterministic generator for `ts/context_menu.ts` (part 2: DOM builders and public API).
+
+pub(crate) const CONTEXT_MENU_TS_API: &str = r#"function buildHeaderNode(entry: ItContextMenuHeaderEntry): HTMLDivElement {
+  const sec = document.createElement("div");
+  sec.className = entry.uppercase
+    ? "it-context-menu-section is-uppercase"
+    : "it-context-menu-section";
+  sec.setAttribute("role", "presentation");
+
+  const heading = document.createElement("span");
+  heading.className = "it-context-menu-section-title";
+  heading.textContent = entry.title;
+  sec.appendChild(heading);
+
+  if (entry.subtitle) {
+    const sub = document.createElement("span");
+    sub.className = "it-context-menu-section-sub";
+    sub.textContent = entry.subtitle;
+    sec.appendChild(sub);
+  }
+  return sec;
+}
+
+function buildActionButton(
+  entry: ItContextMenuActionEntry | ItContextMenuToggleEntry,
+  isToggle: boolean,
+): HTMLButtonElement {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "it-menu-item";
+  btn.tabIndex = -1;
+  btn.setAttribute("role", isToggle ? "menuitemcheckbox" : "menuitem");
+  if (!isToggle && entry.kind === "action" && entry.tone && entry.tone !== "neutral") {
+    btn.classList.add(`is-${entry.tone}`);
+  }
+  if (entry.disabled) {
+    btn.disabled = true;
+    btn.setAttribute("aria-disabled", "true");
+  }
+  if (entry.icon) {
+    btn.appendChild(createItIcon(entry.icon, "xs"));
+  }
+  const labelEl = document.createElement("span");
+  labelEl.className = "it-menu-item-label";
+  labelEl.textContent = entry.label;
+  btn.appendChild(labelEl);
+
+  if (isToggle && entry.kind === "toggle") {
+    btn.setAttribute("aria-checked", entry.checked ? "true" : "false");
+    const checkSlot = document.createElement("span");
+    checkSlot.className = "it-menu-item-check";
+    checkSlot.setAttribute("aria-hidden", "true");
+    if (entry.checked) {
+      checkSlot.appendChild(createItIcon("check", "xs"));
+    }
+    btn.appendChild(checkSlot);
+  }
+  return btn;
+}
+
+export function openItContextMenu(
+  clientX: number,
+  clientY: number,
+  entries: readonly ItContextMenuEntry[],
+  options: ItContextMenuOptions = {},
+): ItContextMenuHandle {
+  dismissItTooltip();
+  dismissItContextMenu();
+
+  const layer = ensureLayer();
+  const menu = document.createElement("div");
+  menu.className = "it-context-menu";
+  menu.setAttribute("role", "menu");
+  menu.setAttribute("aria-label", options.ariaLabel ?? "Context menu");
+  menu.setAttribute("data-it-ready", "false");
+  menu.tabIndex = -1;
+  appendClasses(menu, options.className);
+  menu.addEventListener("contextmenu", (evt) => {
+    evt.preventDefault();
+    evt.stopPropagation();
+  });
+
+  const sliderHandles: ItSliderHandle[] = [];
+  for (const entry of entries) {
+    if (entry.kind === "header") {
+      menu.appendChild(buildHeaderNode(entry));
+    } else if (entry.kind === "divider") {
+      const sep = document.createElement("div");
+      sep.className = "it-context-menu-divider";
+      sep.setAttribute("role", "separator");
+      menu.appendChild(sep);
+    } else if (entry.kind === "slider") {
+      const row = document.createElement("div");
+      row.className = "it-context-menu-control";
+      row.setAttribute("role", "none");
+      const handle = createItSlider({
+        label: entry.label,
+        min: entry.min,
+        max: entry.max,
+        step: entry.step,
+        value: entry.value,
+        detents: entry.detents,
+        snapEpsilonPct: entry.snapEpsilonPct,
+        formatValue: entry.formatValue,
+        disabled: entry.disabled,
+        onInput: entry.onInput,
+        onChange: entry.onChange,
+      });
+      sliderHandles.push(handle);
+      row.appendChild(handle.element);
+      menu.appendChild(row);
+    } else if (entry.kind === "toggle") {
+      const btn = buildActionButton(entry, true);
+      btn.addEventListener("click", () => {
+        if (entry.disabled) return;
+        const nextChecked = !entry.checked;
+        dismissItContextMenu();
+        entry.onToggle(nextChecked);
+      });
+      menu.appendChild(btn);
+    } else if (entry.kind === "action") {
+      const btn = buildActionButton(entry, false);
+      btn.addEventListener("click", () => {
+        if (entry.disabled) return;
+        dismissItContextMenu();
+        entry.onSelect();
+      });
+      menu.appendChild(btn);
+    }
+  }
+
+  menu.style.left = "0%";
+  menu.style.top = "0%";
+  layer.appendChild(menu);
+  positionMenuPct(clientX, clientY, menu, layer);
+  menu.setAttribute("data-it-ready", "true");
+
+  activeMenu = { menu, sliderHandles, onClose: options.onClose };
+  bindGlobal();
+  menu.focus();
+
+  return {
+    element: menu,
+    close: () => {
+      if (activeMenu && activeMenu.menu === menu) {
+        dismissItContextMenu();
+      }
+    },
+  };
+}
+
+export function attachItContextMenu(
+  target: HTMLElement,
+  buildItems: () => readonly ItContextMenuEntry[],
+  options: ItContextMenuOptions = {},
+): () => void {
+  let currentHandle: ItContextMenuHandle | null = null;
+  const onContextMenu = (evt: MouseEvent): void => {
+    evt.preventDefault();
+    evt.stopPropagation();
+    const items = buildItems();
+    if (items.length === 0) return;
+    currentHandle = openItContextMenu(evt.clientX, evt.clientY, items, {
+      ...options,
+      onClose: () => {
+        currentHandle = null;
+        options.onClose?.();
+      },
+    });
+  };
+  target.addEventListener("contextmenu", onContextMenu);
+  return (): void => {
+    target.removeEventListener("contextmenu", onContextMenu);
+    currentHandle?.close();
+    currentHandle = null;
+  };
+}
+"#;

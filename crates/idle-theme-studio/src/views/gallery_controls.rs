@@ -15,7 +15,10 @@ use crate::views::gallery_signal::SignalAudioCard;
 
 /// Category C — Interactive controls honoring live disabled, loading, error, size, and icon toggles.
 #[component]
-pub fn ControlsSection(controls: GalleryControls) -> Element {
+pub fn ControlsSection(
+    controls: GalleryControls,
+    #[props(default)] init_context_menu_open: bool,
+) -> Element {
     rsx! {
         div { class: "studio-stack-md",
             ItPanel {
@@ -26,7 +29,7 @@ pub fn ControlsSection(controls: GalleryControls) -> Element {
                     InputsAndRangeCard { controls }
                     SpecialControlsCard { controls }
                 }
-                SignalAudioCard { controls }
+                SignalAudioCard { controls, init_context_menu_open }
             }
         }
     }

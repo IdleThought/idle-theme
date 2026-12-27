@@ -2,20 +2,28 @@
 
 use dioxus::prelude::*;
 use idle_theme_dioxus::{
-    ItAvatar, ItAvatarSize, ItBadge, ItCard, ItChip, ItHotkeyInput, ItIcon, ItLevelMeter,
-    ItLevelMeterSize, ItLevelMeterState, ItSlider, ItTone,
+    ItAvatar, ItAvatarSize, ItBadge, ItButton, ItButtonSize, ItButtonVariant, ItCard, ItChip,
+    ItContextMenu, ItContextMenuDivider, ItContextMenuItem, ItContextMenuSection,
+    ItContextMenuSliderRow, ItHotkeyInput, ItIcon, ItLevelMeter, ItLevelMeterSize,
+    ItLevelMeterState, ItSlider, ItSliderRange, ItTone,
 };
 use idle_theme_icons::{IconId, IconSize};
 
 use crate::views::gallery::GalleryControls;
 
-/// Interactive showcase for reusable voice & audio primitives added in v0.1.8.
+/// Interactive showcase for reusable voice, audio, call icon, and context-menu primitives.
 #[component]
-pub fn SignalAudioCard(controls: GalleryControls) -> Element {
+pub fn SignalAudioCard(
+    controls: GalleryControls,
+    #[props(default)] init_context_menu_open: bool,
+) -> Element {
     let mut gain_pct = use_signal(|| 100.0_f64);
     let mut meter_level = use_signal(|| 0.62_f64);
     let mut mute_key = use_signal(|| Some("Ctrl+Shift+M".to_string()));
     let mut ptt_key = use_signal(|| None::<String>);
+    let mut menu_open = use_signal(|| init_context_menu_open);
+    let mut user_vol = use_signal(|| 100.0_f64);
+    let mut local_muted = use_signal(|| false);
 
     let audio_icons = [
         (IconId::Mic, "mic"),
@@ -24,6 +32,13 @@ pub fn SignalAudioCard(controls: GalleryControls) -> Element {
         (IconId::HeadphonesOff, "headphones-off"),
         (IconId::Volume, "volume"),
         (IconId::VolumeMute, "volume-mute"),
+        (IconId::VolumeLow, "volume-low"),
+        (IconId::Phone, "phone"),
+        (IconId::PhoneCall, "phone-call"),
+        (IconId::PhoneOff, "phone-off"),
+        (IconId::PhoneIncoming, "phone-incoming"),
+        (IconId::PhoneMissed, "phone-missed"),
+        (IconId::UserPlus, "user-plus"),
     ];
 
     rsx! {
@@ -148,6 +163,85 @@ pub fn SignalAudioCard(controls: GalleryControls) -> Element {
                             leading_icon: icon_id,
                             "{slug}"
                         }
+                    }
+                }
+                div { class: "studio-gallery-row",
+                    div {
+                        oncontextmenu: move |evt| {
+                            evt.prevent_default();
+                            menu_open.set(true);
+                        },
+                        ItChip {
+                            label: "Right-click Speaker One".to_string(),
+                            avatar: rsx! { ItAvatar { initials: "S1".to_string(), size: ItAvatarSize::Sm, signal_active: true } },
+                            trailing: rsx! { ItIcon { id: IconId::PhoneCall, size: IconSize::Xs } },
+                            signal_active: true,
+                            muted: *local_muted.read(),
+                            interactive: true,
+                            disabled: controls.disabled,
+                        }
+                    }
+                    ItButton {
+                        variant: ItButtonVariant::Default,
+                        size: ItButtonSize::Sm,
+                        leading_icon: IconId::Volume,
+                        disabled: controls.disabled,
+                        onclick: move |_| menu_open.set(true),
+                        "Open User Menu"
+                    }
+                    ItBadge { tone: ItTone::Neutral, numeric: true,
+                        {format!("{:.0}%", *user_vol.read())}
+                    }
+                    if *local_muted.read() {
+                        ItBadge { tone: ItTone::Warn, leading_icon: IconId::VolumeMute, "Muted" }
+                    }
+                }
+                ItContextMenu {
+                    open: *menu_open.read(),
+                    anchor_x_pct: 48.0,
+                    anchor_y_pct: 52.0,
+                    aria_label: "Speaker One voice actions".to_string(),
+                    on_close: move |_| menu_open.set(false),
+                    ItContextMenuSection {
+                        title: "Speaker One".to_string(),
+                        subtitle: "In Voice - Active".to_string(),
+                    }
+                    ItContextMenuSliderRow {
+                        label: "User Volume".to_string(),
+                        value: *user_vol.read(),
+                        range: ItSliderRange::percent_200(),
+                        readout: format!("{:.0}%", *user_vol.read()),
+                        disabled: controls.disabled,
+                        oninput: move |evt: FormEvent| {
+                            if let Ok(parsed) = evt.value().parse::<f64>() {
+                                user_vol.set(parsed);
+                            }
+                        },
+                    }
+                    ItContextMenuDivider {}
+                    ItContextMenuItem {
+                        label: "Local Mute".to_string(),
+                        icon: IconId::VolumeMute,
+                        checked: Some(*local_muted.read()),
+                        disabled: controls.disabled,
+                        onclick: move |_| {
+                            let next = !*local_muted.read();
+                            local_muted.set(next);
+                        },
+                    }
+                    ItContextMenuItem {
+                        label: "Invite to Call".to_string(),
+                        icon: IconId::UserPlus,
+                        disabled: controls.disabled,
+                        onclick: move |_| menu_open.set(false),
+                    }
+                    ItContextMenuDivider {}
+                    ItContextMenuItem {
+                        label: "Disconnect Call".to_string(),
+                        icon: IconId::PhoneOff,
+                        tone: ItTone::Danger,
+                        disabled: controls.disabled,
+                        onclick: move |_| menu_open.set(false),
                     }
                 }
             }

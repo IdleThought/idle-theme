@@ -168,12 +168,13 @@ fn wave2_showcase_renders_all_v020_primitives_dark_and_light() {
 }
 
 #[test]
-fn contract_inspector_lists_all_10_artifacts_including_wave2d_ts_bridge() {
+fn contract_inspector_lists_all_11_artifacts_including_ts_context_menu() {
     let snapshot = build_live_contract_snapshot();
-    assert_eq!(snapshot.artifacts.len(), 10);
+    assert_eq!(snapshot.artifacts.len(), 11);
     let paths: BTreeSet<&str> = snapshot.artifacts.iter().map(|e| e.path.as_str()).collect();
     assert!(paths.contains("ts/tooltip.ts"));
     assert!(paths.contains("ts/primitives.ts"));
+    assert!(paths.contains("ts/context_menu.ts"));
 
     let boot = StudioBootContext {
         initial: StudioPersistedState {
@@ -188,8 +189,66 @@ fn contract_inspector_lists_all_10_artifacts_including_wave2d_ts_bridge() {
     dom.rebuild_in_place();
     let html = dioxus_ssr::render(&dom);
     let body = strip_style_blocks(&html);
-    assert!(body.contains("Deterministic Artifacts &#38; SHA-256 Digests (10)"));
+    assert!(body.contains("Deterministic Artifacts &#38; SHA-256 Digests (11)"));
     assert!(body.contains("ts/tooltip.ts"));
     assert!(body.contains("ts/primitives.ts"));
-    assert_wave2_html_contract("contract-inspector-10", &html);
+    assert!(body.contains("ts/context_menu.ts"));
+    assert_wave2_html_contract("contract-inspector-11", &html);
+}
+
+#[derive(Props, Clone, PartialEq)]
+struct ContextMenuHarnessProps {
+    config: ThemeConfig,
+}
+
+#[component]
+fn ContextMenuHarness(props: ContextMenuHarnessProps) -> Element {
+    let state = use_signal(|| StudioState::from_boot(StudioBootContext::default()));
+    rsx! {
+        ItThemeProvider { config: props.config,
+            ComponentGalleryPanel {
+                state,
+                init: GalleryInit {
+                    category: GalleryCategory::Controls,
+                    context_menu_open: true,
+                    ..GalleryInit::default()
+                },
+            }
+        }
+    }
+}
+
+#[test]
+fn gallery_context_menu_specimen_renders_slider_detent_and_voice_items() {
+    let mut dom = VirtualDom::new_with_props(
+        ContextMenuHarness,
+        ContextMenuHarnessProps {
+            config: ThemeConfig::default(),
+        },
+    );
+    dom.rebuild_in_place();
+    let html = dioxus_ssr::render(&dom);
+    let body = strip_style_blocks(&html);
+    for marker in [
+        "it-context-menu",
+        "role=\"menu\"",
+        "it-context-menu-section",
+        "Speaker One",
+        "User Volume",
+        "min=\"0\" max=\"200\" step=\"5\" value=\"100\"",
+        "it-slider-detent is-at-detent",
+        "--it-slider-detent-pct: 50%;",
+        "100%",
+        "role=\"menuitemcheckbox\"",
+        "Local Mute",
+        "it-context-menu-divider",
+        "it-menu-item is-danger",
+        "Disconnect Call",
+    ] {
+        assert!(
+            body.contains(marker),
+            "missing context menu marker: {marker}"
+        );
+    }
+    assert_wave2_html_contract("gallery-context-menu", &html);
 }

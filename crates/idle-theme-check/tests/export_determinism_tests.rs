@@ -66,7 +66,7 @@ fn double_run_exports_are_byte_for_byte_identical() {
 
     let det = verify_determinism(&ai_a, &ts_a).expect("verify determinism");
     assert!(det.ok);
-    assert_eq!(det.entries.len(), 10);
+    assert_eq!(det.entries.len(), 11);
     assert!(
         det.entries
             .iter()
@@ -125,7 +125,7 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
         manifest["accent_swatches"].as_array().map(Vec::len),
         Some(11)
     );
-    assert_eq!(manifest["icons"].as_array().map(Vec::len), Some(77));
+    assert_eq!(manifest["icons"].as_array().map(Vec::len), Some(84));
     assert_eq!(manifest["icon_groups"].as_array().map(Vec::len), Some(37));
 
     let midnight = manifest["themes"]
@@ -178,7 +178,15 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
         components.iter().any(|c| c["id"] == "ItThemeToggle"),
         "manifest.json missing ItThemeToggle component"
     );
-    for id in ["ItLevelMeter", "ItAvatar", "ItChip", "ItHotkeyInput"] {
+    for id in [
+        "ItLevelMeter",
+        "ItAvatar",
+        "ItChip",
+        "ItHotkeyInput",
+        "ItContextMenu",
+        "ItContextMenuItem",
+        "ItContextMenuSliderRow",
+    ] {
         assert!(
             components.iter().any(|c| c["id"] == id),
             "manifest.json missing {id} component"
@@ -209,7 +217,7 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
 #[test]
 fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
     let ts_files = render_ts_files(false);
-    assert_eq!(ts_files.len(), 8);
+    assert_eq!(ts_files.len(), 9);
 
     let icons_ts = ts_files.get("icons.ts").expect("icons.ts");
     assert!(icons_ts.contains("createIconSvg"));
@@ -257,6 +265,10 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
         "resolveItLevelMeterState",
         "createItSlider",
         "snapSliderToDetent",
+        "snapSliderToDetents",
+        "formatValue",
+        "setDisabled",
+        "onChange",
         "createItAvatar",
         "createItChip",
         "createItPopover",
@@ -269,6 +281,20 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
         );
     }
     assert!(!primitives_ts.contains("innerHTML"));
+    let context_menu_ts = ts_files.get("context_menu.ts").expect("context_menu.ts");
+    for marker in [
+        "openItContextMenu",
+        "attachItContextMenu",
+        "dismissItContextMenu",
+        "it-context-menu",
+        "it-menu-item",
+    ] {
+        assert!(
+            context_menu_ts.contains(marker),
+            "context_menu.ts missing {marker}"
+        );
+    }
+    assert!(!context_menu_ts.contains("innerHTML"));
     for spec in ALL_ICONS {
         assert!(
             icons_ts.contains(&format!("\"{}\": [", spec.slug)),
@@ -346,6 +372,7 @@ fn generated_ts_tooltip_and_primitives_pass_strict_lint() {
     for name in [
         "tooltip.ts",
         "primitives.ts",
+        "context_menu.ts",
         "theme_apply.ts",
         "theme_types.ts",
     ] {
@@ -361,7 +388,7 @@ fn generated_ts_tooltip_and_primitives_pass_strict_lint() {
     let report = run_lint(&dir, &cfg).expect("strict lint generated ts");
     let _ = fs::remove_dir_all(&dir);
 
-    assert_eq!(report.scanned_files, 4);
+    assert_eq!(report.scanned_files, 5);
     assert!(
         report.violations.is_empty(),
         "strict lint reported violations:\n{}",

@@ -8,6 +8,7 @@ pub const PLANE2_LEAF_SELECTORS: &[&str] = &[
     ".it-sidebar::before",
     ".it-popover",
     ".it-infotip-popover",
+    ".it-context-menu",
 ];
 
 /// Legacy unprefixed variable prefixes flagged by `idle-theme-check` rule `IT009`.

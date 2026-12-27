@@ -10,6 +10,10 @@ use crate::overlay_geom::{OverlayPosition, compute_overlay_position, format_posi
 use crate::overlay_portal::{ItOverlayContext, measure_trigger_and_viewport};
 use crate::util::{bool_attr, focus_mounted, join_classes};
 
+pub use crate::context_menu::{
+    ItContextMenu, ItContextMenuControlRow, ItContextMenuDivider, ItContextMenuItem,
+    ItContextMenuSection, ItContextMenuSliderRow, ItSliderRange, compute_context_menu_position,
+};
 pub use crate::dialogs::{ItModal, ItModalSize};
 pub use crate::infotip::ItInfoTip;
 pub use crate::overlay_geom::ItTooltipPlacement;

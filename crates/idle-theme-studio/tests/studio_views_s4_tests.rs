@@ -411,7 +411,7 @@ fn view7_contract_inspector_renders_17_rules_generic_namespaces_proposal_and_dig
     for kpi in [
         "16",
         "11",
-        "77 / 37",
+        "84 / 37",
         vars_count.as_str(),
         classes_count.as_str(),
         "17",
@@ -454,7 +454,7 @@ fn view7_contract_inspector_renders_17_rules_generic_namespaces_proposal_and_dig
     }
 
     let snapshot = build_live_contract_snapshot();
-    assert_eq!(snapshot.artifacts.len(), 10);
+    assert_eq!(snapshot.artifacts.len(), 11);
     for entry in &snapshot.artifacts {
         assert_eq!(entry.sha256.len(), 64);
         assert!(entry.sha256.bytes().all(|b| b.is_ascii_hexdigit()));

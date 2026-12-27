@@ -151,7 +151,7 @@ pub fn run_release_prep(
     let manifest_ok = manifest_ver.as_deref() == Some(current.as_str());
     let det_ok = verify_determinism(&root.join("ai"), &root.join("ts"))
         .map(|r| {
-            r.ok && r.entries.len() == 10
+            r.ok && r.entries.len() == 11
                 && r.entries
                     .iter()
                     .all(|e| e.status == DeterminismStatus::Match)
@@ -170,7 +170,7 @@ pub fn run_release_prep(
     println!("Mode: read-only dry-run (no files modified, no git mutations executed).");
     println!("  [PASS] SemVer valid: {target}");
     print_status("ai/manifest.json version matches Cargo.toml", manifest_ok);
-    print_status("determinism (10/10 ai/ + ts/ SHA-256 Match)", det_ok);
+    print_status("determinism (11/11 ai/ + ts/ SHA-256 Match)", det_ok);
     print_status("WCAG 2.1 matrix (16x11, 0 failures)", wcag_ok);
     print_status("idle-theme-check lint (0 errors)", lint_ok);
     print_status(&format!("git tag '{tag}' is available"), tag_free);

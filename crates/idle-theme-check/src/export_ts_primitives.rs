@@ -4,6 +4,7 @@ use crate::export_ts::TS_HEADER;
 use crate::export_ts_primitives_ext::PRIMITIVES_TS_LAYOUT;
 use crate::export_ts_primitives_overlay::PRIMITIVES_TS_OVERLAY;
 use crate::export_ts_primitives_signal::PRIMITIVES_TS_SIGNAL;
+use crate::export_ts_primitives_slider::PRIMITIVES_TS_SLIDER;
 
 /// Renders the zero-dependency, Trusted-Types-safe `primitives.ts` factory module.
 pub(crate) fn render_primitives_ts() -> String {
@@ -13,6 +14,8 @@ pub(crate) fn render_primitives_ts() -> String {
     out.push_str(PRIMITIVES_TS_LAYOUT);
     out.push('\n');
     out.push_str(PRIMITIVES_TS_SIGNAL);
+    out.push('\n');
+    out.push_str(PRIMITIVES_TS_SLIDER);
     out.push('\n');
     out.push_str(PRIMITIVES_TS_OVERLAY);
     out
