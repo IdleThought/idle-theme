@@ -15,9 +15,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--it-space-0);
-  min-width: 212px;
-  max-width: min(296px, calc(100vw - var(--it-space-4)));
-  max-height: calc(100vh - var(--it-space-4));
+  min-width: min(212px, var(--it-overlay-max-w));
+  max-width: min(296px, var(--it-overlay-max-w));
+  max-height: var(--it-overlay-max-h);
   overflow-y: auto;
   overflow-x: hidden;
   padding: var(--it-space-1);

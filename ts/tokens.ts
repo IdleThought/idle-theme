@@ -601,6 +601,8 @@ export const IT_VARS = {
   NAV_ITEM_GAP: "--it-nav-item-gap",
   NAV_ITEM_H: "--it-nav-item-h",
   NAV_ITEM_PAD: "--it-nav-item-pad",
+  OVERLAY_MAX_H: "--it-overlay-max-h",
+  OVERLAY_MAX_W: "--it-overlay-max-w",
   PAGE_GAP: "--it-page-gap",
   POPOVER_PAD: "--it-popover-pad",
   RADIO_CARD_PAD: "--it-radio-card-pad",

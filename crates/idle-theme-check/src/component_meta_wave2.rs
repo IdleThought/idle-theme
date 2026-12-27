@@ -276,7 +276,7 @@ pub(crate) const WAVE2_COMPONENTS: &[ComponentSpec] = &[
         &["default"],
         &["default"],
         &["default", "focus-visible"],
-        "Plane 2 role=\"menu\" fixed overlay positioned via viewport-clamped % coordinates; Escape, outside pointer-down, and Arrow/Home/End navigation.",
+        "Plane 2 role=\"menu\" fixed overlay positioned via bounds/avoid-clamped % coordinates ([data-it-overlay-bounds]/[data-it-overlay-avoid]/ItOverlayBounds), ResizeObserver tracking, Escape, outside pointer-down, and Arrow/Home/End navigation.",
     ),
     spec(
         "ItContextMenuSection",

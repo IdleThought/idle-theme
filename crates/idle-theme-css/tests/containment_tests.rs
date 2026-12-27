@@ -323,6 +323,47 @@ fn responsive_shell_wrapping_and_clipping_containment_guards() {
         assert_decl(&body, sel, "overflow-y: auto;");
     }
 
+    let ctx_menu = collect_rule_body(BASE_BUNDLE_CSS, ".it-context-menu");
+    assert_decl(
+        &ctx_menu,
+        ".it-context-menu",
+        "min-width: min(212px, var(--it-overlay-max-w));",
+    );
+    assert_decl(
+        &ctx_menu,
+        ".it-context-menu",
+        "max-width: min(296px, var(--it-overlay-max-w));",
+    );
+    assert_decl(
+        &ctx_menu,
+        ".it-context-menu",
+        "max-height: var(--it-overlay-max-h);",
+    );
+
+    let layer_pop = collect_rule_body(BASE_BUNDLE_CSS, ".it-tooltip-layer > .it-popover");
+    assert_decl(
+        &layer_pop,
+        ".it-tooltip-layer > .it-popover",
+        "pointer-events: auto;",
+    );
+
+    let layer_tip = collect_rule_body(BASE_BUNDLE_CSS, ".it-tooltip-layer > .it-tooltip");
+    assert_decl(
+        &layer_tip,
+        ".it-tooltip-layer > .it-tooltip",
+        "var(--it-overlay-max-w)",
+    );
+
+    let pos_pop = collect_rule_body(BASE_BUNDLE_CSS, ".it-popover[data-it-positioned=\"true\"]");
+    assert_decl(
+        &pos_pop,
+        ".it-popover[data-it-positioned=\"true\"]",
+        "var(--it-overlay-max-w)",
+    );
+
+    let bounds = collect_rule_body(BASE_BUNDLE_CSS, ".it-overlay-bounds");
+    assert_decl(&bounds, ".it-overlay-bounds", "min-width: 0;");
+
     assert!(SETTINGS_PANEL_CSS.contains("minmax(min(176px, 100%), 1fr)"));
     assert!(SETTINGS_PANEL_CSS.contains("minmax(min(220px, 100%), 1fr)"));
     let vibe_switch = collect_rule_body(SETTINGS_PANEL_CSS, ".it-vibe-grid > .it-switch");

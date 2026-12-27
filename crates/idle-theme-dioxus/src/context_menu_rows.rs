@@ -8,6 +8,7 @@ use idle_theme_icons::{IconId, IconSize};
 
 use crate::data::ItTone;
 use crate::icon::ItIcon;
+use crate::overlay_bounds::{ItOverlayBoundsContext, measure_overlay_bounds};
 use crate::overlay_geom::OverlayPosition;
 use crate::overlay_portal::ItOverlayContext;
 use crate::slider::ItSlider;
@@ -31,12 +32,41 @@ pub fn compute_context_menu_position(
     menu_size: (f64, f64),
     viewport: (f64, f64),
 ) -> Option<(f64, f64)> {
+    compute_context_menu_position_in_bounds(anchor_x_pct, anchor_y_pct, menu_size, viewport, None)
+}
+
+/// Computes context menu coordinates clamped inside optional `(left, top, width, height)` bounds.
+#[must_use]
+pub fn compute_context_menu_position_in_bounds(
+    anchor_x_pct: f32,
+    anchor_y_pct: f32,
+    menu_size: (f64, f64),
+    viewport: (f64, f64),
+    bounds: Option<(f64, f64, f64, f64)>,
+) -> Option<(f64, f64)> {
     let (vw, vh) = viewport;
     if !vw.is_finite() || !vh.is_finite() || vw <= 1.0 || vh <= 1.0 {
         return None;
     }
-    let ax_pct = clamp_pct_f64(f64::from(anchor_x_pct));
-    let ay_pct = clamp_pct_f64(f64::from(anchor_y_pct));
+    let (bx, by, bw, bh) = bounds
+        .and_then(|(x, y, w, h)| {
+            if !x.is_finite() || !y.is_finite() || !w.is_finite() || !h.is_finite() {
+                return None;
+            }
+            let left = x.max(0.0);
+            let top = y.max(0.0);
+            let right = (x + w).min(vw);
+            let bottom = (y + h).min(vh);
+            (right - left > 1.0 && bottom - top > 1.0).then_some((
+                left,
+                top,
+                right - left,
+                bottom - top,
+            ))
+        })
+        .unwrap_or((0.0, 0.0, vw, vh));
+    let ax = (clamp_pct_f64(f64::from(anchor_x_pct)) / 100.0) * vw;
+    let ay = (clamp_pct_f64(f64::from(anchor_y_pct)) / 100.0) * vh;
     let mw = if menu_size.0.is_finite() {
         menu_size.0.max(0.0)
     } else {
@@ -47,29 +77,24 @@ pub fn compute_context_menu_position(
     } else {
         0.0
     };
-
-    let ax = (ax_pct / 100.0) * vw;
-    let ay = (ay_pct / 100.0) * vh;
-
-    let raw_x = if ax + mw > vw - MENU_MARGIN && ax - mw >= MENU_MARGIN {
+    let mx = ((bw - mw) * 0.5).clamp(0.0, MENU_MARGIN);
+    let my = ((bh - mh) * 0.5).clamp(0.0, MENU_MARGIN);
+    let (min_x, min_y) = (bx + mx, by + my);
+    let max_x = (bx + bw - mw - mx).max(min_x);
+    let max_y = (by + bh - mh - my).max(min_y);
+    let raw_x = if ax + mw > bx + bw - mx && ax - mw >= min_x {
         ax - mw
     } else {
         ax
     };
-    let raw_y = if ay + mh > vh - MENU_MARGIN && ay - mh >= MENU_MARGIN {
+    let raw_y = if ay + mh > by + bh - my && ay - mh >= min_y {
         ay - mh
     } else {
         ay
     };
-
-    let max_x = (vw - mw - MENU_MARGIN).max(MENU_MARGIN);
-    let max_y = (vh - mh - MENU_MARGIN).max(MENU_MARGIN);
-    let x = raw_x.clamp(MENU_MARGIN, max_x);
-    let y = raw_y.clamp(MENU_MARGIN, max_y);
-
     Some((
-        (x / vw * 100.0).clamp(0.0, 100.0),
-        (y / vh * 100.0).clamp(0.0, 100.0),
+        (raw_x.clamp(min_x, max_x) / vw * 100.0).clamp(0.0, 100.0),
+        (raw_y.clamp(min_y, max_y) / vh * 100.0).clamp(0.0, 100.0),
     ))
 }
 
@@ -217,11 +242,14 @@ impl ItContextMenuState {
 
 pub(crate) fn spawn_menu_measure(
     overlay_ctx: Option<ItOverlayContext>,
+    bounds_ctx: Option<ItOverlayBoundsContext>,
     menu_el: Rc<MountedData>,
     anchor_x_pct: f32,
     anchor_y_pct: f32,
+    measure_seq: Signal<u64>,
     mut measured_pos: Signal<Option<OverlayPosition>>,
 ) {
+    let seq = ItOverlayContext::bump_seq(measure_seq);
     let Some(layer_el) = overlay_ctx.and_then(|ctx| ctx.layer_el()) else {
         return;
     };
@@ -232,14 +260,36 @@ pub(crate) fn spawn_menu_measure(
         let Ok(lr) = layer_el.get_client_rect().await else {
             return;
         };
-        if let Some((left_pct, top_pct)) = compute_context_menu_position(
+        let bounds = measure_overlay_bounds(bounds_ctx, &layer_el).await;
+        if !ItOverlayContext::seq_matches(measure_seq, seq) {
+            return;
+        }
+        let b_tuple = bounds.map(|b| (b.x, b.y, b.width, b.height));
+        let (vw, vh) = (lr.size.width, lr.size.height);
+        let max_width_pct = bounds.and_then(|b| {
+            let avail_w = (b.width - 2.0 * MENU_MARGIN).max(0.0);
+            (avail_w < vw - 2.0 * MENU_MARGIN - 0.5)
+                .then(|| (avail_w / vw * 100.0).clamp(0.0, 100.0))
+        });
+        let max_height_pct = bounds.and_then(|b| {
+            let avail_h = (b.height - 2.0 * MENU_MARGIN).max(0.0);
+            (avail_h < vh - 2.0 * MENU_MARGIN - 0.5)
+                .then(|| (avail_h / vh * 100.0).clamp(0.0, 100.0))
+        });
+        if let Some((left_pct, top_pct)) = compute_context_menu_position_in_bounds(
             anchor_x_pct,
             anchor_y_pct,
             (mr.size.width, mr.size.height),
-            (lr.size.width, lr.size.height),
+            (vw, vh),
+            b_tuple,
         ) && let Ok(mut slot) = measured_pos.try_write()
         {
-            *slot = Some(OverlayPosition { left_pct, top_pct });
+            *slot = Some(OverlayPosition {
+                left_pct,
+                top_pct,
+                max_width_pct,
+                max_height_pct,
+            });
         }
     });
 }

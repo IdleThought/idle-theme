@@ -2,6 +2,7 @@
 
 use crate::export_ts::TS_HEADER;
 use crate::export_ts_primitives_ext::PRIMITIVES_TS_LAYOUT;
+use crate::export_ts_primitives_hotkey::PRIMITIVES_TS_HOTKEY;
 use crate::export_ts_primitives_overlay::PRIMITIVES_TS_OVERLAY;
 use crate::export_ts_primitives_signal::PRIMITIVES_TS_SIGNAL;
 use crate::export_ts_primitives_slider::PRIMITIVES_TS_SLIDER;
@@ -18,13 +19,26 @@ pub(crate) fn render_primitives_ts() -> String {
     out.push_str(PRIMITIVES_TS_SLIDER);
     out.push('\n');
     out.push_str(PRIMITIVES_TS_OVERLAY);
+    out.push('\n');
+    out.push_str(PRIMITIVES_TS_HOTKEY);
     out
 }
 
 const PRIMITIVES_TS_CONTROLS: &str = r#"import { createItIcon, type IconId, type IconSize } from "./icons";
 import { themeToggleIcon, themeToggleLabel, toggledThemeKind } from "./theme_apply";
 import type { ThemeKind } from "./theme_types";
-import { attachItTooltip, dismissItTooltip, type ItTooltipPlacement } from "./tooltip";
+import {
+  applyItOverlayBoundsVars,
+  attachItTooltip,
+  collectItOverlayAvoidRects,
+  computeItAnchoredOverlayPosition,
+  dismissItTooltip,
+  ensureItOverlayLayer,
+  resolveItOverlayBoundsElement,
+  resolveItOverlayBoundsRect,
+  type ItOverlayBoundsSource,
+  type ItTooltipPlacement,
+} from "./tooltip";
 
 export type ItButtonVariant = "default" | "primary" | "danger" | "warn" | "safe" | "ghost";
 export type ItIconButtonVariant = "default" | "ghost" | "danger";
@@ -39,6 +53,8 @@ export interface ItThemeToggleControlOptions {
   variant?: "default" | "ghost";
   disabled?: boolean;
   placement?: ItTooltipPlacement;
+  bounds?: ItOverlayBoundsSource;
+  avoid?: readonly ItOverlayBoundsSource[];
   ariaLabel?: string;
 }
 
@@ -72,6 +88,8 @@ export interface ItIconButtonOptions {
   tooltip?: string;
   showTooltip?: boolean;
   placement?: ItTooltipPlacement;
+  bounds?: ItOverlayBoundsSource;
+  avoid?: readonly ItOverlayBoundsSource[];
   className?: string;
   onClick?: (evt: MouseEvent) => void;
 }
@@ -189,7 +207,11 @@ export function createItThemeToggle(options: ItThemeToggleControlOptions): ItThe
   const disposeTooltip = attachItTooltip(
     btn,
     () => customLabel ?? themeToggleLabel(currentKind),
-    { placement: options.placement ?? "bottom" },
+    {
+      placement: options.placement ?? "bottom",
+      bounds: options.bounds,
+      avoid: options.avoid,
+    },
   );
 
   const onClick = (): void => {
@@ -265,6 +287,8 @@ export function createItIconButton(options: ItIconButtonOptions): HTMLButtonElem
   if (options.showTooltip !== false) {
     attachItTooltip(btn, options.tooltip ?? options.ariaLabel, {
       placement: options.placement ?? "auto",
+      bounds: options.bounds,
+      avoid: options.avoid,
     });
   }
   if (options.onClick) {

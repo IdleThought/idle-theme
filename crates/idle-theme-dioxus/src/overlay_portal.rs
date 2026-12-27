@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use dioxus::prelude::*;
 
 use crate::overlay_geom::{
-    ItTooltipPlacement, OverlayPosition, ViewportRect, compute_overlay_position,
+    ItTooltipPlacement, OverlayPosition, ViewportRect, compute_overlay_position_in_bounds,
     format_position_style,
 };
 use crate::util::bool_attr;
@@ -29,6 +29,7 @@ pub(crate) struct PortalOverlay {
     pub(crate) placement: ItTooltipPlacement,
     pub(crate) trigger_rect: ViewportRect,
     pub(crate) viewport: (f64, f64),
+    pub(crate) bounds: Option<ViewportRect>,
     pub(crate) pos: Option<OverlayPosition>,
     pub(crate) ready: bool,
 }
@@ -249,24 +250,6 @@ impl ItOverlayContext {
     }
 }
 
-pub(crate) async fn measure_trigger_and_viewport(
-    trigger_el: Rc<MountedData>,
-    layer_el: Rc<MountedData>,
-) -> Option<(ViewportRect, (f64, f64))> {
-    let tr = trigger_el.get_client_rect().await.ok()?;
-    let lr = layer_el.get_client_rect().await.ok()?;
-    if lr.size.width <= 1.0 || lr.size.height <= 1.0 {
-        return None;
-    }
-    let rect = ViewportRect {
-        x: tr.origin.x - lr.origin.x,
-        y: tr.origin.y - lr.origin.y,
-        width: tr.size.width,
-        height: tr.size.height,
-    };
-    Some((rect, (lr.size.width, lr.size.height)))
-}
-
 pub(crate) fn portal_style(overlay: &PortalOverlay) -> String {
     overlay
         .pos
@@ -284,10 +267,11 @@ pub(crate) fn spawn_finish_measure(
 ) {
     spawn(async move {
         let pos = el.get_client_rect().await.ok().and_then(|rect| {
-            compute_overlay_position(
+            compute_overlay_position_in_bounds(
                 overlay.trigger_rect,
                 (rect.size.width, rect.size.height),
                 overlay.viewport,
+                overlay.bounds,
                 overlay.placement,
                 prefer_below,
             )

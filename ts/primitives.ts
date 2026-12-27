@@ -3,7 +3,18 @@
 import { createItIcon, type IconId, type IconSize } from "./icons";
 import { themeToggleIcon, themeToggleLabel, toggledThemeKind } from "./theme_apply";
 import type { ThemeKind } from "./theme_types";
-import { attachItTooltip, dismissItTooltip, type ItTooltipPlacement } from "./tooltip";
+import {
+  applyItOverlayBoundsVars,
+  attachItTooltip,
+  collectItOverlayAvoidRects,
+  computeItAnchoredOverlayPosition,
+  dismissItTooltip,
+  ensureItOverlayLayer,
+  resolveItOverlayBoundsElement,
+  resolveItOverlayBoundsRect,
+  type ItOverlayBoundsSource,
+  type ItTooltipPlacement,
+} from "./tooltip";
 
 export type ItButtonVariant = "default" | "primary" | "danger" | "warn" | "safe" | "ghost";
 export type ItIconButtonVariant = "default" | "ghost" | "danger";
@@ -18,6 +29,8 @@ export interface ItThemeToggleControlOptions {
   variant?: "default" | "ghost";
   disabled?: boolean;
   placement?: ItTooltipPlacement;
+  bounds?: ItOverlayBoundsSource;
+  avoid?: readonly ItOverlayBoundsSource[];
   ariaLabel?: string;
 }
 
@@ -51,6 +64,8 @@ export interface ItIconButtonOptions {
   tooltip?: string;
   showTooltip?: boolean;
   placement?: ItTooltipPlacement;
+  bounds?: ItOverlayBoundsSource;
+  avoid?: readonly ItOverlayBoundsSource[];
   className?: string;
   onClick?: (evt: MouseEvent) => void;
 }
@@ -168,7 +183,11 @@ export function createItThemeToggle(options: ItThemeToggleControlOptions): ItThe
   const disposeTooltip = attachItTooltip(
     btn,
     () => customLabel ?? themeToggleLabel(currentKind),
-    { placement: options.placement ?? "bottom" },
+    {
+      placement: options.placement ?? "bottom",
+      bounds: options.bounds,
+      avoid: options.avoid,
+    },
   );
 
   const onClick = (): void => {
@@ -244,6 +263,8 @@ export function createItIconButton(options: ItIconButtonOptions): HTMLButtonElem
   if (options.showTooltip !== false) {
     attachItTooltip(btn, options.tooltip ?? options.ariaLabel, {
       placement: options.placement ?? "auto",
+      bounds: options.bounds,
+      avoid: options.avoid,
     });
   }
   if (options.onClick) {
@@ -964,6 +985,8 @@ export interface ItPopoverOptions {
   content: Node | readonly Node[];
   ariaLabel?: string;
   placement?: ItTooltipPlacement;
+  bounds?: ItOverlayBoundsSource;
+  avoid?: readonly ItOverlayBoundsSource[];
   className?: string;
   onOpenChange?: (open: boolean) => void;
 }
@@ -978,86 +1001,7 @@ export interface ItPopoverHandle {
   destroy: () => void;
 }
 
-export interface ItHotkeyInputOptions {
-  value?: string | null;
-  placeholder?: string;
-  recordingLabel?: string;
-  ariaLabel?: string;
-  clearAriaLabel?: string;
-  size?: "default" | "sm";
-  disabled?: boolean;
-  className?: string;
-  onChange?: (binding: string | null) => void;
-}
-
-export interface ItHotkeyInputHandle {
-  element: HTMLDivElement;
-  setValue: (value: string | null) => void;
-  getValue: () => string | null;
-  isRecording: () => boolean;
-  setDisabled: (disabled: boolean) => void;
-  destroy: () => void;
-}
-
 let popoverIdCounter = 0;
-
-function roundViewportPct(value: number): number {
-  if (!Number.isFinite(value)) return 0;
-  return Math.round(Math.min(100, Math.max(0, value)) * 1000) / 1000;
-}
-
-function positionPopoverSurface(
-  trigger: HTMLElement,
-  surface: HTMLElement,
-  placement: ItTooltipPlacement,
-): void {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  if (!Number.isFinite(vw) || !Number.isFinite(vh) || vw <= 1 || vh <= 1) return;
-  const gap = 6;
-  const margin = 8;
-  const tr = trigger.getBoundingClientRect();
-  const pr = surface.getBoundingClientRect();
-  const ow = Number.isFinite(pr.width) ? Math.max(0, pr.width) : 0;
-  const oh = Number.isFinite(pr.height) ? Math.max(0, pr.height) : 0;
-  const maxX = Math.max(margin, vw - ow - margin);
-  const maxY = Math.max(margin, vh - oh - margin);
-
-  let x = margin;
-  let y = margin;
-  if (placement === "left" || placement === "right") {
-    const leftX = tr.left - ow - gap;
-    const rightX = tr.right + gap;
-    const leftFits = leftX >= margin;
-    const rightFits = rightX + ow <= vw - margin;
-    const chosenX =
-      placement === "left"
-        ? leftFits || !rightFits
-          ? leftX
-          : rightX
-        : rightFits || !leftFits
-          ? rightX
-          : leftX;
-    x = Math.min(maxX, Math.max(margin, chosenX));
-    y = Math.min(maxY, Math.max(margin, tr.top + (tr.height - oh) * 0.5));
-  } else {
-    const topY = tr.top - oh - gap;
-    const botY = tr.bottom + gap;
-    const topFits = topY >= margin;
-    const botFits = botY + oh <= vh - margin;
-    let chosenY = botY;
-    if (placement === "top") {
-      chosenY = topFits || (!botFits && tr.top >= vh - tr.bottom) ? topY : botY;
-    } else {
-      chosenY = botFits || (!topFits && vh - tr.bottom >= tr.top) ? botY : topY;
-    }
-    x = Math.min(maxX, Math.max(margin, tr.left + (tr.width - ow) * 0.5));
-    y = Math.min(maxY, Math.max(margin, chosenY));
-  }
-
-  surface.style.left = `${roundViewportPct((x / vw) * 100)}%`;
-  surface.style.top = `${roundViewportPct((y / vh) * 100)}%`;
-}
 
 export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
   const { trigger } = options;
@@ -1085,10 +1029,41 @@ export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
 
   let opened = false;
   let listenersAttached = false;
+  let resizeObserver: ResizeObserver | null = null;
+
+  const detachResizeObserver = (): void => {
+    if (resizeObserver) {
+      resizeObserver.disconnect();
+      resizeObserver = null;
+    }
+  };
 
   const reposition = (): void => {
     if (!opened) return;
-    positionPopoverSurface(trigger, surface, placement);
+    if (!trigger.isConnected) {
+      close();
+      return;
+    }
+    const layer = ensureItOverlayLayer();
+    if (!surface.parentNode) {
+      layer.appendChild(surface);
+    }
+    const layerRect = layer.getBoundingClientRect();
+    const boundsRect = resolveItOverlayBoundsRect(layerRect, trigger, options.bounds);
+    const avoidRects = collectItOverlayAvoidRects(layerRect, trigger, options.avoid);
+    applyItOverlayBoundsVars(surface, boundsRect, layerRect);
+    const pos = computeItAnchoredOverlayPosition(
+      trigger.getBoundingClientRect(),
+      surface.getBoundingClientRect(),
+      layerRect,
+      boundsRect,
+      avoidRects,
+      placement,
+      true,
+    );
+    if (!pos) return;
+    surface.style.left = `${pos.leftPct}%`;
+    surface.style.top = `${pos.topPct}%`;
   };
 
   const onDocumentPointerDown = (evt: PointerEvent): void => {
@@ -1112,6 +1087,7 @@ export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
   };
 
   const detachGlobal = (): void => {
+    detachResizeObserver();
     if (!listenersAttached) return;
     document.removeEventListener("pointerdown", onDocumentPointerDown, true);
     document.removeEventListener("keydown", onDocumentKeyDown, true);
@@ -1121,23 +1097,36 @@ export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
   };
 
   const attachGlobal = (): void => {
-    if (listenersAttached) return;
-    document.addEventListener("pointerdown", onDocumentPointerDown, true);
-    document.addEventListener("keydown", onDocumentKeyDown, true);
-    window.addEventListener("resize", onViewportChange, true);
-    window.addEventListener("scroll", onViewportChange, true);
-    listenersAttached = true;
+    if (!listenersAttached) {
+      document.addEventListener("pointerdown", onDocumentPointerDown, true);
+      document.addEventListener("keydown", onDocumentKeyDown, true);
+      window.addEventListener("resize", onViewportChange, true);
+      window.addEventListener("scroll", onViewportChange, true);
+      listenersAttached = true;
+    }
+    detachResizeObserver();
+    if (typeof ResizeObserver === "function") {
+      resizeObserver = new ResizeObserver(() => {
+        reposition();
+      });
+      resizeObserver.observe(surface);
+      resizeObserver.observe(trigger);
+      const boundsEl = resolveItOverlayBoundsElement(trigger, options.bounds);
+      if (boundsEl) resizeObserver.observe(boundsEl);
+    }
   };
 
   const open = (): void => {
     if (opened || !trigger.isConnected) return;
     dismissItTooltip();
     opened = true;
+    const layer = ensureItOverlayLayer();
     surface.setAttribute("data-it-ready", "false");
     surface.style.left = "0%";
     surface.style.top = "0%";
-    document.body.appendChild(surface);
-    positionPopoverSurface(trigger, surface, placement);
+    layer.appendChild(surface);
+    reposition();
+    if (!opened) return;
     surface.setAttribute("data-it-ready", "true");
     trigger.setAttribute("aria-expanded", "true");
     attachGlobal();
@@ -1176,11 +1165,33 @@ export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
     destroy: (): void => {
       trigger.removeEventListener("click", onTriggerClick);
       close();
+      detachResizeObserver();
       trigger.removeAttribute("aria-expanded");
       trigger.removeAttribute("aria-controls");
       trigger.removeAttribute("aria-haspopup");
     },
   };
+}
+
+export interface ItHotkeyInputOptions {
+  value?: string | null;
+  placeholder?: string;
+  recordingLabel?: string;
+  ariaLabel?: string;
+  clearAriaLabel?: string;
+  size?: "default" | "sm";
+  disabled?: boolean;
+  className?: string;
+  onChange?: (binding: string | null) => void;
+}
+
+export interface ItHotkeyInputHandle {
+  element: HTMLDivElement;
+  setValue: (value: string | null) => void;
+  getValue: () => string | null;
+  isRecording: () => boolean;
+  setDisabled: (disabled: boolean) => void;
+  destroy: () => void;
 }
 
 export function formatHotkeyEvent(evt: KeyboardEvent): string | null {

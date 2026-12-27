@@ -14,7 +14,16 @@ pub(crate) fn render_context_menu_ts() -> String {
 
 const CONTEXT_MENU_TS_CORE: &str = r#"import { createItIcon, type IconId } from "./icons";
 import { createItSlider, type ItSliderHandle } from "./primitives";
-import { dismissItTooltip } from "./tooltip";
+import {
+  applyItOverlayBoundsVars,
+  collectItOverlayAvoidRects,
+  computeItPointOverlayPosition,
+  dismissItTooltip,
+  ensureItOverlayLayer,
+  resolveItOverlayBoundsElement,
+  resolveItOverlayBoundsRect,
+  type ItOverlayBoundsSource,
+} from "./tooltip";
 
 export type ItContextMenuTone = "neutral" | "accent" | "safe" | "warn" | "danger";
 
@@ -72,6 +81,9 @@ export type ItContextMenuEntry =
 export interface ItContextMenuOptions {
   ariaLabel?: string;
   className?: string;
+  bounds?: ItOverlayBoundsSource;
+  avoid?: readonly ItOverlayBoundsSource[];
+  anchor?: Element | null;
   onClose?: () => void;
 }
 
@@ -83,70 +95,18 @@ export interface ItContextMenuHandle {
 interface ActiveContextMenu {
   menu: HTMLDivElement;
   sliderHandles: ItSliderHandle[];
+  resizeObserver: ResizeObserver | null;
   onClose?: () => void;
 }
 
-const MENU_MARGIN = 8;
-
-let layerEl: HTMLDivElement | null = null;
 let activeMenu: ActiveContextMenu | null = null;
 let globalBound = false;
-
-function ensureLayer(): HTMLDivElement {
-  if (layerEl && layerEl.isConnected) {
-    return layerEl;
-  }
-  const existing = document.querySelector(".it-tooltip-layer");
-  if (existing instanceof HTMLDivElement) {
-    layerEl = existing;
-    return existing;
-  }
-  const created = document.createElement("div");
-  created.className = "it-tooltip-layer";
-  document.body.appendChild(created);
-  layerEl = created;
-  return created;
-}
-
-function roundPct(value: number): number {
-  if (!Number.isFinite(value)) return 0;
-  return Math.round(Math.min(100, Math.max(0, value)) * 1000) / 1000;
-}
 
 function appendClasses(el: Element, extra?: string): void {
   if (!extra) return;
   for (const part of extra.split(/\s+/)) {
     if (part) el.classList.add(part);
   }
-}
-
-function positionMenuPct(
-  clientX: number,
-  clientY: number,
-  menu: HTMLDivElement,
-  layer: HTMLDivElement,
-): void {
-  const lr = layer.getBoundingClientRect();
-  const mr = menu.getBoundingClientRect();
-  const vw = lr.width;
-  const vh = lr.height;
-  if (!Number.isFinite(vw) || !Number.isFinite(vh) || vw <= 1 || vh <= 1) return;
-
-  const ax = clientX - lr.left;
-  const ay = clientY - lr.top;
-  const mw = Number.isFinite(mr.width) ? Math.max(0, mr.width) : 0;
-  const mh = Number.isFinite(mr.height) ? Math.max(0, mr.height) : 0;
-
-  const rawX = ax + mw > vw - MENU_MARGIN && ax - mw >= MENU_MARGIN ? ax - mw : ax;
-  const rawY = ay + mh > vh - MENU_MARGIN && ay - mh >= MENU_MARGIN ? ay - mh : ay;
-
-  const maxX = Math.max(MENU_MARGIN, vw - mw - MENU_MARGIN);
-  const maxY = Math.max(MENU_MARGIN, vh - mh - MENU_MARGIN);
-  const x = Math.min(maxX, Math.max(MENU_MARGIN, rawX));
-  const y = Math.min(maxY, Math.max(MENU_MARGIN, rawY));
-
-  menu.style.left = `${roundPct((x / vw) * 100)}%`;
-  menu.style.top = `${roundPct((y / vh) * 100)}%`;
 }
 
 function enabledMenuItems(menu: HTMLDivElement): HTMLButtonElement[] {
@@ -263,6 +223,7 @@ export function dismissItContextMenu(): void {
   const current = activeMenu;
   activeMenu = null;
   unbindGlobal();
+  current.resizeObserver?.disconnect();
   for (const slider of current.sliderHandles) {
     slider.destroy();
   }

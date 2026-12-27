@@ -6,16 +6,21 @@ use dioxus::prelude::*;
 use idle_theme_icons::IconId;
 
 use crate::controls_buttons::{ItButtonSize, ItIconButton, ItIconButtonVariant};
-use crate::overlay_geom::{OverlayPosition, compute_overlay_position, format_position_style};
-use crate::overlay_portal::{ItOverlayContext, measure_trigger_and_viewport};
+use crate::overlay_bounds::{ItOverlayBoundsContext, measure_trigger_viewport_and_bounds};
+use crate::overlay_geom::{
+    OverlayPosition, compute_overlay_position_in_bounds, format_position_style,
+};
+use crate::overlay_portal::ItOverlayContext;
 use crate::util::{bool_attr, focus_mounted, join_classes};
 
 pub use crate::context_menu::{
     ItContextMenu, ItContextMenuControlRow, ItContextMenuDivider, ItContextMenuItem,
     ItContextMenuSection, ItContextMenuSliderRow, ItSliderRange, compute_context_menu_position,
+    compute_context_menu_position_in_bounds,
 };
 pub use crate::dialogs::{ItModal, ItModalSize};
 pub use crate::infotip::ItInfoTip;
+pub use crate::overlay_bounds::ItOverlayBounds;
 pub use crate::overlay_geom::ItTooltipPlacement;
 pub use crate::tooltip::ItTooltip;
 
@@ -131,6 +136,7 @@ pub fn ItDrawer(
 
 fn spawn_popover_measure(
     ctx: ItOverlayContext,
+    bounds_ctx: Option<ItOverlayBoundsContext>,
     wrap_el: Signal<Option<Rc<MountedData>>>,
     pop_el: Rc<MountedData>,
     measure_seq: Signal<u64>,
@@ -145,7 +151,9 @@ fn spawn_popover_measure(
         return;
     };
     spawn(async move {
-        let Some((trigger_rect, viewport)) = measure_trigger_and_viewport(t_el, l_el).await else {
+        let Some((trigger_rect, viewport, bounds)) =
+            measure_trigger_viewport_and_bounds(t_el, l_el, bounds_ctx).await
+        else {
             return;
         };
         let Ok(pr) = pop_el.get_client_rect().await else {
@@ -154,10 +162,11 @@ fn spawn_popover_measure(
         if !ItOverlayContext::seq_matches(measure_seq, seq) {
             return;
         }
-        let computed = compute_overlay_position(
+        let computed = compute_overlay_position_in_bounds(
             trigger_rect,
             (pr.size.width, pr.size.height),
             viewport,
+            bounds,
             placement,
             true,
         );
@@ -179,6 +188,7 @@ pub fn ItPopover(
     children: Element,
 ) -> Element {
     let overlay_ctx = try_use_context::<ItOverlayContext>();
+    let bounds_ctx = try_use_context::<ItOverlayBoundsContext>();
     let mut wrap_el = use_signal(|| Option::<Rc<MountedData>>::None);
     let mut measured_pos = use_signal(|| Option::<OverlayPosition>::None);
     let measure_seq = use_signal(|| 0u64);
@@ -217,7 +227,7 @@ pub fn ItPopover(
                                 "data-it-ready": bool_attr(pos.is_some()),
                                 style: "{style_str}",
                                 onmounted: move |evt| {
-                                    spawn_popover_measure(ctx, wrap_el, evt.data(), measure_seq, measured_pos, placement);
+                                    spawn_popover_measure(ctx, bounds_ctx, wrap_el, evt.data(), measure_seq, measured_pos, placement);
                                 },
                                 {children}
                             }

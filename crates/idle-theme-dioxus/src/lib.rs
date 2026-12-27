@@ -27,6 +27,7 @@ pub mod headers;
 pub mod hotkey_input;
 pub mod icon;
 mod infotip;
+mod overlay_bounds;
 mod overlay_geom;
 mod overlay_portal;
 pub mod overlays;
@@ -84,7 +85,8 @@ pub use idle_theme_icons::{IconId, IconSize};
 pub use overlays::{
     ItContextMenu, ItContextMenuControlRow, ItContextMenuDivider, ItContextMenuItem,
     ItContextMenuSection, ItContextMenuSliderRow, ItDrawer, ItDrawerMode, ItDrawerSide, ItInfoTip,
-    ItPopover, ItSliderRange, ItTooltip, ItTooltipPlacement, compute_context_menu_position,
+    ItOverlayBounds, ItPopover, ItSliderRange, ItTooltip, ItTooltipPlacement,
+    compute_context_menu_position, compute_context_menu_position_in_bounds,
 };
 pub use provider::{
     ItDensityZone, ItThemeContext, ItThemeProvider, ItThemeProviderProps, try_use_it_theme,

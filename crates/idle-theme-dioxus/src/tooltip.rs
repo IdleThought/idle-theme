@@ -4,10 +4,9 @@ use std::rc::Rc;
 
 use dioxus::prelude::*;
 
+use crate::overlay_bounds::{ItOverlayBoundsContext, measure_trigger_viewport_and_bounds};
 use crate::overlay_geom::ItTooltipPlacement;
-use crate::overlay_portal::{
-    ItOverlayContext, PortalOverlay, measure_trigger_and_viewport, next_owner_id,
-};
+use crate::overlay_portal::{ItOverlayContext, PortalOverlay, next_owner_id};
 use crate::util::join_classes;
 
 fn close_tooltip(
@@ -31,6 +30,7 @@ fn close_tooltip(
 fn open_tooltip_portal(
     owner_id: u64,
     overlay_ctx: Option<ItOverlayContext>,
+    bounds_ctx: Option<ItOverlayBoundsContext>,
     wrap_el: Signal<Option<Rc<MountedData>>>,
     local_seq: Signal<u64>,
     mut inline_open: Signal<bool>,
@@ -48,13 +48,13 @@ fn open_tooltip_portal(
     {
         let my_seq = ctx.next_tooltip_seq();
         spawn(async move {
-            let measured = measure_trigger_and_viewport(t_el, l_el).await;
+            let measured = measure_trigger_viewport_and_bounds(t_el, l_el, bounds_ctx).await;
             if !ItOverlayContext::seq_matches(local_seq, my_local)
                 || !ItOverlayContext::seq_matches(ctx.tooltip_seq, my_seq)
             {
                 return;
             }
-            if let Some((trigger_rect, viewport)) = measured {
+            if let Some((trigger_rect, viewport, bounds)) = measured {
                 ctx.set_tooltip_if_seq(PortalOverlay {
                     owner_id,
                     seq: my_seq,
@@ -66,6 +66,7 @@ fn open_tooltip_portal(
                     placement,
                     trigger_rect,
                     viewport,
+                    bounds,
                     pos: None,
                     ready: false,
                 });
@@ -95,6 +96,7 @@ pub fn ItTooltip(
 ) -> Element {
     let owner_id = use_hook(next_owner_id);
     let overlay_ctx = try_use_context::<ItOverlayContext>();
+    let bounds_ctx = try_use_context::<ItOverlayBoundsContext>();
     let mut wrap_el = use_signal(|| Option::<Rc<MountedData>>::None);
     let mut pointer_down = use_signal(|| false);
     let mut suppressed = use_signal(|| false);
@@ -137,7 +139,7 @@ pub fn ItTooltip(
             },
             onmouseenter: move |_| {
                 suppressed.set(false);
-                open_tooltip_portal(owner_id, overlay_ctx, wrap_el, local_seq, inline_open, placement, enter_text.clone(), multiline);
+                open_tooltip_portal(owner_id, overlay_ctx, bounds_ctx, wrap_el, local_seq, inline_open, placement, enter_text.clone(), multiline);
             },
             onmouseleave: move |_| {
                 suppressed.set(false);
@@ -146,7 +148,7 @@ pub fn ItTooltip(
             },
             onfocusin: move |_| {
                 if !*pointer_down.read() && !*suppressed.read() {
-                    open_tooltip_portal(owner_id, overlay_ctx, wrap_el, local_seq, inline_open, placement, focus_text.clone(), multiline);
+                    open_tooltip_portal(owner_id, overlay_ctx, bounds_ctx, wrap_el, local_seq, inline_open, placement, focus_text.clone(), multiline);
                 }
             },
             onfocusout: move |_| {

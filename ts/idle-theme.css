@@ -184,6 +184,8 @@
   --it-toast-pad: 12px;
   --it-swatch-size: 28px;
   --it-dot-size: 8px;
+  --it-overlay-max-w: calc(100vw - var(--it-space-4));
+  --it-overlay-max-h: calc(100vh - var(--it-space-4));
 }
 /* Attribute modifier rules: corners, glow, glass, per-zone density, and reduced accessibility modes. */
 
@@ -3937,6 +3939,44 @@ button.it-chip:disabled,
 .it-infotip-btn:active {
   transform: scale(0.94);
 }
+
+/* Universal overlay boundary container and portal box-sizing / sizing guards */
+.it-overlay-bounds {
+  min-width: 0;
+  min-height: 0;
+}
+
+.it-tooltip-layer,
+.it-tooltip-layer *,
+.it-tooltip-layer *::before,
+.it-tooltip-layer *::after {
+  box-sizing: border-box;
+}
+
+.it-tooltip-layer > .it-popover {
+  position: fixed;
+  bottom: auto;
+  right: auto;
+  transform: none;
+  pointer-events: auto;
+}
+
+.it-tooltip-layer > .it-popover[data-it-ready="false"] {
+  visibility: hidden;
+}
+
+.it-tooltip-layer > .it-tooltip {
+  max-width: min(280px, var(--it-overlay-max-w));
+  max-height: var(--it-overlay-max-h);
+  overflow-y: auto;
+}
+
+.it-popover[data-it-positioned="true"],
+.it-tooltip-layer > .it-infotip-popover {
+  max-width: min(320px, var(--it-overlay-max-w));
+  max-height: min(calc(100vh - var(--it-space-8)), var(--it-overlay-max-h));
+  overflow-x: hidden;
+}
 /* Context menu Plane 2 leaf overlay and interactive menu rows (zero blur outside leaf). */
 
 .it-context-menu-backdrop {
@@ -3954,9 +3994,9 @@ button.it-chip:disabled,
   display: flex;
   flex-direction: column;
   gap: var(--it-space-0);
-  min-width: 212px;
-  max-width: min(296px, calc(100vw - var(--it-space-4)));
-  max-height: calc(100vh - var(--it-space-4));
+  min-width: min(212px, var(--it-overlay-max-w));
+  max-width: min(296px, var(--it-overlay-max-w));
+  max-height: var(--it-overlay-max-h);
   overflow-y: auto;
   overflow-x: hidden;
   padding: var(--it-space-1);

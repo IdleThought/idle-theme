@@ -1,10 +1,13 @@
 //! Deterministic generator for `ts/tooltip.ts` (Trusted-Types-safe single-active tooltip portal).
 
 use crate::export_ts::TS_HEADER;
+use crate::export_ts_overlay_geom::OVERLAY_GEOM_TS;
 
 /// Renders the zero-dependency, Trusted-Types-safe `tooltip.ts` portal coordinator.
 pub(crate) fn render_tooltip_ts() -> String {
     let mut out = String::from(TS_HEADER);
+    out.push_str(OVERLAY_GEOM_TS);
+    out.push('\n');
     out.push_str(TOOLTIP_TS_BODY);
     out
 }
@@ -14,6 +17,8 @@ const TOOLTIP_TS_BODY: &str = r#"export type ItTooltipPlacement = "auto" | "top"
 export interface ItTooltipOptions {
   placement?: ItTooltipPlacement;
   multiline?: boolean;
+  bounds?: ItOverlayBoundsSource;
+  avoid?: readonly ItOverlayBoundsSource[];
 }
 
 interface ActiveTooltipState {
@@ -23,94 +28,12 @@ interface ActiveTooltipState {
   getText: () => string;
   placement: ItTooltipPlacement;
   multiline: boolean;
+  bounds?: ItOverlayBoundsSource;
+  avoid?: readonly ItOverlayBoundsSource[];
 }
 
-const GAP = 6;
-const MARGIN = 8;
-
-let layerEl: HTMLDivElement | null = null;
 let activeState: ActiveTooltipState | null = null;
 let listenersBound = false;
-
-function ensureLayer(): HTMLDivElement {
-  if (layerEl && layerEl.isConnected) {
-    return layerEl;
-  }
-  const existing = document.querySelector(".it-tooltip-layer");
-  if (existing instanceof HTMLDivElement) {
-    layerEl = existing;
-    return existing;
-  }
-  const created = document.createElement("div");
-  created.className = "it-tooltip-layer";
-  document.body.appendChild(created);
-  layerEl = created;
-  return created;
-}
-
-function roundPct(value: number): number {
-  if (!Number.isFinite(value)) return 0;
-  const clamped = Math.min(100, Math.max(0, value));
-  return Math.round(clamped * 1000) / 1000;
-}
-
-function computePositionPct(
-  trigger: DOMRect,
-  bubble: DOMRect,
-  layer: DOMRect,
-  placement: ItTooltipPlacement,
-): { leftPct: number; topPct: number } | null {
-  const vw = layer.width;
-  const vh = layer.height;
-  if (!Number.isFinite(vw) || !Number.isFinite(vh) || vw <= 1 || vh <= 1) {
-    return null;
-  }
-  const tx = trigger.left - layer.left;
-  const ty = trigger.top - layer.top;
-  const tw = trigger.width;
-  const th = trigger.height;
-  const ow = Number.isFinite(bubble.width) ? Math.max(0, bubble.width) : 0;
-  const oh = Number.isFinite(bubble.height) ? Math.max(0, bubble.height) : 0;
-  const maxX = Math.max(MARGIN, vw - ow - MARGIN);
-  const maxY = Math.max(MARGIN, vh - oh - MARGIN);
-
-  let x = MARGIN;
-  let y = MARGIN;
-  if (placement === "left" || placement === "right") {
-    const leftX = tx - ow - GAP;
-    const rightX = tx + tw + GAP;
-    const leftFits = leftX >= MARGIN;
-    const rightFits = rightX + ow <= vw - MARGIN;
-    const chosenX =
-      placement === "left"
-        ? leftFits || !rightFits
-          ? leftX
-          : rightX
-        : rightFits || !leftFits
-          ? rightX
-          : leftX;
-    x = Math.min(maxX, Math.max(MARGIN, chosenX));
-    y = Math.min(maxY, Math.max(MARGIN, ty + (th - oh) * 0.5));
-  } else {
-    const topY = ty - oh - GAP;
-    const botY = ty + th + GAP;
-    const topFits = topY >= MARGIN;
-    const botFits = botY + oh <= vh - MARGIN;
-    let chosenY = topY;
-    if (placement === "bottom") {
-      chosenY = botFits || (!topFits && vh - (ty + th) >= ty) ? botY : topY;
-    } else if (placement === "auto") {
-      chosenY = topFits || (!botFits && ty >= vh - (ty + th)) ? topY : botY;
-    }
-    x = Math.min(maxX, Math.max(MARGIN, tx + (tw - ow) * 0.5));
-    y = Math.min(maxY, Math.max(MARGIN, chosenY));
-  }
-
-  return {
-    leftPct: roundPct((x / vw) * 100),
-    topPct: roundPct((y / vh) * 100),
-  };
-}
 
 function handleGlobalKeydown(evt: KeyboardEvent): void {
   if (evt.key === "Escape") {
@@ -164,6 +87,8 @@ function showTooltip(
   getText: () => string,
   placement: ItTooltipPlacement,
   multiline: boolean,
+  bounds?: ItOverlayBoundsSource,
+  avoid?: readonly ItOverlayBoundsSource[],
 ): void {
   const value = getText().trim();
   if (!value || !target.isConnected) {
@@ -172,7 +97,7 @@ function showTooltip(
   }
   dismissItTooltip();
 
-  const layer = ensureLayer();
+  const layer = ensureItOverlayLayer();
   const bubble = document.createElement("span");
   bubble.className = multiline ? "it-tooltip is-multiline" : "it-tooltip";
   bubble.setAttribute("role", "tooltip");
@@ -185,11 +110,19 @@ function showTooltip(
   bubble.style.top = "0%";
   layer.appendChild(bubble);
 
-  const pos = computePositionPct(
+  const layerRect = layer.getBoundingClientRect();
+  const boundsRect = resolveItOverlayBoundsRect(layerRect, target, bounds);
+  const avoidRects = collectItOverlayAvoidRects(layerRect, target, avoid);
+  applyItOverlayBoundsVars(bubble, boundsRect, layerRect);
+
+  const pos = computeItAnchoredOverlayPosition(
     target.getBoundingClientRect(),
     bubble.getBoundingClientRect(),
-    layer.getBoundingClientRect(),
+    layerRect,
+    boundsRect,
+    avoidRects,
     placement,
+    false,
   );
   if (!pos) {
     bubble.remove();
@@ -199,7 +132,7 @@ function showTooltip(
   bubble.style.top = `${pos.topPct}%`;
   bubble.setAttribute("data-it-ready", "true");
 
-  activeState = { owner, target, bubble, getText, placement, multiline };
+  activeState = { owner, target, bubble, getText, placement, multiline, bounds, avoid };
   bindGlobalListeners();
 }
 
@@ -212,6 +145,8 @@ export function attachItTooltip(
   const getText = typeof text === "function" ? text : (): string => text;
   const placement: ItTooltipPlacement = options?.placement ?? "auto";
   const multiline = options?.multiline ?? false;
+  const bounds = options?.bounds;
+  const avoid = options?.avoid;
   let pointerDown = false;
   let suppressed = false;
 
@@ -238,7 +173,7 @@ export function attachItTooltip(
   };
   const onMouseEnter = (): void => {
     suppressed = false;
-    showTooltip(owner, target, getText, placement, multiline);
+    showTooltip(owner, target, getText, placement, multiline, bounds, avoid);
   };
   const onMouseLeave = (): void => {
     suppressed = false;
@@ -247,7 +182,7 @@ export function attachItTooltip(
   };
   const onFocusIn = (): void => {
     if (!pointerDown && !suppressed) {
-      showTooltip(owner, target, getText, placement, multiline);
+      showTooltip(owner, target, getText, placement, multiline, bounds, avoid);
     }
   };
   const onFocusOut = (): void => {

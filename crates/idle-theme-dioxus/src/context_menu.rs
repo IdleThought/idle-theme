@@ -1,16 +1,20 @@
 //! Plane 2 right-click context menu (`ItContextMenu`) and composable row primitives.
 
+use std::rc::Rc;
+
 use dioxus::prelude::*;
 
 use crate::context_menu_rows::{
     ItContextMenuState, clamp_pct_f64, slider_row_inner, spawn_menu_measure,
 };
+use crate::overlay_bounds::ItOverlayBoundsContext;
 use crate::overlay_geom::{OverlayPosition, format_position_style};
 use crate::overlay_portal::ItOverlayContext;
 use crate::util::{RovingMove, focus_mounted, join_classes};
 
 pub use crate::context_menu_rows::{
     ItContextMenuItem, ItSliderRange, compute_context_menu_position,
+    compute_context_menu_position_in_bounds,
 };
 
 /// Plane 2 right-click context menu anchored by viewport percentages inside `.it-tooltip-layer`.
@@ -25,19 +29,49 @@ pub fn ItContextMenu(
     children: Element,
 ) -> Element {
     let overlay_ctx = try_use_context::<ItOverlayContext>();
+    let bounds_ctx = try_use_context::<ItOverlayBoundsContext>();
     let mut menu_state = use_context_provider(ItContextMenuState::new);
     let mut measured_pos = use_signal(|| Option::<OverlayPosition>::None);
+    let mut menu_el = use_signal(|| Option::<Rc<MountedData>>::None);
+    let mut last_anchor = use_signal(|| Option::<(u32, u32)>::None);
+    let measure_seq = use_signal(|| 0u64);
 
     if !open {
         if measured_pos.try_peek().ok().is_some_and(|g| g.is_some()) {
             measured_pos.set(None);
         }
+        if last_anchor.try_peek().ok().is_some_and(|g| g.is_some()) {
+            last_anchor.set(None);
+        }
+        if menu_el.try_peek().ok().is_some_and(|g| g.is_some()) {
+            menu_el.set(None);
+        }
         return rsx! {};
+    }
+
+    let anchor_key = (anchor_x_pct.to_bits(), anchor_y_pct.to_bits());
+    let prev_anchor = last_anchor.try_peek().ok().and_then(|g| *g);
+    if prev_anchor.is_some() && prev_anchor != Some(anchor_key) {
+        last_anchor.set(Some(anchor_key));
+        measured_pos.set(None);
+        if let Some(el) = menu_el.try_peek().ok().and_then(|g| g.clone()) {
+            spawn_menu_measure(
+                overlay_ctx,
+                bounds_ctx,
+                el,
+                anchor_x_pct,
+                anchor_y_pct,
+                measure_seq,
+                measured_pos,
+            );
+        }
     }
 
     let pos = (*measured_pos.read()).unwrap_or(OverlayPosition {
         left_pct: clamp_pct_f64(f64::from(anchor_x_pct)),
         top_pct: clamp_pct_f64(f64::from(anchor_y_pct)),
+        max_width_pct: None,
+        max_height_pct: None,
     });
     let style_str = format_position_style(pos);
     let menu_cls = join_classes(&["it-context-menu"], class.as_deref());
@@ -65,8 +99,18 @@ pub fn ItContextMenu(
                 style: "{style_str}",
                 onmounted: move |evt| {
                     let el = evt.data();
+                    menu_el.set(Some(el.clone()));
+                    last_anchor.set(Some(anchor_key));
                     focus_mounted(el.clone());
-                    spawn_menu_measure(overlay_ctx, el, anchor_x_pct, anchor_y_pct, measured_pos);
+                    spawn_menu_measure(
+                        overlay_ctx,
+                        bounds_ctx,
+                        el,
+                        anchor_x_pct,
+                        anchor_y_pct,
+                        measure_seq,
+                        measured_pos,
+                    );
                 },
                 onpointerdown: move |evt| evt.stop_propagation(),
                 onclick: move |evt| evt.stop_propagation(),

@@ -67,7 +67,7 @@ export function openItContextMenu(
   dismissItTooltip();
   dismissItContextMenu();
 
-  const layer = ensureLayer();
+  const layer = ensureItOverlayLayer();
   const menu = document.createElement("div");
   menu.className = "it-context-menu";
   menu.setAttribute("role", "menu");
@@ -129,13 +129,47 @@ export function openItContextMenu(
     }
   }
 
+  const anchorNode: Element | null =
+    options.anchor ??
+    (typeof document.elementFromPoint === "function"
+      ? document.elementFromPoint(clientX, clientY)
+      : null);
+
+  const reposition = (): void => {
+    const layerRect = layer.getBoundingClientRect();
+    const boundsRect = resolveItOverlayBoundsRect(layerRect, anchorNode, options.bounds);
+    const avoidRects = collectItOverlayAvoidRects(layerRect, anchorNode, options.avoid);
+    applyItOverlayBoundsVars(menu, boundsRect, layerRect);
+    const pos = computeItPointOverlayPosition(
+      clientX,
+      clientY,
+      menu.getBoundingClientRect(),
+      layerRect,
+      boundsRect,
+      avoidRects,
+    );
+    if (!pos) return;
+    menu.style.left = `${pos.leftPct}%`;
+    menu.style.top = `${pos.topPct}%`;
+  };
+
   menu.style.left = "0%";
   menu.style.top = "0%";
   layer.appendChild(menu);
-  positionMenuPct(clientX, clientY, menu, layer);
+  reposition();
   menu.setAttribute("data-it-ready", "true");
 
-  activeMenu = { menu, sliderHandles, onClose: options.onClose };
+  let resizeObserver: ResizeObserver | null = null;
+  if (typeof ResizeObserver === "function") {
+    resizeObserver = new ResizeObserver(() => {
+      reposition();
+    });
+    resizeObserver.observe(menu);
+    const boundsEl = resolveItOverlayBoundsElement(anchorNode, options.bounds);
+    if (boundsEl) resizeObserver.observe(boundsEl);
+  }
+
+  activeMenu = { menu, sliderHandles, resizeObserver, onClose: options.onClose };
   bindGlobal();
   menu.focus();
 
@@ -162,6 +196,7 @@ export function attachItContextMenu(
     if (items.length === 0) return;
     currentHandle = openItContextMenu(evt.clientX, evt.clientY, items, {
       ...options,
+      anchor: options.anchor ?? target,
       onClose: () => {
         currentHandle = null;
         options.onClose?.();

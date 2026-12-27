@@ -173,9 +173,12 @@ fn full_showcase() -> Element {
                         secondary: showcase_secondary(),
                     }
                     ItModal { open: true, heading: "Modal", on_close: move |_| {}, footer: rsx! { ItButton { "Close" } }, "Body" }
-                    ItDrawer { open: true, heading: "Drawer", mode: ItDrawerMode::Overlay, on_close: move |_| {}, "Body" }
-                    ItInfoTip { content: "Help", open: true }
-                    ItPopover { open: true, trigger: rsx! { ItButton { "Pop" } }, "Content" }
+                    ItDrawer { open: true, heading: "Drawer", mode: ItDrawerMode::Overlay, on_close: move |_| {},
+                        ItOverlayBounds {
+                            ItInfoTip { content: "Help", open: true }
+                            ItPopover { open: true, trigger: rsx! { ItButton { "Pop" } }, "Content" }
+                        }
+                    }
                     ItContextMenu {
                         open: true,
                         anchor_x_pct: 40.0,

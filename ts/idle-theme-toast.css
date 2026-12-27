@@ -184,6 +184,8 @@
   --it-toast-pad: 12px;
   --it-swatch-size: 28px;
   --it-dot-size: 8px;
+  --it-overlay-max-w: calc(100vw - var(--it-space-4));
+  --it-overlay-max-h: calc(100vh - var(--it-space-4));
 }
 /* Attribute modifier rules: corners, glow, glass, per-zone density, and reduced accessibility modes. */
 

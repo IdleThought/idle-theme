@@ -26,9 +26,9 @@ fn compute_context_menu_position_flips_and_clamps_in_percentages() {
     let corner = compute_context_menu_position(98.0, 96.0, (220.0, 240.0), (1000.0, 800.0));
     assert_eq!(corner, Some((76.0, 66.0)));
 
-    // Tiny viewport clamps safely to 8px margin.
+    // Tiny viewport uses adaptive margin (0px when menu exceeds viewport) to minimize clipping.
     let tiny = compute_context_menu_position(50.0, 50.0, (300.0, 300.0), (200.0, 200.0));
-    assert_eq!(tiny, Some((4.0, 4.0)));
+    assert_eq!(tiny, Some((0.0, 0.0)));
 
     // Invalid viewport returns None.
     assert!(compute_context_menu_position(50.0, 50.0, (200.0, 200.0), (0.0, 600.0)).is_none());

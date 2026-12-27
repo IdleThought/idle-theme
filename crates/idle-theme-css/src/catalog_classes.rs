@@ -152,6 +152,7 @@ pub const DEFINED_IT_CLASSES: &[&str] = &[
     "it-nav-item",
     "it-nav-label",
     "it-num",
+    "it-overlay-bounds",
     "it-page-actions",
     "it-page-eyebrow",
     "it-page-header",

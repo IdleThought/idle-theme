@@ -111,6 +111,8 @@ pub const DEFINED_IT_VARS: &[&str] = &[
     "--it-nav-item-gap",
     "--it-nav-item-h",
     "--it-nav-item-pad",
+    "--it-overlay-max-h",
+    "--it-overlay-max-w",
     "--it-page-gap",
     "--it-popover-pad",
     "--it-radio-card-pad",

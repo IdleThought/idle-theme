@@ -225,7 +225,7 @@ pub(crate) const EXTENDED_COMPONENTS: &[ComponentSpec] = &[
         &["auto", "rich-slotted"],
         &["default"],
         &["default", "hover", "focus-visible"],
-        "Hover/focus/click InfoTip with aria-expanded, Escape/outside dismiss, and optional heading/trigger/body slots.",
+        "Hover/focus/click InfoTip with aria-expanded, Escape/outside dismiss, bounds clamping ([data-it-overlay-bounds]/ItOverlayBounds), and optional heading/trigger/body slots.",
     ),
     spec(
         "ItTooltip",
@@ -234,7 +234,7 @@ pub(crate) const EXTENDED_COMPONENTS: &[ComponentSpec] = &[
         &["default", "multiline"],
         &["default"],
         &["default", "hover", "focus-visible"],
-        "Custom tooltip wrapper avoiding native HTML title; multiline preserves line breaks.",
+        "Custom tooltip wrapper avoiding native HTML title; respects [data-it-overlay-bounds], [data-it-overlay-avoid], and ItOverlayBounds clamping; multiline preserves line breaks.",
     ),
     spec(
         "ItPopover",
@@ -243,7 +243,16 @@ pub(crate) const EXTENDED_COMPONENTS: &[ComponentSpec] = &[
         &["default"],
         &["default"],
         &["default"],
-        "Plane 2 leaf popover with viewport edge clamping, outside-click and Escape dismissal, and aria-expanded sync.",
+        "Plane 2 leaf popover mounted in .it-tooltip-layer with bounds/avoid clamping ([data-it-overlay-bounds]/[data-it-overlay-avoid]/ItOverlayBounds), ResizeObserver tracking, outside-click/Escape dismissal, and aria-expanded sync.",
+    ),
+    spec(
+        "ItOverlayBounds",
+        "Feedback & Overlays",
+        &[".it-overlay-bounds"],
+        &["default"],
+        &["default"],
+        &["default"],
+        "Boundary wrapper marking a clamping container ([data-it-overlay-bounds] / ItOverlayBoundsContext) for tooltips, InfoTips, popovers, and context menus.",
     ),
     spec(
         "ItToast",

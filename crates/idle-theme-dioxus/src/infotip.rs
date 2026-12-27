@@ -6,10 +6,9 @@ use dioxus::prelude::*;
 use idle_theme_icons::{IconId, IconSize};
 
 use crate::icon::ItIcon;
+use crate::overlay_bounds::{ItOverlayBoundsContext, measure_trigger_viewport_and_bounds};
 use crate::overlay_geom::ItTooltipPlacement;
-use crate::overlay_portal::{
-    ItOverlayContext, PortalOverlay, measure_trigger_and_viewport, next_owner_id,
-};
+use crate::overlay_portal::{ItOverlayContext, PortalOverlay, next_owner_id};
 use crate::util::{bool_attr, join_classes};
 
 #[derive(Clone)]
@@ -29,6 +28,7 @@ impl InfoTipPayload {
 fn open_infotip_portal(
     owner_id: u64,
     overlay_ctx: Option<ItOverlayContext>,
+    bounds_ctx: Option<ItOverlayBoundsContext>,
     wrap_el: Signal<Option<Rc<MountedData>>>,
     mut inline_open: Signal<bool>,
     payload: InfoTipPayload,
@@ -51,8 +51,8 @@ fn open_infotip_portal(
                 if !ItOverlayContext::seq_matches(ctx.infotip_seq, my_seq) {
                     return;
                 }
-                if let Some((trigger_rect, viewport)) =
-                    measure_trigger_and_viewport(t_el, l_el).await
+                if let Some((trigger_rect, viewport, bounds)) =
+                    measure_trigger_viewport_and_bounds(t_el, l_el, bounds_ctx).await
                 {
                     ctx.set_infotip_if_seq(PortalOverlay {
                         owner_id,
@@ -65,6 +65,7 @@ fn open_infotip_portal(
                         placement: payload.placement,
                         trigger_rect,
                         viewport,
+                        bounds,
                         pos: None,
                         ready: false,
                     });
@@ -83,6 +84,7 @@ fn open_infotip_portal(
 fn toggle_infotip(
     owner_id: u64,
     overlay_ctx: Option<ItOverlayContext>,
+    bounds_ctx: Option<ItOverlayBoundsContext>,
     wrap_el: Signal<Option<Rc<MountedData>>>,
     mut inline_open: Signal<bool>,
     mut inline_pinned: Signal<bool>,
@@ -111,7 +113,15 @@ fn toggle_infotip(
         return;
     }
     inline_pinned.set(true);
-    open_infotip_portal(owner_id, overlay_ctx, wrap_el, inline_open, payload, true);
+    open_infotip_portal(
+        owner_id,
+        overlay_ctx,
+        bounds_ctx,
+        wrap_el,
+        inline_open,
+        payload,
+        true,
+    );
 }
 
 fn close_infotip(
@@ -152,6 +162,7 @@ pub fn ItInfoTip(
 ) -> Element {
     let owner_id = use_hook(next_owner_id);
     let overlay_ctx = try_use_context::<ItOverlayContext>();
+    let bounds_ctx = try_use_context::<ItOverlayBoundsContext>();
     let mut wrap_el = use_signal(|| Option::<Rc<MountedData>>::None);
     let mut pointer_down = use_signal(|| false);
     let inline_open = use_signal(|| false);
@@ -185,7 +196,7 @@ pub fn ItInfoTip(
             class: "{classes}",
             onmounted: move |evt| wrap_el.set(Some(evt.data())),
             onmouseenter: move |_| {
-                open_infotip_portal(owner_id, overlay_ctx, wrap_el, inline_open, p_enter.clone(), false);
+                open_infotip_portal(owner_id, overlay_ctx, bounds_ctx, wrap_el, inline_open, p_enter.clone(), false);
             },
             onmouseleave: move |_| {
                 pointer_down.set(false);
@@ -193,7 +204,7 @@ pub fn ItInfoTip(
             },
             onfocusin: move |_| {
                 if !*pointer_down.read() {
-                    open_infotip_portal(owner_id, overlay_ctx, wrap_el, inline_open, p_focus.clone(), false);
+                    open_infotip_portal(owner_id, overlay_ctx, bounds_ctx, wrap_el, inline_open, p_focus.clone(), false);
                 }
             },
             onfocusout: move |_| {
@@ -215,7 +226,7 @@ pub fn ItInfoTip(
                         evt.stop_propagation();
                         pointer_down.set(false);
                         if !open {
-                            toggle_infotip(owner_id, overlay_ctx, wrap_el, inline_open, inline_pinned, p_click.clone());
+                            toggle_infotip(owner_id, overlay_ctx, bounds_ctx, wrap_el, inline_open, inline_pinned, p_click.clone());
                         }
                     },
                     onkeydown: move |evt| match evt.key() {
@@ -223,13 +234,13 @@ pub fn ItInfoTip(
                         Key::Enter => {
                             evt.prevent_default();
                             if !open {
-                                toggle_infotip(owner_id, overlay_ctx, wrap_el, inline_open, inline_pinned, p_key.clone());
+                                toggle_infotip(owner_id, overlay_ctx, bounds_ctx, wrap_el, inline_open, inline_pinned, p_key.clone());
                             }
                         }
                         Key::Character(ref s) if s == " " => {
                             evt.prevent_default();
                             if !open {
-                                toggle_infotip(owner_id, overlay_ctx, wrap_el, inline_open, inline_pinned, p_key.clone());
+                                toggle_infotip(owner_id, overlay_ctx, bounds_ctx, wrap_el, inline_open, inline_pinned, p_key.clone());
                             }
                         }
                         _ => {}
@@ -250,7 +261,7 @@ pub fn ItInfoTip(
                         evt.stop_propagation();
                         pointer_down.set(false);
                         if !open {
-                            toggle_infotip(owner_id, overlay_ctx, wrap_el, inline_open, inline_pinned, p_click.clone());
+                            toggle_infotip(owner_id, overlay_ctx, bounds_ctx, wrap_el, inline_open, inline_pinned, p_click.clone());
                         }
                     },
                     onkeydown: move |evt| {

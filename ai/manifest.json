@@ -1137,7 +1137,7 @@
       ]
     },
     {
-      "aria_requirements": "Hover/focus/click InfoTip with aria-expanded, Escape/outside dismiss, and optional heading/trigger/body slots.",
+      "aria_requirements": "Hover/focus/click InfoTip with aria-expanded, Escape/outside dismiss, bounds clamping ([data-it-overlay-bounds]/ItOverlayBounds), and optional heading/trigger/body slots.",
       "category": "Feedback & Overlays",
       "css_classes": [
         ".it-infotip-btn",
@@ -1161,7 +1161,7 @@
       ]
     },
     {
-      "aria_requirements": "Custom tooltip wrapper avoiding native HTML title; multiline preserves line breaks.",
+      "aria_requirements": "Custom tooltip wrapper avoiding native HTML title; respects [data-it-overlay-bounds], [data-it-overlay-avoid], and ItOverlayBounds clamping; multiline preserves line breaks.",
       "category": "Feedback & Overlays",
       "css_classes": [
         ".it-tooltip-wrap",
@@ -1183,12 +1183,29 @@
       ]
     },
     {
-      "aria_requirements": "Plane 2 leaf popover with viewport edge clamping, outside-click and Escape dismissal, and aria-expanded sync.",
+      "aria_requirements": "Plane 2 leaf popover mounted in .it-tooltip-layer with bounds/avoid clamping ([data-it-overlay-bounds]/[data-it-overlay-avoid]/ItOverlayBounds), ResizeObserver tracking, outside-click/Escape dismissal, and aria-expanded sync.",
       "category": "Feedback & Overlays",
       "css_classes": [
         ".it-popover"
       ],
       "id": "ItPopover",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Boundary wrapper marking a clamping container ([data-it-overlay-bounds] / ItOverlayBoundsContext) for tooltips, InfoTips, popovers, and context menus.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-overlay-bounds"
+      ],
+      "id": "ItOverlayBounds",
       "sizes": [
         "default"
       ],
@@ -1868,7 +1885,7 @@
       ]
     },
     {
-      "aria_requirements": "Plane 2 role=\"menu\" fixed overlay positioned via viewport-clamped % coordinates; Escape, outside pointer-down, and Arrow/Home/End navigation.",
+      "aria_requirements": "Plane 2 role=\"menu\" fixed overlay positioned via bounds/avoid-clamped % coordinates ([data-it-overlay-bounds]/[data-it-overlay-avoid]/ItOverlayBounds), ResizeObserver tracking, Escape, outside pointer-down, and Arrow/Home/End navigation.",
       "category": "Feedback & Overlays",
       "css_classes": [
         ".it-context-menu",
@@ -3008,7 +3025,7 @@
       "slug": "repeat"
     }
   ],
-  "idle_theme_version": "0.1.10",
+  "idle_theme_version": "0.1.11",
   "lint_rules": [
     "IT001",
     "IT002",
@@ -4458,6 +4475,8 @@
       "--it-nav-item-gap",
       "--it-nav-item-h",
       "--it-nav-item-pad",
+      "--it-overlay-max-h",
+      "--it-overlay-max-w",
       "--it-page-gap",
       "--it-popover-pad",
       "--it-radio-card-pad",
@@ -4762,6 +4781,7 @@
       "it-nav-item",
       "it-nav-label",
       "it-num",
+      "it-overlay-bounds",
       "it-page-actions",
       "it-page-eyebrow",
       "it-page-header",
