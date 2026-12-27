@@ -415,12 +415,17 @@ function handleGlobalResize(): void {
   dismissItTooltip();
 }
 
+function handleGlobalBlur(): void {
+  dismissItTooltip();
+}
+
 function bindGlobalListeners(): void {
   if (listenersBound) return;
   document.addEventListener("keydown", handleGlobalKeydown, true);
   window.addEventListener("scroll", handleGlobalScroll, true);
   document.addEventListener("pointerdown", handleGlobalPointerdown, true);
   window.addEventListener("resize", handleGlobalResize, true);
+  window.addEventListener("blur", handleGlobalBlur);
   listenersBound = true;
 }
 
@@ -430,6 +435,7 @@ function unbindGlobalListeners(): void {
   window.removeEventListener("scroll", handleGlobalScroll, true);
   document.removeEventListener("pointerdown", handleGlobalPointerdown, true);
   window.removeEventListener("resize", handleGlobalResize, true);
+  window.removeEventListener("blur", handleGlobalBlur);
   listenersBound = false;
 }
 

@@ -571,7 +571,11 @@ body {
   .it-root,
   .it-root *,
   .it-root *::before,
-  .it-root *::after {
+  .it-root *::after,
+  .it-tooltip-layer,
+  .it-tooltip-layer *,
+  .it-tooltip-layer *::before,
+  .it-tooltip-layer *::after {
     animation-duration: 0.01ms;
     animation-iteration-count: 1;
     transition-duration: 0ms;

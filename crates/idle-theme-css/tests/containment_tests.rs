@@ -1,7 +1,7 @@
 //! Regression tests for sidebar/nav containment and cross-library flex/grid overflow guards.
 
 use idle_theme_css::{
-    BASE_BUNDLE_CSS, COMPONENTS_CSS, DEFINED_IT_CLASSES, SETTINGS_PANEL_CSS, SHELL_CSS,
+    BASE_BUNDLE_CSS, BASE_CSS, COMPONENTS_CSS, DEFINED_IT_CLASSES, SETTINGS_PANEL_CSS, SHELL_CSS,
     SHELL_EXT_CSS,
 };
 
@@ -370,6 +370,61 @@ fn responsive_shell_wrapping_and_clipping_containment_guards() {
     assert!(
         !vibe_switch.contains("max-width: max-content;"),
         ".it-vibe-grid > .it-switch must not exceed container width:\n{vibe_switch}"
+    );
+}
+
+#[test]
+fn overlay_tooltip_signal_and_title_floor_guards() {
+    assert!(
+        BASE_BUNDLE_CSS.contains(".it-tooltip-wrap > .it-tooltip[data-it-placement=\"left\"]"),
+        "left placement fallback must be scoped to .it-tooltip-wrap > .it-tooltip"
+    );
+    assert!(
+        BASE_BUNDLE_CSS.contains(".it-tooltip-wrap > .it-tooltip[data-it-placement=\"right\"]"),
+        "right placement fallback must be scoped to .it-tooltip-wrap > .it-tooltip"
+    );
+    assert!(
+        !BASE_BUNDLE_CSS.contains("\n.it-tooltip[data-it-placement="),
+        "unscoped .it-tooltip[data-it-placement=...] rule must not clobber portal tooltips"
+    );
+
+    let list_row_main = collect_rule_body(BASE_BUNDLE_CSS, ".it-list-row-main");
+    assert_decl(&list_row_main, ".it-list-row-main", "flex: 1 1 120px;");
+
+    let tile_title_group = collect_rule_body(BASE_BUNDLE_CSS, ".it-tile-title-group");
+    assert_decl(
+        &tile_title_group,
+        ".it-tile-title-group",
+        "flex: 1 1 120px;",
+    );
+
+    let sig_idx = BASE_BUNDLE_CSS
+        .find("@keyframes it-signal-ring")
+        .expect("missing @keyframes it-signal-ring");
+    let sig_slice = &BASE_BUNDLE_CSS[sig_idx..];
+    let sig_end = sig_slice
+        .find("\n}")
+        .expect("unclosed @keyframes it-signal-ring");
+    let sig_block = &sig_slice[..sig_end];
+    assert!(
+        sig_block.contains("inset 0 0 0 1px"),
+        "active signal ring must use compact inset ring:\n{sig_block}"
+    );
+    assert!(
+        !sig_block.contains("0 0 0 6px"),
+        "active signal ring must not emit clip-prone 6px outer shadow:\n{sig_block}"
+    );
+
+    let reduced_idx = BASE_CSS
+        .find("@media (prefers-reduced-motion: reduce)")
+        .expect("missing prefers-reduced-motion block");
+    let reduced_slice = &BASE_CSS[reduced_idx..];
+    let reduced_end = reduced_slice
+        .find("\n}")
+        .expect("unclosed prefers-reduced-motion block");
+    assert!(
+        reduced_slice[..reduced_end].contains(".it-tooltip-layer"),
+        "prefers-reduced-motion block must cover .it-tooltip-layer portal elements"
     );
 }
 

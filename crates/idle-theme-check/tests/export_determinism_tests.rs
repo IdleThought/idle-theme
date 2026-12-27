@@ -253,6 +253,8 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
         "ensureItOverlayLayer",
         "data-it-overlay-bounds",
         "data-it-overlay-avoid",
+        "handleGlobalBlur",
+        "\"blur\"",
         "attachItTooltip",
         "dismissItTooltip",
         "it-tooltip-layer",

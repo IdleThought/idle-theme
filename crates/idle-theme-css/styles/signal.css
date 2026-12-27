@@ -194,21 +194,21 @@ button.it-chip:disabled,
 .it-icon-btn.is-signal-active {
   border-color: var(--it-status-safe);
   box-shadow:
-    0 0 0 2px color-mix(in oklch, var(--it-status-safe) 75%, transparent),
-    0 0 0 4px color-mix(in oklch, var(--it-status-safe) 22%, transparent);
+    inset 0 0 0 1px color-mix(in oklch, var(--it-status-safe) 55%, transparent),
+    0 0 0 2px color-mix(in oklch, var(--it-status-safe) 42%, transparent);
   animation: it-signal-ring 1.6s ease-in-out infinite;
 }
 
 @keyframes it-signal-ring {
   0%, 100% {
     box-shadow:
-      0 0 0 2px color-mix(in oklch, var(--it-status-safe) 75%, transparent),
-      0 0 0 4px color-mix(in oklch, var(--it-status-safe) 22%, transparent);
+      inset 0 0 0 1px color-mix(in oklch, var(--it-status-safe) 55%, transparent),
+      0 0 0 2px color-mix(in oklch, var(--it-status-safe) 42%, transparent);
   }
   50% {
     box-shadow:
-      0 0 0 2px color-mix(in oklch, var(--it-status-safe) 90%, transparent),
-      0 0 0 6px color-mix(in oklch, var(--it-status-safe) 12%, transparent);
+      inset 0 0 0 1px color-mix(in oklch, var(--it-status-safe) 82%, transparent),
+      0 0 0 3px color-mix(in oklch, var(--it-status-safe) 26%, transparent);
   }
 }
 
