@@ -104,6 +104,9 @@
   color: var(--it-text-primary);
   font-family: var(--it-font-sans);
   font-size: var(--it-text-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color var(--it-ease-fast), background var(--it-ease-fast), box-shadow var(--it-ease-fast);
 }

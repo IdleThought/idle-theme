@@ -1,7 +1,7 @@
 # idle-theme AI UI Contract
 
 - Version: `0.1.12` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`
-- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `84` icons / `37` groups, `173` vars, `281` classes).
+- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `84` icons / `37` groups, `177` vars, `281` classes).
 
 ## Top 10 Non-Negotiable UI Rules
 
@@ -10,7 +10,7 @@
 3. Use tokenized spacing, radii, typography, motion, and z-index variables (zero raw px/rem dimensions outside allowlists).
 4. Use `idle-theme-icons::IconId` (or TS `createIconSvg`/`createItIcon`); never inline UI `<svg>` (charts require `data-it-chart="true"`).
 5. Zero banned emoji or Unicode UI icon glyphs (`IT004`).
-6. Single-Tooltip Rule (`IT005`): never emit native `title=`/`title:`/`.title =` or non-`<head>` `<title>`; use `ItInfoTip`/`aria-label`.
+6. Single-Tooltip Rule (`IT005`): never emit native `title=`/`title:`/`.title =` or non-`<head>` `<title>`; use `ItTooltip`/`ItInfoTip`/`aria-label`, configured via `ItTooltipConfig` / `configureItTooltips` and bridged over native webviews via `registerItTooltipHost`.
 7. Button Parity Rule (`IT006`): every button carries a canonical `.it-*` class; `.it-icon-btn` requires `aria-label`; light/dark theme toggles MUST use `ItThemeToggle` (or TS `createItThemeToggle`) with `IconId::Sun`/`IconId::Moon` (never text-only `"Light"`/`"Dark"` buttons).
 8. 3-Plane Blur Budget (`IT008`): `backdrop-filter` is restricted to Plane 2 leaf selectors only.
 9. Apply `.it-num` (tabular numerals) to prices, metrics, timers, and numeric table columns.

@@ -191,6 +191,9 @@ pub const DEFINED_IT_VARS: &[&str] = &[
     "--it-text-xs",
     "--it-textarea-pad",
     "--it-toast-pad",
+    "--it-tooltip-max-w",
+    "--it-tooltip-multiline-max-w",
+    "--it-tooltip-pad",
     "--it-topbar-h",
     "--it-topbar-pad",
     "--it-weight-bold",
@@ -207,5 +210,6 @@ pub const DEFINED_IT_VARS: &[&str] = &[
     "--it-z-shutdown",
     "--it-z-sidebar",
     "--it-z-toast",
+    "--it-z-tooltip",
     "--it-z-topbar",
 ];

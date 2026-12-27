@@ -1,7 +1,4 @@
-//! Category C (Part 1) — Buttons, icon buttons, segmented control, switch, checkbox, radio.
-
-use std::collections::BTreeMap;
-use std::rc::Rc;
+//! Category C (Part 1) — Buttons, icon buttons, button group, and re-exported controls.
 
 use dioxus::prelude::*;
 use idle_theme_icons::{IconId, IconSize};
@@ -9,9 +6,13 @@ use idle_theme_icons::{IconId, IconSize};
 use crate::feedback::{ItSpinner, ItSpinnerSize};
 use crate::icon::ItIcon;
 use crate::overlays::{ItTooltip, ItTooltipPlacement};
-use crate::util::{RovingMove, bool_attr, focus_mounted, join_classes, roving_next_index};
+use crate::tooltip::wrap_optional_tooltip;
+use crate::util::{bool_attr, join_classes};
 
 pub use crate::controls_choices::{ItCheckbox, ItRadioCard, ItRadioGroup, ItSwitch};
+pub use crate::controls_segmented::{
+    ItSegmentOption, ItSegmented, ItSegmentedOption, next_enabled_segment_value,
+};
 pub use crate::theme_toggle::{
     ItThemeToggle, theme_toggle_icon, theme_toggle_label, toggled_theme_kind,
 };
@@ -103,49 +104,6 @@ impl ItIconButtonVariant {
     }
 }
 
-/// One selectable option inside [`ItSegmented`].
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ItSegmentedOption {
-    /// Stable option value.
-    pub value: String,
-    /// Visible option label.
-    pub label: String,
-    /// Optional leading icon.
-    pub icon: Option<IconId>,
-    /// Disables selection when `true`.
-    pub disabled: bool,
-}
-
-/// Concise alias for [`ItSegmentedOption`].
-pub type ItSegmentOption = ItSegmentedOption;
-
-impl ItSegmentedOption {
-    /// Creates an enabled segmented option without an icon.
-    #[must_use]
-    pub fn new(value: impl Into<String>, label: impl Into<String>) -> Self {
-        Self {
-            value: value.into(),
-            label: label.into(),
-            icon: None,
-            disabled: false,
-        }
-    }
-
-    /// Attaches a leading [`IconId`].
-    #[must_use]
-    pub const fn icon(mut self, icon: IconId) -> Self {
-        self.icon = Some(icon);
-        self
-    }
-
-    /// Marks the option disabled when `true`.
-    #[must_use]
-    pub const fn disabled(mut self, disabled: bool) -> Self {
-        self.disabled = disabled;
-        self
-    }
-}
-
 /// Canonical `.it-btn` control enforcing design-system variants, sizes, and `IconId` slots.
 #[component]
 pub fn ItButton(
@@ -158,6 +116,9 @@ pub fn ItButton(
     #[props(default)] loading: bool,
     #[props(default)] disabled: bool,
     #[props(optional)] pressed: Option<bool>,
+    #[props(optional, into)] tooltip: Option<String>,
+    #[props(default)] tooltip_placement: ItTooltipPlacement,
+    #[props(default)] tooltip_multiline: bool,
     #[props(optional)] onclick: Option<EventHandler<MouseEvent>>,
     #[props(optional, into)] class: Option<String>,
     children: Element,
@@ -177,7 +138,7 @@ pub fn ItButton(
     );
     let icon_size = size.icon_size();
 
-    rsx! {
+    let btn = rsx! {
         button {
             r#type: button_type.as_str(),
             class: "{classes}",
@@ -200,10 +161,14 @@ pub fn ItButton(
                 ItIcon { id: icon_id, size: icon_size }
             }
         }
-    }
+    };
+    wrap_optional_tooltip(tooltip, tooltip_placement, tooltip_multiline, false, btn)
 }
 
 /// Square `1:1` icon-only button requiring a non-optional `aria_label` (zero HTML `title`).
+///
+/// Automatically renders a canonical [`ItTooltip`] defaulting to `aria_label` unless
+/// `show_tooltip` is `false`.
 #[component]
 pub fn ItIconButton(
     /// Canonical glyph identifier.
@@ -218,8 +183,10 @@ pub fn ItIconButton(
     #[props(optional)] pressed: Option<bool>,
     #[props(optional)] expanded: Option<bool>,
     #[props(optional, into)] tooltip: Option<String>,
+    #[props(default = true)] show_tooltip: bool,
     #[props(default)] tooltip_open: bool,
     #[props(default)] tooltip_placement: ItTooltipPlacement,
+    #[props(default)] tooltip_multiline: bool,
     #[props(optional)] onclick: Option<EventHandler<MouseEvent>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
@@ -233,6 +200,9 @@ pub fn ItIconButton(
         ],
         class.as_deref(),
     );
+    let resolved_tip = show_tooltip
+        .then(|| tooltip.unwrap_or_else(|| aria_label.clone()))
+        .filter(|s| !s.trim().is_empty());
     let btn = rsx! {
         button {
             r#type: "button",
@@ -251,9 +221,13 @@ pub fn ItIconButton(
         }
     };
 
-    if let Some(tip) = tooltip {
+    if let Some(tip) = resolved_tip {
         rsx! {
-            ItTooltip { content: tip, open: tooltip_open, placement: tooltip_placement,
+            ItTooltip {
+                content: tip,
+                open: tooltip_open,
+                placement: tooltip_placement,
+                multiline: tooltip_multiline,
                 {btn}
             }
         }
@@ -276,109 +250,6 @@ pub fn ItButtonGroup(
             role: "group",
             aria_label: aria_label,
             {children}
-        }
-    }
-}
-
-/// Computes the next enabled segmented option value for Arrow/Home/End keyboard navigation.
-#[must_use]
-pub fn next_enabled_segment_value(
-    options: &[ItSegmentedOption],
-    current_value: &str,
-    key: &Key,
-) -> Option<String> {
-    let mv = match key {
-        Key::ArrowRight | Key::ArrowDown => RovingMove::Next,
-        Key::ArrowLeft | Key::ArrowUp => RovingMove::Prev,
-        Key::Home => RovingMove::First,
-        Key::End => RovingMove::Last,
-        _ => return None,
-    };
-    let current_idx = options.iter().position(|o| o.value == current_value);
-    let next_idx = roving_next_index(options, current_idx, mv, |o| o.disabled)?;
-    options.get(next_idx).map(|o| o.value.clone())
-}
-
-/// Pill segmented radio group control with roving keyboard navigation.
-#[component]
-pub fn ItSegmented(
-    options: Vec<ItSegmentedOption>,
-    #[props(into)] value: String,
-    #[props(default)] size: ItButtonSize,
-    #[props(default)] full_width: bool,
-    #[props(default = "Options".to_string(), into)] aria_label: String,
-    #[props(optional)] on_change: Option<EventHandler<String>>,
-    #[props(optional, into)] class: Option<String>,
-) -> Element {
-    let full_cls = if full_width { "is-full" } else { "" };
-    let classes = join_classes(
-        &["it-segmented", size.class_name(), full_cls],
-        class.as_deref(),
-    );
-    let active_idx = options
-        .iter()
-        .position(|o| o.value == value && !o.disabled)
-        .or_else(|| options.iter().position(|o| !o.disabled));
-    let options_nav = options.clone();
-    let mut mounted = use_signal(BTreeMap::<String, Rc<MountedData>>::new);
-    rsx! {
-        div {
-            class: "{classes}",
-            role: "radiogroup",
-            aria_label: "{aria_label}",
-            for (idx, opt) in options.into_iter().enumerate() {
-                {
-                    let is_active = opt.value == value;
-                    let is_tab_stop = active_idx == Some(idx);
-                    let active_cls = if is_active { "is-active" } else { "" };
-                    let btn_cls = join_classes(&["it-segmented-btn", active_cls], None);
-                    let val_for_cb = opt.value.clone();
-                    let val_for_mount = opt.value.clone();
-                    let val_for_key = opt.value.clone();
-                    let nav_opts = options_nav.clone();
-                    rsx! {
-                        button {
-                            key: "{opt.value}",
-                            r#type: "button",
-                            role: "radio",
-                            class: "{btn_cls}",
-                            aria_checked: bool_attr(is_active),
-                            aria_disabled: opt.disabled.then_some("true"),
-                            tabindex: if is_tab_stop { "0" } else { "-1" },
-                            disabled: opt.disabled,
-                            onmounted: move |evt| {
-                                if let Ok(mut map) = mounted.try_write() {
-                                    map.insert(val_for_mount.clone(), evt.data());
-                                }
-                            },
-                            onkeydown: move |evt| {
-                                if let Some(next_val) =
-                                    next_enabled_segment_value(&nav_opts, &val_for_key, &evt.key())
-                                {
-                                    evt.prevent_default();
-                                    if let Some(handler) = &on_change {
-                                        handler.call(next_val.clone());
-                                    }
-                                    if let Some(el) =
-                                        mounted.try_peek().ok().and_then(|m| m.get(&next_val).cloned())
-                                    {
-                                        focus_mounted(el);
-                                    }
-                                }
-                            },
-                            onclick: move |_| {
-                                if !opt.disabled && let Some(handler) = &on_change {
-                                    handler.call(val_for_cb.clone());
-                                }
-                            },
-                            if let Some(icon_id) = opt.icon {
-                                ItIcon { id: icon_id, size: IconSize::Xs }
-                            }
-                            span { "{opt.label}" }
-                        }
-                    }
-                }
-            }
         }
     }
 }

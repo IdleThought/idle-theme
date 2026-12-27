@@ -2,6 +2,8 @@
 
 use dioxus::prelude::*;
 
+use crate::overlays::ItTooltipPlacement;
+use crate::tooltip::wrap_optional_tooltip;
 use crate::util::{fmt_pct, join_classes};
 
 /// Formats the filled-track percentage for [`ItSlider`] clamped to `0..=100`.
@@ -33,6 +35,9 @@ pub fn ItSlider(
     #[props(optional, into)] unit_label: Option<String>,
     #[props(optional, into)] aria_label: Option<String>,
     #[props(default)] disabled: bool,
+    #[props(optional, into)] tooltip: Option<String>,
+    #[props(default)] tooltip_placement: ItTooltipPlacement,
+    #[props(default)] tooltip_multiline: bool,
     #[props(optional)] oninput: Option<EventHandler<FormEvent>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
@@ -68,7 +73,7 @@ pub fn ItSlider(
         }
     };
 
-    rsx! {
+    let row = rsx! {
         div { class: "it-slider-row",
             if let Some(raw_detent) = detent_pct {
                 {
@@ -103,5 +108,6 @@ pub fn ItSlider(
                 span { class: "it-num", "{val_s}{unit}" }
             }
         }
-    }
+    };
+    wrap_optional_tooltip(tooltip, tooltip_placement, tooltip_multiline, true, row)
 }

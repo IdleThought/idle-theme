@@ -8,6 +8,7 @@
 .it-modal-body {
   min-width: 0;
   min-height: 0;
+  overflow-x: hidden;
 }
 
 .it-modal-foot {

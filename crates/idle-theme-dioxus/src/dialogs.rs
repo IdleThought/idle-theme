@@ -6,6 +6,8 @@ use idle_theme_icons::IconId;
 use crate::controls_buttons::{
     ItButton, ItButtonSize, ItButtonVariant, ItIconButton, ItIconButtonVariant,
 };
+use crate::overlays::ItTooltipPlacement;
+use crate::tooltip::wrap_optional_tooltip;
 use crate::util::join_classes;
 
 /// Standardized max-width tiers for [`ItModal`].
@@ -254,6 +256,9 @@ pub fn ItInlineConfirm(
     #[props(default = ItButtonSize::Sm)] size: ItButtonSize,
     #[props(default)] disabled: bool,
     #[props(default)] armed: bool,
+    #[props(optional, into)] tooltip: Option<String>,
+    #[props(default)] tooltip_placement: ItTooltipPlacement,
+    #[props(default)] tooltip_multiline: bool,
     #[props(optional)] on_confirm: Option<EventHandler<()>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
@@ -286,7 +291,7 @@ pub fn ItInlineConfirm(
         format!("{label}?")
     };
 
-    rsx! {
+    let control = rsx! {
         div {
             class: "{classes}",
             role: "group",
@@ -340,5 +345,12 @@ pub fn ItInlineConfirm(
                 }
             }
         }
-    }
+    };
+    wrap_optional_tooltip(
+        tooltip,
+        tooltip_placement,
+        tooltip_multiline,
+        false,
+        control,
+    )
 }

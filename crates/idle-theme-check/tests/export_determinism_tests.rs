@@ -257,6 +257,10 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
         "\"blur\"",
         "attachItTooltip",
         "dismissItTooltip",
+        "refreshItTooltip",
+        "ItTooltipConfig",
+        "configureItTooltips",
+        "registerItTooltipHost",
         "it-tooltip-layer",
     ] {
         assert!(tooltip_ts.contains(marker), "tooltip.ts missing {marker}");
@@ -292,6 +296,7 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
         "computeItAnchoredOverlayPosition",
         "createItHotkeyInput",
         "formatHotkeyEvent",
+        "ItTooltipAttachProps",
     ] {
         assert!(
             primitives_ts.contains(marker),

@@ -102,6 +102,8 @@
 }
 
 .it-slider-label {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: var(--it-text-xs);
   font-weight: var(--it-weight-medium);
   color: var(--it-text-secondary);
@@ -309,7 +311,7 @@ button.it-chip:disabled,
 
 .it-hotkey-trigger:focus-visible { box-shadow: none; }
 .it-hotkey-trigger:disabled { cursor: not-allowed; }
-.it-hotkey-value { overflow: hidden; text-overflow: ellipsis; }
+.it-hotkey-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .it-hotkey-value.is-placeholder { font-family: var(--it-font-sans); color: var(--it-text-muted); }
 .it-hotkey-input.is-recording .it-hotkey-value { font-family: var(--it-font-sans); color: var(--it-accent-primary); }
 .it-hotkey-clear { flex: none; }

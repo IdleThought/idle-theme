@@ -681,6 +681,9 @@ export const IT_VARS = {
   TEXT_XS: "--it-text-xs",
   TEXTAREA_PAD: "--it-textarea-pad",
   TOAST_PAD: "--it-toast-pad",
+  TOOLTIP_MAX_W: "--it-tooltip-max-w",
+  TOOLTIP_MULTILINE_MAX_W: "--it-tooltip-multiline-max-w",
+  TOOLTIP_PAD: "--it-tooltip-pad",
   TOPBAR_H: "--it-topbar-h",
   TOPBAR_PAD: "--it-topbar-pad",
   WEIGHT_BOLD: "--it-weight-bold",
@@ -697,6 +700,7 @@ export const IT_VARS = {
   Z_SHUTDOWN: "--it-z-shutdown",
   Z_SIDEBAR: "--it-z-sidebar",
   Z_TOAST: "--it-z-toast",
+  Z_TOOLTIP: "--it-z-tooltip",
   Z_TOPBAR: "--it-z-topbar",
 } as const;
 

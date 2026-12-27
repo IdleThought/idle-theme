@@ -1,6 +1,6 @@
 //! Deterministic generator for `ts/primitives.ts` (part 5: hotkey input).
 
-pub(crate) const PRIMITIVES_TS_HOTKEY: &str = r#"export interface ItHotkeyInputOptions {
+pub(crate) const PRIMITIVES_TS_HOTKEY: &str = r#"export interface ItHotkeyInputOptions extends ItTooltipAttachProps {
   value?: string | null;
   placeholder?: string;
   recordingLabel?: string;
@@ -163,6 +163,7 @@ export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotke
   trigger.addEventListener("click", onTriggerClick);
   trigger.addEventListener("blur", onTriggerBlur);
   trigger.addEventListener("keydown", onTriggerKeyDown);
+  const disposeTooltip = attachOptionalItTooltip(root, options);
   sync();
 
   return {
@@ -180,6 +181,7 @@ export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotke
       sync();
     },
     destroy: (): void => {
+      disposeTooltip?.();
       trigger.removeEventListener("click", onTriggerClick);
       trigger.removeEventListener("blur", onTriggerBlur);
       trigger.removeEventListener("keydown", onTriggerKeyDown);

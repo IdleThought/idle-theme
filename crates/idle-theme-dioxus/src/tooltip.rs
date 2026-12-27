@@ -1,13 +1,19 @@
-//! Single-Tooltip wrapper (`ItTooltip`) supporting optional multiline line breaks.
+//! Single-Tooltip wrapper (`ItTooltip`) supporting centralized timing, width, and multiline mode.
 
 use std::rc::Rc;
 
 use dioxus::prelude::*;
+use idle_theme_core::ItTooltipConfig;
 
 use crate::overlay_bounds::{ItOverlayBoundsContext, measure_trigger_viewport_and_bounds};
 use crate::overlay_geom::ItTooltipPlacement;
 use crate::overlay_portal::{ItOverlayContext, PortalOverlay, next_owner_id};
+use crate::tooltip_timer::sleep_ms;
 use crate::util::join_classes;
+
+fn active_config(overlay_ctx: Option<ItOverlayContext>) -> ItTooltipConfig {
+    overlay_ctx.map(|c| c.tooltip_config()).unwrap_or_default()
+}
 
 fn close_tooltip(
     owner_id: u64,
@@ -26,6 +32,62 @@ fn close_tooltip(
     }
 }
 
+fn schedule_close_tooltip(
+    owner_id: u64,
+    overlay_ctx: Option<ItOverlayContext>,
+    local_seq: Signal<u64>,
+    mut inline_open: Signal<bool>,
+) {
+    let delay_ms = active_config(overlay_ctx).hide_delay_ms;
+    if delay_ms == 0 {
+        close_tooltip(owner_id, overlay_ctx, local_seq, inline_open);
+        return;
+    }
+    let my_local = ItOverlayContext::bump_seq(local_seq);
+    spawn(async move {
+        sleep_ms(delay_ms).await;
+        if !ItOverlayContext::seq_matches(local_seq, my_local) {
+            return;
+        }
+        if inline_open.try_peek().ok().is_some_and(|g| *g)
+            && let Ok(mut g) = inline_open.try_write()
+        {
+            *g = false;
+        }
+        if let Some(mut ctx) = overlay_ctx {
+            ctx.close_tooltip_if_owner(owner_id);
+        }
+    });
+}
+
+fn spawn_auto_hide(
+    overlay_ctx: Option<ItOverlayContext>,
+    local_seq: Signal<u64>,
+    my_local: u64,
+    mut inline_open: Signal<bool>,
+    auto_hide_ms: Option<u32>,
+    my_seq: u64,
+) {
+    let Some(ms) = auto_hide_ms.filter(|&v| v > 0) else {
+        return;
+    };
+    spawn(async move {
+        sleep_ms(ms).await;
+        if !ItOverlayContext::seq_matches(local_seq, my_local) {
+            return;
+        }
+        if let Some(mut ctx) = overlay_ctx
+            && ItOverlayContext::seq_matches(ctx.tooltip_seq, my_seq)
+        {
+            ctx.dismiss_tooltip();
+        } else if inline_open.try_peek().ok().is_some_and(|g| *g)
+            && let Ok(mut g) = inline_open.try_write()
+        {
+            *g = false;
+        }
+    });
+}
+
 #[allow(clippy::too_many_arguments)]
 fn open_tooltip_portal(
     owner_id: u64,
@@ -38,7 +100,8 @@ fn open_tooltip_portal(
     text: String,
     multiline: bool,
 ) {
-    if text.trim().is_empty() {
+    let cfg = active_config(overlay_ctx);
+    if !cfg.enabled || text.trim().is_empty() {
         return;
     }
     let my_local = ItOverlayContext::bump_seq(local_seq);
@@ -48,6 +111,14 @@ fn open_tooltip_portal(
     {
         let my_seq = ctx.next_tooltip_seq();
         spawn(async move {
+            if cfg.show_delay_ms > 0 {
+                sleep_ms(cfg.show_delay_ms).await;
+                if !ItOverlayContext::seq_matches(local_seq, my_local)
+                    || !ItOverlayContext::seq_matches(ctx.tooltip_seq, my_seq)
+                {
+                    return;
+                }
+            }
             let measured = measure_trigger_viewport_and_bounds(t_el, l_el, bounds_ctx).await;
             if !ItOverlayContext::seq_matches(local_seq, my_local)
                 || !ItOverlayContext::seq_matches(ctx.tooltip_seq, my_seq)
@@ -70,6 +141,14 @@ fn open_tooltip_portal(
                     pos: None,
                     ready: false,
                 });
+                spawn_auto_hide(
+                    Some(ctx),
+                    local_seq,
+                    my_local,
+                    inline_open,
+                    cfg.auto_hide_ms,
+                    my_seq,
+                );
             } else if let Ok(mut g) = inline_open.try_write() {
                 *g = true;
             }
@@ -79,8 +158,49 @@ fn open_tooltip_portal(
     if let Some(mut ctx) = overlay_ctx {
         ctx.dismiss_tooltip();
     }
-    if let Ok(mut g) = inline_open.try_write() {
-        *g = true;
+    if cfg.show_delay_ms > 0 {
+        spawn(async move {
+            sleep_ms(cfg.show_delay_ms).await;
+            if ItOverlayContext::seq_matches(local_seq, my_local) {
+                let opened = if let Ok(mut g) = inline_open.try_write() {
+                    *g = true;
+                    true
+                } else {
+                    false
+                };
+                if opened {
+                    spawn_auto_hide(None, local_seq, my_local, inline_open, cfg.auto_hide_ms, 0);
+                }
+            }
+        });
+    } else {
+        let opened = if let Ok(mut g) = inline_open.try_write() {
+            *g = true;
+            true
+        } else {
+            false
+        };
+        if opened {
+            spawn_auto_hide(None, local_seq, my_local, inline_open, cfg.auto_hide_ms, 0);
+        }
+    }
+}
+
+/// Wraps `child` in [`ItTooltip`] only when `content` is non-empty.
+pub(crate) fn wrap_optional_tooltip(
+    content: Option<String>,
+    placement: ItTooltipPlacement,
+    multiline: bool,
+    block: bool,
+    child: Element,
+) -> Element {
+    let Some(tip) = content.filter(|s| !s.trim().is_empty()) else {
+        return child;
+    };
+    rsx! {
+        ItTooltip { content: tip, placement: placement, multiline: multiline, block: block,
+            {child}
+        }
     }
 }
 
@@ -91,6 +211,7 @@ pub fn ItTooltip(
     #[props(default)] open: bool,
     #[props(default)] placement: ItTooltipPlacement,
     #[props(default)] multiline: bool,
+    #[props(default)] block: bool,
     #[props(optional, into)] class: Option<String>,
     children: Element,
 ) -> Element {
@@ -112,10 +233,12 @@ pub fn ItTooltip(
         }
     });
 
+    let cfg = active_config(overlay_ctx);
     let enter_text = content.clone();
     let focus_text = content.clone();
-    let show_inline = (open || *inline_open.read()) && !content.trim().is_empty();
-    let classes = join_classes(&["it-tooltip-wrap"], class.as_deref());
+    let show_inline = cfg.enabled && (open || *inline_open.read()) && !content.trim().is_empty();
+    let block_cls = if block { "is-block" } else { "" };
+    let classes = join_classes(&["it-tooltip-wrap", block_cls], class.as_deref());
     let tip_cls = if multiline {
         "it-tooltip is-multiline"
     } else {
@@ -144,7 +267,7 @@ pub fn ItTooltip(
             onmouseleave: move |_| {
                 suppressed.set(false);
                 pointer_down.set(false);
-                close_tooltip(owner_id, overlay_ctx, local_seq, inline_open);
+                schedule_close_tooltip(owner_id, overlay_ctx, local_seq, inline_open);
             },
             onfocusin: move |_| {
                 if !*pointer_down.read() && !*suppressed.read() {
@@ -154,7 +277,7 @@ pub fn ItTooltip(
             onfocusout: move |_| {
                 suppressed.set(false);
                 pointer_down.set(false);
-                close_tooltip(owner_id, overlay_ctx, local_seq, inline_open);
+                schedule_close_tooltip(owner_id, overlay_ctx, local_seq, inline_open);
             },
             onkeydown: move |evt| {
                 if matches!(evt.key(), Key::Escape) {

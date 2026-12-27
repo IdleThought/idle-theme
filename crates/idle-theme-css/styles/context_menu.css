@@ -219,6 +219,8 @@
 }
 
 .it-context-menu-control-label {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: var(--it-text-xs);
   font-weight: var(--it-weight-medium);
   color: var(--it-text-secondary);

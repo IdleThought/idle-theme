@@ -234,7 +234,7 @@ pub(crate) const EXTENDED_COMPONENTS: &[ComponentSpec] = &[
         &["default", "multiline"],
         &["default"],
         &["default", "hover", "focus-visible"],
-        "Custom tooltip wrapper avoiding native HTML title; respects [data-it-overlay-bounds], [data-it-overlay-avoid], and ItOverlayBounds clamping; multiline preserves line breaks.",
+        "Custom tooltip wrapper avoiding native HTML title; centrally configured via ItTooltipConfig/configureItTooltips, supports native topmost registerItTooltipHost bridging over embedded webviews, bounds/avoid clamping, and multiline mode.",
     ),
     spec(
         "ItPopover",

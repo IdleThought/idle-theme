@@ -11,6 +11,7 @@ pub mod palettes_light;
 pub mod registry;
 pub mod resolve;
 pub mod swatches;
+pub mod tooltip_config;
 pub mod wcag;
 
 pub use color::{HexColor, Rgb8, Rgba8};
@@ -37,6 +38,10 @@ pub use resolve::{
 pub use swatches::{
     AccentSwatch, AccentSwatchId, BUILTIN_SWATCHES, find_swatch, resolve_legacy_swatch,
     resolve_legacy_swatch_hex, resolve_swatch_id,
+};
+pub use tooltip_config::{
+    DEFAULT_TOOLTIP_MAX_WIDTH_PX, DEFAULT_TOOLTIP_MULTILINE_MAX_WIDTH_PX, ItTooltipConfig,
+    MAX_TOOLTIP_MAX_WIDTH_PX, MIN_TOOLTIP_MAX_WIDTH_PX,
 };
 pub use wcag::{
     AccentContrastMeter, ContrastPair, ThemeContrastReport, WCAG_LINEAR_THRESHOLD, WcagGrade,

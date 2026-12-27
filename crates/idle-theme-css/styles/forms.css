@@ -182,3 +182,12 @@
   padding: 0 var(--it-space-2);
   font-size: var(--it-text-xs);
 }
+
+.it-setting-row-control > .it-slider-row,
+.it-setting-row-control > .it-slider-field {
+  min-width: min(160px, 100%);
+}
+
+.it-input-error {
+  overflow-wrap: anywhere;
+}

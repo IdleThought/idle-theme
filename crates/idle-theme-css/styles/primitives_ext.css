@@ -48,7 +48,7 @@
 }
 
 .it-panel-head > :not(.it-btn-group) {
-  flex: 1 1 auto;
+  flex: 1 1 160px;
   min-width: 0;
 }
 
@@ -247,9 +247,9 @@
   bottom: calc(100% + var(--it-space-1));
   left: 50%;
   transform: translateX(-50%);
-  z-index: var(--it-z-popover);
-  max-width: min(280px, var(--it-overlay-max-w));
-  padding: var(--it-space-1) var(--it-space-2);
+  z-index: var(--it-z-tooltip);
+  max-width: min(var(--it-tooltip-max-w), var(--it-overlay-max-w));
+  padding: var(--it-tooltip-pad);
   border: 1px solid var(--it-border-strong);
   border-radius: var(--it-radius-sm);
   background: var(--it-bg-popover);
@@ -259,7 +259,7 @@
   line-height: var(--it-leading-snug);
   width: max-content;
   white-space: normal;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
   text-align: left;
   pointer-events: none;
 }

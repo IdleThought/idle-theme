@@ -4,6 +4,7 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::prelude::*;
+use idle_theme_core::ItTooltipConfig;
 
 use crate::overlay_geom::{
     ItTooltipPlacement, OverlayPosition, ViewportRect, compute_overlay_position_in_bounds,
@@ -43,6 +44,7 @@ pub(crate) struct ItOverlayContext {
     pub(crate) active_infotip: Signal<Option<PortalOverlay>>,
     pub(crate) infotip_seq: Signal<u64>,
     pub(crate) infotip_popover_hovered: Signal<bool>,
+    tooltip_config: Signal<ItTooltipConfig>,
 }
 
 impl ItOverlayContext {
@@ -54,6 +56,29 @@ impl ItOverlayContext {
             active_infotip: Signal::new(None),
             infotip_seq: Signal::new(0),
             infotip_popover_hovered: Signal::new(false),
+            tooltip_config: Signal::new(ItTooltipConfig::default()),
+        }
+    }
+
+    pub(crate) fn tooltip_config(&self) -> ItTooltipConfig {
+        self.tooltip_config
+            .try_peek()
+            .ok()
+            .map(|g| *g)
+            .unwrap_or_default()
+    }
+
+    pub(crate) fn set_tooltip_config(&mut self, cfg: ItTooltipConfig) {
+        let changed = self
+            .tooltip_config
+            .try_peek()
+            .ok()
+            .is_some_and(|cur| *cur != cfg);
+        if changed && let Ok(mut slot) = self.tooltip_config.try_write() {
+            *slot = cfg;
+        }
+        if !cfg.enabled {
+            self.dismiss_tooltip();
         }
     }
 

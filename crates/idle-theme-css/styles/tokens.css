@@ -104,7 +104,11 @@
   --it-z-modal: 80;
   --it-z-popover: 120;
   --it-z-toast: 160;
+  --it-z-tooltip: 190;
   --it-z-shutdown: 200;
+  --it-tooltip-max-w: 320px;
+  --it-tooltip-multiline-max-w: 460px;
+  --it-tooltip-pad: 6px 10px;
 
   /* Ambient glow defaults (Off) */
   --it-ambient-glow-primary: color-mix(in oklch, var(--it-accent-primary) 20%, transparent);

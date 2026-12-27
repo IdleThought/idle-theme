@@ -1,6 +1,6 @@
 //! Deterministic generator for `ts/primitives.ts` (slider with value detents, label & readout).
 
-pub(crate) const PRIMITIVES_TS_SLIDER: &str = r#"export interface ItSliderOptions {
+pub(crate) const PRIMITIVES_TS_SLIDER: &str = r#"export interface ItSliderOptions extends ItTooltipAttachProps {
   label?: string;
   min?: number;
   max?: number;
@@ -224,6 +224,7 @@ export function createItSlider(options: ItSliderOptions = {}): ItSliderHandle {
   input.addEventListener("change", onChange);
   setDisabled(Boolean(options.disabled));
   syncVisual(options.value ?? min);
+  const disposeTooltip = attachOptionalItTooltip(root, options);
 
   return {
     element: root,
@@ -232,6 +233,7 @@ export function createItSlider(options: ItSliderOptions = {}): ItSliderHandle {
     getValue: (): number => Number(input.value),
     setDisabled,
     destroy: (): void => {
+      disposeTooltip?.();
       input.removeEventListener("pointerdown", onPointerDown);
       input.removeEventListener("pointerup", onPointerUp);
       input.removeEventListener("pointercancel", onPointerUp);

@@ -9,6 +9,8 @@ use idle_theme_icons::{IconId, IconSize};
 use crate::controls_buttons::ItButtonSize;
 use crate::data::{ItBadge, ItTone};
 use crate::icon::ItIcon;
+use crate::overlays::ItTooltipPlacement;
+use crate::tooltip::wrap_optional_tooltip;
 use crate::util::{RovingMove, bool_attr, focus_mounted, join_classes, roving_next_index};
 
 pub use crate::tiles::{ItKpiTile, ItKpiVariant};
@@ -302,6 +304,8 @@ pub fn ItTabBar(
     #[props(default)] size: ItButtonSize,
     #[props(default)] wrap: bool,
     #[props(default = "Tabs".to_string(), into)] aria_label: String,
+    #[props(default)] tooltips: BTreeMap<String, String>,
+    #[props(default)] tooltip_placement: ItTooltipPlacement,
     #[props(optional)] on_select: Option<EventHandler<String>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
@@ -330,11 +334,12 @@ pub fn ItTabBar(
                     let is_tab_stop = active_idx == Some(idx);
                     let active_cls = if is_active { "is-active" } else { "" };
                     let tab_cls = join_classes(&["it-tab", active_cls], None);
+                    let tab_tip = tooltips.get(&item.id).cloned();
                     let id_for_cb = item.id.clone();
                     let id_for_mount = item.id.clone();
                     let id_for_key = item.id.clone();
                     let nav_items = items_nav.clone();
-                    rsx! {
+                    let tab_btn = rsx! {
                         button {
                             key: "{item.id}",
                             r#type: "button",
@@ -377,7 +382,8 @@ pub fn ItTabBar(
                                 ItBadge { tone: ItTone::Neutral, numeric: true, "{count}" }
                             }
                         }
-                    }
+                    };
+                    wrap_optional_tooltip(tab_tip, tooltip_placement, false, vertical, tab_btn)
                 }
             }
         }

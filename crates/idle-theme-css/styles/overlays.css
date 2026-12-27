@@ -194,7 +194,7 @@
 .it-tooltip-layer {
   position: fixed;
   inset: 0;
-  z-index: var(--it-z-popover);
+  z-index: var(--it-z-tooltip);
   pointer-events: none;
   overflow: visible;
 }

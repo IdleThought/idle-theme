@@ -4,8 +4,8 @@ use std::collections::BTreeMap;
 
 use dioxus::prelude::*;
 use idle_theme_core::{
-    AmbientGlowLevel, AppThemeDefaults, CornerStyle, Density, GlassIntensity, ResolvedTheme,
-    ThemeConfig, ThemeKind, ThemeRegistry, resolve_theme,
+    AmbientGlowLevel, AppThemeDefaults, CornerStyle, Density, GlassIntensity, ItTooltipConfig,
+    ResolvedTheme, ThemeConfig, ThemeKind, ThemeRegistry, resolve_theme,
 };
 use idle_theme_css::{
     COMPONENTS_CSS, EmitOptions, LEGACY_ALIAS_CSS, SETTINGS_PANEL_CSS, ScopeTarget,
@@ -32,6 +32,8 @@ pub struct ItThemeContext {
     pub series_namespace: SeriesNamespace,
     /// Optional per-app display label overrides keyed by theme ID.
     pub theme_label_overrides: BTreeMap<String, String>,
+    /// Centralized tooltip enablement, timing, and width configuration.
+    pub tooltip_config: ItTooltipConfig,
 }
 
 impl PartialEq for ItThemeContext {
@@ -43,6 +45,7 @@ impl PartialEq for ItThemeContext {
             && self.os_prefers_dark == other.os_prefers_dark
             && self.series_namespace == other.series_namespace
             && self.theme_label_overrides == other.theme_label_overrides
+            && self.tooltip_config == other.tooltip_config
     }
 }
 
@@ -60,6 +63,7 @@ impl Default for ItThemeContext {
             os_prefers_dark: true,
             series_namespace: SeriesNamespace::None,
             theme_label_overrides: BTreeMap::new(),
+            tooltip_config: ItTooltipConfig::default(),
         }
     }
 }
@@ -114,6 +118,9 @@ pub struct ItThemeProviderProps {
     /// Optional display label overrides keyed by canonical theme ID.
     #[props(default)]
     pub theme_label_overrides: BTreeMap<String, String>,
+    /// Centralized tooltip policy applied to all descendant `ItTooltip` wrappers.
+    #[props(default)]
+    pub tooltip_config: ItTooltipConfig,
     /// Forces reduced-motion simulation via `data-it-reduced-motion="true"`.
     #[props(default)]
     pub reduced_motion: bool,
@@ -140,6 +147,7 @@ impl PartialEq for ItThemeProviderProps {
             && self.legacy_aliases == other.legacy_aliases
             && self.series_namespace == other.series_namespace
             && self.theme_label_overrides == other.theme_label_overrides
+            && self.tooltip_config == other.tooltip_config
             && self.reduced_motion == other.reduced_motion
             && self.reduced_transparency == other.reduced_transparency
             && self.debug_spacing == other.debug_spacing
@@ -168,6 +176,7 @@ pub fn ItThemeProvider(props: ItThemeProviderProps) -> Element {
         os_prefers_dark: props.os_prefers_dark,
         series_namespace: props.series_namespace,
         theme_label_overrides: props.theme_label_overrides,
+        tooltip_config: props.tooltip_config,
     };
 
     let mut ctx_signal = use_context_provider(|| Signal::new(next_ctx.clone()));
@@ -175,6 +184,12 @@ pub fn ItThemeProvider(props: ItThemeProviderProps) -> Element {
         ctx_signal.set(next_ctx);
     }
     let mut overlay_ctx = use_context_provider(ItOverlayContext::new);
+    overlay_ctx.set_tooltip_config(props.tooltip_config);
+    let tooltip_vars_css = format!(
+        ".it-root {{ --it-tooltip-max-w: {}px; --it-tooltip-multiline-max-w: {}px; }}",
+        props.tooltip_config.effective_max_width_px(),
+        props.tooltip_config.effective_multiline_max_width_px(),
+    );
 
     let emit_opts = EmitOptions {
         scope: ScopeTarget::Root,
@@ -213,6 +228,7 @@ pub fn ItThemeProvider(props: ItThemeProviderProps) -> Element {
                 style { id: "it-legacy-aliases", "{LEGACY_ALIAS_CSS}" }
             }
             style { id: "it-theme-vars", "{theme_css}" }
+            style { id: "it-tooltip-vars", "{tooltip_vars_css}" }
             {props.children}
             ItTooltipLayer {}
         }

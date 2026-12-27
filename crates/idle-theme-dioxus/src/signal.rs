@@ -4,6 +4,8 @@ use dioxus::prelude::*;
 use idle_theme_icons::{IconId, IconSize};
 
 use crate::icon::ItIcon;
+use crate::overlays::ItTooltipPlacement;
+use crate::tooltip::wrap_optional_tooltip;
 use crate::util::{bool_attr, fmt_pct, join_classes};
 
 /// Semantic visual state for [`ItLevelMeter`].
@@ -119,6 +121,9 @@ pub fn ItLevelMeter(
     #[props(optional)] state: Option<ItLevelMeterState>,
     #[props(default)] size: ItLevelMeterSize,
     #[props(default = "Signal level".to_string(), into)] aria_label: String,
+    #[props(optional, into)] tooltip: Option<String>,
+    #[props(default)] tooltip_placement: ItTooltipPlacement,
+    #[props(default)] tooltip_multiline: bool,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
     let norm = normalize_unit_level(level);
@@ -141,7 +146,7 @@ pub fn ItLevelMeter(
         None => format!("--it-level-scale: {scale_s};"),
     };
 
-    rsx! {
+    let meter = rsx! {
         div {
             class: "{classes}",
             style: "{style}",
@@ -155,7 +160,8 @@ pub fn ItLevelMeter(
                 span { class: "it-level-meter-threshold", aria_hidden: "true" }
             }
         }
-    }
+    };
+    wrap_optional_tooltip(tooltip, tooltip_placement, tooltip_multiline, true, meter)
 }
 
 /// Compact circular avatar badge with optional live active-signal, muted, or deafened state rings.
@@ -168,6 +174,9 @@ pub fn ItAvatar(
     #[props(default)] muted: bool,
     #[props(default)] deafened: bool,
     #[props(optional, into)] aria_label: Option<String>,
+    #[props(optional, into)] tooltip: Option<String>,
+    #[props(default)] tooltip_placement: ItTooltipPlacement,
+    #[props(default)] tooltip_multiline: bool,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
     let classes = join_classes(
@@ -186,7 +195,7 @@ pub fn ItAvatar(
     );
     let has_label = aria_label.as_deref().is_some_and(|s| !s.trim().is_empty());
 
-    rsx! {
+    let av = rsx! {
         span {
             class: "{classes}",
             role: has_label.then_some("img"),
@@ -198,7 +207,8 @@ pub fn ItAvatar(
                 "{text}"
             }
         }
-    }
+    };
+    wrap_optional_tooltip(tooltip, tooltip_placement, tooltip_multiline, false, av)
 }
 
 /// Compact entity/participant pill chip supporting avatar, status slot, and audio state rings.
@@ -214,6 +224,9 @@ pub fn ItChip(
     #[props(default)] interactive: bool,
     #[props(default)] disabled: bool,
     #[props(optional, into)] aria_label: Option<String>,
+    #[props(optional, into)] tooltip: Option<String>,
+    #[props(default)] tooltip_placement: ItTooltipPlacement,
+    #[props(default)] tooltip_multiline: bool,
     #[props(optional)] onclick: Option<EventHandler<MouseEvent>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
@@ -234,8 +247,8 @@ pub fn ItChip(
         class.as_deref(),
     );
 
-    if is_button {
-        return rsx! {
+    let chip = if is_button {
+        rsx! {
             button {
                 r#type: "button",
                 class: "{classes}",
@@ -257,23 +270,24 @@ pub fn ItChip(
                     span { class: "it-chip-status", {trail} }
                 }
             }
-        };
-    }
-
-    rsx! {
-        span {
-            class: "{classes}",
-            aria_label: aria_label,
-            aria_disabled: disabled.then_some("true"),
-            if let Some(av) = avatar {
-                {av}
-            } else if let Some(icon_id) = leading_icon {
-                ItIcon { id: icon_id, size: IconSize::Xs }
-            }
-            span { class: "it-chip-label", "{label}" }
-            if let Some(trail) = trailing {
-                span { class: "it-chip-status", {trail} }
+        }
+    } else {
+        rsx! {
+            span {
+                class: "{classes}",
+                aria_label: aria_label,
+                aria_disabled: disabled.then_some("true"),
+                if let Some(av) = avatar {
+                    {av}
+                } else if let Some(icon_id) = leading_icon {
+                    ItIcon { id: icon_id, size: IconSize::Xs }
+                }
+                span { class: "it-chip-label", "{label}" }
+                if let Some(trail) = trailing {
+                    span { class: "it-chip-status", {trail} }
+                }
             }
         }
-    }
+    };
+    wrap_optional_tooltip(tooltip, tooltip_placement, tooltip_multiline, false, chip)
 }

@@ -66,6 +66,7 @@ pub fn ItThemeToggle(
             size: size,
             disabled: disabled,
             tooltip: tooltip,
+            show_tooltip: show_tooltip,
             tooltip_open: tooltip_open,
             tooltip_placement: tooltip_placement,
             class: class,

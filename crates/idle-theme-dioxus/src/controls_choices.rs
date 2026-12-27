@@ -4,6 +4,8 @@ use dioxus::prelude::*;
 use idle_theme_icons::{IconId, IconSize};
 
 use crate::icon::ItIcon;
+use crate::overlays::ItTooltipPlacement;
+use crate::tooltip::wrap_optional_tooltip;
 use crate::util::{bool_attr, join_classes};
 
 /// Accessible pill toggle switch (`role="switch"`).
@@ -13,12 +15,15 @@ pub fn ItSwitch(
     #[props(into)] label: String,
     #[props(optional, into)] description: Option<String>,
     #[props(default)] disabled: bool,
+    #[props(optional, into)] tooltip: Option<String>,
+    #[props(default)] tooltip_placement: ItTooltipPlacement,
+    #[props(default)] tooltip_multiline: bool,
     #[props(optional)] on_toggle: Option<EventHandler<bool>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
     let checked_cls = if checked { "is-checked" } else { "" };
     let classes = join_classes(&["it-switch", checked_cls], class.as_deref());
-    rsx! {
+    let control = rsx! {
         button {
             r#type: "button",
             role: "switch",
@@ -41,7 +46,14 @@ pub fn ItSwitch(
                 }
             }
         }
-    }
+    };
+    wrap_optional_tooltip(
+        tooltip,
+        tooltip_placement,
+        tooltip_multiline,
+        false,
+        control,
+    )
 }
 
 /// Skinned native checkbox with checked and indeterminate visual states.
@@ -51,6 +63,9 @@ pub fn ItCheckbox(
     #[props(default)] checked: bool,
     #[props(default)] indeterminate: bool,
     #[props(default)] disabled: bool,
+    #[props(optional, into)] tooltip: Option<String>,
+    #[props(default)] tooltip_placement: ItTooltipPlacement,
+    #[props(default)] tooltip_multiline: bool,
     #[props(optional)] onchange: Option<EventHandler<FormEvent>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
@@ -61,7 +76,7 @@ pub fn ItCheckbox(
     } else {
         bool_attr(checked)
     };
-    rsx! {
+    let control = rsx! {
         label { class: "{classes}",
             input {
                 r#type: "checkbox",
@@ -84,7 +99,14 @@ pub fn ItCheckbox(
             }
             span { "{label}" }
         }
-    }
+    };
+    wrap_optional_tooltip(
+        tooltip,
+        tooltip_placement,
+        tooltip_multiline,
+        false,
+        control,
+    )
 }
 
 /// Vertical radiogroup container for [`ItRadioCard`] choices.

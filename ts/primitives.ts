@@ -40,7 +40,15 @@ export interface ItThemeToggleHandle {
   destroy: () => void;
 }
 
-export interface ItButtonOptions {
+export interface ItTooltipAttachProps {
+  tooltip?: string | (() => string);
+  tooltipPlacement?: ItTooltipPlacement;
+  tooltipMultiline?: boolean;
+  tooltipBounds?: ItOverlayBoundsSource;
+  tooltipAvoid?: readonly ItOverlayBoundsSource[];
+}
+
+export interface ItButtonOptions extends ItTooltipAttachProps {
   label?: string;
   variant?: ItButtonVariant;
   size?: "default" | "sm";
@@ -61,16 +69,18 @@ export interface ItIconButtonOptions {
   size?: "default" | "sm";
   disabled?: boolean;
   active?: boolean;
-  tooltip?: string;
+  tooltip?: string | (() => string);
   showTooltip?: boolean;
   placement?: ItTooltipPlacement;
+  multiline?: boolean;
+  tooltipMultiline?: boolean;
   bounds?: ItOverlayBoundsSource;
   avoid?: readonly ItOverlayBoundsSource[];
   className?: string;
   onClick?: (evt: MouseEvent) => void;
 }
 
-export interface ItBadgeOptions {
+export interface ItBadgeOptions extends ItTooltipAttachProps {
   text: string;
   tone?: ItTone;
   leadingDot?: boolean;
@@ -86,7 +96,7 @@ export interface ItBadgeOptions {
   className?: string;
 }
 
-export interface ItTileOptions {
+export interface ItTileOptions extends ItTooltipAttachProps {
   tone?: ItTileTone;
   interactive?: boolean;
   selected?: boolean;
@@ -97,7 +107,7 @@ export interface ItTileOptions {
   onClick?: (evt: MouseEvent) => void;
 }
 
-export interface ItSettingRowOptions {
+export interface ItSettingRowOptions extends ItTooltipAttachProps {
   label: string;
   description?: string;
   control: Node;
@@ -116,7 +126,7 @@ export interface ItPageHeaderOptions {
   className?: string;
 }
 
-export interface ItInlineConfirmOptions {
+export interface ItInlineConfirmOptions extends ItTooltipAttachProps {
   label: string;
   confirmLabel?: string;
   cancelLabel?: string;
@@ -140,6 +150,16 @@ function appendExtraClasses(el: Element, extra?: string): void {
   for (const part of extra.split(/\s+/)) {
     if (part) el.classList.add(part);
   }
+}
+
+function attachOptionalItTooltip(el: HTMLElement, options?: ItTooltipAttachProps): (() => void) | null {
+  if (!options?.tooltip) return null;
+  return attachItTooltip(el, options.tooltip, {
+    placement: options.tooltipPlacement ?? "auto",
+    multiline: options.tooltipMultiline ?? false,
+    bounds: options.tooltipBounds,
+    avoid: options.tooltipAvoid,
+  });
 }
 
 function toggleIconSize(size: ItControlSize): IconSize {
@@ -239,6 +259,7 @@ export function createItButton(options: ItButtonOptions): HTMLButtonElement {
       if (!btn.disabled) options.onClick?.(evt);
     });
   }
+  attachOptionalItTooltip(btn, options);
   return btn;
 }
 
@@ -263,6 +284,7 @@ export function createItIconButton(options: ItIconButtonOptions): HTMLButtonElem
   if (options.showTooltip !== false) {
     attachItTooltip(btn, options.tooltip ?? options.ariaLabel, {
       placement: options.placement ?? "auto",
+      multiline: options.tooltipMultiline ?? options.multiline ?? false,
       bounds: options.bounds,
       avoid: options.avoid,
     });
@@ -272,6 +294,7 @@ export function createItIconButton(options: ItIconButtonOptions): HTMLButtonElem
       if (!btn.disabled) options.onClick?.(evt);
     });
   }
+  attachOptionalItTooltip(btn, options);
   return btn;
 }
 
@@ -302,6 +325,7 @@ export function createItBadge(options: ItBadgeOptions): HTMLSpanElement {
     badge.appendChild(createItIcon(options.leadingIcon, "xs"));
   }
   badge.appendChild(document.createTextNode(options.text));
+  attachOptionalItTooltip(badge, options);
   return badge;
 }
 
@@ -347,6 +371,7 @@ export function createItTile(options: ItTileOptions): HTMLDivElement {
     foot.appendChild(options.footer);
     tile.appendChild(foot);
   }
+  attachOptionalItTooltip(tile, options);
   return tile;
 }
 
@@ -382,6 +407,7 @@ export function createItSettingRow(options: ItSettingRowOptions): HTMLDivElement
 
   row.appendChild(copy);
   row.appendChild(controlWrap);
+  attachOptionalItTooltip(row, options);
   return row;
 }
 
@@ -518,6 +544,7 @@ export function createItInlineConfirm(options: ItInlineConfirmOptions): ItInline
     }
   };
   root.addEventListener("keydown", onKeyDown);
+  const disposeTooltip = attachOptionalItTooltip(root, options);
   render();
 
   return {
@@ -529,6 +556,7 @@ export function createItInlineConfirm(options: ItInlineConfirmOptions): ItInline
     isArmed: (): boolean => armed,
     destroy: (): void => {
       root.removeEventListener("keydown", onKeyDown);
+      disposeTooltip?.();
     },
   };
 }
@@ -537,7 +565,7 @@ export type ItLevelMeterState = "idle" | "active" | "warn" | "hot";
 export type ItLevelMeterSize = "sm" | "md" | "lg";
 export type ItAvatarSize = "sm" | "md" | "lg";
 
-export interface ItLevelMeterOptions {
+export interface ItLevelMeterOptions extends ItTooltipAttachProps {
   level?: number;
   threshold?: number;
   state?: ItLevelMeterState;
@@ -553,7 +581,7 @@ export interface ItLevelMeterHandle {
   destroy: () => void;
 }
 
-export interface ItAvatarOptions {
+export interface ItAvatarOptions extends ItTooltipAttachProps {
   initials?: string;
   icon?: IconId;
   size?: ItAvatarSize;
@@ -564,7 +592,7 @@ export interface ItAvatarOptions {
   className?: string;
 }
 
-export interface ItChipOptions {
+export interface ItChipOptions extends ItTooltipAttachProps {
   label: string;
   avatar?: Node;
   leadingIcon?: IconId;
@@ -652,6 +680,7 @@ export function createItLevelMeter(options: ItLevelMeterOptions = {}): ItLevelMe
 
   syncThreshold(currentThreshold);
   syncLevel(currentLevel, fixedState);
+  const disposeTooltip = attachOptionalItTooltip(root, options);
 
   return {
     element: root,
@@ -664,6 +693,7 @@ export function createItLevelMeter(options: ItLevelMeterOptions = {}): ItLevelMe
       syncLevel(currentLevel, fixedState);
     },
     destroy: (): void => {
+      disposeTooltip?.();
       root.remove();
     },
   };
@@ -690,6 +720,7 @@ export function createItAvatar(options: ItAvatarOptions = {}): HTMLSpanElement {
   } else if (options.initials) {
     el.textContent = options.initials;
   }
+  attachOptionalItTooltip(el, options);
   return el;
 }
 
@@ -736,10 +767,11 @@ export function createItChip(options: ItChipOptions): HTMLElement {
       if (!options.disabled) options.onClick?.(evt as MouseEvent);
     });
   }
+  attachOptionalItTooltip(el, options);
   return el;
 }
 
-export interface ItSliderOptions {
+export interface ItSliderOptions extends ItTooltipAttachProps {
   label?: string;
   min?: number;
   max?: number;
@@ -963,6 +995,7 @@ export function createItSlider(options: ItSliderOptions = {}): ItSliderHandle {
   input.addEventListener("change", onChange);
   setDisabled(Boolean(options.disabled));
   syncVisual(options.value ?? min);
+  const disposeTooltip = attachOptionalItTooltip(root, options);
 
   return {
     element: root,
@@ -971,6 +1004,7 @@ export function createItSlider(options: ItSliderOptions = {}): ItSliderHandle {
     getValue: (): number => Number(input.value),
     setDisabled,
     destroy: (): void => {
+      disposeTooltip?.();
       input.removeEventListener("pointerdown", onPointerDown);
       input.removeEventListener("pointerup", onPointerUp);
       input.removeEventListener("pointercancel", onPointerUp);
@@ -1173,7 +1207,7 @@ export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
   };
 }
 
-export interface ItHotkeyInputOptions {
+export interface ItHotkeyInputOptions extends ItTooltipAttachProps {
   value?: string | null;
   placeholder?: string;
   recordingLabel?: string;
@@ -1336,6 +1370,7 @@ export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotke
   trigger.addEventListener("click", onTriggerClick);
   trigger.addEventListener("blur", onTriggerBlur);
   trigger.addEventListener("keydown", onTriggerKeyDown);
+  const disposeTooltip = attachOptionalItTooltip(root, options);
   sync();
 
   return {
@@ -1353,6 +1388,7 @@ export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotke
       sync();
     },
     destroy: (): void => {
+      disposeTooltip?.();
       trigger.removeEventListener("click", onTriggerClick);
       trigger.removeEventListener("blur", onTriggerBlur);
       trigger.removeEventListener("keydown", onTriggerKeyDown);

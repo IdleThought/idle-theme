@@ -1,0 +1,157 @@
+//! Centralized TS tooltip configuration, native topmost host bridge, and runtime state helpers.
+
+pub(crate) const TOOLTIP_CONFIG_HOST_TS: &str = r#"export type ItTooltipPlacement = "auto" | "top" | "bottom" | "left" | "right";
+
+export interface ItTooltipConfig {
+  enabled: boolean;
+  showDelayMs: number;
+  hideDelayMs: number;
+  autoHideMs: number | null;
+  maxWidthPx: number;
+  multilineMaxWidthPx: number;
+}
+
+export interface ItTooltipHostPayload {
+  seq: number;
+  text: string;
+  multiline: boolean;
+  placement: ItTooltipPlacement;
+  anchorRect: ItOverlayRect;
+  viewport: { width: number; height: number };
+  maxWidthPx: number;
+}
+
+export interface ItTooltipHostAdapter {
+  show: (payload: ItTooltipHostPayload) => boolean | void | Promise<boolean | void>;
+  hide: (seq: number) => void | Promise<void>;
+  isAvailable?: () => boolean;
+}
+
+export interface ItTooltipOptions {
+  placement?: ItTooltipPlacement;
+  multiline?: boolean;
+  bounds?: ItOverlayBoundsSource;
+  avoid?: readonly ItOverlayBoundsSource[];
+  showDelayMs?: number;
+  hideDelayMs?: number;
+  autoHideMs?: number | null;
+}
+
+const MIN_TOOLTIP_MAX_W = 160;
+const MAX_TOOLTIP_MAX_W = 720;
+
+export const DEFAULT_IT_TOOLTIP_CONFIG: Readonly<ItTooltipConfig> = Object.freeze({
+  enabled: true,
+  showDelayMs: 0,
+  hideDelayMs: 0,
+  autoHideMs: null,
+  maxWidthPx: 320,
+  multilineMaxWidthPx: 460,
+});
+
+let tooltipConfig: ItTooltipConfig = { ...DEFAULT_IT_TOOLTIP_CONFIG };
+let hostAdapter: ItTooltipHostAdapter | null = null;
+let tooltipSeq = 0;
+
+function clampTooltipWidth(value: number, fallback: number): number {
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(MAX_TOOLTIP_MAX_W, Math.max(MIN_TOOLTIP_MAX_W, Math.round(value)));
+}
+
+function clampDelayMs(value: number | undefined, fallback: number): number {
+  if (value === undefined || !Number.isFinite(value)) return fallback;
+  return Math.max(0, Math.round(value));
+}
+
+function clampOptionalDurationMs(value: number | null | undefined, fallback: number | null): number | null {
+  if (value === undefined) return fallback;
+  if (value === null || !Number.isFinite(value) || value <= 0) return null;
+  return Math.round(value);
+}
+
+function applyTooltipConfigCssVars(): void {
+  if (typeof document === "undefined" || !document.documentElement?.style) return;
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty("--it-tooltip-max-w", `${tooltipConfig.maxWidthPx}px`);
+  rootStyle.setProperty("--it-tooltip-multiline-max-w", `${tooltipConfig.multilineMaxWidthPx}px`);
+}
+
+export function getItTooltipConfig(): ItTooltipConfig {
+  return { ...tooltipConfig };
+}
+
+export function configureItTooltips(patch: Partial<ItTooltipConfig>): ItTooltipConfig {
+  tooltipConfig = {
+    enabled: patch.enabled ?? tooltipConfig.enabled,
+    showDelayMs: clampDelayMs(patch.showDelayMs, tooltipConfig.showDelayMs),
+    hideDelayMs: clampDelayMs(patch.hideDelayMs, tooltipConfig.hideDelayMs),
+    autoHideMs: clampOptionalDurationMs(patch.autoHideMs, tooltipConfig.autoHideMs),
+    maxWidthPx: clampTooltipWidth(patch.maxWidthPx ?? tooltipConfig.maxWidthPx, DEFAULT_IT_TOOLTIP_CONFIG.maxWidthPx),
+    multilineMaxWidthPx: clampTooltipWidth(
+      patch.multilineMaxWidthPx ?? tooltipConfig.multilineMaxWidthPx,
+      DEFAULT_IT_TOOLTIP_CONFIG.multilineMaxWidthPx,
+    ),
+  };
+  applyTooltipConfigCssVars();
+  if (!tooltipConfig.enabled) {
+    dismissItTooltip();
+  }
+  return getItTooltipConfig();
+}
+
+export function resetItTooltipConfig(): ItTooltipConfig {
+  tooltipConfig = { ...DEFAULT_IT_TOOLTIP_CONFIG };
+  applyTooltipConfigCssVars();
+  return getItTooltipConfig();
+}
+
+export function hasItTooltipHost(): boolean {
+  if (!hostAdapter) return false;
+  return hostAdapter.isAvailable ? hostAdapter.isAvailable() : true;
+}
+
+export function registerItTooltipHost(adapter: ItTooltipHostAdapter | null): () => void {
+  if (hostAdapter && hostAdapter !== adapter) {
+    dismissItTooltip();
+  }
+  hostAdapter = adapter;
+  return (): void => {
+    if (hostAdapter === adapter) {
+      dismissItTooltip();
+      hostAdapter = null;
+    }
+  };
+}
+
+function nextTooltipSeq(): number {
+  tooltipSeq += 1;
+  return tooltipSeq;
+}
+
+function buildHostPayload(
+  seq: number,
+  target: HTMLElement,
+  text: string,
+  multiline: boolean,
+  placement: ItTooltipPlacement,
+): ItTooltipHostPayload {
+  const rect = target.getBoundingClientRect();
+  return {
+    seq,
+    text,
+    multiline,
+    placement,
+    anchorRect: {
+      left: Number.isFinite(rect.left) ? rect.left : 0,
+      top: Number.isFinite(rect.top) ? rect.top : 0,
+      width: Number.isFinite(rect.width) ? rect.width : 0,
+      height: Number.isFinite(rect.height) ? rect.height : 0,
+    },
+    viewport: {
+      width: typeof window !== "undefined" && Number.isFinite(window.innerWidth) ? window.innerWidth : 0,
+      height: typeof window !== "undefined" && Number.isFinite(window.innerHeight) ? window.innerHeight : 0,
+    },
+    maxWidthPx: multiline ? tooltipConfig.multilineMaxWidthPx : tooltipConfig.maxWidthPx,
+  };
+}
+"#;

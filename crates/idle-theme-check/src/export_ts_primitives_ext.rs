@@ -42,6 +42,7 @@ pub(crate) const PRIMITIVES_TS_LAYOUT: &str = r#"export function createItTile(op
     foot.appendChild(options.footer);
     tile.appendChild(foot);
   }
+  attachOptionalItTooltip(tile, options);
   return tile;
 }
 
@@ -77,6 +78,7 @@ export function createItSettingRow(options: ItSettingRowOptions): HTMLDivElement
 
   row.appendChild(copy);
   row.appendChild(controlWrap);
+  attachOptionalItTooltip(row, options);
   return row;
 }
 
@@ -213,6 +215,7 @@ export function createItInlineConfirm(options: ItInlineConfirmOptions): ItInline
     }
   };
   root.addEventListener("keydown", onKeyDown);
+  const disposeTooltip = attachOptionalItTooltip(root, options);
   render();
 
   return {
@@ -224,6 +227,7 @@ export function createItInlineConfirm(options: ItInlineConfirmOptions): ItInline
     isArmed: (): boolean => armed,
     destroy: (): void => {
       root.removeEventListener("keydown", onKeyDown);
+      disposeTooltip?.();
     },
   };
 }

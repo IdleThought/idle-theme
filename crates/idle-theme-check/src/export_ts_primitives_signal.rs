@@ -4,7 +4,7 @@ pub(crate) const PRIMITIVES_TS_SIGNAL: &str = r#"export type ItLevelMeterState =
 export type ItLevelMeterSize = "sm" | "md" | "lg";
 export type ItAvatarSize = "sm" | "md" | "lg";
 
-export interface ItLevelMeterOptions {
+export interface ItLevelMeterOptions extends ItTooltipAttachProps {
   level?: number;
   threshold?: number;
   state?: ItLevelMeterState;
@@ -20,7 +20,7 @@ export interface ItLevelMeterHandle {
   destroy: () => void;
 }
 
-export interface ItAvatarOptions {
+export interface ItAvatarOptions extends ItTooltipAttachProps {
   initials?: string;
   icon?: IconId;
   size?: ItAvatarSize;
@@ -31,7 +31,7 @@ export interface ItAvatarOptions {
   className?: string;
 }
 
-export interface ItChipOptions {
+export interface ItChipOptions extends ItTooltipAttachProps {
   label: string;
   avatar?: Node;
   leadingIcon?: IconId;
@@ -119,6 +119,7 @@ export function createItLevelMeter(options: ItLevelMeterOptions = {}): ItLevelMe
 
   syncThreshold(currentThreshold);
   syncLevel(currentLevel, fixedState);
+  const disposeTooltip = attachOptionalItTooltip(root, options);
 
   return {
     element: root,
@@ -131,6 +132,7 @@ export function createItLevelMeter(options: ItLevelMeterOptions = {}): ItLevelMe
       syncLevel(currentLevel, fixedState);
     },
     destroy: (): void => {
+      disposeTooltip?.();
       root.remove();
     },
   };
@@ -157,6 +159,7 @@ export function createItAvatar(options: ItAvatarOptions = {}): HTMLSpanElement {
   } else if (options.initials) {
     el.textContent = options.initials;
   }
+  attachOptionalItTooltip(el, options);
   return el;
 }
 
@@ -203,6 +206,7 @@ export function createItChip(options: ItChipOptions): HTMLElement {
       if (!options.disabled) options.onClick?.(evt as MouseEvent);
     });
   }
+  attachOptionalItTooltip(el, options);
   return el;
 }
 "#;

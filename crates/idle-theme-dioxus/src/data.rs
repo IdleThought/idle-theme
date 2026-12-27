@@ -4,6 +4,8 @@ use dioxus::prelude::*;
 use idle_theme_icons::{IconId, IconSize};
 
 use crate::icon::ItIcon;
+use crate::overlays::ItTooltipPlacement;
+use crate::tooltip::wrap_optional_tooltip;
 use crate::util::{bool_attr, fmt_pct, join_classes};
 
 pub use crate::data_table::{ItDataTable, ItSortDirection, ItTableColumn, ItTableRow};
@@ -151,19 +153,23 @@ pub fn ItStatusDot(
     #[props(default)] tone: ItTone,
     #[props(default)] pulse: bool,
     #[props(optional, into)] aria_label: Option<String>,
+    #[props(optional, into)] tooltip: Option<String>,
+    #[props(default)] tooltip_placement: ItTooltipPlacement,
+    #[props(default)] tooltip_multiline: bool,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
     let pulse_cls = if pulse { "is-pulse" } else { "" };
     let classes = join_classes(&["it-dot", tone.dot_class(), pulse_cls], class.as_deref());
     let has_label = aria_label.as_deref().is_some_and(|s| !s.trim().is_empty());
-    rsx! {
+    let dot = rsx! {
         span {
             class: "{classes}",
             role: has_label.then_some("status"),
             aria_label: has_label.then_some(aria_label.unwrap_or_default()),
             aria_hidden: (!has_label).then_some(bool_attr(true)),
         }
-    }
+    };
+    wrap_optional_tooltip(tooltip, tooltip_placement, tooltip_multiline, false, dot)
 }
 
 /// Semantic pill badge with optional dot, icon, uppercase, numeric, wrap, and pulse states.
@@ -179,6 +185,9 @@ pub fn ItBadge(
     #[props(default)] live: bool,
     #[props(default)] signal_active: bool,
     #[props(default)] deafened: bool,
+    #[props(optional, into)] tooltip: Option<String>,
+    #[props(default)] tooltip_placement: ItTooltipPlacement,
+    #[props(default)] tooltip_multiline: bool,
     #[props(optional, into)] class: Option<String>,
     children: Element,
 ) -> Element {
@@ -199,7 +208,7 @@ pub fn ItBadge(
         ],
         class.as_deref(),
     );
-    rsx! {
+    let badge = rsx! {
         span {
             class: "{classes}",
             role: live.then_some("status"),
@@ -211,7 +220,8 @@ pub fn ItBadge(
             }
             {children}
         }
-    }
+    };
+    wrap_optional_tooltip(tooltip, tooltip_placement, tooltip_multiline, false, badge)
 }
 
 /// Single-value or multi-segment progress bar using bounded percentage width styles.

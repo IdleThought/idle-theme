@@ -5,7 +5,8 @@ use idle_theme_icons::{IconId, IconSize};
 
 use crate::data::{ItBadge, ItTone};
 use crate::icon::ItIcon;
-use crate::overlays::{ItInfoTip, ItTooltip};
+use crate::overlays::{ItInfoTip, ItTooltip, ItTooltipPlacement};
+use crate::tooltip::wrap_optional_tooltip;
 use crate::util::{bool_attr, join_classes};
 
 /// Semantic accent tones for [`ItTile`].
@@ -101,6 +102,9 @@ pub fn ItTile(
     #[props(default)] selected: bool,
     #[props(optional)] header: Option<Element>,
     #[props(optional)] footer: Option<Element>,
+    #[props(optional, into)] tooltip: Option<String>,
+    #[props(default)] tooltip_placement: ItTooltipPlacement,
+    #[props(default)] tooltip_multiline: bool,
     #[props(optional)] onclick: Option<EventHandler<MouseEvent>>,
     #[props(optional, into)] class: Option<String>,
     children: Element,
@@ -117,7 +121,7 @@ pub fn ItTile(
         class.as_deref(),
     );
 
-    rsx! {
+    let tile = rsx! {
         div {
             class: "{classes}",
             role: clickable.then_some("button"),
@@ -140,7 +144,8 @@ pub fn ItTile(
                 }
             }
         }
-    }
+    };
+    wrap_optional_tooltip(tooltip, tooltip_placement, tooltip_multiline, true, tile)
 }
 
 /// Compact KPI/stat block enforcing tabular numerals (`.it-num`) with optional icon, badge, tooltip, and footer.
@@ -154,6 +159,8 @@ pub fn ItKpiTile(
     #[props(optional)] icon: Option<IconId>,
     #[props(optional)] trend_tone: Option<ItTone>,
     #[props(optional, into)] tooltip: Option<String>,
+    #[props(default)] tooltip_placement: ItTooltipPlacement,
+    #[props(default)] tooltip_multiline: bool,
     #[props(optional)] footer: Option<Element>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
@@ -189,7 +196,11 @@ pub fn ItKpiTile(
 
     if let Some(tip_text) = tooltip {
         rsx! {
-            ItTooltip { content: tip_text,
+            ItTooltip {
+                content: tip_text,
+                placement: tooltip_placement,
+                multiline: tooltip_multiline,
+                block: true,
                 {tile}
             }
         }

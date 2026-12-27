@@ -4,6 +4,8 @@ use dioxus::prelude::*;
 use idle_theme_icons::IconId;
 
 use crate::controls_buttons::{ItButtonSize, ItIconButton, ItIconButtonVariant};
+use crate::overlays::ItTooltipPlacement;
+use crate::tooltip::wrap_optional_tooltip;
 use crate::util::{bool_attr, join_classes};
 
 /// Formats a Dioxus keyboard event into a canonical ASCII shortcut string.
@@ -85,6 +87,9 @@ pub fn ItHotkeyInput(
     #[props(default)] size: ItButtonSize,
     #[props(default)] recording: bool,
     #[props(default)] disabled: bool,
+    #[props(optional, into)] tooltip: Option<String>,
+    #[props(default)] tooltip_placement: ItTooltipPlacement,
+    #[props(default)] tooltip_multiline: bool,
     #[props(optional)] on_change: Option<EventHandler<Option<String>>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
@@ -122,7 +127,7 @@ pub fn ItHotkeyInput(
         aria_label.clone()
     };
 
-    rsx! {
+    let control = rsx! {
         div {
             class: "{root_cls}",
             role: "group",
@@ -182,5 +187,12 @@ pub fn ItHotkeyInput(
                 }
             }
         }
-    }
+    };
+    wrap_optional_tooltip(
+        tooltip,
+        tooltip_placement,
+        tooltip_multiline,
+        false,
+        control,
+    )
 }

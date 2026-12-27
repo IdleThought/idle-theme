@@ -140,7 +140,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--it-space-0);
-  flex: 1 1 auto;
+  flex: 1 1 140px;
   min-width: 0;
 }
 
@@ -207,4 +207,90 @@
 
 .it-kv-key {
   overflow-wrap: anywhere;
+}
+
+/* Cross-component button, segmented, badge, tab, and title-column containment guards */
+.it-card-title {
+  flex: 1 1 120px;
+}
+
+.it-disclosure-summary > span:first-child {
+  flex: 1 1 120px;
+}
+
+.it-btn {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.it-btn > .it-icon,
+.it-btn > .it-spinner {
+  flex-shrink: 0;
+}
+
+.it-btn > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.it-btn.is-wrap {
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+.it-btn.is-wrap > span {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.it-segmented-btn {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.it-segmented-btn > .it-icon {
+  flex-shrink: 0;
+}
+
+.it-segmented-btn > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.it-badge {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.it-badge > .it-icon,
+.it-badge > .it-dot {
+  flex-shrink: 0;
+}
+
+.it-badge.is-wrap {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.it-tab {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.it-tab > .it-icon {
+  flex-shrink: 0;
+}
+
+.it-tab > span:not(.it-badge) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

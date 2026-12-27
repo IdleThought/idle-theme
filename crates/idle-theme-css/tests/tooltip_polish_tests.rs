@@ -1,0 +1,300 @@
+//! CSS regression tests for topmost tooltip layering, scrollbar elimination, and wrapping guards.
+
+use idle_theme_css::{
+    BASE_BUNDLE_CSS, DEFINED_IT_VARS, OVERLAYS_CSS, OVERLAYS_EXT_CSS, TOKENS_CSS,
+};
+
+#[test]
+fn tooltip_z_index_sits_above_toast_popover_and_modal() {
+    let modal = parse_z_token(TOKENS_CSS, "--it-z-modal");
+    let popover = parse_z_token(TOKENS_CSS, "--it-z-popover");
+    let toast = parse_z_token(TOKENS_CSS, "--it-z-toast");
+    let tooltip = parse_z_token(TOKENS_CSS, "--it-z-tooltip");
+    let shutdown = parse_z_token(TOKENS_CSS, "--it-z-shutdown");
+
+    assert_eq!(tooltip, 190);
+    assert!(
+        tooltip > toast,
+        "tooltip z ({tooltip}) must exceed toast ({toast})"
+    );
+    assert!(
+        tooltip > popover,
+        "tooltip z ({tooltip}) must exceed popover ({popover})"
+    );
+    assert!(
+        tooltip > modal,
+        "tooltip z ({tooltip}) must exceed modal ({modal})"
+    );
+    assert!(
+        tooltip < shutdown,
+        "tooltip z ({tooltip}) must stay below shutdown ({shutdown})"
+    );
+
+    for var in [
+        "--it-z-tooltip",
+        "--it-tooltip-max-w",
+        "--it-tooltip-multiline-max-w",
+        "--it-tooltip-pad",
+    ] {
+        assert!(
+            DEFINED_IT_VARS.contains(&var),
+            "DEFINED_IT_VARS missing {var}"
+        );
+    }
+}
+
+#[test]
+fn tooltip_layer_and_bubble_never_scroll_or_clip_to_tiny_height() {
+    let layer = collect_rule_body(OVERLAYS_CSS, ".it-tooltip-layer");
+    assert_decl(&layer, ".it-tooltip-layer", "z-index: var(--it-z-tooltip);");
+
+    let layer_ext = collect_rule_body(OVERLAYS_EXT_CSS, ".it-tooltip-layer");
+    assert_decl(
+        &layer_ext,
+        ".it-tooltip-layer",
+        "font-family: var(--it-font-sans);",
+    );
+    assert_decl(&layer_ext, ".it-tooltip-layer", "user-select: none;");
+
+    let portal_tip = collect_rule_body(OVERLAYS_EXT_CSS, ".it-tooltip-layer > .it-tooltip");
+    assert_decl(
+        &portal_tip,
+        ".it-tooltip-layer > .it-tooltip",
+        "z-index: var(--it-z-tooltip);",
+    );
+    assert_decl(
+        &portal_tip,
+        ".it-tooltip-layer > .it-tooltip",
+        "overflow: hidden;",
+    );
+    assert!(
+        !portal_tip.contains("overflow-y: auto"),
+        "tooltip bubble must never show a vertical scrollbar:\n{portal_tip}"
+    );
+    assert!(
+        !portal_tip.contains("--it-overlay-max-h"),
+        "tooltip bubble must not squash to viewport max-height inside tiny chrome strips:\n{portal_tip}"
+    );
+
+    let multiline = collect_rule_body(OVERLAYS_EXT_CSS, ".it-tooltip.is-multiline");
+    assert_decl(
+        &multiline,
+        ".it-tooltip.is-multiline",
+        "--it-tooltip-multiline-max-w",
+    );
+
+    let wrap = collect_rule_body(OVERLAYS_EXT_CSS, ".it-tooltip-wrap");
+    assert_decl(&wrap, ".it-tooltip-wrap", "min-width: 0;");
+    assert_decl(&wrap, ".it-tooltip-wrap", "max-width: 100%;");
+
+    let wrap_block = collect_rule_body(OVERLAYS_EXT_CSS, ".it-tooltip-wrap.is-block");
+    assert_decl(&wrap_block, ".it-tooltip-wrap.is-block", "display: flex;");
+    assert_decl(&wrap_block, ".it-tooltip-wrap.is-block", "width: 100%;");
+
+    let pop_z = collect_rule_body(OVERLAYS_EXT_CSS, ".it-tooltip-layer > .it-popover");
+    assert_decl(
+        &pop_z,
+        ".it-tooltip-layer > .it-popover",
+        "z-index: var(--it-z-popover);",
+    );
+    let pop_children = collect_rule_body(OVERLAYS_EXT_CSS, ".it-popover > *");
+    assert_decl(&pop_children, ".it-popover > *", "min-width: 0;");
+    assert_decl(&pop_children, ".it-popover > *", "max-width: 100%;");
+}
+
+#[test]
+fn component_wrapping_and_clipping_guards_present_in_bundle() {
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-btn"),
+        ".it-btn",
+        "overflow: hidden;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-btn"),
+        ".it-btn",
+        "min-width: 0;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-btn > span"),
+        ".it-btn > span",
+        "text-overflow: ellipsis;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-btn.is-wrap"),
+        ".it-btn.is-wrap",
+        "overflow: visible;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-badge"),
+        ".it-badge",
+        "text-overflow: ellipsis;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-badge.is-wrap"),
+        ".it-badge.is-wrap",
+        "overflow: visible;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-segmented-btn"),
+        ".it-segmented-btn",
+        "text-overflow: ellipsis;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-tab"),
+        ".it-tab",
+        "max-width: 100%;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-select"),
+        ".it-select",
+        "text-overflow: ellipsis;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-card-title"),
+        ".it-card-title",
+        "flex: 1 1 120px;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-card-title-group"),
+        ".it-card-title-group",
+        "flex: 1 1 140px;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-panel-head > :not(.it-btn-group)"),
+        ".it-panel-head > :not(.it-btn-group)",
+        "flex: 1 1 160px;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-page-header-copy"),
+        ".it-page-header-copy",
+        "flex: 1 1 180px;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-chart-title-group"),
+        ".it-chart-title-group",
+        "flex: 1 1 140px;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-disclosure-summary > span:first-child"),
+        ".it-disclosure-summary > span:first-child",
+        "flex: 1 1 120px;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-setting-row-control > .it-slider-row"),
+        ".it-setting-row-control > .it-slider-row",
+        "min-width: min(160px, 100%);",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-hotkey-value"),
+        ".it-hotkey-value",
+        "min-width: 0;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-slider-label"),
+        ".it-slider-label",
+        "min-width: 0;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-context-menu-control-label"),
+        ".it-context-menu-control-label",
+        "min-width: 0;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-modal-body"),
+        ".it-modal-body",
+        "overflow-x: hidden;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-toast"),
+        ".it-toast",
+        "min-width: 0;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-toast-actions"),
+        ".it-toast-actions",
+        "max-width: 100%;",
+    );
+    assert_decl(
+        &collect_rule_body(BASE_BUNDLE_CSS, ".it-input-error"),
+        ".it-input-error",
+        "overflow-wrap: anywhere;",
+    );
+}
+
+fn parse_z_token(css: &str, name: &str) -> i32 {
+    let prefix = format!("{name}:");
+    css.lines()
+        .map(str::trim)
+        .find_map(|line| {
+            line.strip_prefix(&prefix)
+                .map(|rest| rest.trim().trim_end_matches(';').trim())
+                .and_then(|val| val.parse::<i32>().ok())
+        })
+        .unwrap_or_else(|| panic!("missing integer z-index token {name}"))
+}
+
+fn assert_decl(body: &str, selector: &str, expected: &str) {
+    assert!(
+        body.contains(expected),
+        "selector '{selector}' missing '{expected}', collected:\n{body}"
+    );
+}
+
+fn collect_rule_body(css: &str, target: &str) -> String {
+    let mut collected = String::new();
+    let mut pending_selectors: Vec<String> = Vec::new();
+    let mut rule_depth = 0usize;
+    let mut matching_rule = false;
+
+    for raw_line in css.lines() {
+        let line = raw_line.trim();
+        if line.is_empty() || line.starts_with("/*") || line.starts_with('*') {
+            continue;
+        }
+        if matching_rule {
+            if line == "}" {
+                matching_rule = false;
+                pending_selectors.clear();
+            } else {
+                collected.push_str(line);
+                collected.push('\n');
+            }
+            continue;
+        }
+        if let Some((head_raw, rest)) = line.split_once('{')
+            && let Some((body_inline, _)) = rest.split_once('}')
+        {
+            let head = head_raw.trim();
+            if !head.starts_with('@') {
+                pending_selectors.extend(head.split(',').map(|s| s.trim().to_string()));
+                if pending_selectors.iter().any(|s| s == target) {
+                    collected.push_str(body_inline.trim());
+                    collected.push('\n');
+                }
+                pending_selectors.clear();
+            }
+            continue;
+        }
+        if line.ends_with('{') {
+            let head = line.trim_end_matches('{').trim();
+            if head.starts_with('@') {
+                rule_depth += 1;
+                pending_selectors.clear();
+                continue;
+            }
+            pending_selectors.extend(head.split(',').map(|s| s.trim().to_string()));
+            if pending_selectors.iter().any(|s| s == target) {
+                matching_rule = true;
+            } else {
+                rule_depth += 1;
+                pending_selectors.clear();
+            }
+        } else if line.ends_with(',') && rule_depth <= 1 {
+            pending_selectors.push(line.trim_end_matches(',').trim().to_string());
+        } else if line == "}" {
+            rule_depth = rule_depth.saturating_sub(1);
+            pending_selectors.clear();
+        }
+    }
+    collected
+}

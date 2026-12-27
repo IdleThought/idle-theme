@@ -16,6 +16,7 @@ mod context_menu_rows;
 pub mod controls_buttons;
 pub mod controls_choices;
 pub mod controls_inputs;
+pub mod controls_segmented;
 pub mod controls_special;
 pub mod data;
 pub mod data_media;
@@ -43,6 +44,7 @@ pub mod tables;
 mod theme_toggle;
 pub mod tiles;
 mod tooltip;
+mod tooltip_timer;
 mod util;
 
 pub use charts::{
@@ -81,6 +83,7 @@ pub use forms::{ItField, ItFormGrid, ItSettingRow};
 pub use headers::{ItPageHeader, ItToolbar};
 pub use hotkey_input::{ItHotkeyInput, format_dioxus_hotkey};
 pub use icon::ItIcon;
+pub use idle_theme_core::ItTooltipConfig;
 pub use idle_theme_icons::{IconId, IconSize};
 pub use overlays::{
     ItContextMenu, ItContextMenuControlRow, ItContextMenuDivider, ItContextMenuItem,

@@ -1161,7 +1161,7 @@
       ]
     },
     {
-      "aria_requirements": "Custom tooltip wrapper avoiding native HTML title; respects [data-it-overlay-bounds], [data-it-overlay-avoid], and ItOverlayBounds clamping; multiline preserves line breaks.",
+      "aria_requirements": "Custom tooltip wrapper avoiding native HTML title; centrally configured via ItTooltipConfig/configureItTooltips, supports native topmost registerItTooltipHost bridging over embedded webviews, bounds/avoid clamping, and multiline mode.",
       "category": "Feedback & Overlays",
       "css_classes": [
         ".it-tooltip-wrap",
@@ -4555,6 +4555,9 @@
       "--it-text-xs",
       "--it-textarea-pad",
       "--it-toast-pad",
+      "--it-tooltip-max-w",
+      "--it-tooltip-multiline-max-w",
+      "--it-tooltip-pad",
       "--it-topbar-h",
       "--it-topbar-pad",
       "--it-weight-bold",
@@ -4571,6 +4574,7 @@
       "--it-z-shutdown",
       "--it-z-sidebar",
       "--it-z-toast",
+      "--it-z-tooltip",
       "--it-z-topbar"
     ],
     "colors": [
@@ -5017,6 +5021,7 @@
       "--it-z-shutdown",
       "--it-z-sidebar",
       "--it-z-toast",
+      "--it-z-tooltip",
       "--it-z-topbar"
     ]
   }
