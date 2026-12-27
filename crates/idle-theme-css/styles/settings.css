@@ -84,7 +84,7 @@
 /* Theme Grid */
 .it-theme-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(176px, 100%), 1fr));
   gap: var(--it-space-3);
 }
 
@@ -193,7 +193,7 @@
 
 .it-vibe-grid > .it-switch {
   flex: 1 1 12.5rem;
-  max-width: max-content;
+  max-width: 100%;
 }
 
 /* 20-slot Custom Theme Studio Editor */
@@ -213,7 +213,7 @@
 
 .it-slot-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
   gap: var(--it-space-2);
 }
 
@@ -221,6 +221,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--it-space-2);
   min-width: 0;
   padding: var(--it-space-2);

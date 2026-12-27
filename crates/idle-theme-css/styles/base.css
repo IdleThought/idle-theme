@@ -1,5 +1,11 @@
 /* Scoped base utilities, Plane 0 ambient glow, scrollbars, focus ring, and icon helper. */
 
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
 .it-root {
   position: relative;
   min-height: 100%;

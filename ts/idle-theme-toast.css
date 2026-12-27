@@ -136,8 +136,8 @@
   --it-btn-h: var(--it-control-h);
   --it-input-h: var(--it-control-h);
   --it-control-h-sm: max(28px, 1.75rem);
-  --it-btn-pad: 0 14px;
-  --it-btn-pad-sm: 0 10px;
+  --it-btn-pad: 4px 14px;
+  --it-btn-pad-sm: 2px 10px;
   --it-btn-gap: 8px;
   --it-icon-btn-size: 34px;
   --it-icon-btn-size-sm: 28px;
@@ -145,7 +145,7 @@
   --it-select-pad: 0 30px 0 12px;
   --it-textarea-pad: 10px 12px;
   --it-topbar-h: 52px;
-  --it-topbar-pad: 0 16px;
+  --it-topbar-pad: 4px 16px;
   --it-sidebar-w: 216px;
   --it-sidebar-w-collapsed: 60px;
   --it-nav-item-h: 36px;
@@ -154,7 +154,7 @@
   --it-footer-h: 28px;
   --it-footer-pad: 0 12px;
   --it-strip-h: 40px;
-  --it-strip-pad: 0 12px;
+  --it-strip-pad: 4px 12px;
   --it-card-pad: 16px;
   --it-card-gap: 12px;
   --it-kpi-pad: 12px 14px;
@@ -275,15 +275,15 @@
   --it-btn-h: var(--it-control-h);
   --it-input-h: var(--it-control-h);
   --it-control-h-sm: max(28px, 1.75rem);
-  --it-btn-pad: 0 14px;
-  --it-btn-pad-sm: 0 10px;
+  --it-btn-pad: 4px 14px;
+  --it-btn-pad-sm: 2px 10px;
   --it-btn-gap: 8px;
   --it-icon-btn-size: 34px;
   --it-icon-btn-size-sm: 28px;
   --it-input-pad: 0 12px;
   --it-select-pad: 0 30px 0 12px;
   --it-topbar-h: 52px;
-  --it-topbar-pad: 0 16px;
+  --it-topbar-pad: 4px 16px;
   --it-sidebar-w: 216px;
   --it-sidebar-w-collapsed: 60px;
   --it-nav-item-h: 36px;
@@ -292,7 +292,7 @@
   --it-footer-h: 28px;
   --it-footer-pad: 0 12px;
   --it-strip-h: 40px;
-  --it-strip-pad: 0 12px;
+  --it-strip-pad: 4px 12px;
   --it-card-pad: 16px;
   --it-card-gap: 12px;
   --it-kpi-pad: 12px 14px;
@@ -322,15 +322,15 @@
   --it-btn-h: var(--it-control-h);
   --it-input-h: var(--it-control-h);
   --it-control-h-sm: max(24px, 1.5rem);
-  --it-btn-pad: 0 10px;
-  --it-btn-pad-sm: 0 8px;
+  --it-btn-pad: 4px 10px;
+  --it-btn-pad-sm: 2px 8px;
   --it-btn-gap: 6px;
   --it-icon-btn-size: 28px;
   --it-icon-btn-size-sm: 24px;
   --it-input-pad: 0 10px;
   --it-select-pad: 0 26px 0 10px;
   --it-topbar-h: 44px;
-  --it-topbar-pad: 0 12px;
+  --it-topbar-pad: 4px 12px;
   --it-sidebar-w: 188px;
   --it-sidebar-w-collapsed: 52px;
   --it-nav-item-h: 30px;
@@ -339,7 +339,7 @@
   --it-footer-h: 24px;
   --it-footer-pad: 0 10px;
   --it-strip-h: 36px;
-  --it-strip-pad: 0 10px;
+  --it-strip-pad: 4px 10px;
   --it-card-pad: 12px;
   --it-card-gap: 8px;
   --it-kpi-pad: 8px 10px;
@@ -421,6 +421,12 @@
 }
 @layer idle-theme {
 /* Scoped base utilities, Plane 0 ambient glow, scrollbars, focus ring, and icon helper. */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
 
 .it-root {
   position: relative;
@@ -1190,6 +1196,7 @@
 
 .it-color-hex {
   width: 112px;
+  max-width: 100%;
   font-family: var(--it-font-mono);
 }
 
@@ -1203,10 +1210,15 @@
   max-width: 100%;
 }
 
-.it-switch > span:last-child {
+.it-switch > span:last-child,
+.it-checkbox > span:last-child {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.it-btn { max-width: 100%; }
+.it-btn.is-wrap { flex-shrink: 1; white-space: normal; text-align: center; line-height: var(--it-leading-tight); }
+.it-radio-card { align-items: stretch; width: 100%; }
 
 /* Additive button, icon-button, segmented, switch, checkbox, and radio-card polish */
 .it-btn.is-danger:hover { background: color-mix(in oklch, var(--it-status-danger) 86%, var(--it-text-primary)); border-color: color-mix(in oklch, var(--it-status-danger) 86%, var(--it-text-primary)); }

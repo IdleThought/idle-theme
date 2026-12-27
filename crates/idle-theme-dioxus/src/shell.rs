@@ -148,6 +148,7 @@ pub fn ItTopBar(
     #[props(default)] compact: bool,
     #[props(default)] layout: ItTopBarLayout,
     #[props(default = true)] glass: bool,
+    #[props(default)] wrap: bool,
     #[props(optional)] start: Option<Element>,
     #[props(optional)] center: Option<Element>,
     #[props(optional)] end: Option<Element>,
@@ -156,9 +157,16 @@ pub fn ItTopBar(
 ) -> Element {
     let sticky_cls = if sticky { "is-sticky" } else { "" };
     let opaque_cls = if glass { "" } else { "is-opaque" };
+    let wrap_cls = if wrap { "is-wrap" } else { "" };
     let is_compact = compact || matches!(layout, ItTopBarLayout::Compact);
     let classes = join_classes(
-        &["it-topbar", sticky_cls, layout.class_name(), opaque_cls],
+        &[
+            "it-topbar",
+            sticky_cls,
+            layout.class_name(),
+            opaque_cls,
+            wrap_cls,
+        ],
         class.as_deref(),
     );
     rsx! {

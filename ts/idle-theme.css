@@ -136,8 +136,8 @@
   --it-btn-h: var(--it-control-h);
   --it-input-h: var(--it-control-h);
   --it-control-h-sm: max(28px, 1.75rem);
-  --it-btn-pad: 0 14px;
-  --it-btn-pad-sm: 0 10px;
+  --it-btn-pad: 4px 14px;
+  --it-btn-pad-sm: 2px 10px;
   --it-btn-gap: 8px;
   --it-icon-btn-size: 34px;
   --it-icon-btn-size-sm: 28px;
@@ -145,7 +145,7 @@
   --it-select-pad: 0 30px 0 12px;
   --it-textarea-pad: 10px 12px;
   --it-topbar-h: 52px;
-  --it-topbar-pad: 0 16px;
+  --it-topbar-pad: 4px 16px;
   --it-sidebar-w: 216px;
   --it-sidebar-w-collapsed: 60px;
   --it-nav-item-h: 36px;
@@ -154,7 +154,7 @@
   --it-footer-h: 28px;
   --it-footer-pad: 0 12px;
   --it-strip-h: 40px;
-  --it-strip-pad: 0 12px;
+  --it-strip-pad: 4px 12px;
   --it-card-pad: 16px;
   --it-card-gap: 12px;
   --it-kpi-pad: 12px 14px;
@@ -275,15 +275,15 @@
   --it-btn-h: var(--it-control-h);
   --it-input-h: var(--it-control-h);
   --it-control-h-sm: max(28px, 1.75rem);
-  --it-btn-pad: 0 14px;
-  --it-btn-pad-sm: 0 10px;
+  --it-btn-pad: 4px 14px;
+  --it-btn-pad-sm: 2px 10px;
   --it-btn-gap: 8px;
   --it-icon-btn-size: 34px;
   --it-icon-btn-size-sm: 28px;
   --it-input-pad: 0 12px;
   --it-select-pad: 0 30px 0 12px;
   --it-topbar-h: 52px;
-  --it-topbar-pad: 0 16px;
+  --it-topbar-pad: 4px 16px;
   --it-sidebar-w: 216px;
   --it-sidebar-w-collapsed: 60px;
   --it-nav-item-h: 36px;
@@ -292,7 +292,7 @@
   --it-footer-h: 28px;
   --it-footer-pad: 0 12px;
   --it-strip-h: 40px;
-  --it-strip-pad: 0 12px;
+  --it-strip-pad: 4px 12px;
   --it-card-pad: 16px;
   --it-card-gap: 12px;
   --it-kpi-pad: 12px 14px;
@@ -322,15 +322,15 @@
   --it-btn-h: var(--it-control-h);
   --it-input-h: var(--it-control-h);
   --it-control-h-sm: max(24px, 1.5rem);
-  --it-btn-pad: 0 10px;
-  --it-btn-pad-sm: 0 8px;
+  --it-btn-pad: 4px 10px;
+  --it-btn-pad-sm: 2px 8px;
   --it-btn-gap: 6px;
   --it-icon-btn-size: 28px;
   --it-icon-btn-size-sm: 24px;
   --it-input-pad: 0 10px;
   --it-select-pad: 0 26px 0 10px;
   --it-topbar-h: 44px;
-  --it-topbar-pad: 0 12px;
+  --it-topbar-pad: 4px 12px;
   --it-sidebar-w: 188px;
   --it-sidebar-w-collapsed: 52px;
   --it-nav-item-h: 30px;
@@ -339,7 +339,7 @@
   --it-footer-h: 24px;
   --it-footer-pad: 0 10px;
   --it-strip-h: 36px;
-  --it-strip-pad: 0 10px;
+  --it-strip-pad: 4px 10px;
   --it-card-pad: 12px;
   --it-card-gap: 8px;
   --it-kpi-pad: 8px 10px;
@@ -421,6 +421,12 @@
 }
 @layer idle-theme {
 /* Scoped base utilities, Plane 0 ambient glow, scrollbars, focus ring, and icon helper. */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
 
 .it-root {
   position: relative;
@@ -575,7 +581,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--it-space-2);
-  height: var(--it-topbar-h);
+  flex-shrink: 0;
+  min-height: var(--it-topbar-h);
   min-width: 0;
   padding: var(--it-topbar-pad);
   border-bottom: 1px solid var(--it-border-subtle);
@@ -754,7 +761,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--it-space-3);
-  height: var(--it-footer-h);
+  flex-shrink: 0;
+  min-height: var(--it-footer-h);
   min-width: 0;
   padding: var(--it-footer-pad);
   overflow: hidden;
@@ -769,6 +777,7 @@
   align-items: center;
   gap: var(--it-space-1);
   min-width: 0;
+  overflow: hidden;
   white-space: nowrap;
 }
 
@@ -776,6 +785,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  flex-shrink: 0;
   gap: var(--it-space-2);
   min-height: var(--it-strip-h);
   min-width: 0;
@@ -809,8 +820,10 @@
 .it-strip-actions {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--it-space-2);
   flex-shrink: 0;
+  max-width: 100%;
 }
 
 .it-split-pane {
@@ -846,6 +859,12 @@
 
 .it-settings-shell.is-tabs {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.it-settings-shell.is-tabs .it-settings-rail {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
 .it-settings-rail {
@@ -925,7 +944,38 @@
 
 .it-topbar.is-compact {
   gap: var(--it-space-1);
-  padding: 0 var(--it-space-3);
+  padding: var(--it-space-1) var(--it-space-3);
+}
+
+.it-app-shell-main {
+  min-height: 0;
+}
+
+.it-topbar.is-wrap {
+  flex-wrap: wrap;
+}
+
+.it-topbar.is-wrap > .it-topbar-zone {
+  flex-wrap: wrap;
+}
+
+.it-topbar.is-wrap > .it-topbar-zone.is-end {
+  margin-left: auto;
+}
+
+.it-footer-item > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.it-strip > .it-topbar-zone {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+}
+
+.it-strip-actions {
+  margin-left: auto;
 }
 
 .it-topbar.is-opaque::before {
@@ -2144,6 +2194,7 @@
 
 .it-color-hex {
   width: 112px;
+  max-width: 100%;
   font-family: var(--it-font-mono);
 }
 
@@ -2157,10 +2208,15 @@
   max-width: 100%;
 }
 
-.it-switch > span:last-child {
+.it-switch > span:last-child,
+.it-checkbox > span:last-child {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.it-btn { max-width: 100%; }
+.it-btn.is-wrap { flex-shrink: 1; white-space: normal; text-align: center; line-height: var(--it-leading-tight); }
+.it-radio-card { align-items: stretch; width: 100%; }
 
 /* Additive button, icon-button, segmented, switch, checkbox, and radio-card polish */
 .it-btn.is-danger:hover { background: color-mix(in oklch, var(--it-status-danger) 86%, var(--it-text-primary)); border-color: color-mix(in oklch, var(--it-status-danger) 86%, var(--it-text-primary)); }
@@ -2817,6 +2873,20 @@
   font-size: var(--it-text-sm);
   color: var(--it-text-secondary);
 }
+
+.it-table.is-sticky-head th {
+  background: color-mix(in oklch, var(--it-text-primary) 4%, var(--it-bg-surface));
+}
+
+.it-console-list {
+  min-height: 0;
+}
+
+@media (max-width: 760px) {
+  .it-console-row > :last-child {
+    grid-column: 1 / -1;
+  }
+}
 /* Wave 2C chart chrome, composable legend, Y-axis column, and shared SVG utility classes. */
 
 .it-chart-title-group {
@@ -3047,6 +3117,17 @@
   font-size: var(--it-text-xs);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
+}
+
+.it-chart-hover-pill {
+  max-width: calc(100% - var(--it-space-4));
+  z-index: var(--it-z-raised);
+  overflow-wrap: anywhere;
+}
+
+.it-chart-legend-item {
+  min-width: 0;
+  max-width: 100%;
 }
 /* Category E — Feedback & Overlays: modal, drawer, infotip, popover, banner, empty, spinner, skeleton. */
 
@@ -3446,8 +3527,16 @@
   overflow-x: hidden;
 }
 
-.it-drawer-head,
-.it-drawer-body,
+.it-drawer-head {
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.it-drawer-body {
+  min-width: 0;
+  min-height: 0;
+}
+
 .it-empty {
   min-width: 0;
 }
@@ -3459,7 +3548,24 @@
 .it-infotip-popover,
 .it-popover {
   max-width: min(320px, calc(100vw - var(--it-space-4)));
+  max-height: calc(100vh - var(--it-space-8));
+  overflow-y: auto;
   overflow-wrap: break-word;
+}
+
+.it-tooltip {
+  max-width: min(280px, calc(100vw - var(--it-space-4)));
+}
+
+.it-banner-actions {
+  flex-wrap: wrap;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+.it-error-title,
+.it-error-desc {
+  overflow-wrap: anywhere;
 }
 
 .it-banner {
@@ -3515,12 +3621,18 @@
 }
 /* Wave 2B — Modal v2 header typography, confirmation modal, and inline confirm (Plane 1 opaque). */
 
-.it-modal-head,
-.it-modal-body {
+.it-modal-head {
+  flex-shrink: 0;
   min-width: 0;
 }
 
+.it-modal-body {
+  min-width: 0;
+  min-height: 0;
+}
+
 .it-modal-foot {
+  flex-shrink: 0;
   flex-wrap: wrap;
   min-width: 0;
 }
@@ -4125,6 +4237,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--it-space-2);
   min-width: 0;
 }
@@ -4166,8 +4279,10 @@
 .it-tile-actions {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--it-space-1);
   flex: none;
+  max-width: 100%;
 }
 
 .it-tile-body {
@@ -4219,6 +4334,49 @@
   border-top: 1px solid var(--it-border-subtle);
   font-size: var(--it-text-xs);
   color: var(--it-text-muted);
+}
+
+/* Responsive wrapping & overflow containment guards */
+.it-kpi-label {
+  flex-wrap: wrap;
+}
+
+.it-kpi-label > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.it-disclosure-summary {
+  flex-wrap: wrap;
+}
+
+.it-disclosure-trailing {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.it-tabs.is-rail .it-tab > span:not(.it-badge) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.it-list-row,
+.it-media-frame-head {
+  flex-wrap: wrap;
+}
+
+.it-list-row-meta {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.it-kv-item {
+  max-width: 100%;
+}
+
+.it-kv-key {
+  overflow-wrap: anywhere;
 }
 /* Wave 2A form layout primitives (ItField, ItSettingRow, ItFormGrid) and compact segmented. */
 
@@ -4275,6 +4433,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--it-space-4);
   padding: var(--it-space-2) 0;
   border-bottom: 1px solid var(--it-border-subtle);
@@ -4294,7 +4453,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--it-space-0);
-  flex: 1 1 auto;
+  flex: 1 1 12rem;
   min-width: 0;
 }
 
@@ -4325,9 +4484,11 @@
 .it-setting-row-control {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--it-space-2);
   flex: none;
   max-width: 100%;
+  margin-left: auto;
 }
 
 /* Responsive Form Grid */
@@ -4381,6 +4542,14 @@
     align-items: flex-start;
     gap: var(--it-space-2);
   }
+
+  .it-setting-row-control {
+    margin-left: 0;
+  }
+}
+
+.it-segmented {
+  flex-wrap: wrap;
 }
 
 /* Compact Segmented Control size parity */
@@ -4479,7 +4648,7 @@
 /* Theme Grid */
 .it-theme-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(176px, 100%), 1fr));
   gap: var(--it-space-3);
 }
 
@@ -4588,7 +4757,7 @@
 
 .it-vibe-grid > .it-switch {
   flex: 1 1 12.5rem;
-  max-width: max-content;
+  max-width: 100%;
 }
 
 /* 20-slot Custom Theme Studio Editor */
@@ -4608,7 +4777,7 @@
 
 .it-slot-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
   gap: var(--it-space-2);
 }
 
@@ -4616,6 +4785,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--it-space-2);
   min-width: 0;
   padding: var(--it-space-2);

@@ -6,7 +6,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--it-space-2);
-  height: var(--it-topbar-h);
+  flex-shrink: 0;
+  min-height: var(--it-topbar-h);
   min-width: 0;
   padding: var(--it-topbar-pad);
   border-bottom: 1px solid var(--it-border-subtle);
@@ -185,7 +186,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--it-space-3);
-  height: var(--it-footer-h);
+  flex-shrink: 0;
+  min-height: var(--it-footer-h);
   min-width: 0;
   padding: var(--it-footer-pad);
   overflow: hidden;
@@ -200,6 +202,7 @@
   align-items: center;
   gap: var(--it-space-1);
   min-width: 0;
+  overflow: hidden;
   white-space: nowrap;
 }
 
@@ -207,6 +210,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  flex-shrink: 0;
   gap: var(--it-space-2);
   min-height: var(--it-strip-h);
   min-width: 0;
@@ -240,8 +245,10 @@
 .it-strip-actions {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--it-space-2);
   flex-shrink: 0;
+  max-width: 100%;
 }
 
 .it-split-pane {
@@ -277,6 +284,12 @@
 
 .it-settings-shell.is-tabs {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.it-settings-shell.is-tabs .it-settings-rail {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
 .it-settings-rail {

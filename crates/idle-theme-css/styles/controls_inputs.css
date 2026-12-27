@@ -272,6 +272,7 @@
 
 .it-color-hex {
   width: 112px;
+  max-width: 100%;
   font-family: var(--it-font-mono);
 }
 
@@ -285,10 +286,15 @@
   max-width: 100%;
 }
 
-.it-switch > span:last-child {
+.it-switch > span:last-child,
+.it-checkbox > span:last-child {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.it-btn { max-width: 100%; }
+.it-btn.is-wrap { flex-shrink: 1; white-space: normal; text-align: center; line-height: var(--it-leading-tight); }
+.it-radio-card { align-items: stretch; width: 100%; }
 
 /* Additive button, icon-button, segmented, switch, checkbox, and radio-card polish */
 .it-btn.is-danger:hover { background: color-mix(in oklch, var(--it-status-danger) 86%, var(--it-text-primary)); border-color: color-mix(in oklch, var(--it-status-danger) 86%, var(--it-text-primary)); }

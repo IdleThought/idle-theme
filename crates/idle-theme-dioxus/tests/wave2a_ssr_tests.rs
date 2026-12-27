@@ -461,6 +461,34 @@ fn ssr_wave2a_form_grid_clamps_columns() {
     assert!(html.contains("data-it-cols=\"4\""));
 }
 
+#[test]
+fn ssr_inputs_without_error_omit_outer_wrapper_div() {
+    fn app() -> Element {
+        let opts = vec![ItSelectOption::new("a", "Alpha")];
+        rsx! {
+            section { class: "it-panel",
+                ItInput { value: "hi" }
+                ItTextarea { value: "body" }
+                ItSelect { options: opts, value: "a" }
+            }
+        }
+    }
+
+    let html = render_ssr(app);
+    assert!(
+        !html.contains("<div><div class=\"it-input-wrap\""),
+        "ItInput without error must not wrap in an extra div: {html}"
+    );
+    assert!(
+        !html.contains("<div><textarea"),
+        "ItTextarea without error must not wrap in an extra div: {html}"
+    );
+    assert!(
+        !html.contains("<div><div class=\"it-select-wrap\""),
+        "non-inline ItSelect without error must not wrap in an extra div: {html}"
+    );
+}
+
 fn strip_style_blocks(html: &str) -> String {
     let mut out = String::with_capacity(html.len());
     let mut rest = html;

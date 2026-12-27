@@ -79,6 +79,7 @@ pub fn StudioTopBar(state: Signal<StudioState>) -> Element {
     rsx! {
         ItTopBar {
             sticky: true,
+            wrap: true,
             start: rsx! {
                 span { class: "studio-brand",
                     ItIcon { id: IconId::Layers, size: IconSize::Sm }

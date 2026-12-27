@@ -216,6 +216,122 @@ fn concentric_pill_radii_wrap_and_interaction_polish_rules() {
     }
 }
 
+#[test]
+fn responsive_shell_wrapping_and_clipping_containment_guards() {
+    let topbar = collect_rule_body(BASE_BUNDLE_CSS, ".it-topbar");
+    assert_decl(&topbar, ".it-topbar", "min-height: var(--it-topbar-h);");
+    assert_decl(&topbar, ".it-topbar", "flex-shrink: 0;");
+    assert!(
+        !topbar
+            .lines()
+            .any(|l| l.trim() == "height: var(--it-topbar-h);"),
+        ".it-topbar must not fix height:\n{topbar}"
+    );
+
+    let topbar_wrap = collect_rule_body(BASE_BUNDLE_CSS, ".it-topbar.is-wrap");
+    assert_decl(&topbar_wrap, ".it-topbar.is-wrap", "flex-wrap: wrap;");
+    let topbar_wrap_zone =
+        collect_rule_body(BASE_BUNDLE_CSS, ".it-topbar.is-wrap > .it-topbar-zone");
+    assert_decl(
+        &topbar_wrap_zone,
+        ".it-topbar.is-wrap > .it-topbar-zone",
+        "flex-wrap: wrap;",
+    );
+    let topbar_wrap_end = collect_rule_body(
+        BASE_BUNDLE_CSS,
+        ".it-topbar.is-wrap > .it-topbar-zone.is-end",
+    );
+    assert_decl(
+        &topbar_wrap_end,
+        ".it-topbar.is-wrap > .it-topbar-zone.is-end",
+        "margin-left: auto;",
+    );
+
+    let topbar_compact = collect_rule_body(BASE_BUNDLE_CSS, ".it-topbar.is-compact");
+    assert!(
+        !topbar_compact.contains("padding: 0 var(--it-space-3);"),
+        ".it-topbar.is-compact must retain vertical padding:\n{topbar_compact}"
+    );
+
+    let footer = collect_rule_body(BASE_BUNDLE_CSS, ".it-footer");
+    assert_decl(&footer, ".it-footer", "min-height: var(--it-footer-h);");
+    assert_decl(&footer, ".it-footer", "flex-shrink: 0;");
+    assert!(
+        !footer
+            .lines()
+            .any(|l| l.trim() == "height: var(--it-footer-h);"),
+        ".it-footer must not fix height:\n{footer}"
+    );
+
+    let strip = collect_rule_body(BASE_BUNDLE_CSS, ".it-strip");
+    assert_decl(&strip, ".it-strip", "flex-shrink: 0;");
+    assert_decl(&strip, ".it-strip", "flex-wrap: wrap;");
+
+    let app_main = collect_rule_body(BASE_BUNDLE_CSS, ".it-app-shell-main");
+    assert_decl(&app_main, ".it-app-shell-main", "min-height: 0;");
+
+    let tabs_rail = collect_rule_body(
+        BASE_BUNDLE_CSS,
+        ".it-settings-shell.is-tabs .it-settings-rail",
+    );
+    assert_decl(
+        &tabs_rail,
+        ".it-settings-shell.is-tabs .it-settings-rail",
+        "flex-direction: row;",
+    );
+    assert_decl(
+        &tabs_rail,
+        ".it-settings-shell.is-tabs .it-settings-rail",
+        "flex-wrap: wrap;",
+    );
+
+    for sel in [
+        ".it-tile-head",
+        ".it-tile-actions",
+        ".it-kpi-label",
+        ".it-disclosure-summary",
+        ".it-list-row",
+        ".it-media-frame-head",
+        ".it-segmented",
+        ".it-setting-row",
+        ".it-banner-actions",
+        ".it-slot-row",
+    ] {
+        let body = collect_rule_body(BASE_BUNDLE_CSS, sel);
+        assert_decl(&body, sel, "flex-wrap: wrap;");
+    }
+
+    for sel in [".it-modal-head", ".it-modal-foot", ".it-drawer-head"] {
+        let body = collect_rule_body(BASE_BUNDLE_CSS, sel);
+        assert_decl(&body, sel, "flex-shrink: 0;");
+    }
+    for sel in [".it-modal-body", ".it-drawer-body", ".it-console-list"] {
+        let body = collect_rule_body(BASE_BUNDLE_CSS, sel);
+        assert_decl(&body, sel, "min-height: 0;");
+    }
+
+    let sticky_th = collect_rule_body(BASE_BUNDLE_CSS, ".it-table.is-sticky-head th");
+    assert_decl(
+        &sticky_th,
+        ".it-table.is-sticky-head th",
+        "var(--it-bg-surface)",
+    );
+
+    for sel in [".it-infotip-popover", ".it-popover"] {
+        let body = collect_rule_body(BASE_BUNDLE_CSS, sel);
+        assert_decl(&body, sel, "max-height: calc(100vh - var(--it-space-8));");
+        assert_decl(&body, sel, "overflow-y: auto;");
+    }
+
+    assert!(SETTINGS_PANEL_CSS.contains("minmax(min(176px, 100%), 1fr)"));
+    assert!(SETTINGS_PANEL_CSS.contains("minmax(min(220px, 100%), 1fr)"));
+    let vibe_switch = collect_rule_body(SETTINGS_PANEL_CSS, ".it-vibe-grid > .it-switch");
+    assert!(
+        !vibe_switch.contains("max-width: max-content;"),
+        ".it-vibe-grid > .it-switch must not exceed container width:\n{vibe_switch}"
+    );
+}
+
 fn assert_decl(body: &str, selector: &str, expected: &str) {
     assert!(
         body.contains(expected),

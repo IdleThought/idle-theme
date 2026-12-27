@@ -67,6 +67,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--it-space-2);
   min-width: 0;
 }
@@ -108,8 +109,10 @@
 .it-tile-actions {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--it-space-1);
   flex: none;
+  max-width: 100%;
 }
 
 .it-tile-body {
@@ -161,4 +164,47 @@
   border-top: 1px solid var(--it-border-subtle);
   font-size: var(--it-text-xs);
   color: var(--it-text-muted);
+}
+
+/* Responsive wrapping & overflow containment guards */
+.it-kpi-label {
+  flex-wrap: wrap;
+}
+
+.it-kpi-label > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.it-disclosure-summary {
+  flex-wrap: wrap;
+}
+
+.it-disclosure-trailing {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.it-tabs.is-rail .it-tab > span:not(.it-badge) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.it-list-row,
+.it-media-frame-head {
+  flex-wrap: wrap;
+}
+
+.it-list-row-meta {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.it-kv-item {
+  max-width: 100%;
+}
+
+.it-kv-key {
+  overflow-wrap: anywhere;
 }

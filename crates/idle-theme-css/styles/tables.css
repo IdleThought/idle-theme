@@ -105,3 +105,17 @@
   font-size: var(--it-text-sm);
   color: var(--it-text-secondary);
 }
+
+.it-table.is-sticky-head th {
+  background: color-mix(in oklch, var(--it-text-primary) 4%, var(--it-bg-surface));
+}
+
+.it-console-list {
+  min-height: 0;
+}
+
+@media (max-width: 760px) {
+  .it-console-row > :last-child {
+    grid-column: 1 / -1;
+  }
+}

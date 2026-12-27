@@ -1,11 +1,17 @@
 /* Wave 2B — Modal v2 header typography, confirmation modal, and inline confirm (Plane 1 opaque). */
 
-.it-modal-head,
-.it-modal-body {
+.it-modal-head {
+  flex-shrink: 0;
   min-width: 0;
 }
 
+.it-modal-body {
+  min-width: 0;
+  min-height: 0;
+}
+
 .it-modal-foot {
+  flex-shrink: 0;
   flex-wrap: wrap;
   min-width: 0;
 }

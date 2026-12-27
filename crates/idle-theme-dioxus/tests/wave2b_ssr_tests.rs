@@ -311,6 +311,11 @@ fn ssr_flexible_shell_primitives_and_router_link_frame() {
                     layout: ItTopBarLayout::ThreeZone,
                     center: rsx! { span { "Centered" } },
                 }
+                ItTopBar {
+                    layout: ItTopBarLayout::ThreeZone,
+                    wrap: true,
+                    center: rsx! { span { "Wrapped" } },
+                }
                 ItNavItem {
                     label: "Expanded",
                     icon: IconId::Home,
@@ -325,6 +330,7 @@ fn ssr_flexible_shell_primitives_and_router_link_frame() {
     assert!(compact_html.contains("class=\"it-topbar is-sticky is-compact\""));
     assert!(compact_html.contains("data-it-density=\"compact\""));
     assert!(compact_html.contains("class=\"it-topbar is-sticky\""));
+    assert!(compact_html.contains("class=\"it-topbar is-sticky is-wrap\""));
     assert!(compact_html.contains("it-topbar-zone is-center"));
     assert!(compact_html.contains("class=\"it-nav-label\""));
     assert!(compact_html.contains("class=\"it-nav-badge\""));

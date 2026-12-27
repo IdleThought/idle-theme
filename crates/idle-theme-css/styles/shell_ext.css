@@ -34,7 +34,38 @@
 
 .it-topbar.is-compact {
   gap: var(--it-space-1);
-  padding: 0 var(--it-space-3);
+  padding: var(--it-space-1) var(--it-space-3);
+}
+
+.it-app-shell-main {
+  min-height: 0;
+}
+
+.it-topbar.is-wrap {
+  flex-wrap: wrap;
+}
+
+.it-topbar.is-wrap > .it-topbar-zone {
+  flex-wrap: wrap;
+}
+
+.it-topbar.is-wrap > .it-topbar-zone.is-end {
+  margin-left: auto;
+}
+
+.it-footer-item > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.it-strip > .it-topbar-zone {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+}
+
+.it-strip-actions {
+  margin-left: auto;
 }
 
 .it-topbar.is-opaque::before {

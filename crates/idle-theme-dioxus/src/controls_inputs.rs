@@ -95,37 +95,45 @@ pub fn ItInput(
     let err_id_attr = err_id.clone();
     let aria_invalid = error.is_some().then_some("true");
 
-    rsx! {
-        div {
-            div { class: "{wrap_cls}",
-                if let Some(icon_id) = leading_icon {
-                    span { class: "it-input-icon",
-                        ItIcon { id: icon_id, size: IconSize::Sm }
-                    }
-                }
-                input {
-                    r#type: input_type.as_str(),
-                    id: id,
-                    class: "{input_cls}",
-                    value: "{value}",
-                    placeholder: placeholder,
-                    aria_label: aria_label,
-                    aria_invalid: aria_invalid,
-                    aria_describedby: err_id_attr,
-                    disabled: disabled,
-                    readonly: readonly,
-                    oninput: move |evt| {
-                        if let Some(handler) = &oninput {
-                            handler.call(evt);
-                        }
-                    },
-                }
-                if let Some(trailing_el) = trailing {
-                    span { class: "it-input-trailing",
-                        {trailing_el}
-                    }
+    let wrap = rsx! {
+        div { class: "{wrap_cls}",
+            if let Some(icon_id) = leading_icon {
+                span { class: "it-input-icon",
+                    ItIcon { id: icon_id, size: IconSize::Sm }
                 }
             }
+            input {
+                r#type: input_type.as_str(),
+                id: id,
+                class: "{input_cls}",
+                value: "{value}",
+                placeholder: placeholder,
+                aria_label: aria_label,
+                aria_invalid: aria_invalid,
+                aria_describedby: err_id_attr,
+                disabled: disabled,
+                readonly: readonly,
+                oninput: move |evt| {
+                    if let Some(handler) = &oninput {
+                        handler.call(evt);
+                    }
+                },
+            }
+            if let Some(trailing_el) = trailing {
+                span { class: "it-input-trailing",
+                    {trailing_el}
+                }
+            }
+        }
+    };
+
+    if error.is_none() {
+        return wrap;
+    }
+
+    rsx! {
+        div {
+            {wrap}
             if let Some(err_msg) = error {
                 p { id: err_id, class: "it-input-error", "{err_msg}" }
             }
@@ -201,25 +209,33 @@ pub fn ItTextarea(
     let err_id_attr = err_id.clone();
     let aria_invalid = error.is_some().then_some("true");
 
+    let field = rsx! {
+        textarea {
+            id: id,
+            class: "{classes}",
+            value: "{value}",
+            placeholder: placeholder,
+            aria_label: aria_label,
+            aria_invalid: aria_invalid,
+            aria_describedby: err_id_attr,
+            rows: rows,
+            disabled: disabled,
+            readonly: readonly,
+            oninput: move |evt| {
+                if let Some(handler) = &oninput {
+                    handler.call(evt);
+                }
+            },
+        }
+    };
+
+    if error.is_none() {
+        return field;
+    }
+
     rsx! {
         div {
-            textarea {
-                id: id,
-                class: "{classes}",
-                value: "{value}",
-                placeholder: placeholder,
-                aria_label: aria_label,
-                aria_invalid: aria_invalid,
-                aria_describedby: err_id_attr,
-                rows: rows,
-                disabled: disabled,
-                readonly: readonly,
-                oninput: move |evt| {
-                    if let Some(handler) = &oninput {
-                        handler.call(evt);
-                    }
-                },
-            }
+            {field}
             if let Some(err_msg) = error {
                 p { id: err_id, class: "it-input-error", "{err_msg}" }
             }
@@ -288,7 +304,7 @@ pub fn ItSelect(
         }
     };
 
-    if inline && error.is_none() {
+    if error.is_none() {
         return control;
     }
 
