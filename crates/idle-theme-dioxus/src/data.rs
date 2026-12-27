@@ -177,6 +177,8 @@ pub fn ItBadge(
     #[props(default)] wrap: bool,
     #[props(default)] pulse: bool,
     #[props(default)] live: bool,
+    #[props(default)] signal_active: bool,
+    #[props(default)] deafened: bool,
     #[props(optional, into)] class: Option<String>,
     children: Element,
 ) -> Element {
@@ -188,6 +190,12 @@ pub fn ItBadge(
             if numeric { "it-num" } else { "" },
             if wrap { "is-wrap" } else { "" },
             if pulse { "is-pulse" } else { "" },
+            if signal_active {
+                "is-signal-active"
+            } else {
+                ""
+            },
+            if deafened { "is-deafened" } else { "" },
         ],
         class.as_deref(),
     );

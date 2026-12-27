@@ -3,7 +3,7 @@
 import { createItIcon, type IconId, type IconSize } from "./icons";
 import { themeToggleIcon, themeToggleLabel, toggledThemeKind } from "./theme_apply";
 import type { ThemeKind } from "./theme_types";
-import { attachItTooltip, type ItTooltipPlacement } from "./tooltip";
+import { attachItTooltip, dismissItTooltip, type ItTooltipPlacement } from "./tooltip";
 
 export type ItButtonVariant = "default" | "primary" | "danger" | "warn" | "safe" | "ghost";
 export type ItIconButtonVariant = "default" | "ghost" | "danger";
@@ -65,6 +65,9 @@ export interface ItBadgeOptions {
   wrap?: boolean;
   pulse?: boolean;
   live?: boolean;
+  signalActive?: boolean;
+  muted?: boolean;
+  deafened?: boolean;
   className?: string;
 }
 
@@ -259,6 +262,9 @@ export function createItBadge(options: ItBadgeOptions): HTMLSpanElement {
   if (options.numeric) badge.classList.add("it-num");
   if (options.wrap) badge.classList.add("is-wrap");
   if (options.pulse) badge.classList.add("is-pulse");
+  if (options.signalActive) badge.classList.add("is-signal-active");
+  if (options.muted) badge.classList.add("is-muted");
+  if (options.deafened) badge.classList.add("is-deafened");
   if (options.live) {
     badge.setAttribute("role", "status");
     badge.setAttribute("aria-live", "polite");
@@ -502,6 +508,738 @@ export function createItInlineConfirm(options: ItInlineConfirmOptions): ItInline
     isArmed: (): boolean => armed,
     destroy: (): void => {
       root.removeEventListener("keydown", onKeyDown);
+    },
+  };
+}
+
+export type ItLevelMeterState = "idle" | "active" | "warn" | "hot";
+export type ItLevelMeterSize = "sm" | "md" | "lg";
+export type ItAvatarSize = "sm" | "md" | "lg";
+
+export interface ItLevelMeterOptions {
+  level?: number;
+  threshold?: number;
+  state?: ItLevelMeterState;
+  size?: ItLevelMeterSize;
+  ariaLabel?: string;
+  className?: string;
+}
+
+export interface ItLevelMeterHandle {
+  element: HTMLDivElement;
+  setLevel: (level: number, state?: ItLevelMeterState) => void;
+  setThreshold: (threshold?: number) => void;
+  destroy: () => void;
+}
+
+export interface ItSliderOptions {
+  min?: number;
+  max?: number;
+  step?: number;
+  value?: number;
+  detentPct?: number;
+  snapEpsilonPct?: number;
+  unitLabel?: string;
+  ariaLabel?: string;
+  disabled?: boolean;
+  className?: string;
+  onInput?: (value: number, evt: Event) => void;
+}
+
+export interface ItSliderHandle {
+  element: HTMLDivElement;
+  input: HTMLInputElement;
+  setValue: (value: number) => void;
+  getValue: () => number;
+  destroy: () => void;
+}
+
+export interface ItAvatarOptions {
+  initials?: string;
+  icon?: IconId;
+  size?: ItAvatarSize;
+  signalActive?: boolean;
+  muted?: boolean;
+  deafened?: boolean;
+  ariaLabel?: string;
+  className?: string;
+}
+
+export interface ItChipOptions {
+  label: string;
+  avatar?: Node;
+  leadingIcon?: IconId;
+  trailing?: Node;
+  signalActive?: boolean;
+  muted?: boolean;
+  deafened?: boolean;
+  interactive?: boolean;
+  disabled?: boolean;
+  ariaLabel?: string;
+  className?: string;
+  onClick?: (evt: MouseEvent) => void;
+}
+
+function clampUnit(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(1, Math.max(0, value));
+}
+
+function fmtPctValue(pct: number): string {
+  const clamped = Number.isFinite(pct) ? Math.min(100, Math.max(0, pct)) : 0;
+  return String(Math.round(clamped * 100) / 100);
+}
+
+function fmtUnitScale(level: number): string {
+  return String(Math.round(clampUnit(level) * 10000) / 10000);
+}
+
+export function resolveItLevelMeterState(level: number, threshold?: number): ItLevelMeterState {
+  const norm = clampUnit(level);
+  if (norm >= 0.92) return "hot";
+  if (norm >= 0.78) return "warn";
+  const gate = threshold !== undefined ? clampUnit(threshold) : 0;
+  return norm <= 0.001 || norm < gate ? "idle" : "active";
+}
+
+export function createItLevelMeter(options: ItLevelMeterOptions = {}): ItLevelMeterHandle {
+  const root = document.createElement("div");
+  const size: ItLevelMeterSize = options.size ?? "md";
+  let currentLevel = clampUnit(options.level ?? 0);
+  let currentThreshold: number | undefined = options.threshold;
+  let fixedState: ItLevelMeterState | undefined = options.state;
+
+  root.className = `it-level-meter is-${size}`;
+  root.setAttribute("role", "meter");
+  root.setAttribute("aria-label", options.ariaLabel ?? "Signal level");
+  root.setAttribute("aria-valuemin", "0");
+  root.setAttribute("aria-valuemax", "100");
+  appendExtraClasses(root, options.className);
+
+  const fill = document.createElement("div");
+  fill.className = "it-level-meter-fill";
+  fill.setAttribute("aria-hidden", "true");
+  root.appendChild(fill);
+
+  let thresholdEl: HTMLSpanElement | null = null;
+  const applyState = (state: ItLevelMeterState): void => {
+    root.classList.remove("is-idle", "is-active", "is-warn", "is-hot");
+    root.classList.add(`is-${state}`);
+  };
+  const syncThreshold = (next?: number): void => {
+    currentThreshold = next === undefined ? undefined : clampUnit(next);
+    if (currentThreshold === undefined) {
+      root.style.removeProperty("--it-level-threshold-pct");
+      if (thresholdEl) {
+        thresholdEl.remove();
+        thresholdEl = null;
+      }
+      return;
+    }
+    root.style.setProperty("--it-level-threshold-pct", `${fmtPctValue(currentThreshold * 100)}%`);
+    if (!thresholdEl) {
+      thresholdEl = document.createElement("span");
+      thresholdEl.className = "it-level-meter-threshold";
+      thresholdEl.setAttribute("aria-hidden", "true");
+      root.appendChild(thresholdEl);
+    }
+  };
+  const syncLevel = (next: number, explicitState?: ItLevelMeterState): void => {
+    currentLevel = clampUnit(next);
+    root.style.setProperty("--it-level-scale", fmtUnitScale(currentLevel));
+    root.setAttribute("aria-valuenow", fmtPctValue(currentLevel * 100));
+    applyState(explicitState ?? fixedState ?? resolveItLevelMeterState(currentLevel, currentThreshold));
+  };
+
+  syncThreshold(currentThreshold);
+  syncLevel(currentLevel, fixedState);
+
+  return {
+    element: root,
+    setLevel: (next: number, explicitState?: ItLevelMeterState): void => {
+      fixedState = explicitState;
+      syncLevel(next, explicitState);
+    },
+    setThreshold: (next?: number): void => {
+      syncThreshold(next);
+      syncLevel(currentLevel, fixedState);
+    },
+    destroy: (): void => {
+      root.remove();
+    },
+  };
+}
+
+export function snapSliderToDetent(
+  value: number,
+  min: number,
+  max: number,
+  detentPct: number,
+  epsilonPct = 2.5,
+): number {
+  const span = max - min;
+  if (!Number.isFinite(span) || span <= 0 || !Number.isFinite(value) || !Number.isFinite(detentPct)) {
+    return value;
+  }
+  const clampedPct = Math.min(100, Math.max(0, detentPct));
+  const currentPct = ((value - min) / span) * 100;
+  const eps = Number.isFinite(epsilonPct) ? Math.max(0, epsilonPct) : 0;
+  if (Math.abs(currentPct - clampedPct) <= eps) {
+    return min + (clampedPct / 100) * span;
+  }
+  return value;
+}
+
+export function createItSlider(options: ItSliderOptions = {}): ItSliderHandle {
+  const min = options.min ?? 0;
+  const max = options.max ?? 100;
+  const step = options.step ?? 1;
+  const unit = options.unitLabel ?? "";
+  const detentPct =
+    options.detentPct !== undefined && Number.isFinite(options.detentPct)
+      ? Math.min(100, Math.max(0, options.detentPct))
+      : undefined;
+  const snapEpsilon = options.snapEpsilonPct ?? 2.5;
+
+  const row = document.createElement("div");
+  row.className = "it-slider-row";
+
+  const input = document.createElement("input");
+  input.type = "range";
+  input.className = "it-slider";
+  input.min = String(min);
+  input.max = String(max);
+  input.step = String(step);
+  if (options.ariaLabel) input.setAttribute("aria-label", options.ariaLabel);
+  if (options.disabled) input.disabled = true;
+  appendExtraClasses(input, options.className);
+
+  let detentEl: HTMLSpanElement | null = null;
+  if (detentPct !== undefined) {
+    const wrap = document.createElement("div");
+    wrap.className = "it-slider-track-wrap";
+    detentEl = document.createElement("span");
+    detentEl.className = "it-slider-detent";
+    detentEl.style.setProperty("--it-slider-detent-pct", `${fmtPctValue(detentPct)}%`);
+    detentEl.setAttribute("aria-hidden", "true");
+    wrap.appendChild(detentEl);
+    wrap.appendChild(input);
+    row.appendChild(wrap);
+  } else {
+    row.appendChild(input);
+  }
+
+  let readoutEl: HTMLSpanElement | null = null;
+  if (unit) {
+    readoutEl = document.createElement("span");
+    readoutEl.className = "it-num";
+    row.appendChild(readoutEl);
+  }
+
+  const syncVisual = (val: number): void => {
+    const clamped = Number.isFinite(val) ? Math.min(max, Math.max(min, val)) : min;
+    const valStr = String(clamped);
+    input.value = valStr;
+    input.setAttribute("aria-valuemin", String(min));
+    input.setAttribute("aria-valuemax", String(max));
+    input.setAttribute("aria-valuenow", valStr);
+    const span = max - min;
+    const pct = span > 0 ? Math.min(100, Math.max(0, ((clamped - min) / span) * 100)) : 0;
+    input.style.setProperty("--it-slider-pct", `${fmtPctValue(pct)}%`);
+    if (detentEl && detentPct !== undefined) {
+      detentEl.classList.toggle("is-at-detent", Math.abs(pct - detentPct) <= 0.5);
+    }
+    if (readoutEl) readoutEl.textContent = `${valStr}${unit}`;
+  };
+
+  let pointerActive = false;
+  const onPointerDown = (): void => { pointerActive = true; };
+  const onPointerUp = (): void => { pointerActive = false; };
+  const onInput = (evt: Event): void => {
+    let parsed = Number(input.value);
+    if (detentPct !== undefined && pointerActive && snapEpsilon > 0) {
+      parsed = snapSliderToDetent(parsed, min, max, detentPct, snapEpsilon);
+    }
+    syncVisual(parsed);
+    options.onInput?.(parsed, evt);
+  };
+
+  input.addEventListener("pointerdown", onPointerDown);
+  input.addEventListener("pointerup", onPointerUp);
+  input.addEventListener("pointercancel", onPointerUp);
+  input.addEventListener("input", onInput);
+  syncVisual(options.value ?? min);
+
+  return {
+    element: row,
+    input,
+    setValue: (val: number): void => syncVisual(val),
+    getValue: (): number => Number(input.value),
+    destroy: (): void => {
+      input.removeEventListener("pointerdown", onPointerDown);
+      input.removeEventListener("pointerup", onPointerUp);
+      input.removeEventListener("pointercancel", onPointerUp);
+      input.removeEventListener("input", onInput);
+    },
+  };
+}
+
+export function createItAvatar(options: ItAvatarOptions = {}): HTMLSpanElement {
+  const el = document.createElement("span");
+  const size: ItAvatarSize = options.size ?? "md";
+  el.className = `it-avatar is-${size}`;
+  if (options.signalActive) el.classList.add("is-signal-active");
+  if (options.muted) el.classList.add("is-muted");
+  if (options.deafened) el.classList.add("is-deafened");
+  appendExtraClasses(el, options.className);
+
+  const label = options.ariaLabel?.trim();
+  if (label) {
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", label);
+  } else {
+    el.setAttribute("aria-hidden", "true");
+  }
+  if (options.icon) {
+    el.appendChild(createItIcon(options.icon, size === "lg" ? "sm" : "xs"));
+  } else if (options.initials) {
+    el.textContent = options.initials;
+  }
+  return el;
+}
+
+export function createItChip(options: ItChipOptions): HTMLElement {
+  const clickable = Boolean(options.interactive || options.onClick);
+  const el: HTMLElement = clickable
+    ? (() => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "it-chip is-interactive";
+        return btn;
+      })()
+    : document.createElement("span");
+  if (!clickable) el.className = "it-chip";
+  if (options.signalActive) el.classList.add("is-signal-active");
+  if (options.muted) el.classList.add("is-muted");
+  if (options.deafened) el.classList.add("is-deafened");
+  if (options.disabled) {
+    el.classList.add("is-disabled");
+    el.setAttribute("aria-disabled", "true");
+    if (el instanceof HTMLButtonElement) el.disabled = true;
+  }
+  if (options.ariaLabel) el.setAttribute("aria-label", options.ariaLabel);
+  appendExtraClasses(el, options.className);
+
+  if (options.avatar) {
+    el.appendChild(options.avatar);
+  } else if (options.leadingIcon) {
+    el.appendChild(createItIcon(options.leadingIcon, "xs"));
+  }
+  const labelEl = document.createElement("span");
+  labelEl.className = "it-chip-label";
+  labelEl.textContent = options.label;
+  el.appendChild(labelEl);
+
+  if (options.trailing) {
+    const statusEl = document.createElement("span");
+    statusEl.className = "it-chip-status";
+    statusEl.appendChild(options.trailing);
+    el.appendChild(statusEl);
+  }
+  if (options.onClick) {
+    el.addEventListener("click", (evt) => {
+      if (!options.disabled) options.onClick?.(evt as MouseEvent);
+    });
+  }
+  return el;
+}
+
+export interface ItPopoverOptions {
+  trigger: HTMLElement;
+  content: Node | readonly Node[];
+  ariaLabel?: string;
+  placement?: ItTooltipPlacement;
+  className?: string;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export interface ItPopoverHandle {
+  element: HTMLDivElement;
+  isOpen: () => boolean;
+  open: () => void;
+  close: () => void;
+  toggle: () => void;
+  reposition: () => void;
+  destroy: () => void;
+}
+
+export interface ItHotkeyInputOptions {
+  value?: string | null;
+  placeholder?: string;
+  recordingLabel?: string;
+  ariaLabel?: string;
+  clearAriaLabel?: string;
+  size?: "default" | "sm";
+  disabled?: boolean;
+  className?: string;
+  onChange?: (binding: string | null) => void;
+}
+
+export interface ItHotkeyInputHandle {
+  element: HTMLDivElement;
+  setValue: (value: string | null) => void;
+  getValue: () => string | null;
+  isRecording: () => boolean;
+  setDisabled: (disabled: boolean) => void;
+  destroy: () => void;
+}
+
+let popoverIdCounter = 0;
+
+function roundViewportPct(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.round(Math.min(100, Math.max(0, value)) * 1000) / 1000;
+}
+
+function positionPopoverSurface(
+  trigger: HTMLElement,
+  surface: HTMLElement,
+  placement: ItTooltipPlacement,
+): void {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  if (!Number.isFinite(vw) || !Number.isFinite(vh) || vw <= 1 || vh <= 1) return;
+  const gap = 6;
+  const margin = 8;
+  const tr = trigger.getBoundingClientRect();
+  const pr = surface.getBoundingClientRect();
+  const ow = Number.isFinite(pr.width) ? Math.max(0, pr.width) : 0;
+  const oh = Number.isFinite(pr.height) ? Math.max(0, pr.height) : 0;
+  const maxX = Math.max(margin, vw - ow - margin);
+  const maxY = Math.max(margin, vh - oh - margin);
+
+  let x = margin;
+  let y = margin;
+  if (placement === "left" || placement === "right") {
+    const leftX = tr.left - ow - gap;
+    const rightX = tr.right + gap;
+    const leftFits = leftX >= margin;
+    const rightFits = rightX + ow <= vw - margin;
+    const chosenX =
+      placement === "left"
+        ? leftFits || !rightFits
+          ? leftX
+          : rightX
+        : rightFits || !leftFits
+          ? rightX
+          : leftX;
+    x = Math.min(maxX, Math.max(margin, chosenX));
+    y = Math.min(maxY, Math.max(margin, tr.top + (tr.height - oh) * 0.5));
+  } else {
+    const topY = tr.top - oh - gap;
+    const botY = tr.bottom + gap;
+    const topFits = topY >= margin;
+    const botFits = botY + oh <= vh - margin;
+    let chosenY = botY;
+    if (placement === "top") {
+      chosenY = topFits || (!botFits && tr.top >= vh - tr.bottom) ? topY : botY;
+    } else {
+      chosenY = botFits || (!topFits && vh - tr.bottom >= tr.top) ? botY : topY;
+    }
+    x = Math.min(maxX, Math.max(margin, tr.left + (tr.width - ow) * 0.5));
+    y = Math.min(maxY, Math.max(margin, chosenY));
+  }
+
+  surface.style.left = `${roundViewportPct((x / vw) * 100)}%`;
+  surface.style.top = `${roundViewportPct((y / vh) * 100)}%`;
+}
+
+export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
+  const { trigger } = options;
+  const placement: ItTooltipPlacement = options.placement ?? "bottom";
+  const surface = document.createElement("div");
+  popoverIdCounter += 1;
+  const surfaceId = `it-popover-${popoverIdCounter}`;
+  surface.id = surfaceId;
+  surface.className = "it-popover";
+  surface.setAttribute("role", "dialog");
+  surface.setAttribute("aria-label", options.ariaLabel ?? "Popover");
+  surface.setAttribute("data-it-positioned", "true");
+  surface.setAttribute("data-it-ready", "false");
+  appendExtraClasses(surface, options.className);
+
+  if (Array.isArray(options.content)) {
+    for (const node of options.content) surface.appendChild(node);
+  } else {
+    surface.appendChild(options.content as Node);
+  }
+
+  trigger.setAttribute("aria-haspopup", "dialog");
+  trigger.setAttribute("aria-controls", surfaceId);
+  trigger.setAttribute("aria-expanded", "false");
+
+  let opened = false;
+  let listenersAttached = false;
+
+  const reposition = (): void => {
+    if (!opened) return;
+    positionPopoverSurface(trigger, surface, placement);
+  };
+
+  const onDocumentPointerDown = (evt: PointerEvent): void => {
+    if (!opened) return;
+    const target = evt.target;
+    if (!(target instanceof Node)) return;
+    if (trigger.contains(target) || surface.contains(target)) return;
+    close();
+  };
+
+  const onDocumentKeyDown = (evt: KeyboardEvent): void => {
+    if (!opened || evt.key !== "Escape") return;
+    evt.stopPropagation();
+    const shouldRefocus = surface.contains(document.activeElement);
+    close();
+    if (shouldRefocus) trigger.focus();
+  };
+
+  const onViewportChange = (): void => {
+    reposition();
+  };
+
+  const detachGlobal = (): void => {
+    if (!listenersAttached) return;
+    document.removeEventListener("pointerdown", onDocumentPointerDown, true);
+    document.removeEventListener("keydown", onDocumentKeyDown, true);
+    window.removeEventListener("resize", onViewportChange, true);
+    window.removeEventListener("scroll", onViewportChange, true);
+    listenersAttached = false;
+  };
+
+  const attachGlobal = (): void => {
+    if (listenersAttached) return;
+    document.addEventListener("pointerdown", onDocumentPointerDown, true);
+    document.addEventListener("keydown", onDocumentKeyDown, true);
+    window.addEventListener("resize", onViewportChange, true);
+    window.addEventListener("scroll", onViewportChange, true);
+    listenersAttached = true;
+  };
+
+  const open = (): void => {
+    if (opened || !trigger.isConnected) return;
+    dismissItTooltip();
+    opened = true;
+    surface.setAttribute("data-it-ready", "false");
+    surface.style.left = "0%";
+    surface.style.top = "0%";
+    document.body.appendChild(surface);
+    positionPopoverSurface(trigger, surface, placement);
+    surface.setAttribute("data-it-ready", "true");
+    trigger.setAttribute("aria-expanded", "true");
+    attachGlobal();
+    options.onOpenChange?.(true);
+  };
+
+  const close = (): void => {
+    if (!opened) return;
+    opened = false;
+    surface.remove();
+    trigger.setAttribute("aria-expanded", "false");
+    detachGlobal();
+    options.onOpenChange?.(false);
+  };
+
+  const toggle = (): void => {
+    if (opened) {
+      close();
+    } else {
+      open();
+    }
+  };
+
+  const onTriggerClick = (): void => {
+    toggle();
+  };
+  trigger.addEventListener("click", onTriggerClick);
+
+  return {
+    element: surface,
+    isOpen: (): boolean => opened,
+    open,
+    close,
+    toggle,
+    reposition,
+    destroy: (): void => {
+      trigger.removeEventListener("click", onTriggerClick);
+      close();
+      trigger.removeAttribute("aria-expanded");
+      trigger.removeAttribute("aria-controls");
+      trigger.removeAttribute("aria-haspopup");
+    },
+  };
+}
+
+export function formatHotkeyEvent(evt: KeyboardEvent): string | null {
+  const key = evt.key;
+  if (
+    key === "Escape" ||
+    key === "Control" ||
+    key === "Alt" ||
+    key === "Shift" ||
+    key === "Meta"
+  ) {
+    return null;
+  }
+  let base = "";
+  if (evt.code.startsWith("Key") && evt.code.length === 4) {
+    base = evt.code.slice(3).toUpperCase();
+  } else if (evt.code.startsWith("Digit") && evt.code.length === 6) {
+    base = evt.code.slice(5);
+  } else if (evt.code.startsWith("Numpad") && evt.code.length > 6) {
+    base = evt.code;
+  } else if (key === " ") {
+    base = "Space";
+  } else if (key.length === 1) {
+    base = key.toUpperCase();
+  } else if (key) {
+    base = key;
+  }
+  if (!base) return null;
+
+  const parts: string[] = [];
+  if (evt.ctrlKey) parts.push("Ctrl");
+  if (evt.altKey) parts.push("Alt");
+  if (evt.shiftKey) parts.push("Shift");
+  if (evt.metaKey) parts.push("Meta");
+  parts.push(base);
+  return parts.join("+");
+}
+
+export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotkeyInputHandle {
+  const placeholder = options.placeholder ?? "Not set";
+  const recordingLabel = options.recordingLabel ?? "Press a key...";
+  const ariaLabel = options.ariaLabel ?? "Keyboard shortcut";
+  const clearAriaLabel = options.clearAriaLabel ?? "Clear shortcut";
+  const size = options.size ?? "default";
+
+  let currentValue: string | null = options.value?.trim() || null;
+  let recording = false;
+  let disabled = Boolean(options.disabled);
+
+  const root = document.createElement("div");
+  root.className = "it-hotkey-input";
+  root.setAttribute("role", "group");
+  root.setAttribute("aria-label", ariaLabel);
+  if (size === "sm") root.classList.add("is-sm");
+  appendExtraClasses(root, options.className);
+
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.className = "it-hotkey-trigger";
+  trigger.setAttribute("aria-pressed", "false");
+
+  const valueEl = document.createElement("span");
+  valueEl.className = "it-hotkey-value";
+  trigger.appendChild(valueEl);
+
+  const clearBtn = createItIconButton({
+    icon: "close",
+    ariaLabel: clearAriaLabel,
+    size: "sm",
+    variant: "ghost",
+    className: "it-hotkey-clear",
+    onClick: () => {
+      if (disabled || !currentValue) return;
+      dismissItTooltip();
+      currentValue = null;
+      recording = false;
+      sync();
+      options.onChange?.(null);
+    },
+  });
+
+  root.appendChild(trigger);
+  root.appendChild(clearBtn);
+
+  const sync = (): void => {
+    root.classList.toggle("is-recording", recording && !disabled);
+    root.classList.toggle("is-disabled", disabled);
+    trigger.disabled = disabled;
+    trigger.setAttribute("aria-pressed", recording && !disabled ? "true" : "false");
+    if (disabled) {
+      trigger.setAttribute("aria-disabled", "true");
+    } else {
+      trigger.removeAttribute("aria-disabled");
+    }
+    trigger.setAttribute("aria-label", currentValue ? `${ariaLabel}: ${currentValue}` : ariaLabel);
+
+    if (recording && !disabled) {
+      valueEl.textContent = recordingLabel;
+      valueEl.classList.remove("is-placeholder");
+    } else if (currentValue) {
+      valueEl.textContent = currentValue;
+      valueEl.classList.remove("is-placeholder");
+    } else {
+      valueEl.textContent = placeholder;
+      valueEl.classList.add("is-placeholder");
+    }
+    clearBtn.hidden = !currentValue || recording || disabled;
+    clearBtn.disabled = disabled;
+  };
+
+  const onTriggerClick = (): void => {
+    if (disabled) return;
+    recording = !recording;
+    sync();
+  };
+  const onTriggerBlur = (): void => {
+    if (recording) {
+      recording = false;
+      sync();
+    }
+  };
+  const onTriggerKeyDown = (evt: KeyboardEvent): void => {
+    if (!recording || disabled) return;
+    if (evt.key === "Escape") {
+      evt.preventDefault();
+      evt.stopPropagation();
+      recording = false;
+      sync();
+      return;
+    }
+    const combo = formatHotkeyEvent(evt);
+    if (combo) {
+      evt.preventDefault();
+      evt.stopPropagation();
+      currentValue = combo;
+      recording = false;
+      sync();
+      options.onChange?.(combo);
+    }
+  };
+
+  trigger.addEventListener("click", onTriggerClick);
+  trigger.addEventListener("blur", onTriggerBlur);
+  trigger.addEventListener("keydown", onTriggerKeyDown);
+  sync();
+
+  return {
+    element: root,
+    setValue: (next: string | null): void => {
+      currentValue = next?.trim() || null;
+      recording = false;
+      sync();
+    },
+    getValue: (): string | null => currentValue,
+    isRecording: (): boolean => recording,
+    setDisabled: (next: boolean): void => {
+      disabled = next;
+      if (disabled) recording = false;
+      sync();
+    },
+    destroy: (): void => {
+      trigger.removeEventListener("click", onTriggerClick);
+      trigger.removeEventListener("blur", onTriggerBlur);
+      trigger.removeEventListener("keydown", onTriggerKeyDown);
     },
   };
 }

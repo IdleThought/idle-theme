@@ -1,0 +1,107 @@
+//! Range slider primitive (`ItSlider`) with optional detent reference tick.
+
+use dioxus::prelude::*;
+
+use crate::util::{fmt_pct, join_classes};
+
+/// Formats the filled-track percentage for [`ItSlider`] clamped to `0..=100`.
+#[must_use]
+pub fn slider_fill_pct(value: f64, min: f64, max: f64) -> String {
+    let span = max - min;
+    if !span.is_finite() || span <= 0.0 || !value.is_finite() {
+        return "0".to_string();
+    }
+    fmt_pct((value - min) / span * 100.0)
+}
+
+fn fill_pct_num(value: f64, min: f64, max: f64) -> f64 {
+    let span = max - min;
+    if !span.is_finite() || span <= 0.0 || !value.is_finite() {
+        return 0.0;
+    }
+    ((value - min) / span * 100.0).clamp(0.0, 100.0)
+}
+
+/// Canonical styled `<input type="range">` slider with optional detent tick and readout.
+#[component]
+pub fn ItSlider(
+    #[props(default = 0.0)] min: f64,
+    #[props(default = 100.0)] max: f64,
+    #[props(default = 1.0)] step: f64,
+    #[props(default = 50.0)] value: f64,
+    #[props(optional)] detent_pct: Option<f64>,
+    #[props(optional, into)] unit_label: Option<String>,
+    #[props(optional, into)] aria_label: Option<String>,
+    #[props(default)] disabled: bool,
+    #[props(optional)] oninput: Option<EventHandler<FormEvent>>,
+    #[props(optional, into)] class: Option<String>,
+) -> Element {
+    let classes = join_classes(&["it-slider"], class.as_deref());
+    let min_s = min.to_string();
+    let max_s = max.to_string();
+    let step_s = step.to_string();
+    let val_s = value.to_string();
+    let pct_num = fill_pct_num(value, min, max);
+    let pct_s = slider_fill_pct(value, min, max);
+    let track_style = format!("--it-slider-pct: {pct_s}%;");
+    let unit = unit_label.unwrap_or_default();
+
+    let input_el = rsx! {
+        input {
+            r#type: "range",
+            class: "{classes}",
+            style: "{track_style}",
+            min: "{min_s}",
+            max: "{max_s}",
+            step: "{step_s}",
+            value: "{val_s}",
+            aria_label: aria_label,
+            aria_valuemin: "{min_s}",
+            aria_valuemax: "{max_s}",
+            aria_valuenow: "{val_s}",
+            disabled: disabled,
+            oninput: move |evt| {
+                if let Some(handler) = &oninput {
+                    handler.call(evt);
+                }
+            },
+        }
+    };
+
+    rsx! {
+        div { class: "it-slider-row",
+            if let Some(raw_detent) = detent_pct {
+                {
+                    let clamped = if raw_detent.is_finite() {
+                        raw_detent.clamp(0.0, 100.0)
+                    } else {
+                        0.0
+                    };
+                    let detent_s = fmt_pct(clamped);
+                    let at_detent = (pct_num - clamped).abs() <= 0.5;
+                    let detent_cls = if at_detent {
+                        "it-slider-detent is-at-detent"
+                    } else {
+                        "it-slider-detent"
+                    };
+                    let detent_style = format!("--it-slider-detent-pct: {detent_s}%;");
+                    rsx! {
+                        div { class: "it-slider-track-wrap",
+                            span {
+                                class: "{detent_cls}",
+                                style: "{detent_style}",
+                                aria_hidden: "true",
+                            }
+                            {input_el}
+                        }
+                    }
+                }
+            } else {
+                {input_el}
+            }
+            if !unit.is_empty() {
+                span { class: "it-num", "{val_s}{unit}" }
+            }
+        }
+    }
+}

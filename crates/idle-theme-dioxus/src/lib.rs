@@ -22,6 +22,7 @@ pub mod dialogs;
 pub mod feedback;
 pub mod forms;
 pub mod headers;
+pub mod hotkey_input;
 pub mod icon;
 mod infotip;
 mod overlay_geom;
@@ -31,8 +32,10 @@ pub mod provider;
 pub mod settings;
 pub mod shell;
 mod shell_nav;
+pub mod signal;
 pub mod slide_confirm;
 mod slide_confirm_state;
+mod slider;
 pub mod tables;
 mod theme_toggle;
 pub mod tiles;
@@ -73,6 +76,7 @@ pub use feedback::{
 };
 pub use forms::{ItField, ItFormGrid, ItSettingRow};
 pub use headers::{ItPageHeader, ItToolbar};
+pub use hotkey_input::{ItHotkeyInput, format_dioxus_hotkey};
 pub use icon::ItIcon;
 pub use idle_theme_icons::{IconId, IconSize};
 pub use overlays::{
@@ -92,6 +96,10 @@ pub use shell::{
     ItAppShell, ItContextualStrip, ItNavGroup, ItNavItem, ItNavItemContent, ItNavLinkFrame,
     ItSettingsLayout, ItSettingsShell, ItSidebar, ItSplitLayout, ItSplitPane, ItStatusFooter,
     ItStripVariant, ItTopBar, ItTopBarLayout, it_nav_item_class, nav_item_tooltip_text,
+};
+pub use signal::{
+    ItAvatar, ItAvatarSize, ItChip, ItLevelMeter, ItLevelMeterSize, ItLevelMeterState,
+    normalize_unit_level, resolve_level_meter_state,
 };
 pub use slide_confirm::{
     ItSlideConfirmState, ItSlideConfirmVariant, ItSlideToConfirm, KEYBOARD_HOLD_STEPS,

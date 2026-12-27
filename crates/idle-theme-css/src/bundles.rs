@@ -59,6 +59,8 @@ pub const DIALOGS_CSS: &str = include_str!("../styles/dialogs.css");
 pub const TABLES_CSS: &str = include_str!("../styles/tables.css");
 /// Wave 2C chart chrome, composable legend, Y-axis column, and SVG utility styles.
 pub const CHARTS_CSS: &str = include_str!("../styles/charts.css");
+/// Audio/signal meter, slider detent, avatar, chip, signal ring, and hotkey input styles.
+pub const SIGNAL_CSS: &str = include_str!("../styles/signal.css");
 
 /// Combined component stylesheet across all catalog categories plus toast styles.
 pub const COMPONENTS_CSS: &str = concat!(
@@ -71,6 +73,7 @@ pub const COMPONENTS_CSS: &str = concat!(
     include_str!("../styles/controls_buttons.css"),
     include_str!("../styles/controls_inputs.css"),
     include_str!("../styles/slide_confirm.css"),
+    include_str!("../styles/signal.css"),
     include_str!("../styles/data.css"),
     include_str!("../styles/tables.css"),
     include_str!("../styles/charts.css"),
@@ -97,6 +100,7 @@ pub const BASE_BUNDLE_CSS: &str = concat!(
     include_str!("../styles/controls_buttons.css"),
     include_str!("../styles/controls_inputs.css"),
     include_str!("../styles/slide_confirm.css"),
+    include_str!("../styles/signal.css"),
     include_str!("../styles/data.css"),
     include_str!("../styles/tables.css"),
     include_str!("../styles/charts.css"),
@@ -123,7 +127,7 @@ pub const TOAST_BUNDLE_CSS: &str = concat!(
     "\n}\n",
 );
 
-/// Named list of all 22 static CSS module files for hygiene and lint checks.
+/// Named list of all 23 static CSS module files for hygiene and lint checks.
 pub const STATIC_STYLESHEETS: &[(&str, &str)] = &[
     ("tokens.css", TOKENS_BASE_CSS),
     ("modifiers.css", MODIFIERS_CSS),
@@ -136,6 +140,7 @@ pub const STATIC_STYLESHEETS: &[(&str, &str)] = &[
     ("controls_buttons.css", CONTROLS_BUTTONS_CSS),
     ("controls_inputs.css", CONTROLS_INPUTS_CSS),
     ("slide_confirm.css", SLIDE_CONFIRM_CSS),
+    ("signal.css", SIGNAL_CSS),
     ("data.css", DATA_CSS),
     ("tables.css", TABLES_CSS),
     ("charts.css", CHARTS_CSS),

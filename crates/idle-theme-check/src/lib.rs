@@ -13,6 +13,8 @@ pub mod export_ts;
 mod export_ts_icons;
 mod export_ts_primitives;
 mod export_ts_primitives_ext;
+mod export_ts_primitives_overlay;
+mod export_ts_primitives_signal;
 mod export_ts_tooltip;
 pub mod glob;
 pub mod hash;

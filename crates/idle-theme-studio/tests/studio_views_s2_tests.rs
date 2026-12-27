@@ -395,11 +395,23 @@ fn view2_json_import_validation_and_appdata_export_gating() {
 }
 
 #[test]
-fn view4_icon_browser_71_icons_search_groups_sizes_and_aria() {
+fn view4_icon_browser_77_icons_search_groups_sizes_and_aria() {
     let html = render_view(StudioView::IconBrowser, StudioPersistedState::default());
     let body = strip_style_blocks(&html);
-    assert!(body.contains("71 / 71 icons"));
-    assert!(body.contains("36 groups"));
+    assert!(body.contains("77 / 77 icons"));
+    assert!(body.contains("37 groups"));
+    assert!(body.contains("audio_voice"));
+    for audio_slug in [
+        "mic",
+        "mic-off",
+        "headphones",
+        "headphones-off",
+        "volume",
+        "volume-mute",
+    ] {
+        let marker = format!("data-it-icon=\"{audio_slug}\"");
+        assert!(body.contains(&marker), "missing audio icon {marker}");
+    }
     for id in IconId::ALL {
         let marker = format!("data-it-icon=\"{}\"", id.as_str());
         assert!(body.contains(&marker), "missing icon {marker}");
@@ -418,14 +430,14 @@ fn view4_icon_browser_71_icons_search_groups_sizes_and_aria() {
         ..IconBrowserInit::default()
     });
     assert!(narrowed.contains("data-it-icon=\"shield-check\""));
-    assert!(narrowed.contains("3 / 71 icons"));
+    assert!(narrowed.contains("3 / 77 icons"));
 
     let exact = render_icon_browser(IconBrowserInit {
         query: "shield-check".to_string(),
         ..IconBrowserInit::default()
     });
     assert!(exact.contains("data-it-icon=\"shield-check\""));
-    assert!(exact.contains("1 / 71 icons"));
+    assert!(exact.contains("1 / 77 icons"));
 
     let empty = render_icon_browser(IconBrowserInit {
         query: "zzznomatch".to_string(),

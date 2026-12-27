@@ -9,10 +9,10 @@ use idle_theme_icons::{
 };
 
 #[test]
-fn exhaustive_71_icons_and_36_semantic_groups() {
-    assert_eq!(IconId::ALL.len(), 71);
-    assert_eq!(ALL_ICONS.len(), 71);
-    assert_eq!(IconGroup::ALL.len(), 36);
+fn exhaustive_77_icons_and_37_semantic_groups() {
+    assert_eq!(IconId::ALL.len(), 77);
+    assert_eq!(ALL_ICONS.len(), 77);
+    assert_eq!(IconGroup::ALL.len(), 37);
     assert_eq!(IconCategory::ALL.len(), 4);
 
     let mut slugs = BTreeSet::new();
@@ -79,8 +79,27 @@ fn exhaustive_71_icons_and_36_semantic_groups() {
         }
     }
 
-    assert_eq!(svg_group_count, 34);
+    assert_eq!(svg_group_count, 35);
     assert_eq!(covered_ids, all_ids);
+}
+
+#[test]
+fn audio_voice_icons_parse_and_group_correctly() {
+    let expected = [
+        ("mic", IconId::Mic),
+        ("mic-off", IconId::MicOff),
+        ("headphones", IconId::Headphones),
+        ("headphones-off", IconId::HeadphonesOff),
+        ("volume", IconId::Volume),
+        ("volume-mute", IconId::VolumeMute),
+    ];
+    assert_eq!(IconGroup::AudioVoice.as_str(), "audio_voice");
+    assert_eq!(IconGroup::AudioVoice.icons().len(), 6);
+    for (slug, id) in expected {
+        assert_eq!(IconId::from_slug(slug), Some(id));
+        assert_eq!(id.spec().group, IconGroup::AudioVoice);
+        assert_eq!(id.spec().category, IconCategory::Domain);
+    }
 }
 
 #[test]
@@ -101,8 +120,8 @@ fn category_counts_match_plan_contract() {
         .iter()
         .filter(|s| s.category == IconCategory::Lab)
         .count();
-    assert_eq!((nav, actions, domain, lab), (21, 21, 18, 11));
-    assert_eq!(nav + actions + domain + lab, 71);
+    assert_eq!((nav, actions, domain, lab), (21, 21, 24, 11));
+    assert_eq!(nav + actions + domain + lab, 77);
 }
 
 #[test]

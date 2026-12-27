@@ -5,7 +5,9 @@ use idle_theme_icons::{IconId, IconSize};
 
 use crate::controls_buttons::{ItButtonSize, ItIconButton, ItIconButtonVariant};
 use crate::icon::ItIcon;
-use crate::util::{fmt_pct, join_classes};
+use crate::util::join_classes;
+
+pub use crate::slider::{ItSlider, slider_fill_pct};
 
 /// Supported HTML input types for [`ItInput`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -313,66 +315,6 @@ pub fn ItSelect(
             {control}
             if let Some(err_msg) = error {
                 p { id: err_id, class: "it-input-error", "{err_msg}" }
-            }
-        }
-    }
-}
-
-/// Formats the filled-track percentage for [`ItSlider`] clamped to `0..=100`.
-#[must_use]
-pub fn slider_fill_pct(value: f64, min: f64, max: f64) -> String {
-    let span = max - min;
-    if !span.is_finite() || span <= 0.0 || !value.is_finite() {
-        return "0".to_string();
-    }
-    fmt_pct((value - min) / span * 100.0)
-}
-
-/// Canonical styled `<input type="range">` slider with optional tabular readout.
-#[component]
-pub fn ItSlider(
-    #[props(default = 0.0)] min: f64,
-    #[props(default = 100.0)] max: f64,
-    #[props(default = 1.0)] step: f64,
-    #[props(default = 50.0)] value: f64,
-    #[props(optional, into)] unit_label: Option<String>,
-    #[props(optional, into)] aria_label: Option<String>,
-    #[props(default)] disabled: bool,
-    #[props(optional)] oninput: Option<EventHandler<FormEvent>>,
-    #[props(optional, into)] class: Option<String>,
-) -> Element {
-    let classes = join_classes(&["it-slider"], class.as_deref());
-    let min_s = min.to_string();
-    let max_s = max.to_string();
-    let step_s = step.to_string();
-    let val_s = value.to_string();
-    let pct_s = slider_fill_pct(value, min, max);
-    let track_style = format!("--it-slider-pct: {pct_s}%;");
-    let unit = unit_label.unwrap_or_default();
-
-    rsx! {
-        div { class: "it-slider-row",
-            input {
-                r#type: "range",
-                class: "{classes}",
-                style: "{track_style}",
-                min: "{min_s}",
-                max: "{max_s}",
-                step: "{step_s}",
-                value: "{val_s}",
-                aria_label: aria_label,
-                aria_valuemin: "{min_s}",
-                aria_valuemax: "{max_s}",
-                aria_valuenow: "{val_s}",
-                disabled: disabled,
-                oninput: move |evt| {
-                    if let Some(handler) = &oninput {
-                        handler.call(evt);
-                    }
-                },
-            }
-            if !unit.is_empty() {
-                span { class: "it-num", "{val_s}{unit}" }
             }
         }
     }

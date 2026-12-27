@@ -65,6 +65,12 @@ export type IconId =
   | "trending-up"
   | "tv"
   | "layers"
+  | "mic"
+  | "mic-off"
+  | "headphones"
+  | "headphones-off"
+  | "volume"
+  | "volume-mute"
   | "flask"
   | "users"
   | "swords"
@@ -146,6 +152,12 @@ export const ICON_SPECS: Record<IconId, readonly IconPrimitiveSpec[]> = {
   "trending-up": [{ kind: "polyline", points: "3 17 9 11 13.5 15.5 21 7.5", filled: false }, { kind: "polyline", points: "15.5 7.5 21 7.5 21 13", filled: false }],
   "tv": [{ kind: "rect", x: 3, y: 5, width: 18, height: 12.5, rx: 2, filled: false }, { kind: "line", x1: 8.5, y1: 20.5, x2: 15.5, y2: 20.5 }, { kind: "line", x1: 12, y1: 17.5, x2: 12, y2: 20.5 }],
   "layers": [{ kind: "polygon", points: "12 3.5 21 8.5 12 13.5 3 8.5", filled: false }, { kind: "polyline", points: "3 12.5 12 17.5 21 12.5", filled: false }, { kind: "polyline", points: "3 16.5 12 21 21 16.5", filled: false }],
+  "mic": [{ kind: "rect", x: 9, y: 2.5, width: 6, height: 11, rx: 3, filled: false }, { kind: "path", d: "M5.5 10.5 L5.5 11.5 A6.5 6.5 0 0 0 18.5 11.5 L18.5 10.5", filled: false }, { kind: "line", x1: 12, y1: 18, x2: 12, y2: 21.5 }, { kind: "line", x1: 8.5, y1: 21.5, x2: 15.5, y2: 21.5 }],
+  "mic-off": [{ kind: "path", d: "M9 5.5 A3 3 0 0 1 15 5.5 L15 10", filled: false }, { kind: "path", d: "M9 9.5 L9 10.5 A3 3 0 0 0 14.1 12.6", filled: false }, { kind: "path", d: "M5.5 10.5 L5.5 11.5 A6.5 6.5 0 0 0 16.2 16.4", filled: false }, { kind: "path", d: "M18.5 10.5 L18.5 11.5 A6.5 6.5 0 0 1 18.2 13.5", filled: false }, { kind: "line", x1: 12, y1: 18, x2: 12, y2: 21.5 }, { kind: "line", x1: 8.5, y1: 21.5, x2: 15.5, y2: 21.5 }, { kind: "line", x1: 3, y1: 3, x2: 21, y2: 21 }],
+  "headphones": [{ kind: "path", d: "M3.5 14 L3.5 12 A8.5 8.5 0 0 1 20.5 12 L20.5 14", filled: false }, { kind: "rect", x: 3.5, y: 13.5, width: 4, height: 6.5, rx: 2, filled: false }, { kind: "rect", x: 16.5, y: 13.5, width: 4, height: 6.5, rx: 2, filled: false }],
+  "headphones-off": [{ kind: "path", d: "M8.2 4.4 A8.5 8.5 0 0 1 20.5 12 L20.5 16", filled: false }, { kind: "path", d: "M3.5 14 L3.5 12 A8.5 8.5 0 0 1 4.8 7.5", filled: false }, { kind: "rect", x: 3.5, y: 13.5, width: 4, height: 6.5, rx: 2, filled: false }, { kind: "path", d: "M16.5 13.5 L18.5 13.5 A2 2 0 0 1 20.5 15.5 L20.5 16.5", filled: false }, { kind: "line", x1: 3, y1: 3, x2: 21, y2: 21 }],
+  "volume": [{ kind: "polygon", points: "3.5 9.5 7.5 9.5 12.5 5 12.5 19 7.5 14.5 3.5 14.5", filled: false }, { kind: "path", d: "M15.8 8.8 A4.5 4.5 0 0 1 15.8 15.2", filled: false }, { kind: "path", d: "M18.4 6.2 A8.2 8.2 0 0 1 18.4 17.8", filled: false }],
+  "volume-mute": [{ kind: "polygon", points: "3.5 9.5 7.5 9.5 12.5 5 12.5 19 7.5 14.5 3.5 14.5", filled: false }, { kind: "line", x1: 16, y1: 9.5, x2: 21, y2: 14.5 }, { kind: "line", x1: 21, y1: 9.5, x2: 16, y2: 14.5 }],
   "flask": [{ kind: "path", d: "M9.5 3.5 L14.5 3.5 M10 3.5 L10 9.5 L4.5 18 A2 2 0 0 0 6.2 21 L17.8 21 A2 2 0 0 0 19.5 18 L14 9.5 L14 3.5", filled: false }, { kind: "line", x1: 7.5, y1: 15, x2: 16.5, y2: 15 }],
   "users": [{ kind: "circle", cx: 9, cy: 8, r: 3.5, filled: false }, { kind: "path", d: "M3 20 L3 18 A4 4 0 0 1 7 14 L11 14 A4 4 0 0 1 15 18 L15 20", filled: false }, { kind: "circle", cx: 16.5, cy: 8.5, r: 2.5, filled: false }, { kind: "path", d: "M21 20 L21 18.5 A3.5 3.5 0 0 0 18 15", filled: false }],
   "swords": [{ kind: "line", x1: 14.5, y1: 14.5, x2: 20, y2: 20 }, { kind: "line", x1: 18, y1: 14, x2: 14, y2: 18 }, { kind: "path", d: "M4 4 L7 4 L15.5 12.5 L12.5 15.5 L4 7 Z", filled: false }, { kind: "path", d: "M20 4 L17 4 L13 8 M8.5 12.5 L4 20 M6 14 L10 18", filled: false }],

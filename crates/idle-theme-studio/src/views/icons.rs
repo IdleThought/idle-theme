@@ -1,4 +1,4 @@
-//! View 4 (`Icon Browser`): 71-icon / 36-group search, optical size switcher, and detail aside.
+//! View 4 (`Icon Browser`): canonical icon/group search, optical size switcher, and detail aside.
 
 use dioxus::prelude::*;
 use idle_theme_dioxus::{
@@ -6,7 +6,9 @@ use idle_theme_dioxus::{
     ItSearchInput, ItSegmented, ItSegmentedOption, ItSelect, ItSelectOption, ItSplitLayout,
     ItSplitPane, ItSwitch, ItTone,
 };
-use idle_theme_icons::{IconCategory, IconGroup, IconGroupDisposition, IconId, IconSize};
+use idle_theme_icons::{
+    ALL_ICONS, IconCategory, IconGroup, IconGroupDisposition, IconId, IconSize,
+};
 
 use crate::state::StudioState;
 use crate::views::icons_detail::{Group33Banner, Group36Banner, IconDetailInspector};
@@ -29,7 +31,7 @@ pub fn IconBrowserView(state: Signal<StudioState>) -> Element {
     rsx! { IconBrowserPanel { state, init: IconBrowserInit::default() } }
 }
 
-/// Filterable 71-icon catalog and optical-size / ARIA detail inspector.
+/// Filterable canonical icon catalog and optical-size / ARIA detail inspector.
 #[component]
 pub fn IconBrowserPanel(state: Signal<StudioState>, init: IconBrowserInit) -> Element {
     let mut query = use_signal(|| init.query.clone());
@@ -53,7 +55,7 @@ pub fn IconBrowserPanel(state: Signal<StudioState>, init: IconBrowserInit) -> El
         div { class: "studio-view-stack",
             ItPanel {
                 heading: "Icon Browser".to_string(),
-                description: "Search all 71 IconId variants across 36 semantic groups, compare 4 optical sizes, inspect ARIA output, and copy Rust/kebab/TS snippets.".to_string(),
+                description: format!("Search all {} IconId variants across {} semantic groups, compare 4 optical sizes, inspect ARIA output, and copy Rust/kebab/TS snippets.", IconId::ALL.len(), IconGroup::ALL.len()),
                 actions: rsx! {
                     ItBadge { tone: ItTone::Accent,
                         span { class: "it-num", "{filtered.len()} / {IconId::ALL.len()} icons" }
@@ -215,6 +217,40 @@ fn IconFilterBar(mut props: IconFilterBarProps) -> Element {
         });
     }
 
+    let cat_count = |cat: IconCategory| ALL_ICONS.iter().filter(|s| s.category == cat).count();
+    let cat_opts = vec![
+        ItSegmentedOption {
+            value: "all".into(),
+            label: format!("All ({})", IconId::ALL.len()),
+            icon: None,
+            disabled: false,
+        },
+        ItSegmentedOption {
+            value: "nav".into(),
+            label: format!("Nav ({})", cat_count(IconCategory::Nav)),
+            icon: None,
+            disabled: false,
+        },
+        ItSegmentedOption {
+            value: "actions".into(),
+            label: format!("Actions ({})", cat_count(IconCategory::Actions)),
+            icon: None,
+            disabled: false,
+        },
+        ItSegmentedOption {
+            value: "domain".into(),
+            label: format!("Domain ({})", cat_count(IconCategory::Domain)),
+            icon: None,
+            disabled: false,
+        },
+        ItSegmentedOption {
+            value: "lab".into(),
+            label: format!("Lab ({})", cat_count(IconCategory::Lab)),
+            icon: None,
+            disabled: false,
+        },
+    ];
+
     rsx! {
         ItCard {
             div { class: "studio-stack-sm",
@@ -227,13 +263,7 @@ fn IconFilterBar(mut props: IconFilterBarProps) -> Element {
                 }
                 div { class: "studio-toolbar-row",
                     ItSegmented {
-                        options: vec![
-                            ItSegmentedOption { value: "all".into(), label: "All (71)".into(), icon: None, disabled: false },
-                            ItSegmentedOption { value: "nav".into(), label: "Nav (21)".into(), icon: None, disabled: false },
-                            ItSegmentedOption { value: "actions".into(), label: "Actions (21)".into(), icon: None, disabled: false },
-                            ItSegmentedOption { value: "domain".into(), label: "Domain (18)".into(), icon: None, disabled: false },
-                            ItSegmentedOption { value: "lab".into(), label: "Lab (11)".into(), icon: None, disabled: false },
-                        ],
+                        options: cat_opts,
                         value: cat_val,
                         aria_label: "Icon category filter".to_string(),
                         on_change: move |val: String| {

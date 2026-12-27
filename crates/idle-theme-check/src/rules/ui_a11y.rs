@@ -27,6 +27,8 @@ pub const CANONICAL_BUTTON_CLASSES: &[&str] = &[
     "it-infotip-btn",
     "it-th-btn",
     "it-slide-thumb",
+    "it-chip",
+    "it-hotkey-trigger",
 ];
 
 /// Runs `IT003`..`IT006` on a scanned Rust/RSX file.

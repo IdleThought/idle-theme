@@ -351,11 +351,16 @@ const CORE_COMPONENTS: &[ComponentSpec] = &[
     spec(
         "ItSlider",
         "Actions & Controls",
-        &[".it-slider", ".it-slider-row"],
-        &["default"],
+        &[
+            ".it-slider",
+            ".it-slider-row",
+            ".it-slider-track-wrap",
+            ".it-slider-detent",
+        ],
+        &["default", "detent"],
         &["default"],
         &["default", "hover", "focus-visible", "disabled"],
-        "Native range input supporting Arrow/Home/End keys.",
+        "Native range input supporting Arrow/Home/End keys and optional detent reference tick.",
     ),
     spec(
         "ItSlideToConfirm",

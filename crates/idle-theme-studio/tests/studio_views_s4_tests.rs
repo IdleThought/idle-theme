@@ -407,12 +407,13 @@ fn view7_contract_inspector_renders_17_rules_generic_namespaces_proposal_and_dig
     );
     let body = strip_style_blocks(&html);
     let vars_count = DEFINED_IT_VARS.len().to_string();
+    let classes_count = idle_theme_css::DEFINED_IT_CLASSES.len().to_string();
     for kpi in [
         "16",
         "11",
-        "71 / 36",
+        "77 / 37",
         vars_count.as_str(),
-        "252",
+        classes_count.as_str(),
         "17",
         "WCAG 16x11 PASS",
         "All (17)",

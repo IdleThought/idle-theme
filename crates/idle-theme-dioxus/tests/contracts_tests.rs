@@ -71,7 +71,11 @@ fn showcase_primary() -> Element {
                 ItInput { value: "x", error: "Err" }
                 ItTextarea { value: "y", error: "Err" }
                 ItSelect { options: opts, value: "v1" }
-                ItSlider { value: 25.0, unit_label: "%" }
+                ItSlider { value: 25.0, detent_pct: 50.0, unit_label: "%" }
+                ItLevelMeter { level: 0.6, threshold: 0.25, aria_label: "Signal level" }
+                ItAvatar { initials: "IT", signal_active: true, aria_label: "Participant" }
+                ItChip { label: "Voice", leading_icon: IconId::Mic, signal_active: true, interactive: true }
+                ItHotkeyInput { value: "Ctrl+M", aria_label: "Mute shortcut" }
                 ItSlideToConfirm { label: "Confirm", variant: ItSlideConfirmVariant::Danger }
                 ItColorPicker { selected_swatch_id: "cyan-pulse", kind: ThemeKind::Dark, surface_bg: HexColor::from_hex_u32(0x141a24) }
             }

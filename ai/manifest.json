@@ -784,11 +784,13 @@
       ]
     },
     {
-      "aria_requirements": "Native range input supporting Arrow/Home/End keys.",
+      "aria_requirements": "Native range input supporting Arrow/Home/End keys and optional detent reference tick.",
       "category": "Actions & Controls",
       "css_classes": [
         ".it-slider",
-        ".it-slider-row"
+        ".it-slider-row",
+        ".it-slider-track-wrap",
+        ".it-slider-detent"
       ],
       "id": "ItSlider",
       "sizes": [
@@ -801,7 +803,8 @@
         "disabled"
       ],
       "variants": [
-        "default"
+        "default",
+        "detent"
       ]
     },
     {
@@ -953,7 +956,9 @@
         "info",
         "muted",
         "numeric",
-        "wrap"
+        "wrap",
+        "signal-active",
+        "deafened"
       ]
     },
     {
@@ -1178,7 +1183,7 @@
       ]
     },
     {
-      "aria_requirements": "Plane 2 leaf popover supporting Escape dismissal.",
+      "aria_requirements": "Plane 2 leaf popover with viewport edge clamping, outside-click and Escape dismissal, and aria-expanded sync.",
       "category": "Feedback & Overlays",
       "css_classes": [
         ".it-popover"
@@ -1755,6 +1760,112 @@
         "center",
         "compact"
       ]
+    },
+    {
+      "aria_requirements": "GPU-friendly scaleX signal meter with role=\"meter\", aria-valuemin/max/valuenow, and optional threshold marker.",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-level-meter",
+        ".it-level-meter-fill",
+        ".it-level-meter-threshold"
+      ],
+      "id": "ItLevelMeter",
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "idle",
+        "active",
+        "warn",
+        "hot"
+      ],
+      "variants": [
+        "idle",
+        "active",
+        "warn",
+        "hot"
+      ]
+    },
+    {
+      "aria_requirements": "Compact circular avatar badge; decorative when unlabeled, role=\"img\" with aria-label when labeled.",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-avatar"
+      ],
+      "id": "ItAvatar",
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default",
+        "signal-active",
+        "muted",
+        "deafened"
+      ],
+      "variants": [
+        "default",
+        "signal-active",
+        "muted",
+        "deafened"
+      ]
+    },
+    {
+      "aria_requirements": "Compact entity/participant pill supporting avatar, status slot, and live signal/muted/deafened modifiers.",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-chip",
+        ".it-chip-label",
+        ".it-chip-status"
+      ],
+      "id": "ItChip",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "default",
+        "interactive",
+        "signal-active",
+        "muted",
+        "deafened"
+      ]
+    },
+    {
+      "aria_requirements": "Click-to-record shortcut pill using role=\"group\", aria-pressed trigger, Escape cancel, and canonical close clear button.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-hotkey-input",
+        ".it-hotkey-trigger",
+        ".it-hotkey-value",
+        ".it-hotkey-clear"
+      ],
+      "id": "ItHotkeyInput",
+      "sizes": [
+        "default",
+        "sm"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible",
+        "recording",
+        "disabled"
+      ],
+      "variants": [
+        "idle",
+        "recording",
+        "disabled"
+      ]
     }
   ],
   "css_prefix": "--it-",
@@ -2070,6 +2181,18 @@
       "disposition": "AppOwnedBrand",
       "icons": [],
       "id": "app_branding_tray"
+    },
+    {
+      "disposition": "Svg",
+      "icons": [
+        "mic",
+        "mic-off",
+        "headphones",
+        "headphones-off",
+        "volume",
+        "volume-mute"
+      ],
+      "id": "audio_voice"
     }
   ],
   "icons": [
@@ -2554,6 +2677,54 @@
       "slug": "layers"
     },
     {
+      "aria_hint": "Microphone",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "audio_voice",
+      "id": "Mic",
+      "slug": "mic"
+    },
+    {
+      "aria_hint": "Microphone muted",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "audio_voice",
+      "id": "MicOff",
+      "slug": "mic-off"
+    },
+    {
+      "aria_hint": "Headphones",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "audio_voice",
+      "id": "Headphones",
+      "slug": "headphones"
+    },
+    {
+      "aria_hint": "Deafened",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "audio_voice",
+      "id": "HeadphonesOff",
+      "slug": "headphones-off"
+    },
+    {
+      "aria_hint": "Volume",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "audio_voice",
+      "id": "Volume",
+      "slug": "volume"
+    },
+    {
+      "aria_hint": "Volume muted",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "audio_voice",
+      "id": "VolumeMute",
+      "slug": "volume-mute"
+    },
+    {
       "aria_hint": "Experiments",
       "category": "lab",
       "default_size_px": 16,
@@ -2642,7 +2813,7 @@
       "slug": "repeat"
     }
   ],
-  "idle_theme_version": "0.1.7",
+  "idle_theme_version": "0.1.8",
   "lint_rules": [
     "IT001",
     "IT002",
@@ -4086,6 +4257,8 @@
       "--it-leading-normal",
       "--it-leading-snug",
       "--it-leading-tight",
+      "--it-level-scale",
+      "--it-level-threshold-pct",
       "--it-modal-pad",
       "--it-nav-item-gap",
       "--it-nav-item-h",
@@ -4126,6 +4299,7 @@
       "--it-shadow-popover",
       "--it-sidebar-w",
       "--it-sidebar-w-collapsed",
+      "--it-slider-detent-pct",
       "--it-slider-pct",
       "--it-space-0",
       "--it-space-1",
@@ -4250,6 +4424,7 @@
       "it-app-shell-overlays",
       "it-app-shell-pre-main",
       "it-app-shell-strips",
+      "it-avatar",
       "it-badge",
       "it-banner",
       "it-banner-actions",
@@ -4286,6 +4461,9 @@
       "it-checkbox",
       "it-checkbox-box",
       "it-checkbox-input",
+      "it-chip",
+      "it-chip-label",
+      "it-chip-status",
       "it-color-hex",
       "it-color-input",
       "it-color-picker",
@@ -4323,6 +4501,10 @@
       "it-footer",
       "it-footer-item",
       "it-form-grid",
+      "it-hotkey-clear",
+      "it-hotkey-input",
+      "it-hotkey-trigger",
+      "it-hotkey-value",
       "it-icon",
       "it-icon-btn",
       "it-infotip-body",
@@ -4347,6 +4529,9 @@
       "it-kv-key",
       "it-kv-strip",
       "it-kv-value",
+      "it-level-meter",
+      "it-level-meter-fill",
+      "it-level-meter-threshold",
       "it-list",
       "it-list-row",
       "it-list-row-main",
@@ -4431,7 +4616,9 @@
       "it-slide-thumb",
       "it-slide-track",
       "it-slider",
+      "it-slider-detent",
       "it-slider-row",
+      "it-slider-track-wrap",
       "it-slot-grid",
       "it-slot-key",
       "it-slot-label",

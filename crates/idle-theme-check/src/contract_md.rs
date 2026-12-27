@@ -105,7 +105,12 @@ pub(crate) fn build_contract_markdown() -> String {
         let _ = writeln!(out, "- **{cat}:** {joined}");
     }
 
-    out.push_str("\n## Icons (71 SVG Variants across 36 Semantic Groups)\n\n");
+    let _ = writeln!(
+        out,
+        "\n## Icons ({} SVG Variants across {} Semantic Groups)\n",
+        ALL_ICONS.len(),
+        IconGroup::ALL.len()
+    );
     for cat in IconCategory::ALL {
         let slugs: Vec<&str> = ALL_ICONS
             .iter()

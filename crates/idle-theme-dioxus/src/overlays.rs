@@ -169,6 +169,7 @@ pub fn ItPopover(
     #[props(default)] open: bool,
     #[props(default = "Popover".to_string(), into)] aria_label: String,
     #[props(default)] placement: ItTooltipPlacement,
+    #[props(optional)] on_close: Option<EventHandler<()>>,
     trigger: Element,
     #[props(optional, into)] class: Option<String>,
     children: Element,
@@ -190,6 +191,12 @@ pub fn ItPopover(
         span {
             class: "{classes}",
             onmounted: move |evt| wrap_el.set(Some(evt.data())),
+            onkeydown: move |evt| {
+                if open && matches!(evt.key(), Key::Escape) && let Some(handler) = &on_close {
+                    evt.stop_propagation();
+                    handler.call(());
+                }
+            },
             {trigger}
             if open {
                 if let Some(ctx) = live_ctx {

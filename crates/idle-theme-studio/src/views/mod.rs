@@ -15,6 +15,7 @@ pub mod gallery_controls;
 pub mod gallery_data;
 pub mod gallery_feedback;
 pub mod gallery_shell;
+mod gallery_signal;
 pub mod gallery_wave2;
 mod gallery_wave2_data;
 pub mod icons;

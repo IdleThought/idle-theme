@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 
 pub mod defs_actions;
+pub mod defs_audio;
 pub mod defs_domain;
 pub mod defs_lab;
 pub mod defs_nav;

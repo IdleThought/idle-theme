@@ -1,0 +1,156 @@
+//! View 3 specimens for audio, signal, participant state, detent slider, and hotkey input.
+
+use dioxus::prelude::*;
+use idle_theme_dioxus::{
+    ItAvatar, ItAvatarSize, ItBadge, ItCard, ItChip, ItHotkeyInput, ItIcon, ItLevelMeter,
+    ItLevelMeterSize, ItLevelMeterState, ItSlider, ItTone,
+};
+use idle_theme_icons::{IconId, IconSize};
+
+use crate::views::gallery::GalleryControls;
+
+/// Interactive showcase for reusable voice & audio primitives added in v0.1.8.
+#[component]
+pub fn SignalAudioCard(controls: GalleryControls) -> Element {
+    let mut gain_pct = use_signal(|| 100.0_f64);
+    let mut meter_level = use_signal(|| 0.62_f64);
+    let mut mute_key = use_signal(|| Some("Ctrl+Shift+M".to_string()));
+    let mut ptt_key = use_signal(|| None::<String>);
+
+    let audio_icons = [
+        (IconId::Mic, "mic"),
+        (IconId::MicOff, "mic-off"),
+        (IconId::Headphones, "headphones"),
+        (IconId::HeadphonesOff, "headphones-off"),
+        (IconId::Volume, "volume"),
+        (IconId::VolumeMute, "volume-mute"),
+    ];
+
+    rsx! {
+        ItCard { heading: "Audio, Signal & Hotkey Primitives".to_string(),
+            div { class: "studio-stack-md",
+                div { class: "studio-stack-sm",
+                    ItLevelMeter {
+                        level: *meter_level.read(),
+                        threshold: 0.25,
+                        size: ItLevelMeterSize::Lg,
+                        aria_label: "Live signal level".to_string(),
+                    }
+                    div { class: "studio-gallery-row",
+                        ItLevelMeter {
+                            level: 0.14,
+                            threshold: 0.25,
+                            state: ItLevelMeterState::Idle,
+                            size: ItLevelMeterSize::Sm,
+                            aria_label: "Idle signal level".to_string(),
+                        }
+                        ItLevelMeter {
+                            level: 0.56,
+                            threshold: 0.25,
+                            state: ItLevelMeterState::Active,
+                            size: ItLevelMeterSize::Md,
+                            aria_label: "Active signal level".to_string(),
+                        }
+                        ItLevelMeter {
+                            level: 0.84,
+                            threshold: 0.25,
+                            state: ItLevelMeterState::Warn,
+                            size: ItLevelMeterSize::Md,
+                            aria_label: "Warning signal level".to_string(),
+                        }
+                        ItLevelMeter {
+                            level: 0.96,
+                            threshold: 0.25,
+                            state: ItLevelMeterState::Hot,
+                            size: ItLevelMeterSize::Md,
+                            aria_label: "Hot signal level".to_string(),
+                        }
+                    }
+                    ItSlider {
+                        min: 0.0,
+                        max: 1.0,
+                        step: 0.02,
+                        value: *meter_level.read(),
+                        aria_label: "Adjust live signal level".to_string(),
+                        disabled: controls.disabled,
+                        oninput: move |evt: FormEvent| {
+                            if let Ok(parsed) = evt.value().parse::<f64>() {
+                                meter_level.set(parsed);
+                            }
+                        },
+                    }
+                    ItSlider {
+                        min: 0.0,
+                        max: 200.0,
+                        step: 5.0,
+                        value: *gain_pct.read(),
+                        detent_pct: 50.0,
+                        unit_label: "%".to_string(),
+                        aria_label: "Output gain with unity detent".to_string(),
+                        disabled: controls.disabled,
+                        oninput: move |evt: FormEvent| {
+                            if let Ok(parsed) = evt.value().parse::<f64>() {
+                                gain_pct.set(parsed);
+                            }
+                        },
+                    }
+                }
+                div { class: "studio-gallery-row",
+                    ItAvatar { initials: "A1".to_string(), size: ItAvatarSize::Lg, signal_active: true, aria_label: "Speaking avatar".to_string() }
+                    ItAvatar { initials: "M2".to_string(), size: ItAvatarSize::Md, muted: true, aria_label: "Muted avatar".to_string() }
+                    ItAvatar { icon: IconId::HeadphonesOff, size: ItAvatarSize::Sm, deafened: true, aria_label: "Deafened avatar".to_string() }
+                    ItChip {
+                        label: "Speaker One".to_string(),
+                        avatar: rsx! { ItAvatar { initials: "S1".to_string(), size: ItAvatarSize::Sm, signal_active: true } },
+                        trailing: rsx! { ItIcon { id: IconId::Mic, size: IconSize::Xs } },
+                        signal_active: true,
+                        interactive: true,
+                        disabled: controls.disabled,
+                    }
+                    ItChip {
+                        label: "Muted Peer".to_string(),
+                        leading_icon: IconId::MicOff,
+                        muted: true,
+                        disabled: controls.disabled,
+                    }
+                    ItChip {
+                        label: "Deafened Peer".to_string(),
+                        leading_icon: IconId::HeadphonesOff,
+                        deafened: true,
+                        disabled: controls.disabled,
+                    }
+                    ItBadge { tone: ItTone::Safe, signal_active: true, "Live Signal" }
+                    ItBadge { tone: ItTone::Danger, deafened: true, "Deafened" }
+                }
+                div { class: "studio-gallery-row",
+                    ItHotkeyInput {
+                        value: mute_key.read().clone(),
+                        size: controls.btn_size,
+                        aria_label: "Mute shortcut".to_string(),
+                        clear_aria_label: "Clear mute shortcut".to_string(),
+                        disabled: controls.disabled,
+                        on_change: move |next| mute_key.set(next),
+                    }
+                    ItHotkeyInput {
+                        value: ptt_key.read().clone(),
+                        size: controls.btn_size,
+                        aria_label: "Push-to-talk shortcut".to_string(),
+                        clear_aria_label: "Clear push-to-talk shortcut".to_string(),
+                        disabled: controls.disabled,
+                        on_change: move |next| ptt_key.set(next),
+                    }
+                }
+                div { class: "studio-gallery-row",
+                    for (icon_id, slug) in audio_icons {
+                        ItBadge {
+                            key: "{slug}",
+                            tone: ItTone::Neutral,
+                            leading_icon: icon_id,
+                            "{slug}"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

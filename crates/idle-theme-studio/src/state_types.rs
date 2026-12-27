@@ -111,7 +111,7 @@ impl StudioView {
                 "Interactive showcase for canonical It* primitives across all 5 categories with live state toggles and real overlay triggers."
             }
             Self::IconBrowser => {
-                "Searchable catalog spanning all 71 IconId variants and 36 semantic groups with optical size switching and ARIA inspector."
+                "Searchable catalog spanning all 77 IconId variants and 37 semantic groups with optical size switching and ARIA inspector."
             }
             Self::DensityLab => {
                 "Side-by-side Comfortable vs Compact and Liquid vs Crisp workspace comparison paired with the spacing overlay inspector."

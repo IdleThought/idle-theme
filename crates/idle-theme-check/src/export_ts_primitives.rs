@@ -2,6 +2,8 @@
 
 use crate::export_ts::TS_HEADER;
 use crate::export_ts_primitives_ext::PRIMITIVES_TS_LAYOUT;
+use crate::export_ts_primitives_overlay::PRIMITIVES_TS_OVERLAY;
+use crate::export_ts_primitives_signal::PRIMITIVES_TS_SIGNAL;
 
 /// Renders the zero-dependency, Trusted-Types-safe `primitives.ts` factory module.
 pub(crate) fn render_primitives_ts() -> String {
@@ -9,13 +11,17 @@ pub(crate) fn render_primitives_ts() -> String {
     out.push_str(PRIMITIVES_TS_CONTROLS);
     out.push('\n');
     out.push_str(PRIMITIVES_TS_LAYOUT);
+    out.push('\n');
+    out.push_str(PRIMITIVES_TS_SIGNAL);
+    out.push('\n');
+    out.push_str(PRIMITIVES_TS_OVERLAY);
     out
 }
 
 const PRIMITIVES_TS_CONTROLS: &str = r#"import { createItIcon, type IconId, type IconSize } from "./icons";
 import { themeToggleIcon, themeToggleLabel, toggledThemeKind } from "./theme_apply";
 import type { ThemeKind } from "./theme_types";
-import { attachItTooltip, type ItTooltipPlacement } from "./tooltip";
+import { attachItTooltip, dismissItTooltip, type ItTooltipPlacement } from "./tooltip";
 
 export type ItButtonVariant = "default" | "primary" | "danger" | "warn" | "safe" | "ghost";
 export type ItIconButtonVariant = "default" | "ghost" | "danger";
@@ -77,6 +83,9 @@ export interface ItBadgeOptions {
   wrap?: boolean;
   pulse?: boolean;
   live?: boolean;
+  signalActive?: boolean;
+  muted?: boolean;
+  deafened?: boolean;
   className?: string;
 }
 
@@ -271,6 +280,9 @@ export function createItBadge(options: ItBadgeOptions): HTMLSpanElement {
   if (options.numeric) badge.classList.add("it-num");
   if (options.wrap) badge.classList.add("is-wrap");
   if (options.pulse) badge.classList.add("is-pulse");
+  if (options.signalActive) badge.classList.add("is-signal-active");
+  if (options.muted) badge.classList.add("is-muted");
+  if (options.deafened) badge.classList.add("is-deafened");
   if (options.live) {
     badge.setAttribute("role", "status");
     badge.setAttribute("aria-live", "polite");

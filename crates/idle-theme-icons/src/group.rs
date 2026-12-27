@@ -1,4 +1,4 @@
-//! Semantic icon categories and all 36 audited action groups from `003-component-icon-catalog.md`.
+//! Semantic icon categories and all 37 audited action groups from `003-component-icon-catalog.md`.
 
 use crate::id::IconId;
 
@@ -44,7 +44,7 @@ pub enum IconGroupDisposition {
     AppOwnedBrand,
 }
 
-/// All 36 audited semantic action groups from `docs/spec/003-component-icon-catalog.md` §1.3.
+/// All 37 audited semantic action groups (`003-component-icon-catalog.md` §1.3 + `audio_voice`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
@@ -85,11 +85,12 @@ pub enum IconGroup {
     LoadingSpinner,
     HardwareMonitors,
     AppBrandingTray,
+    AudioVoice,
 }
 
 impl IconGroup {
-    /// Complete ordered list of all 36 audited semantic action groups.
-    pub const ALL: [Self; 36] = [
+    /// Complete ordered list of all 37 semantic action groups.
+    pub const ALL: [Self; 37] = [
         Self::Settings,
         Self::ThemeToggle,
         Self::SidebarToggle,
@@ -126,6 +127,7 @@ impl IconGroup {
         Self::LoadingSpinner,
         Self::HardwareMonitors,
         Self::AppBrandingTray,
+        Self::AudioVoice,
     ];
 
     /// Returns the exact audited `snake_case` group identifier from `003` §1.3.
@@ -168,6 +170,7 @@ impl IconGroup {
             Self::LoadingSpinner => "loading_spinner",
             Self::HardwareMonitors => "hardware_monitors",
             Self::AppBrandingTray => "app_branding_tray",
+            Self::AudioVoice => "audio_voice",
         }
     }
 
@@ -267,6 +270,14 @@ impl IconGroup {
                 IconId::Layers,
             ],
             Self::AppBrandingTray => &[],
+            Self::AudioVoice => &[
+                IconId::Mic,
+                IconId::MicOff,
+                IconId::Headphones,
+                IconId::HeadphonesOff,
+                IconId::Volume,
+                IconId::VolumeMute,
+            ],
         }
     }
 }

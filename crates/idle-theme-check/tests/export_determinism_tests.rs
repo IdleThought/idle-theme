@@ -125,8 +125,8 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
         manifest["accent_swatches"].as_array().map(Vec::len),
         Some(11)
     );
-    assert_eq!(manifest["icons"].as_array().map(Vec::len), Some(71));
-    assert_eq!(manifest["icon_groups"].as_array().map(Vec::len), Some(36));
+    assert_eq!(manifest["icons"].as_array().map(Vec::len), Some(77));
+    assert_eq!(manifest["icon_groups"].as_array().map(Vec::len), Some(37));
 
     let midnight = manifest["themes"]
         .as_array()
@@ -178,6 +178,12 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
         components.iter().any(|c| c["id"] == "ItThemeToggle"),
         "manifest.json missing ItThemeToggle component"
     );
+    for id in ["ItLevelMeter", "ItAvatar", "ItChip", "ItHotkeyInput"] {
+        assert!(
+            components.iter().any(|c| c["id"] == id),
+            "manifest.json missing {id} component"
+        );
+    }
     for comp in components {
         let comp_id = comp["id"].as_str().unwrap_or("?");
         for cls in comp["css_classes"].as_array().expect("css_classes") {
@@ -247,6 +253,15 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
         "createItSettingRow",
         "createItPageHeader",
         "createItInlineConfirm",
+        "createItLevelMeter",
+        "resolveItLevelMeterState",
+        "createItSlider",
+        "snapSliderToDetent",
+        "createItAvatar",
+        "createItChip",
+        "createItPopover",
+        "createItHotkeyInput",
+        "formatHotkeyEvent",
     ] {
         assert!(
             primitives_ts.contains(marker),

@@ -175,7 +175,10 @@
   --it-popover-pad: 10px 12px;
   --it-segmented-pad: 3px;
   --it-segmented-btn-h: 28px;
+  --it-slider-detent-pct: 50%;
   --it-slider-pct: 0%;
+  --it-level-scale: 0;
+  --it-level-threshold-pct: 0%;
   --it-toast-pad: 12px;
   --it-swatch-size: 28px;
   --it-dot-size: 8px;

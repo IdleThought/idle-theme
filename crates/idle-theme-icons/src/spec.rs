@@ -1,6 +1,7 @@
 //! Typed SVG primitive model, uniform visual constants, and [`ALL_ICONS`] lookup table.
 
 use crate::defs_actions;
+use crate::defs_audio;
 use crate::defs_domain;
 use crate::defs_lab;
 use crate::defs_nav;
@@ -64,7 +65,7 @@ pub struct IconSpec {
     pub primitives: &'static [SvgPrimitive],
 }
 
-/// Ordered catalog of all 71 canonical icon specifications.
+/// Ordered catalog of all 77 canonical icon specifications.
 pub const ALL_ICONS: &[IconSpec] = &[
     // Nav (21)
     defs_nav::SETTINGS,
@@ -110,7 +111,7 @@ pub const ALL_ICONS: &[IconSpec] = &[
     defs_actions::DOWNLOAD,
     defs_actions::UPLOAD,
     defs_actions::LOADER,
-    // Domain (18)
+    // Domain (24)
     defs_domain::TERMINAL,
     defs_domain::ACTIVITY,
     defs_domain::THERMOMETER,
@@ -129,6 +130,12 @@ pub const ALL_ICONS: &[IconSpec] = &[
     defs_domain::TRENDING_UP,
     defs_domain::TV,
     defs_domain::LAYERS,
+    defs_audio::MIC,
+    defs_audio::MIC_OFF,
+    defs_audio::HEADPHONES,
+    defs_audio::HEADPHONES_OFF,
+    defs_audio::VOLUME,
+    defs_audio::VOLUME_MUTE,
     // Lab (11)
     defs_lab::FLASK,
     defs_lab::USERS,
@@ -207,6 +214,12 @@ pub const fn icon_spec(id: IconId) -> &'static IconSpec {
         IconId::TrendingUp => &defs_domain::TRENDING_UP,
         IconId::Tv => &defs_domain::TV,
         IconId::Layers => &defs_domain::LAYERS,
+        IconId::Mic => &defs_audio::MIC,
+        IconId::MicOff => &defs_audio::MIC_OFF,
+        IconId::Headphones => &defs_audio::HEADPHONES,
+        IconId::HeadphonesOff => &defs_audio::HEADPHONES_OFF,
+        IconId::Volume => &defs_audio::VOLUME,
+        IconId::VolumeMute => &defs_audio::VOLUME_MUTE,
         IconId::Flask => &defs_lab::FLASK,
         IconId::Users => &defs_lab::USERS,
         IconId::Swords => &defs_lab::SWORDS,

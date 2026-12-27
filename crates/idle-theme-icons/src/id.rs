@@ -71,7 +71,7 @@ impl fmt::Display for ParseIconIdError {
 
 impl std::error::Error for ParseIconIdError {}
 
-/// Canonical identifier for all 71 monochrome SVG glyphs across 34 SVG semantic groups.
+/// Canonical identifier for all 77 monochrome SVG glyphs across 35 SVG semantic groups.
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -121,7 +121,7 @@ pub enum IconId {
     Download,
     Upload,
     Loader,
-    // Domain (18)
+    // Domain (24)
     Terminal,
     Activity,
     Thermometer,
@@ -140,6 +140,12 @@ pub enum IconId {
     TrendingUp,
     Tv,
     Layers,
+    Mic,
+    MicOff,
+    Headphones,
+    HeadphonesOff,
+    Volume,
+    VolumeMute,
     // Lab (11)
     Flask,
     Users,
@@ -155,8 +161,8 @@ pub enum IconId {
 }
 
 impl IconId {
-    /// Complete ordered list of all 71 canonical icon identifiers.
-    pub const ALL: [Self; 71] = [
+    /// Complete ordered list of all 77 canonical icon identifiers.
+    pub const ALL: [Self; 77] = [
         // Nav (21)
         Self::Settings,
         Self::Sun,
@@ -201,7 +207,7 @@ impl IconId {
         Self::Download,
         Self::Upload,
         Self::Loader,
-        // Domain (18)
+        // Domain (24)
         Self::Terminal,
         Self::Activity,
         Self::Thermometer,
@@ -220,6 +226,12 @@ impl IconId {
         Self::TrendingUp,
         Self::Tv,
         Self::Layers,
+        Self::Mic,
+        Self::MicOff,
+        Self::Headphones,
+        Self::HeadphonesOff,
+        Self::Volume,
+        Self::VolumeMute,
         // Lab (11)
         Self::Flask,
         Self::Users,

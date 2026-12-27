@@ -8,7 +8,7 @@ use idle_theme_icons::{
 
 use crate::export_ts::TS_HEADER;
 
-/// Renders `icons.ts` with all 71 `IconId`s and a zero-`innerHTML` `createElementNS` builder.
+/// Renders `icons.ts` with all canonical `IconId`s and a zero-`innerHTML` `createElementNS` builder.
 #[must_use]
 pub(crate) fn render_icons_ts() -> String {
     let mut out = String::from(TS_HEADER);
