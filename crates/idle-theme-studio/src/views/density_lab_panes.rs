@@ -107,7 +107,7 @@ pub fn ComfortableDashboardPane(
     }
 }
 
-/// Right pane — `Compact` low-chrome `idle-sync`-style media layout (`ItDensityZone { density: Density::Compact }`).
+/// Right pane — `Compact` low-chrome media layout (`ItDensityZone { density: Density::Compact }`).
 #[component]
 pub fn CompactMediaPane(
     glass_attr: Option<&'static str>,

@@ -26,6 +26,7 @@
   color: var(--it-text-primary);
   overflow: hidden;
   pointer-events: auto;
+  animation: it-toast-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .it-toast.is-info {
@@ -92,6 +93,7 @@
   height: 3px;
   background: var(--it-accent-primary);
   transform-origin: left center;
+  transition: width var(--it-ease-fast);
 }
 
 .it-toast.is-safe .it-toast-progress {

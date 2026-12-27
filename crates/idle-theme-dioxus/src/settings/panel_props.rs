@@ -23,7 +23,7 @@ pub struct ItAppearanceSettingsPanelProps {
     /// Optional custom themes slice merged into the effective registry.
     #[props(optional)]
     pub custom_themes: Option<Vec<ThemeDefinition>>,
-    /// Optional app defaults override; falls back to `ItThemeProvider` or `IDLE_RESOURCE_DEFAULTS`.
+    /// Optional app defaults override; falls back to `ItThemeProvider` or `AppThemeDefaults::default()`.
     #[props(optional)]
     pub defaults: Option<AppThemeDefaults>,
     /// Optional host-supplied OS dark-mode flag.

@@ -1,12 +1,11 @@
-//! Core Studio navigation enums, consuming app profiles, and persistence/toast record types.
+//! Core Studio navigation enums, host capability presets, and persistence/toast record types.
 
-use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use idle_theme_check::LintRuleId;
 use idle_theme_core::{
-    AppThemeDefaults, DEFAULT_DARK_THEME_ID, DEFAULT_LIGHT_THEME_ID, HexColor,
-    IDLE_MARKET_DEFAULTS, IDLE_RESOURCE_DEFAULTS, IDLE_SIM_CRAFT_DEFAULTS, IDLE_SYNC_DEFAULTS,
+    AppThemeDefaults, DEFAULT_APP_THEME_DEFAULTS, DEFAULT_DARK_THEME_ID, DEFAULT_LIGHT_THEME_ID,
+    HexColor,
 };
 use idle_theme_css::SeriesNamespace;
 use idle_theme_dioxus::{ItAlertTone, ItDualProfileState, ItProfileKind};
@@ -118,10 +117,10 @@ impl StudioView {
                 "Side-by-side Comfortable vs Compact and Liquid vs Crisp workspace comparison paired with the spacing overlay inspector."
             }
             Self::SettingsPreview => {
-                "Host simulator for the real ItAppearanceSettingsPanel across idle-market, idle-resource, idle-sync, and idle-sim-craft."
+                "Generic host preview for the real ItAppearanceSettingsPanel with toggleable dual-profile and series-label capabilities."
             }
             Self::ContractInspector => {
-                "Live read-only audit dashboard powered by idle-theme-check covering IT001-IT012, allowlists, proposal template, and SHA-256 digests."
+                "Live read-only audit dashboard powered by idle-theme-check covering IT001-IT017, optional namespaces, proposal template, and SHA-256 digests."
             }
         }
     }
@@ -147,76 +146,77 @@ impl StudioView {
     }
 }
 
-/// Consuming application profiles simulated in the workbench and View 6.
+/// Optional chart series alias label preset previewed across Studio views.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum AppProfileId {
-    IdleMarket,
+pub enum SeriesLabelPreset {
     #[default]
-    IdleResource,
-    IdleSync,
-    IdleSimCraft,
+    Generic,
+    Market,
+    Telemetry,
 }
 
-/// Plan alias for [`AppProfileId`].
-pub type SimulatedAppProfile = AppProfileId;
+impl SeriesLabelPreset {
+    /// Complete ordered list of chart series label presets.
+    pub const ALL: [Self; 3] = [Self::Generic, Self::Market, Self::Telemetry];
 
-impl AppProfileId {
-    /// All 4 supported consuming application profiles.
-    pub const ALL: [Self; 4] = [
-        Self::IdleMarket,
-        Self::IdleResource,
-        Self::IdleSync,
-        Self::IdleSimCraft,
-    ];
-
-    /// Canonical application identifier string.
+    /// Stable kebab-case identifier.
     #[must_use]
     pub const fn as_str(self) -> &'static str {
         match self {
-            Self::IdleMarket => "idle-market",
-            Self::IdleResource => "idle-resource",
-            Self::IdleSync => "idle-sync",
-            Self::IdleSimCraft => "idle-sim-craft",
+            Self::Generic => "generic",
+            Self::Market => "market",
+            Self::Telemetry => "telemetry",
         }
     }
 
-    /// Locked `AppThemeDefaults` constant from `idle-theme-core`.
+    /// Parses a kebab-case identifier into a [`SeriesLabelPreset`].
     #[must_use]
-    pub const fn defaults(self) -> AppThemeDefaults {
+    pub fn from_str_id(id: &str) -> Self {
+        match id {
+            "market" => Self::Market,
+            "telemetry" => Self::Telemetry,
+            _ => Self::Generic,
+        }
+    }
+
+    /// Compact segmented-control display label.
+    #[must_use]
+    pub const fn label(self) -> &'static str {
         match self {
-            Self::IdleMarket => IDLE_MARKET_DEFAULTS,
-            Self::IdleResource => IDLE_RESOURCE_DEFAULTS,
-            Self::IdleSync => IDLE_SYNC_DEFAULTS,
-            Self::IdleSimCraft => IDLE_SIM_CRAFT_DEFAULTS,
+            Self::Generic => "Generic (1-8)",
+            Self::Market => "Market",
+            Self::Telemetry => "Telemetry",
         }
     }
 
-    /// Domain chart series alias namespace for this profile.
+    /// Readout summary describing emitted CSS alias variables.
     #[must_use]
-    pub const fn series_namespace(self) -> SeriesNamespace {
+    pub const fn namespace_summary(self) -> &'static str {
         match self {
-            Self::IdleMarket => SeriesNamespace::Market,
-            Self::IdleResource => SeriesNamespace::Telemetry,
-            Self::IdleSync | Self::IdleSimCraft => SeriesNamespace::None,
+            Self::Generic => "Generic (Series 1..8)",
+            Self::Market => "Market (--series-price..)",
+            Self::Telemetry => "Telemetry (--series-cpu..)",
         }
     }
 
-    /// Per-app theme display label overrides keyed by canonical theme ID.
+    /// Converts into `idle-theme-css`'s [`SeriesNamespace`].
     #[must_use]
-    pub fn theme_label_overrides(self) -> BTreeMap<String, String> {
-        let mut map = BTreeMap::new();
-        if matches!(self, Self::IdleMarket) {
-            map.insert(
-                "kit-violet-dark".to_string(),
-                "KIT Violet (31d Compliance)".to_string(),
-            );
-            map.insert(
-                "kit-violet-light".to_string(),
-                "KIT Violet Daylight (31d)".to_string(),
-            );
+    pub const fn to_series_namespace(self) -> SeriesNamespace {
+        match self {
+            Self::Generic => SeriesNamespace::None,
+            Self::Market => SeriesNamespace::Market,
+            Self::Telemetry => SeriesNamespace::Telemetry,
         }
-        map
+    }
+}
+
+/// Returns generic [`AppThemeDefaults`] with optional dual-profile support toggled.
+#[must_use]
+pub const fn host_defaults_for(dual_profile_enabled: bool) -> AppThemeDefaults {
+    AppThemeDefaults {
+        supports_dual_profile: dual_profile_enabled,
+        ..DEFAULT_APP_THEME_DEFAULTS
     }
 }
 

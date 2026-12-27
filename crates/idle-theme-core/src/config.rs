@@ -222,6 +222,15 @@ pub struct AppThemeDefaults {
     pub default_accent_swatch_id: Option<AccentSwatchId>,
 }
 
+/// Canonical app-agnostic default appearance profile.
+pub const DEFAULT_APP_THEME_DEFAULTS: AppThemeDefaults = AppThemeDefaults {
+    glass: GlassIntensity::Crisp,
+    glow: AmbientGlowLevel::Off,
+    corners: CornerStyle::Modern,
+    density: Density::Comfortable,
+    supports_dual_profile: false,
+    default_accent_swatch_id: None,
+};
 /// Default profile for `idle-market`.
 pub const IDLE_MARKET_DEFAULTS: AppThemeDefaults = AppThemeDefaults {
     glass: GlassIntensity::Liquid,
@@ -232,14 +241,7 @@ pub const IDLE_MARKET_DEFAULTS: AppThemeDefaults = AppThemeDefaults {
     default_accent_swatch_id: None,
 };
 /// Default profile for `idle-resource`.
-pub const IDLE_RESOURCE_DEFAULTS: AppThemeDefaults = AppThemeDefaults {
-    glass: GlassIntensity::Crisp,
-    glow: AmbientGlowLevel::Off,
-    corners: CornerStyle::Modern,
-    density: Density::Comfortable,
-    supports_dual_profile: false,
-    default_accent_swatch_id: None,
-};
+pub const IDLE_RESOURCE_DEFAULTS: AppThemeDefaults = DEFAULT_APP_THEME_DEFAULTS;
 /// Default profile for `idle-sync`.
 pub const IDLE_SYNC_DEFAULTS: AppThemeDefaults = AppThemeDefaults {
     glass: GlassIntensity::Crisp,
@@ -261,7 +263,7 @@ pub const IDLE_SIM_CRAFT_DEFAULTS: AppThemeDefaults = AppThemeDefaults {
 
 impl Default for AppThemeDefaults {
     fn default() -> Self {
-        IDLE_RESOURCE_DEFAULTS
+        DEFAULT_APP_THEME_DEFAULTS
     }
 }
 
@@ -301,7 +303,7 @@ pub struct ThemeConfig {
 
 impl Default for ThemeConfig {
     fn default() -> Self {
-        Self::default_for(IDLE_RESOURCE_DEFAULTS)
+        Self::default_for(DEFAULT_APP_THEME_DEFAULTS)
     }
 }
 

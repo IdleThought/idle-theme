@@ -100,9 +100,9 @@
   color: var(--it-text-primary);
   cursor: pointer;
   text-align: left;
-  transition: border-color var(--it-ease-fast), background var(--it-ease-fast);
+  transition: border-color var(--it-ease-fast), background var(--it-ease-fast), box-shadow var(--it-ease-fast), transform var(--it-ease-fast);
 }
-
+.it-theme-card:active:not(:disabled) { transform: scale(0.99); }
 .it-theme-card:hover:not(:disabled) {
   border-color: var(--it-border-strong);
   background: var(--it-bg-hover);

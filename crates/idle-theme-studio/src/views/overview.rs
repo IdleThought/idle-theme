@@ -89,6 +89,7 @@ pub fn OverviewView(state: Signal<StudioState>) -> Element {
                         items: tabs,
                         active_id: tab.clone(),
                         variant: ItTabVariant::Pill,
+                        wrap: true,
                         aria_label: "Token sections".to_string(),
                         on_select: move |next| active_tab.set(next),
                     }

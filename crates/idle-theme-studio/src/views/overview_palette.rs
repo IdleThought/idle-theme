@@ -35,7 +35,7 @@ pub fn PaletteSection(
     resolved: ResolvedTheme,
     query: String,
 ) -> Element {
-    let ns = state.read().simulated_app.series_namespace();
+    let ns = state.read().series_namespace();
     let palette = resolved.effective_palette();
     let q = query.trim().to_ascii_lowercase();
     let swatch_css = build_overview_swatch_css(palette);

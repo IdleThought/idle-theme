@@ -1,8 +1,8 @@
-//! Static `IT001`-`IT012` guardrail rule metadata and filtering helpers for View 7.
+//! Static `IT001`-`IT017` guardrail rule metadata and filtering helpers for View 7.
 
 use idle_theme_check::LintRuleId;
 
-/// Severity filter applied to the `IT001`-`IT012` guardrail rule matrix.
+/// Severity filter applied to the `IT001`-`IT017` guardrail rule matrix.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum RuleSeverityFilter {
     #[default]
@@ -62,8 +62,8 @@ const fn rule_meta(
     }
 }
 
-/// Complete ordered catalog of all 12 static guardrail rules (`IT001`-`IT012`).
-pub const GUARDRAIL_RULES: [GuardrailRuleMeta; 12] = [
+/// Complete ordered catalog of all 17 static guardrail rules (`IT001`-`IT017`).
+pub const GUARDRAIL_RULES: [GuardrailRuleMeta; 17] = [
     rule_meta(
         LintRuleId::It001,
         "error",
@@ -159,6 +159,46 @@ pub const GUARDRAIL_RULES: [GuardrailRuleMeta; 12] = [
         "CSS & Rust files",
         "Hard file-size caps: css<=350, main/lib/mod<=120, rs<=400, tests<=600.",
         "[max_lines] / allow_long_files (exact paths)",
+    ),
+    rule_meta(
+        LintRuleId::It013,
+        "warn (advisory)",
+        true,
+        "CSS, RSX, HTML, TS/JS",
+        "Flags stacked legacy .btn / .btn-* classes paired with .it-btn so buttons converge cleanly.",
+        "[rules] / idle-theme-allow: IT013",
+    ),
+    rule_meta(
+        LintRuleId::It014,
+        "warn (advisory)",
+        true,
+        "CSS & HTML <style>",
+        "Flags app-local .modal-scrim, .modal-backdrop, .info-tip-popover, and .slide-confirm-track.",
+        "[rules] / idle-theme-allow: IT014",
+    ),
+    rule_meta(
+        LintRuleId::It015,
+        "warn (advisory)",
+        true,
+        "RSX, HTML, TS/JS",
+        "Flags bare <select> or createElement(\"select\") missing ItSelect or .it-select-wrap pairing.",
+        "[rules] / idle-theme-allow: IT015",
+    ),
+    rule_meta(
+        LintRuleId::It016,
+        "warn (advisory)",
+        true,
+        "CSS, RSX, HTML, TS/JS",
+        "Flags legacy unprefixed data-glass/glow/corners/density duplicating data-it-* attributes.",
+        "[rules] / idle-theme-allow: IT016",
+    ),
+    rule_meta(
+        LintRuleId::It017,
+        "warn (advisory)",
+        true,
+        "TopBar UI files (repo-wide)",
+        "Flags consumer TopBars when neither ItThemeToggle nor createItThemeToggle is present.",
+        "[rules] / idle-theme-allow: IT017",
     ),
 ];
 

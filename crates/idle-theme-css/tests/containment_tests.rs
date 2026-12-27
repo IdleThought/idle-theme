@@ -137,6 +137,85 @@ fn app_shell_main_and_cross_library_overflow_guards() {
     }
 }
 
+#[test]
+fn concentric_pill_radii_wrap_and_interaction_polish_rules() {
+    let pill_tabs = collect_rule_body(BASE_BUNDLE_CSS, ".it-tabs.is-pill");
+    assert_decl(
+        &pill_tabs,
+        ".it-tabs.is-pill",
+        "border-radius: calc(var(--it-control-h) / 2 + var(--it-segmented-pad) + 1px);",
+    );
+    assert!(
+        !pill_tabs.contains("border-radius: var(--it-radius-pill);"),
+        ".it-tabs.is-pill must not use raw pill radius that clips wrapped rows:\n{pill_tabs}"
+    );
+
+    let pill_tabs_sm = collect_rule_body(BASE_BUNDLE_CSS, ".it-tabs.is-pill.is-sm");
+    assert_decl(
+        &pill_tabs_sm,
+        ".it-tabs.is-pill.is-sm",
+        "border-radius: calc(var(--it-control-h-sm) / 2 + var(--it-segmented-pad) + 1px);",
+    );
+
+    let segmented = collect_rule_body(BASE_BUNDLE_CSS, ".it-segmented");
+    assert_decl(
+        &segmented,
+        ".it-segmented",
+        "border-radius: calc(var(--it-segmented-btn-h) / 2 + var(--it-segmented-pad) + 1px);",
+    );
+    assert!(
+        !segmented.contains("border-radius: var(--it-radius-pill);"),
+        ".it-segmented must use concentric radius:\n{segmented}"
+    );
+
+    let segmented_sm = collect_rule_body(BASE_BUNDLE_CSS, ".it-segmented.is-sm");
+    assert_decl(
+        &segmented_sm,
+        ".it-segmented.is-sm",
+        "border-radius: calc((var(--it-control-h-sm) - var(--it-space-1)) / 2 + var(--it-segmented-pad) + 1px);",
+    );
+
+    let wrap_tabs = collect_rule_body(BASE_BUNDLE_CSS, ".it-tabs.is-wrap");
+    assert_decl(&wrap_tabs, ".it-tabs.is-wrap", "flex-wrap: wrap;");
+    assert_decl(&wrap_tabs, ".it-tabs.is-wrap", "overflow-x: visible;");
+
+    let rail_tabs = collect_rule_body(BASE_BUNDLE_CSS, ".it-tabs.is-rail");
+    assert_decl(&rail_tabs, ".it-tabs.is-rail", "flex-wrap: nowrap;");
+    assert_decl(&rail_tabs, ".it-tabs.is-rail", "overflow-x: hidden;");
+
+    let badge_wrap = collect_rule_body(BASE_BUNDLE_CSS, ".it-badge.is-wrap");
+    assert_decl(
+        &badge_wrap,
+        ".it-badge.is-wrap",
+        "border-radius: var(--it-radius-md);",
+    );
+
+    let disclosure = collect_rule_body(BASE_BUNDLE_CSS, ".it-disclosure");
+    assert_decl(&disclosure, ".it-disclosure", "overflow: hidden;");
+
+    for required in [
+        ".it-btn.is-danger:hover",
+        ".it-btn.is-warn:hover",
+        ".it-btn.is-safe:hover",
+        ".it-icon-btn.is-ghost:hover",
+        ".it-icon-btn.is-danger:hover",
+        ".it-checkbox-input[aria-checked=\"mixed\"] + .it-checkbox-box",
+        "var(--it-slider-pct)",
+        "@keyframes it-fade-in",
+        "@keyframes it-pop-in",
+        "@keyframes it-dialog-in",
+        "@keyframes it-drawer-in-right",
+        "@keyframes it-drawer-in-left",
+        "@keyframes it-toast-in",
+        "[data-it-reduced-motion=\"true\"] *",
+    ] {
+        assert!(
+            BASE_BUNDLE_CSS.contains(required),
+            "BASE_BUNDLE_CSS missing polish rule '{required}'"
+        );
+    }
+}
+
 fn assert_decl(body: &str, selector: &str, expected: &str) {
     assert!(
         body.contains(expected),

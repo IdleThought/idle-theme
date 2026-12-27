@@ -8,6 +8,10 @@ use idle_theme_css::{
 };
 
 use crate::config::LintConfig;
+use crate::lint_advisory::{
+    AdvisoryRepoTracker, check_css_advisory, check_html_advisory, check_rust_advisory,
+    check_script_advisory,
+};
 use crate::model::{CheckError, LintReport, LintRuleId, Severity, Violation};
 use crate::rules::{safety_arch, tokens, ui_a11y, urls_paths};
 use crate::scan::css::parse_css;
@@ -60,7 +64,12 @@ impl<'a> RuleContext<'a> {
         }
     }
 
-    fn check_file(&self, file: &ScannedFile, out: &mut Vec<Violation>) {
+    fn check_file(
+        &self,
+        file: &ScannedFile,
+        tracker: &mut AdvisoryRepoTracker,
+        out: &mut Vec<Violation>,
+    ) {
         let rel = file.rel_path.as_str();
         let Some(text) = safety_arch::check_encoding(self, file, out) else {
             return;
@@ -74,6 +83,7 @@ impl<'a> RuleContext<'a> {
                 tokens::check_css_tokens(self, rel, &doc, out);
                 safety_arch::check_css_backdrop(self, rel, &doc, out);
                 urls_paths::check_css_urls(self, rel, &doc, out);
+                check_css_advisory(self, rel, text, &doc, out);
             }
             FileKind::Rust => {
                 let scan = scan_rust(text, rel);
@@ -95,32 +105,37 @@ impl<'a> RuleContext<'a> {
                 tokens::check_rust_tokens(self, rel, &scan, out);
                 ui_a11y::check_rust_ui(self, rel, &scan, out);
                 urls_paths::check_rust_urls(self, rel, &scan, out);
+                check_rust_advisory(self, rel, text, &scan, tracker, out);
             }
             FileKind::Html => {
                 let scan = scan_html(text);
                 tokens::check_html_tokens(self, rel, &scan, out);
                 ui_a11y::check_html_ui(self, rel, &scan, out);
                 urls_paths::check_html_urls(self, rel, &scan, out);
+                check_html_advisory(self, rel, text, &scan, tracker, out);
             }
             FileKind::Script => {
                 let scan = scan_script(text);
                 tokens::check_script_tokens(self, rel, &scan, out);
                 ui_a11y::check_script_ui(self, rel, &scan, out);
                 urls_paths::check_script_urls(self, rel, &scan, out);
+                check_script_advisory(self, rel, text, &scan, tracker, out);
             }
             FileKind::Other => {}
         }
     }
 }
 
-/// Executes all rules `IT001`..`IT012` against files selected under `root` and `config`.
+/// Executes all rules `IT001`..`IT017` against files selected under `root` and `config`.
 pub fn run_lint(root: &Path, config: &LintConfig) -> Result<LintReport, CheckError> {
     config.validate()?;
     let files = walk_files(root, config)?;
     let ctx = RuleContext::new(config);
+    let mut tracker = AdvisoryRepoTracker::default();
     let mut violations = Vec::new();
     for file in &files {
-        ctx.check_file(file, &mut violations);
+        ctx.check_file(file, &mut tracker, &mut violations);
     }
+    tracker.finish(&ctx, &mut violations);
     Ok(LintReport::from_violations(files.len(), violations))
 }

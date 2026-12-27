@@ -5,7 +5,7 @@ use idle_theme_icons::{IconId, IconSize};
 
 use crate::controls_buttons::{ItButtonSize, ItIconButton, ItIconButtonVariant};
 use crate::icon::ItIcon;
-use crate::util::join_classes;
+use crate::util::{fmt_pct, join_classes};
 
 /// Supported HTML input types for [`ItInput`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -302,6 +302,16 @@ pub fn ItSelect(
     }
 }
 
+/// Formats the filled-track percentage for [`ItSlider`] clamped to `0..=100`.
+#[must_use]
+pub fn slider_fill_pct(value: f64, min: f64, max: f64) -> String {
+    let span = max - min;
+    if !span.is_finite() || span <= 0.0 || !value.is_finite() {
+        return "0".to_string();
+    }
+    fmt_pct((value - min) / span * 100.0)
+}
+
 /// Canonical styled `<input type="range">` slider with optional tabular readout.
 #[component]
 pub fn ItSlider(
@@ -320,6 +330,8 @@ pub fn ItSlider(
     let max_s = max.to_string();
     let step_s = step.to_string();
     let val_s = value.to_string();
+    let pct_s = slider_fill_pct(value, min, max);
+    let track_style = format!("--it-slider-pct: {pct_s}%;");
     let unit = unit_label.unwrap_or_default();
 
     rsx! {
@@ -327,6 +339,7 @@ pub fn ItSlider(
             input {
                 r#type: "range",
                 class: "{classes}",
+                style: "{track_style}",
                 min: "{min_s}",
                 max: "{max_s}",
                 step: "{step_s}",

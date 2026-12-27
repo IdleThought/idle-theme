@@ -56,7 +56,7 @@ pub fn ThemeEditorPanel(
     let min_ratio = report.min_ratio();
     let (wcag_tone, wcag_icon, wcag_grade) = wcag_headline_badge(min_ratio);
     let is_builtin = edited_theme.is_builtin;
-    let ns = snap.simulated_app.series_namespace();
+    let ns = snap.series_namespace();
 
     rsx! {
         div { class: "studio-view-stack",
@@ -127,7 +127,6 @@ struct EditorLifecycleCardProps {
 #[component]
 fn EditorLifecycleCard(mut props: EditorLifecycleCardProps) -> Element {
     let snap = props.state.read().clone();
-    let overrides = snap.simulated_app.theme_label_overrides();
     let theme_id = props.edited_theme.id.as_str().to_string();
     let is_builtin = props.edited_theme.is_builtin;
     let dup_source = theme_id.clone();
@@ -140,14 +139,10 @@ fn EditorLifecycleCard(mut props: EditorLifecycleCardProps) -> Element {
         .registry
         .all_themes()
         .map(|def| {
-            let base_label = overrides
-                .get(def.id.as_str())
-                .cloned()
-                .unwrap_or_else(|| def.name.to_string());
             let suffix = if def.is_builtin { "Built-in" } else { "Custom" };
             ItSelectOption {
                 value: def.id.to_string(),
-                label: format!("{base_label} ({suffix})"),
+                label: format!("{} ({suffix})", def.name),
                 disabled: false,
             }
         })

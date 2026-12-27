@@ -19,7 +19,7 @@ fn main() {
     let resolved = resolve_theme(
         &loaded.state.config,
         &registry,
-        loaded.state.simulated_app.defaults(),
+        loaded.state.host_defaults(),
         loaded.state.os_prefers_dark_sim,
     );
     let canvas_hex = resolved.effective_palette().bg_canvas.to_hex_string();

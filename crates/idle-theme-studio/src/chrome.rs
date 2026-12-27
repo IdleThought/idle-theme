@@ -20,21 +20,14 @@ pub fn StudioTopBar(state: Signal<StudioState>) -> Element {
     let resolved = snap.resolved_theme();
     let min_ratio = resolved.wcag_report().min_ratio();
     let (wcag_tone, wcag_icon, wcag_grade) = wcag_headline_badge(min_ratio);
-    let overrides = snap.simulated_app.theme_label_overrides();
 
     let theme_options: Vec<ItSelectOption> = snap
         .registry
         .all_themes()
-        .map(|def| {
-            let label = overrides
-                .get(def.id.as_str())
-                .cloned()
-                .unwrap_or_else(|| def.name.to_string());
-            ItSelectOption {
-                value: def.id.to_string(),
-                label,
-                disabled: false,
-            }
+        .map(|def| ItSelectOption {
+            value: def.id.to_string(),
+            label: def.name.to_string(),
+            disabled: false,
         })
         .collect();
 

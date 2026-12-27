@@ -3,9 +3,11 @@
 use std::path::{Path, PathBuf};
 
 use idle_theme_core::{
-    AppearanceMode, DEFAULT_DARK_THEME_ID, DEFAULT_LIGHT_THEME_ID, Density, GlassIntensity,
-    HexColor, ResolvedTheme, ThemeConfig, ThemeDefinition, ThemeKind, ThemeRegistry, resolve_theme,
+    AppThemeDefaults, AppearanceMode, DEFAULT_DARK_THEME_ID, DEFAULT_LIGHT_THEME_ID, Density,
+    GlassIntensity, HexColor, ResolvedTheme, ThemeConfig, ThemeDefinition, ThemeKind,
+    ThemeRegistry, resolve_theme,
 };
+use idle_theme_css::SeriesNamespace;
 use idle_theme_dioxus::{
     ItAlertTone, delete_custom_theme as remove_custom_theme, duplicate_theme_for_studio,
     import_custom_theme_from_json,
@@ -17,8 +19,8 @@ use crate::persistence::{
 };
 
 pub use crate::state_types::{
-    AppProfileId, CopyFallbackState, DualProfileRecord, PersistenceStatus, SimulatedAppProfile,
-    StudioBootContext, StudioView, ToastItem,
+    CopyFallbackState, DualProfileRecord, PersistenceStatus, SeriesLabelPreset, StudioBootContext,
+    StudioView, ToastItem, host_defaults_for,
 };
 
 const MAX_TOASTS: usize = 4;
@@ -30,7 +32,8 @@ pub struct StudioState {
     pub sidebar_collapsed: bool,
     pub config: ThemeConfig,
     pub registry: ThemeRegistry,
-    pub simulated_app: AppProfileId,
+    pub dual_profile_enabled: bool,
+    pub series_labels: SeriesLabelPreset,
     pub dual_profile: DualProfileRecord,
     pub inspect_spacing: bool,
     pub simulate_reduced_motion: bool,
@@ -63,7 +66,8 @@ impl StudioState {
             sidebar_collapsed: boot.initial.sidebar_collapsed,
             config: boot.initial.config,
             registry,
-            simulated_app: boot.initial.simulated_app,
+            dual_profile_enabled: boot.initial.dual_profile_enabled,
+            series_labels: boot.initial.series_labels,
             dual_profile: boot.initial.dual_profile,
             inspect_spacing: boot.initial.inspect_spacing,
             simulate_reduced_motion: boot.initial.simulate_reduced_motion,
@@ -92,7 +96,8 @@ impl StudioState {
             sidebar_collapsed: self.sidebar_collapsed,
             config: self.config.clone(),
             custom_themes: self.registry.custom_themes().to_vec(),
-            simulated_app: self.simulated_app,
+            dual_profile_enabled: self.dual_profile_enabled,
+            series_labels: self.series_labels,
             dual_profile: self.dual_profile.clone(),
             inspect_spacing: self.inspect_spacing,
             simulate_reduced_motion: self.simulate_reduced_motion,
@@ -101,13 +106,25 @@ impl StudioState {
         }
     }
 
+    /// Returns generic [`AppThemeDefaults`] reflecting the active dual-profile toggle.
+    #[must_use]
+    pub const fn host_defaults(&self) -> AppThemeDefaults {
+        host_defaults_for(self.dual_profile_enabled)
+    }
+
+    /// Returns the active chart series alias namespace for Studio views.
+    #[must_use]
+    pub const fn series_namespace(&self) -> SeriesNamespace {
+        self.series_labels.to_series_namespace()
+    }
+
     /// Resolves the live theme snapshot using current config, registry, and OS simulation.
     #[must_use]
     pub fn resolved_theme(&self) -> ResolvedTheme {
         resolve_theme(
             &self.config,
             &self.registry,
-            self.simulated_app.defaults(),
+            self.host_defaults(),
             self.os_prefers_dark_sim,
         )
     }

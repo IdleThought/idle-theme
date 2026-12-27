@@ -132,6 +132,7 @@
 .it-badge.is-wrap {
   flex-shrink: 1;
   max-width: 100%;
+  border-radius: var(--it-radius-md);
   white-space: normal;
   overflow-wrap: anywhere;
 }

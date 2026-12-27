@@ -190,7 +190,7 @@ impl<'ast> Visit<'ast> for RustVisitor<'_> {
         }
         if last == "rsx" && !self.in_test {
             let mut scopes = self.bindings.clone();
-            scan_rsx_tokens(mac.tokens.clone(), self.scan, &mut scopes);
+            scan_rsx_tokens(mac.tokens.clone(), self.scan, &mut scopes, false);
             return;
         }
         if !self.in_test {

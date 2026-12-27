@@ -1,4 +1,4 @@
-//! View 7 (`Guardrail Contract Inspector`): live KPIs, `IT001`-`IT012` matrix, and allowlists.
+//! View 7 (`Guardrail Contract Inspector`): live KPIs, `IT001`-`IT017` matrix, and namespaces.
 
 use dioxus::prelude::*;
 use idle_theme_check::LintRuleId;
@@ -11,12 +11,21 @@ use idle_theme_dioxus::{
 };
 use idle_theme_icons::{ALL_ICONS, IconGroup, IconId};
 
-use crate::state::{AppProfileId, StudioState};
+use crate::state::StudioState;
 use crate::views::contract_artifacts::{ArtifactsDigestSection, ProposalProtocolSection};
 use crate::views::contract_data::{
-    AllowlistAppEntry, ContractInspectorInit, ContractTab, RuleSeverityFilter,
+    ContractInspectorInit, ContractTab, DomainNamespaceEntry, GUARDRAIL_RULES, RuleSeverityFilter,
     build_live_contract_snapshot, filter_rules,
 };
+
+const ALLOWLIST_CONFIG_KEYS: &[&str] = &[
+    "allow_vars",
+    "allow_var_prefixes",
+    "allow_domain_files",
+    "allow_layout_files",
+    "allow_long_files",
+    "idle-theme-allow: IT01X",
+];
 
 /// Default route component for View 7 (`Guardrail Contract Inspector`).
 #[component]
@@ -31,8 +40,8 @@ pub fn ContractInspectorPanel(state: Signal<StudioState>, init: ContractInspecto
     let mut active_tab = use_signal(|| init.active_tab);
     let rule_query = use_signal(|| init.rule_query.clone());
     let severity_filter = use_signal(|| init.severity_filter);
-    let allowlist_app = use_signal(|| init.allowlist_app);
-    let proposal_app = use_signal(|| init.proposal_app);
+    let namespace_filter = use_signal(|| init.namespace_filter.clone());
+    let proposal_app_id = use_signal(|| init.proposal_app_id.clone());
     let preview_kind = use_signal(|| init.artifact_preview);
 
     let snapshot = snapshot_memo.read().clone();
@@ -55,7 +64,10 @@ pub fn ContractInspectorPanel(state: Signal<StudioState>, init: ContractInspecto
             ContractTab::Rules.as_str(),
             &format!("Rules ({})", LintRuleId::ALL.len()),
         ),
-        tab_item(ContractTab::Allowlists.as_str(), "Allowlists (4)"),
+        tab_item(
+            ContractTab::Namespaces.as_str(),
+            &format!("Namespaces ({})", snapshot.namespaces.len()),
+        ),
         tab_item(ContractTab::Proposal.as_str(), "Stop-and-Propose"),
         tab_item(
             ContractTab::Artifacts.as_str(),
@@ -67,7 +79,7 @@ pub fn ContractInspectorPanel(state: Signal<StudioState>, init: ContractInspecto
         div { class: "studio-view-stack",
             ItPanel {
                 heading: "Guardrail Contract Inspector".to_string(),
-                description: "Live read-only audit dashboard powered directly by idle-theme-check (in-memory manifest generation, IT001-IT012 rules, app allowlists, and SHA-256 digests).".to_string(),
+                description: "Live read-only audit dashboard powered directly by idle-theme-check (in-memory manifest generation, IT001-IT017 rules, optional namespaces, and SHA-256 digests).".to_string(),
                 actions: rsx! {
                     ItBadge {
                         tone: if wcag_ok { ItTone::Safe } else { ItTone::Danger },
@@ -110,7 +122,7 @@ pub fn ContractInspectorPanel(state: Signal<StudioState>, init: ContractInspecto
                     ItKpiTile {
                         label: "Guardrail Rules".to_string(),
                         value: LintRuleId::ALL.len().to_string(),
-                        delta: "IT001-IT012 active".to_string(),
+                        delta: "IT001-IT017 active".to_string(),
                         variant: if wcag_ok { ItKpiVariant::Safe } else { ItKpiVariant::Danger },
                     }
                 }
@@ -127,11 +139,11 @@ pub fn ContractInspectorPanel(state: Signal<StudioState>, init: ContractInspecto
             if tab.shows(ContractTab::Rules) {
                 RuleMatrixSection { rule_query, severity_filter }
             }
-            if tab.shows(ContractTab::Allowlists) {
-                AllowlistSection { allowlists: snapshot.allowlists.clone(), allowlist_app }
+            if tab.shows(ContractTab::Namespaces) {
+                DomainNamespacesSection { namespaces: snapshot.namespaces.clone(), namespace_filter }
             }
             if tab.shows(ContractTab::Proposal) {
-                ProposalProtocolSection { state, proposal_app }
+                ProposalProtocolSection { state, proposal_app_id }
             }
             if tab.shows(ContractTab::Artifacts) {
                 ArtifactsDigestSection { state, snapshot, preview_kind }
@@ -148,6 +160,9 @@ fn RuleMatrixSection(
     let query = rule_query.read().clone();
     let sev = *severity_filter.read();
     let filtered = filter_rules(&query, sev);
+    let total_count = GUARDRAIL_RULES.len();
+    let warn_count = GUARDRAIL_RULES.iter().filter(|m| m.matches_warn).count();
+    let err_count = total_count.saturating_sub(warn_count);
     let columns = vec![
         col("code", "Rule", false),
         col("slug", "Slug", false),
@@ -174,15 +189,15 @@ fn RuleMatrixSection(
         })
         .collect();
     let sev_opts = vec![
-        seg("all", "All (12)"),
-        seg("error", "Error (11)"),
-        seg("warn", "Warn (IT009)"),
+        seg("all", &format!("All ({total_count})")),
+        seg("error", &format!("Error ({err_count})")),
+        seg("warn", &format!("Warn ({warn_count})")),
     ];
 
-    let rules_label = format!("{} / {} rules", rows.len(), LintRuleId::ALL.len());
+    let rules_label = format!("{} / {total_count} rules", rows.len());
     rsx! {
         ItCard {
-            heading: "Guardrail Rule Matrix (IT001-IT012)".to_string(),
+            heading: "Guardrail Rule Matrix (IT001-IT017)".to_string(),
             actions: rsx! {
                 ItBadge { tone: ItTone::Neutral,
                     span { class: "it-num", "{rules_label}" }
@@ -214,7 +229,7 @@ fn RuleMatrixSection(
                         ItEmptyState {
                             icon: IconId::Search,
                             heading: "No guardrail rules match".to_string(),
-                            description: "Clear the search query or switch the severity filter back to All (12).".to_string(),
+                            description: format!("Clear the search query or switch the severity filter back to All ({total_count})."),
                         }
                     },
                 }
@@ -224,72 +239,79 @@ fn RuleMatrixSection(
 }
 
 #[component]
-fn AllowlistSection(
-    allowlists: Vec<AllowlistAppEntry>,
-    mut allowlist_app: Signal<Option<AppProfileId>>,
+fn DomainNamespacesSection(
+    namespaces: Vec<DomainNamespaceEntry>,
+    mut namespace_filter: Signal<Option<String>>,
 ) -> Element {
-    let selected = *allowlist_app.read();
-    let mut tabs = vec![tab_item("all", "All 4 Apps")];
-    for app in AppProfileId::ALL {
-        tabs.push(tab_item(app.as_str(), app.as_str()));
+    let selected = namespace_filter.read().clone();
+    let mut tabs = vec![tab_item("all", "All")];
+    for entry in &namespaces {
+        tabs.push(tab_item(&entry.namespace_id, &entry.namespace_id));
     }
-    let active_id = selected.map_or("all", AppProfileId::as_str).to_string();
-    let visible: Vec<AllowlistAppEntry> = allowlists
+    let active_id = selected.as_deref().unwrap_or("all").to_string();
+    let visible: Vec<DomainNamespaceEntry> = namespaces
         .into_iter()
-        .filter(|entry| selected.is_none() || selected == Some(entry.app))
+        .filter(|entry| {
+            selected
+                .as_deref()
+                .is_none_or(|sel| sel == entry.namespace_id)
+        })
         .collect();
 
     rsx! {
         ItCard {
-            heading: "Per-App Allowlisted Domain Namespaces".to_string(),
+            heading: "Optional Series Namespaces & Allowlists".to_string(),
             actions: rsx! {
-                ItBadge { tone: ItTone::Accent, "manifest.json + spec 002" }
+                ItBadge { tone: ItTone::Accent, "manifest.json" }
             },
             div { class: "studio-stack-sm",
                 ItTabBar {
                     items: tabs,
                     active_id,
                     variant: ItTabVariant::Underline,
-                    aria_label: "Allowlist app filter".to_string(),
+                    aria_label: "Namespace filter".to_string(),
                     on_select: move |id: String| {
-                        let next = AppProfileId::ALL.into_iter().find(|p| p.as_str() == id);
-                        allowlist_app.set(next);
+                        let next = (id != "all").then_some(id);
+                        namespace_filter.set(next);
                     },
                 }
                 div { class: "studio-contract-grid",
                     for entry in visible {
                         {
-                            let entry_count = format!("{} entries", entry.manifest_vars.len());
+                            let entry_count = format!("{} vars", entry.vars.len());
                             rsx! {
                                 ItCard {
-                                    key: "{entry.app.as_str()}",
-                                    heading: entry.app.as_str().to_string(),
+                                    key: "{entry.namespace_id}",
+                                    heading: entry.namespace_id.clone(),
                                     actions: rsx! {
                                         ItBadge { tone: ItTone::Neutral,
                                             span { class: "it-num", "{entry_count}" }
                                         }
                                     },
                                     div { class: "studio-stack-sm",
-                                        p { class: "studio-mono", "{entry.file_scope}" }
-                                        p { class: "it-panel-desc", "{entry.guardrail_note}" }
+                                        p { class: "it-panel-desc", "{entry.description}" }
                                         div { class: "studio-chip-wrap",
-                                            for var in &entry.manifest_vars {
+                                            for var in &entry.vars {
                                                 span { key: "{var}", class: "studio-var-chip", "{var}" }
                                             }
                                         }
-                                        if !entry.domain_vars.is_empty() {
-                                            div { class: "studio-stack-sm",
-                                                span { class: "studio-popover-title",
-                                                    "domain_nikke.css ({entry.domain_vars.len()} vars)"
-                                                }
-                                                div { class: "studio-chip-wrap",
-                                                    for var in entry.domain_vars {
-                                                        span { key: "{var}", class: "studio-var-chip", "{var}" }
-                                                    }
-                                                }
-                                            }
-                                        }
                                     }
+                                }
+                            }
+                        }
+                    }
+                    ItCard {
+                        heading: "Per-App .idle-theme-check.toml Allowlists".to_string(),
+                        actions: rsx! {
+                            ItBadge { tone: ItTone::Info, "Consumer Config" }
+                        },
+                        div { class: "studio-stack-sm",
+                            p { class: "it-panel-desc",
+                                "App-specific domain variables and targeted rule exemptions belong in each consuming repository's .idle-theme-check.toml or inline suppression comments."
+                            }
+                            div { class: "studio-chip-wrap",
+                                for key in ALLOWLIST_CONFIG_KEYS {
+                                    span { key: "{key}", class: "studio-var-chip", "{key}" }
                                 }
                             }
                         }

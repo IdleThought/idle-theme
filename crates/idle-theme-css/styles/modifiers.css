@@ -196,6 +196,15 @@
   --it-ease-swap: 0ms;
 }
 
+[data-it-reduced-motion="true"],
+[data-it-reduced-motion="true"] *,
+[data-it-reduced-motion="true"] *::before,
+[data-it-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms;
+  animation-iteration-count: 1;
+  transition-duration: 0ms;
+}
+
 @media (prefers-reduced-transparency: reduce) {
   :root:root,
   .it-preview-scope,

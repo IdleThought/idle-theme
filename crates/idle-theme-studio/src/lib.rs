@@ -32,6 +32,6 @@ pub use snippets::{
     format_rust_palette_const, format_theme_json,
 };
 pub use state::{
-    AppProfileId, CopyFallbackState, DualProfileRecord, PersistenceStatus, SimulatedAppProfile,
-    StudioBootContext, StudioState, StudioView, ToastItem,
+    CopyFallbackState, DualProfileRecord, PersistenceStatus, SeriesLabelPreset, StudioBootContext,
+    StudioState, StudioView, ToastItem, host_defaults_for,
 };

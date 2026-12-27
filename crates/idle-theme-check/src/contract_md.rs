@@ -122,16 +122,16 @@ pub(crate) fn build_contract_markdown() -> String {
     }
     out.push_str("- Group 33 (`status_presence_dot`): CSS `.it-dot`. Group 36 (`app_branding_tray`): app-owned brand assets.\n");
 
-    out.push_str("\n## Allowlisted Domain Namespaces\n\n| App | Variables |\n| :--- | :--- |\n");
-    out.push_str("| `idle-market` | `--series-price`, `--series-vwap`, `--series-bull`, `--series-spy`, `--series-shadow`, `--series-volume`, `--series-bear`, `--series-signal` |\n");
-    out.push_str("| `idle-resource` | `--series-cpu`, `--series-ram`, `--series-gpu`, `--series-net-down`, `--series-net-up`, `--series-disk`, `--series-temp`, `--series-pinned` |\n");
-    out.push_str("| `idle-sim-craft` | `--status-cliff`, `--burst-*`, `--elem-*`, `--ol-*` |\n");
-    out.push_str("| `idle-sync` | `--is-chrome-height`, `--is-pairing-banner-height`, `--is-waiting-strip-height`, `--is-browse-strip-height`, `--is-slideover-width`, `--is-settings-rail-width` |\n");
+    out.push_str("\n## Optional Series Namespaces & Domain Extensions\n\n| Namespace | Variables |\n| :--- | :--- |\n");
+    out.push_str("| `market` (`SeriesNamespace::Market`) | `--series-price`, `--series-vwap`, `--series-bull`, `--series-spy`, `--series-shadow`, `--series-volume`, `--series-bear`, `--series-signal` |\n");
+    out.push_str("| `telemetry` (`SeriesNamespace::Telemetry`) | `--series-cpu`, `--series-ram`, `--series-gpu`, `--series-net-down`, `--series-net-up`, `--series-disk`, `--series-temp`, `--series-pinned` |\n");
+    out.push_str("\nApp-specific domain variables belong in each consuming repository's `.idle-theme-check.toml` allowlists.\n");
 
-    out.push_str("\n## Guardrail Rules (`IT001`-`IT012`)\n\n");
+    out.push_str("\n## Guardrail Rules (`IT001`-`IT017`)\n\n");
     for rule in LintRuleId::ALL {
         let _ = writeln!(out, "- `{}`: `{}`", rule.as_str(), rule.slug());
     }
+    out.push_str("- Tier 3 advisory rules `IT013`-`IT017` default to `warn`, support `[rules]` overrides (`\"off\" | \"warn\" | \"error\"`), and support targeted single-line `// idle-theme-allow: IT01X` comments.\n");
 
     out.push_str("\n## Stop-and-Propose Protocol\n\n");
     out.push_str("If a required component, variant, token, or icon does not exist in `ai/manifest.json`, STOP before inventing bespoke CSS, raw colors, raw dimensions, inline SVGs, or emoji icons, and emit:\n\n");

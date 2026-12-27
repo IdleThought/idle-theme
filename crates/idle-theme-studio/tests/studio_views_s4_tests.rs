@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use dioxus::prelude::*;
 use idle_theme_check::LintRuleId;
 use idle_theme_core::{ThemeConfig, ThemeKind};
-use idle_theme_css::DEFINED_IT_CLASSES;
+use idle_theme_css::{DEFINED_IT_CLASSES, DEFINED_IT_VARS};
 use idle_theme_dioxus::{ItDualProfileState, ItProfileKind, ItThemeProvider};
 use idle_theme_studio::views::contract_data::{
     ArtifactPreviewKind, ContractInspectorInit, ContractTab, RuleSeverityFilter,
@@ -17,7 +17,7 @@ use idle_theme_studio::views::settings_preview_meta::{
     SettingsPreviewInit, SettingsSyncMode, apply_profile_swap, apply_profile_switch,
 };
 use idle_theme_studio::{
-    AppProfileId, DualProfileRecord, StudioBootContext, StudioPersistedState, StudioState,
+    DualProfileRecord, SeriesLabelPreset, StudioBootContext, StudioPersistedState, StudioState,
     StudioView, StudioWorkbench, app::StudioWorkbenchProps, format_proposal_template,
 };
 
@@ -254,12 +254,12 @@ fn assert_html_contract(label: &str, html: &str, forbid_raw_hex: bool) {
     }
 }
 
-fn assert_market_dual_profile_lockout(market_body: &str) {
+fn assert_dual_profile_lockout(body: &str) {
     assert!(
-        market_body.contains("In use by KIT (31d)"),
-        "idle-market missing sibling lockout badge"
+        body.contains("In use by KIT (31d)"),
+        "dual-profile mode missing sibling lockout badge"
     );
-    let kit_tag = market_body
+    let kit_tag = body
         .split("<button")
         .skip(1)
         .filter_map(|seg| seg.split('>').next())
@@ -275,7 +275,7 @@ fn assert_market_dual_profile_lockout(market_body: &str) {
         kit_tag.contains("aria-disabled=\"true\""),
         "kit card missing aria-disabled"
     );
-    let std_tag = market_body
+    let std_tag = body
         .split("<button")
         .skip(1)
         .filter_map(|seg| seg.split('>').next())
@@ -291,114 +291,89 @@ fn assert_market_dual_profile_lockout(market_body: &str) {
 }
 
 #[test]
-fn view6_settings_preview_renders_all_four_profiles_and_sync_modes() {
-    let market_html = render_view(
+fn view6_settings_preview_renders_generic_capabilities_and_sync_modes() {
+    let default_html = render_view(StudioView::SettingsPreview, StudioPersistedState::default());
+    let default_body = strip_style_blocks(&default_html);
+    for marker in [
+        "it-settings-panel",
+        "Single Profile",
+        "Royal Violet",
+        "Generic (1-8)",
+        "Crisp (App default)",
+        "Comfortable (App default)",
+        "Sync with Studio Shell",
+        "Isolated Sandbox",
+        "Enable Dual Profiles",
+        "Simulate OS Dark Mode",
+        "Reset Preview Settings",
+    ] {
+        assert!(
+            default_body.contains(marker),
+            "default generic view6 missing '{marker}'"
+        );
+    }
+    assert!(!default_body.contains("Theme Profiles"));
+    for app_name in [
+        "idle-market",
+        "idle-resource",
+        "idle-sync",
+        "idle-sim-craft",
+    ] {
+        assert!(
+            !default_body.contains(app_name),
+            "view6 must stay app-agnostic, found '{app_name}'"
+        );
+    }
+    assert_html_contract("view6-default-generic", &default_html, true);
+
+    let dual_html = render_view(
         StudioView::SettingsPreview,
         StudioPersistedState {
-            simulated_app: AppProfileId::IdleMarket,
-            config: ThemeConfig::default_for(AppProfileId::IdleMarket.defaults()),
+            dual_profile_enabled: true,
+            series_labels: SeriesLabelPreset::Market,
             ..StudioPersistedState::default()
         },
     );
-    let market_body = strip_style_blocks(&market_html);
+    let dual_body = strip_style_blocks(&dual_html);
     for marker in [
-        "it-settings-panel",
+        "Dual Profiles",
         "Theme Profiles",
         "Standard",
         "KIT (31d)",
         "Swap Themes",
-        "KIT Violet (31d Compliance)",
-        "KIT Violet Daylight (31d)",
-        "Liquid (App default)",
-        "Comfortable (App default)",
         "Price",
         "VWAP",
         "--series-price",
-        "Sync with Studio Shell",
-        "Isolated Sandbox",
-        "Simulate OS Dark Mode",
-        "Reset Simulated Profile",
     ] {
-        assert!(
-            market_body.contains(marker),
-            "idle-market missing '{marker}'"
-        );
+        assert!(dual_body.contains(marker), "dual view6 missing '{marker}'");
     }
-    assert_market_dual_profile_lockout(&market_body);
-    assert_html_contract("view6-market", &market_html, true);
+    assert_dual_profile_lockout(&dual_body);
+    assert_html_contract("view6-dual-market", &dual_html, true);
 
-    let resource_html = render_view(
-        StudioView::SettingsPreview,
-        StudioPersistedState {
-            simulated_app: AppProfileId::IdleResource,
-            config: ThemeConfig::default_for(AppProfileId::IdleResource.defaults()),
-            ..StudioPersistedState::default()
-        },
-    );
-    let resource_body = strip_style_blocks(&resource_html);
+    let telemetry_html = render_settings(SettingsPreviewInit {
+        sync_mode: SettingsSyncMode::IsolatedSandbox,
+        dual_profile_enabled: Some(false),
+        series_labels: Some(SeriesLabelPreset::Telemetry),
+        os_prefers_dark: Some(false),
+    });
+    let tel_body = strip_style_blocks(&telemetry_html);
     for marker in [
-        "Crisp (App default)",
-        "Comfortable (App default)",
+        "Isolated Sandbox active",
         "CPU",
         "RAM",
         "GPU",
         "Net Down",
         "--series-cpu",
-        "ResolvedTheme::effective_palette()",
     ] {
         assert!(
-            resource_body.contains(marker),
-            "idle-resource missing '{marker}'"
+            tel_body.contains(marker),
+            "telemetry sandbox missing '{marker}'"
         );
     }
-    assert!(!resource_body.contains("Theme Profiles"));
-    assert_html_contract("view6-resource", &resource_html, true);
+    assert!(!tel_body.contains("Theme Profiles"));
+    assert_html_contract("view6-telemetry-sandbox", &telemetry_html, true);
 
-    let sync_html = render_view(
-        StudioView::SettingsPreview,
-        StudioPersistedState {
-            simulated_app: AppProfileId::IdleSync,
-            config: ThemeConfig::default_for(AppProfileId::IdleSync.defaults()),
-            ..StudioPersistedState::default()
-        },
-    );
-    let sync_body = strip_style_blocks(&sync_html);
-    for marker in [
-        "Crisp (App default)",
-        "Compact",
-        "0px blur",
-        "Tauri 2 + Vanilla TypeScript bridge",
-        "lime-spark",
-    ] {
-        assert!(sync_body.contains(marker), "idle-sync missing '{marker}'");
-    }
-    assert!(!sync_body.contains("Theme Profiles"));
-    assert_html_contract("view6-sync", &sync_html, true);
-
-    let sim_html = render_settings(SettingsPreviewInit {
-        profile: Some(AppProfileId::IdleSimCraft),
-        sync_mode: SettingsSyncMode::IsolatedSandbox,
-        os_prefers_dark: Some(false),
-    });
-    let sim_body = strip_style_blocks(&sim_html);
-    for marker in [
-        "Isolated Sandbox active",
-        "cyan-pulse",
-        "data-it-swatch=\"cyan-pulse\"",
-        "idle-midnight",
-        "idle-daylight",
-        "--status-cliff",
-        "domain_nikke.css",
-    ] {
-        assert!(
-            sim_body.contains(marker),
-            "idle-sim-craft missing '{marker}'"
-        );
-    }
-    assert!(!sim_body.contains("Theme Profiles"));
-    assert_html_contract("view6-sim-craft-sandbox", &sim_html, true);
-
-    let mut cfg = ThemeConfig::default_for(AppProfileId::IdleMarket.defaults());
+    let mut cfg = ThemeConfig::default();
     let mut dual = DualProfileRecord {
         active_kit: false,
         standard_theme_id: "idle-midnight".to_string(),
@@ -425,13 +400,25 @@ fn view6_settings_preview_renders_all_four_profiles_and_sync_modes() {
 }
 
 #[test]
-fn view7_contract_inspector_renders_live_kpis_rules_allowlists_proposal_and_digests() {
+fn view7_contract_inspector_renders_17_rules_generic_namespaces_proposal_and_digests() {
     let html = render_view(
         StudioView::ContractInspector,
         StudioPersistedState::default(),
     );
     let body = strip_style_blocks(&html);
-    for kpi in ["16", "11", "71 / 36", "167", "252", "12", "WCAG 16x11 PASS"] {
+    let vars_count = DEFINED_IT_VARS.len().to_string();
+    for kpi in [
+        "16",
+        "11",
+        "71 / 36",
+        vars_count.as_str(),
+        "252",
+        "17",
+        "WCAG 16x11 PASS",
+        "All (17)",
+        "Error (11)",
+        "Warn (6)",
+    ] {
         assert!(body.contains(kpi), "view7 missing KPI '{kpi}'");
     }
     for rule in LintRuleId::ALL {
@@ -439,21 +426,30 @@ fn view7_contract_inspector_renders_live_kpis_rules_allowlists_proposal_and_dige
         assert!(body.contains(rule.slug()), "missing slug {}", rule.slug());
     }
     for marker in [
-        "idle-market",
-        "idle-resource",
-        "idle-sync",
-        "idle-sim-craft",
+        "market",
+        "telemetry",
         "--series-price",
         "--series-cpu",
-        "--is-chrome-height",
-        "ts/icons.ts",
-        "domain_nikke.css",
-        "--status-cliff",
+        "Per-App .idle-theme-check.toml Allowlists",
+        "idle-theme-allow: IT01X",
         "[IDLE-THEME PROPOSAL]",
+        "&#60;app-id&#62;",
         "Copy Proposal Template",
         "Copy SHA-256 Manifest",
     ] {
         assert!(body.contains(marker), "view7 missing '{marker}'");
+    }
+    for app_name in [
+        "idle-market",
+        "idle-resource",
+        "idle-sync",
+        "idle-sim-craft",
+        "domain_nikke.css",
+    ] {
+        assert!(
+            !body.contains(app_name),
+            "view7 should not hardcode consumer app term '{app_name}'"
+        );
     }
 
     let snapshot = build_live_contract_snapshot();
@@ -482,8 +478,9 @@ fn view7_contract_inspector_filters_determinism_and_raw_previews() {
     assert_eq!(snap1.artifacts, snap2.artifacts);
     assert!(snap1.wcag.failures.is_empty());
 
-    let proposal = format_proposal_template("idle-market");
+    let proposal = format_proposal_template("my-app");
     assert!(proposal.contains("[IDLE-THEME PROPOSAL]"));
+    assert!(proposal.contains("my-app"));
     assert!(
         snap1
             .contract_md
@@ -497,8 +494,8 @@ fn view7_contract_inspector_filters_determinism_and_raw_previews() {
     });
     let fbody = strip_style_blocks(&filtered);
     assert!(fbody.contains("IT008"));
-    assert!(fbody.contains("1 / 12 rules"));
-    assert!(!fbody.contains("IT001\n"));
+    assert!(fbody.contains("IT014"));
+    assert!(fbody.contains("2 / 17 rules"));
     assert_html_contract("view7-rule-search", &filtered, true);
 
     let warn_only = render_contract(ContractInspectorInit {
@@ -508,7 +505,9 @@ fn view7_contract_inspector_filters_determinism_and_raw_previews() {
     });
     let wbody = strip_style_blocks(&warn_only);
     assert!(wbody.contains("IT009"));
-    assert!(wbody.contains("1 / 12 rules"));
+    assert!(wbody.contains("IT013"));
+    assert!(wbody.contains("IT017"));
+    assert!(wbody.contains("6 / 17 rules"));
 
     let empty = render_contract(ContractInspectorInit {
         active_tab: ContractTab::Rules,
@@ -518,16 +517,15 @@ fn view7_contract_inspector_filters_determinism_and_raw_previews() {
     assert!(empty.contains("it-empty"));
     assert!(empty.contains("No guardrail rules match"));
 
-    let sim_only = render_contract(ContractInspectorInit {
-        active_tab: ContractTab::Allowlists,
-        allowlist_app: Some(AppProfileId::IdleSimCraft),
+    let tel_only = render_contract(ContractInspectorInit {
+        active_tab: ContractTab::Namespaces,
+        namespace_filter: Some("telemetry".to_string()),
         ..ContractInspectorInit::default()
     });
-    let sbody = strip_style_blocks(&sim_only);
-    assert!(sbody.contains("--status-cliff"));
-    assert!(sbody.contains("domain_nikke.css (20 vars)"));
-    assert!(!sbody.contains("--series-price"));
-    assert_html_contract("view7-allowlist-sim", &sim_only, true);
+    let tbody = strip_style_blocks(&tel_only);
+    assert!(tbody.contains("--series-cpu"));
+    assert!(!tbody.contains("--series-price"));
+    assert_html_contract("view7-namespace-telemetry", &tel_only, true);
 
     let md_preview = render_contract(ContractInspectorInit {
         active_tab: ContractTab::Artifacts,

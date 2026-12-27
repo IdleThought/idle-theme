@@ -74,3 +74,44 @@
 .it-empty-desc {
   overflow-wrap: anywhere;
 }
+
+.it-banner > .it-icon {
+  flex-shrink: 0;
+  margin-top: calc(var(--it-space-1) / 2);
+}
+
+.it-modal-backdrop,
+.it-drawer-backdrop {
+  animation: it-fade-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.it-modal {
+  animation: it-dialog-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.it-modal:focus-visible,
+.it-drawer:focus-visible {
+  box-shadow: var(--it-shadow-modal);
+}
+
+.it-drawer.is-overlay {
+  animation: it-drawer-in-right 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.it-drawer.is-overlay.is-left {
+  animation: it-drawer-in-left 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.it-tooltip-layer > .it-tooltip[data-it-ready="true"],
+.it-tooltip-layer > .it-infotip-popover[data-it-ready="true"],
+.it-popover[data-it-ready="true"] {
+  animation: it-pop-in 140ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.it-infotip-btn {
+  transition: color var(--it-ease-fast), background var(--it-ease-fast), transform var(--it-ease-fast);
+}
+
+.it-infotip-btn:active {
+  transform: scale(0.94);
+}

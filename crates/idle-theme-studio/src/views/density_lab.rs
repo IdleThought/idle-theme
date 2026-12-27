@@ -152,7 +152,7 @@ const SPEC_ROWS: &[(&str, &str, &str, &str, &str)] = &[
         "--it-topbar-h",
         "52px (0 16px)",
         "44px (0 12px)",
-        "idle-sync",
+        "Compact bar",
     ),
     (
         "Sidebar W",
@@ -243,7 +243,7 @@ pub fn DensityLabPanel(mut state: Signal<StudioState>, init: DensityLabInit) -> 
         div { class: "studio-view-stack",
             ItPanel {
                 heading: "Density & Layout Lab".to_string(),
-                description: "Side-by-side Comfortable dashboard chrome vs Compact idle-sync media layout with live Spacing & Padding Overlay Inspector.".to_string(),
+                description: "Side-by-side Comfortable dashboard chrome vs Compact media layout with live Spacing & Padding Overlay Inspector.".to_string(),
                 actions: rsx! {
                     ItBadge { tone: ItTone::Accent, "{resolved.density:?}" }
                     ItBadge { tone: ItTone::Neutral, "{resolved.glass:?}" }

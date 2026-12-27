@@ -12,11 +12,11 @@ use idle_theme_core::{
 use idle_theme_css::DEFINED_IT_CLASSES;
 use idle_theme_icons::{IconId, IconSize};
 use idle_theme_studio::{
-    AppProfileId, ClipboardResult, PersistenceStatus, STUDIO_SCHEMA_VERSION, StudioBootContext,
-    StudioPersistedState, StudioState, StudioView, StudioWorkbench, copy_text_to_clipboard,
-    corrupt_backup_path, format_css_var_ref, format_icon_rust, format_icon_ts,
-    format_proposal_template, format_rust_palette_const, format_theme_json, load_persisted_state,
-    save_persisted_state, temp_state_path,
+    ClipboardResult, PersistenceStatus, STUDIO_SCHEMA_VERSION, SeriesLabelPreset,
+    StudioBootContext, StudioPersistedState, StudioState, StudioView, StudioWorkbench,
+    copy_text_to_clipboard, corrupt_backup_path, format_css_var_ref, format_icon_rust,
+    format_icon_ts, format_proposal_template, format_rust_palette_const, format_theme_json,
+    load_persisted_state, save_persisted_state, temp_state_path,
 };
 
 fn unique_temp_dir(label: &str) -> PathBuf {
@@ -173,10 +173,11 @@ fn persistence_round_trip_and_atomic_overwrite() {
             appearance: AppearanceMode::Light,
             density: Density::Compact,
             glass: GlassIntensity::Liquid,
-            ..idle_theme_core::ThemeConfig::default_for(AppProfileId::IdleMarket.defaults())
+            ..idle_theme_core::ThemeConfig::default()
         },
         custom_themes: vec![custom],
-        simulated_app: AppProfileId::IdleMarket,
+        dual_profile_enabled: true,
+        series_labels: SeriesLabelPreset::Market,
         inspect_spacing: true,
         simulate_reduced_motion: true,
         ..StudioPersistedState::default()
@@ -201,6 +202,16 @@ fn persistence_round_trip_and_atomic_overwrite() {
     assert_eq!(reloaded.state.active_view, StudioView::ContractInspector);
     assert!(!reloaded.state.inspect_spacing);
     assert_eq!(reloaded.state.schema_version, STUDIO_SCHEMA_VERSION);
+
+    let legacy_json =
+        r#"{"schema_version":1,"simulated_app":"idle-market","active_view":"settings-preview"}"#;
+    fs::write(&path, legacy_json).unwrap();
+    let legacy = load_persisted_state(Some(&path));
+    assert!(!legacy.recovered_from_corrupt);
+    assert!(legacy.notice.is_none());
+    assert_eq!(legacy.state.active_view, StudioView::SettingsPreview);
+    assert!(!legacy.state.dual_profile_enabled);
+    assert_eq!(legacy.state.series_labels, SeriesLabelPreset::Generic);
 
     let _ = fs::remove_dir_all(&dir);
 }
@@ -333,7 +344,7 @@ fn ssr_renders_all_seven_views_with_shell_and_active_sidebar() {
             }
             StudioView::SettingsPreview => {
                 assert!(html.contains("it-settings-panel"));
-                assert!(html.contains("Reset Simulated Profile"));
+                assert!(html.contains("Reset Preview Settings"));
             }
             StudioView::ContractInspector => {
                 assert!(html.contains("IT001"));
@@ -375,7 +386,7 @@ fn ssr_toggles_inspect_spacing_theme_density_and_glass() {
             appearance: AppearanceMode::Light,
             density: Density::Compact,
             glass: GlassIntensity::Liquid,
-            ..idle_theme_core::ThemeConfig::default_for(AppProfileId::default().defaults())
+            ..idle_theme_core::ThemeConfig::default()
         },
         simulate_reduced_motion: true,
         simulate_reduced_transparency: true,
@@ -413,10 +424,10 @@ fn ssr_contract_audit_across_all_seven_views() {
                     appearance: AppearanceMode::Light,
                     density: Density::Compact,
                     glass: GlassIntensity::Liquid,
-                    ..idle_theme_core::ThemeConfig::default_for(AppProfileId::default().defaults())
+                    ..idle_theme_core::ThemeConfig::default()
                 }
             } else {
-                idle_theme_core::ThemeConfig::default_for(AppProfileId::default().defaults())
+                idle_theme_core::ThemeConfig::default()
             };
             let initial = StudioPersistedState {
                 active_view: view,

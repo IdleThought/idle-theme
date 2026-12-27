@@ -1,5 +1,7 @@
 //! Root Studio application component wiring `ItThemeProvider`, `studio.css`, and `ItAppShell`.
 
+use std::collections::BTreeMap;
+
 use dioxus::prelude::*;
 use idle_theme_dioxus::{ItAppShell, ItThemeProvider};
 
@@ -20,9 +22,9 @@ pub fn StudioApp() -> Element {
 pub fn StudioWorkbench(boot: StudioBootContext) -> Element {
     let state = use_signal(|| StudioState::from_boot(boot));
     let snap = state.read().clone();
-    let defaults = snap.simulated_app.defaults();
-    let series_namespace = snap.simulated_app.series_namespace();
-    let theme_label_overrides = snap.simulated_app.theme_label_overrides();
+    let defaults = snap.host_defaults();
+    let series_namespace = snap.series_namespace();
+    let theme_label_overrides = BTreeMap::new();
 
     rsx! {
         ItThemeProvider {

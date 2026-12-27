@@ -27,6 +27,7 @@ pub struct RsxElement {
     pub attrs: Vec<RsxAttr>,
     pub text_literals: Vec<String>,
     pub has_unresolved_text: bool,
+    pub in_select_wrap: bool,
     pub line: usize,
     pub col: usize,
 }
@@ -44,6 +45,7 @@ pub(crate) fn scan_rsx_tokens(
     stream: TokenStream,
     scan: &mut RustScan,
     scopes: &mut Vec<BTreeMap<String, Vec<String>>>,
+    in_select_wrap: bool,
 ) {
     let tokens: Vec<TokenTree> = stream.into_iter().collect();
     let mut header_mode = HeaderMode::None;
@@ -58,7 +60,7 @@ pub(crate) fn scan_rsx_tokens(
                     && let TokenTree::Group(g) = &tokens[i + 2]
                     && g.delimiter() == Delimiter::Brace
                 {
-                    scan_rsx_tokens(g.stream(), scan, scopes);
+                    scan_rsx_tokens(g.stream(), scan, scopes, in_select_wrap);
                     i += 3;
                     continue;
                 }
@@ -76,8 +78,15 @@ pub(crate) fn scan_rsx_tokens(
                     && g.delimiter() == Delimiter::Brace
                 {
                     let start = ident.span().start();
-                    let elem =
-                        parse_rsx_element(name, start.line, start.column + 1, g, scan, scopes);
+                    let elem = parse_rsx_element(
+                        name,
+                        start.line,
+                        start.column + 1,
+                        g,
+                        scan,
+                        scopes,
+                        in_select_wrap,
+                    );
                     scan.elements.push(elem);
                     i += 2;
                     continue;
@@ -105,7 +114,7 @@ pub(crate) fn scan_rsx_tokens(
                 }
                 let pushed =
                     g.delimiter() == Delimiter::Brace && try_push_block_bindings(g, scopes);
-                scan_rsx_tokens(g.stream(), scan, scopes);
+                scan_rsx_tokens(g.stream(), scan, scopes, in_select_wrap);
                 if pushed {
                     scopes.pop();
                 }
@@ -196,6 +205,7 @@ fn parse_rsx_element(
     group: &Group,
     scan: &mut RustScan,
     scopes: &mut Vec<BTreeMap<String, Vec<String>>>,
+    in_select_wrap: bool,
 ) -> RsxElement {
     let tokens: Vec<TokenTree> = group.stream().into_iter().collect();
     let mut attrs = Vec::new();
@@ -245,8 +255,9 @@ fn parse_rsx_element(
             text_literals = summary.literals;
             has_unresolved_text = summary.has_unresolved;
         }
+        let child_wrap = in_select_wrap || attrs_have_class(&attrs, "it-select-wrap");
         let remaining: TokenStream = child_tokens.iter().cloned().collect();
-        scan_rsx_tokens(remaining, scan, scopes);
+        scan_rsx_tokens(remaining, scan, scopes, child_wrap);
         break;
     }
     RsxElement {
@@ -254,9 +265,20 @@ fn parse_rsx_element(
         attrs,
         text_literals,
         has_unresolved_text,
+        in_select_wrap,
         line,
         col,
     }
+}
+
+fn attrs_have_class(attrs: &[RsxAttr], needle: &str) -> bool {
+    attrs.iter().any(|attr| {
+        attr.name == "class"
+            && attr.value_literals.iter().any(|lit| {
+                lit.split(|c: char| !c.is_ascii_alphanumeric() && c != '-' && c != '_')
+                    .any(|tok| tok == needle)
+            })
+    })
 }
 
 fn build_rsx_attr(

@@ -5,10 +5,12 @@ use std::fs::{self, File};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use idle_theme_core::{ThemeConfig, ThemeDefinition, find_builtin_theme, validate_theme_id};
+use idle_theme_core::{
+    AppThemeDefaults, ThemeConfig, ThemeDefinition, find_builtin_theme, validate_theme_id,
+};
 use serde::{Deserialize, Serialize};
 
-use crate::state::{AppProfileId, DualProfileRecord, StudioView};
+use crate::state::{DualProfileRecord, SeriesLabelPreset, StudioView, host_defaults_for};
 
 /// Persisted JSON schema version for `studio_state.json`.
 pub const STUDIO_SCHEMA_VERSION: u32 = 1;
@@ -40,9 +42,11 @@ pub struct StudioPersistedState {
     pub config: ThemeConfig,
     /// User-created custom themes (built-ins are never duplicated here).
     pub custom_themes: Vec<ThemeDefinition>,
-    /// Active simulated consuming app profile.
-    pub simulated_app: AppProfileId,
-    /// Dual-profile theme mapping for `idle-market` preview.
+    /// Enables the optional dual-profile theme switcher inside View 6.
+    pub dual_profile_enabled: bool,
+    /// Optional chart series label preset previewed across Studio views.
+    pub series_labels: SeriesLabelPreset,
+    /// Dual-profile theme mapping used when dual profiles are enabled.
     pub dual_profile: DualProfileRecord,
     /// Whether the Spacing & Padding Overlay Inspector is active.
     pub inspect_spacing: bool,
@@ -55,16 +59,24 @@ pub struct StudioPersistedState {
     pub os_prefers_dark_sim: bool,
 }
 
+impl StudioPersistedState {
+    /// Returns generic [`AppThemeDefaults`] reflecting the persisted dual-profile toggle.
+    #[must_use]
+    pub const fn host_defaults(&self) -> AppThemeDefaults {
+        host_defaults_for(self.dual_profile_enabled)
+    }
+}
+
 impl Default for StudioPersistedState {
     fn default() -> Self {
-        let simulated_app = AppProfileId::default();
         Self {
             schema_version: STUDIO_SCHEMA_VERSION,
             active_view: StudioView::OverviewTokens,
             sidebar_collapsed: false,
-            config: ThemeConfig::default_for(simulated_app.defaults()),
+            config: ThemeConfig::default(),
             custom_themes: Vec::new(),
-            simulated_app,
+            dual_profile_enabled: false,
+            series_labels: SeriesLabelPreset::Generic,
             dual_profile: DualProfileRecord::default(),
             inspect_spacing: false,
             simulate_reduced_motion: false,

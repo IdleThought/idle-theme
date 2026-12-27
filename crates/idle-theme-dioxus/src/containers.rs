@@ -1,12 +1,15 @@
 //! Category B — Container primitives: card, panel, KPI tile, disclosure, and tab bar.
 
+use std::collections::BTreeMap;
+use std::rc::Rc;
+
 use dioxus::prelude::*;
 use idle_theme_icons::{IconId, IconSize};
 
 use crate::controls_buttons::ItButtonSize;
 use crate::data::{ItBadge, ItTone};
 use crate::icon::ItIcon;
-use crate::util::{bool_attr, join_classes};
+use crate::util::{RovingMove, bool_attr, focus_mounted, join_classes, roving_next_index};
 
 pub use crate::tiles::{ItKpiTile, ItKpiVariant};
 
@@ -270,34 +273,67 @@ pub fn ItDisclosure(
     }
 }
 
-/// Accessible tab bar supporting underline, pill, and vertical rail variants plus size parity.
+/// Computes the next enabled tab ID for Arrow/Home/End keyboard navigation.
+#[must_use]
+pub fn next_enabled_tab_id(
+    items: &[ItTabItem],
+    current_id: &str,
+    key: &Key,
+    vertical: bool,
+) -> Option<String> {
+    let mv = match (vertical, key) {
+        (false, Key::ArrowRight) | (true, Key::ArrowDown) => RovingMove::Next,
+        (false, Key::ArrowLeft) | (true, Key::ArrowUp) => RovingMove::Prev,
+        (_, Key::Home) => RovingMove::First,
+        (_, Key::End) => RovingMove::Last,
+        _ => return None,
+    };
+    let current_idx = items.iter().position(|t| t.id == current_id);
+    let next_idx = roving_next_index(items, current_idx, mv, |t| t.disabled)?;
+    items.get(next_idx).map(|t| t.id.clone())
+}
+
+/// Accessible tab bar supporting underline, pill, vertical rail, wrap, and keyboard navigation.
 #[component]
 pub fn ItTabBar(
     items: Vec<ItTabItem>,
     #[props(into)] active_id: String,
     #[props(default)] variant: ItTabVariant,
     #[props(default)] size: ItButtonSize,
+    #[props(default)] wrap: bool,
     #[props(default = "Tabs".to_string(), into)] aria_label: String,
     #[props(optional)] on_select: Option<EventHandler<String>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
+    let vertical = matches!(variant, ItTabVariant::Rail);
+    let wrap_cls = if wrap && !vertical { "is-wrap" } else { "" };
     let classes = join_classes(
-        &["it-tabs", variant.class_name(), size.class_name()],
+        &["it-tabs", variant.class_name(), size.class_name(), wrap_cls],
         class.as_deref(),
     );
     let icon_size = size.icon_size();
+    let active_idx = items
+        .iter()
+        .position(|t| t.id == active_id && !t.disabled)
+        .or_else(|| items.iter().position(|t| !t.disabled));
+    let items_nav = items.clone();
+    let mut mounted = use_signal(BTreeMap::<String, Rc<MountedData>>::new);
     rsx! {
         div {
             class: "{classes}",
             role: "tablist",
             aria_label: "{aria_label}",
             aria_orientation: variant.orientation(),
-            for item in items {
+            for (idx, item) in items.into_iter().enumerate() {
                 {
                     let is_active = item.id == active_id;
+                    let is_tab_stop = active_idx == Some(idx);
                     let active_cls = if is_active { "is-active" } else { "" };
                     let tab_cls = join_classes(&["it-tab", active_cls], None);
                     let id_for_cb = item.id.clone();
+                    let id_for_mount = item.id.clone();
+                    let id_for_key = item.id.clone();
+                    let nav_items = items_nav.clone();
                     rsx! {
                         button {
                             key: "{item.id}",
@@ -306,8 +342,28 @@ pub fn ItTabBar(
                             class: "{tab_cls}",
                             aria_selected: bool_attr(is_active),
                             aria_disabled: item.disabled.then_some("true"),
-                            tabindex: if is_active { "0" } else { "-1" },
+                            tabindex: if is_tab_stop { "0" } else { "-1" },
                             disabled: item.disabled,
+                            onmounted: move |evt| {
+                                if let Ok(mut map) = mounted.try_write() {
+                                    map.insert(id_for_mount.clone(), evt.data());
+                                }
+                            },
+                            onkeydown: move |evt| {
+                                if let Some(next_id) =
+                                    next_enabled_tab_id(&nav_items, &id_for_key, &evt.key(), vertical)
+                                {
+                                    evt.prevent_default();
+                                    if let Some(handler) = &on_select {
+                                        handler.call(next_id.clone());
+                                    }
+                                    if let Some(el) =
+                                        mounted.try_peek().ok().and_then(|m| m.get(&next_id).cloned())
+                                    {
+                                        focus_mounted(el);
+                                    }
+                                }
+                            },
                             onclick: move |_| {
                                 if let Some(handler) = &on_select {
                                     handler.call(id_for_cb.clone());

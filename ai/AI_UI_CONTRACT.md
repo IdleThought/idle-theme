@@ -1,7 +1,7 @@
 # idle-theme AI UI Contract
 
-- Version: `0.1.5` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`
-- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `71` icons / `36` groups, `167` vars, `252` classes).
+- Version: `0.1.6` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`
+- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `71` icons / `36` groups, `168` vars, `252` classes).
 
 ## Top 10 Non-Negotiable UI Rules
 
@@ -78,16 +78,16 @@
 - **lab (11):** flask, users, swords, crosshair, brain, trophy, dice, bar-chart, line-chart, scroll-text, repeat
 - Group 33 (`status_presence_dot`): CSS `.it-dot`. Group 36 (`app_branding_tray`): app-owned brand assets.
 
-## Allowlisted Domain Namespaces
+## Optional Series Namespaces & Domain Extensions
 
-| App | Variables |
+| Namespace | Variables |
 | :--- | :--- |
-| `idle-market` | `--series-price`, `--series-vwap`, `--series-bull`, `--series-spy`, `--series-shadow`, `--series-volume`, `--series-bear`, `--series-signal` |
-| `idle-resource` | `--series-cpu`, `--series-ram`, `--series-gpu`, `--series-net-down`, `--series-net-up`, `--series-disk`, `--series-temp`, `--series-pinned` |
-| `idle-sim-craft` | `--status-cliff`, `--burst-*`, `--elem-*`, `--ol-*` |
-| `idle-sync` | `--is-chrome-height`, `--is-pairing-banner-height`, `--is-waiting-strip-height`, `--is-browse-strip-height`, `--is-slideover-width`, `--is-settings-rail-width` |
+| `market` (`SeriesNamespace::Market`) | `--series-price`, `--series-vwap`, `--series-bull`, `--series-spy`, `--series-shadow`, `--series-volume`, `--series-bear`, `--series-signal` |
+| `telemetry` (`SeriesNamespace::Telemetry`) | `--series-cpu`, `--series-ram`, `--series-gpu`, `--series-net-down`, `--series-net-up`, `--series-disk`, `--series-temp`, `--series-pinned` |
 
-## Guardrail Rules (`IT001`-`IT012`)
+App-specific domain variables belong in each consuming repository's `.idle-theme-check.toml` allowlists.
+
+## Guardrail Rules (`IT001`-`IT017`)
 
 - `IT001`: `no-raw-colors`
 - `IT002`: `no-raw-dimensions`
@@ -101,6 +101,12 @@
 - `IT010`: `no-external-urls-or-local-paths`
 - `IT011`: `safety-and-hygiene`
 - `IT012`: `file-line-caps`
+- `IT013`: `no-stacked-legacy-btn-classes`
+- `IT014`: `no-app-local-overlay-reimplementation`
+- `IT015`: `no-unwrapped-select`
+- `IT016`: `no-legacy-data-theme-attrs`
+- `IT017`: `canonical-theme-toggle`
+- Tier 3 advisory rules `IT013`-`IT017` default to `warn`, support `[rules]` overrides (`"off" | "warn" | "error"`), and support targeted single-line `// idle-theme-allow: IT01X` comments.
 
 ## Stop-and-Propose Protocol
 

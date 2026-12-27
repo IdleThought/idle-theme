@@ -135,8 +135,8 @@
   padding: var(--it-table-cell-pad);
   border-bottom: 1px solid var(--it-border-subtle);
   color: var(--it-text-primary);
+  transition: background var(--it-ease-fast);
 }
-
 .it-list-row:last-child {
   border-bottom: 0;
 }

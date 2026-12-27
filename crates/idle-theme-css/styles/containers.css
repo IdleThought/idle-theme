@@ -37,12 +37,16 @@
 
 .it-card.is-interactive {
   cursor: pointer;
-  transition: border-color var(--it-ease-fast), background var(--it-ease-fast);
+  transition: border-color var(--it-ease-fast), background var(--it-ease-fast), transform var(--it-ease-fast);
 }
 
 .it-card.is-interactive:hover {
   border-color: var(--it-border-strong);
   background: var(--it-bg-hover);
+}
+
+.it-card.is-interactive:active {
+  transform: scale(0.99);
 }
 
 .it-card.is-dragging {
@@ -151,6 +155,7 @@
 /* Collapsible Disclosure (native <details>/<summary>) */
 .it-disclosure {
   min-width: 0;
+  overflow: hidden;
   border: 1px solid var(--it-border-subtle);
   border-radius: var(--it-radius-md);
   background: var(--it-bg-inset);
@@ -181,6 +186,7 @@
   list-style: none;
   cursor: pointer;
   user-select: none;
+  transition: background var(--it-ease-fast);
 }
 
 .it-disclosure-summary > span:first-child {
@@ -240,15 +246,25 @@
   border-bottom: 1px solid var(--it-border-subtle);
 }
 
+.it-tabs.is-wrap {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+
 .it-tabs.is-pill {
   padding: var(--it-segmented-pad);
   border: 1px solid var(--it-border-subtle);
-  border-radius: var(--it-radius-pill);
+  border-radius: calc(var(--it-control-h) / 2 + var(--it-segmented-pad) + 1px);
   background: var(--it-bg-inset);
+}
+
+.it-tabs.is-pill.is-sm {
+  border-radius: calc(var(--it-control-h-sm) / 2 + var(--it-segmented-pad) + 1px);
 }
 
 .it-tabs.is-rail {
   flex-direction: column;
+  flex-wrap: nowrap;
   align-items: stretch;
   overflow-x: hidden;
 }
@@ -269,8 +285,13 @@
   font-size: var(--it-text-sm);
   font-weight: var(--it-weight-medium);
   cursor: pointer;
+  user-select: none;
   white-space: nowrap;
-  transition: background var(--it-ease-fast), color var(--it-ease-fast), border-color var(--it-ease-fast);
+  transition: background var(--it-ease-fast), color var(--it-ease-fast), border-color var(--it-ease-fast), transform var(--it-ease-fast);
+}
+
+.it-tab:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .it-tab:hover {
@@ -295,6 +316,7 @@
 .it-tabs.is-pill .it-tab.is-active {
   background: var(--it-bg-active);
   border-color: var(--it-accent-border);
+  box-shadow: 0 1px 2px color-mix(in oklch, var(--it-bg-canvas) 35%, transparent);
   color: var(--it-text-primary);
 }
 

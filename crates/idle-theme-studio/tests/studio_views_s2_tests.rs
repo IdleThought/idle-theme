@@ -17,8 +17,8 @@ use idle_theme_studio::views::editor::ThemeEditorPanel;
 use idle_theme_studio::views::editor_export::validate_import_json;
 use idle_theme_studio::views::icons::{IconBrowserInit, IconBrowserPanel};
 use idle_theme_studio::{
-    AppProfileId, StudioBootContext, StudioPersistedState, StudioState, StudioView,
-    StudioWorkbench, app::StudioWorkbenchProps, format_rust_palette_const,
+    StudioBootContext, StudioPersistedState, StudioState, StudioView, StudioWorkbench,
+    app::StudioWorkbenchProps, format_rust_palette_const,
 };
 
 fn unique_temp_dir(label: &str) -> PathBuf {
@@ -324,7 +324,7 @@ fn view2_editor_builtin_and_custom_states_wcag_swatches_and_snippets() {
         config: ThemeConfig {
             active_dark_theme_id: "s2-custom".to_string(),
             density: Density::Compact,
-            ..ThemeConfig::default_for(AppProfileId::IdleResource.defaults())
+            ..ThemeConfig::default()
         },
         custom_themes: vec![custom.clone()],
         ..StudioPersistedState::default()

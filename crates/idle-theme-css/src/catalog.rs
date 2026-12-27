@@ -144,6 +144,7 @@ pub const DEFINED_IT_VARS: &[&str] = &[
     "--it-shadow-popover",
     "--it-sidebar-w",
     "--it-sidebar-w-collapsed",
+    "--it-slider-pct",
     "--it-space-0",
     "--it-space-1",
     "--it-space-2",

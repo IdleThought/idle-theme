@@ -111,6 +111,15 @@
   margin-left: auto;
 }
 
+.it-nav-item {
+  user-select: none;
+  transition: background var(--it-ease-fast), color var(--it-ease-fast), border-color var(--it-ease-fast), transform var(--it-ease-fast);
+}
+
+.it-nav-item:active:not(:disabled):not(.is-disabled) {
+  transform: scale(0.985);
+}
+
 /* Nav item disabled state and tooltip wrapper sizing */
 .it-nav-item.is-disabled,
 .it-nav-item[aria-disabled="true"] {

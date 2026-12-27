@@ -8,7 +8,7 @@ use idle_theme_icons::IconId;
 use crate::controls_buttons::{ItButtonSize, ItIconButton, ItIconButtonVariant};
 use crate::overlay_geom::{OverlayPosition, compute_overlay_position, format_position_style};
 use crate::overlay_portal::{ItOverlayContext, measure_trigger_and_viewport};
-use crate::util::{bool_attr, join_classes};
+use crate::util::{bool_attr, focus_mounted, join_classes};
 
 pub use crate::dialogs::{ItModal, ItModalSize};
 pub use crate::infotip::ItInfoTip;
@@ -90,8 +90,15 @@ pub fn ItDrawer(
             role: "{role}",
             aria_label: "{heading}",
             aria_modal: is_overlay.then_some("true"),
+            tabindex: is_overlay.then_some("-1"),
+            onmounted: move |evt| {
+                if is_overlay {
+                    focus_mounted(evt.data());
+                }
+            },
             onkeydown: move |evt| {
                 if matches!(evt.key(), Key::Escape) && let Some(handler) = &on_close {
+                    evt.stop_propagation();
                     handler.call(());
                 }
             },

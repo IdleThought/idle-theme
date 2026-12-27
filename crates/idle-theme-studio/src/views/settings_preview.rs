@@ -1,4 +1,6 @@
-//! View 6 (`Settings Panel Preview`): 4-app profile simulator hosting `ItAppearanceSettingsPanel`.
+//! View 6 (`Settings Panel Preview`): generic workbench host for `ItAppearanceSettingsPanel`.
+
+use std::collections::BTreeMap;
 
 use dioxus::prelude::*;
 use idle_theme_core::{ThemeConfig, ThemeDefinition, ThemeKind, resolve_theme, round2};
@@ -10,11 +12,11 @@ use idle_theme_dioxus::{
 };
 use idle_theme_icons::IconId;
 
-use crate::state::{AppProfileId, DualProfileRecord, StudioState};
+use crate::state::{DualProfileRecord, SeriesLabelPreset, StudioState, host_defaults_for};
 use crate::views::settings_preview_meta::{
     SandboxSignals, SettingsPreviewInit, SettingsSyncMode, apply_profile_swap,
     apply_profile_switch, handle_cfg_change, handle_delete_custom, handle_save_custom,
-    profile_key_values, profile_notes, profile_tagline, store_dual_record,
+    host_capability_key_values, store_dual_record,
 };
 
 /// Default route component for View 6 (`Settings Panel Preview`).
@@ -23,17 +25,20 @@ pub fn SettingsPreviewView(state: Signal<StudioState>) -> Element {
     rsx! { SettingsPreviewPanel { state, init: SettingsPreviewInit::default() } }
 }
 
-/// Interactive 4-app simulator hosting the real drop-in `ItAppearanceSettingsPanel`.
+/// Interactive generic host preview running the real drop-in `ItAppearanceSettingsPanel`.
 #[component]
 pub fn SettingsPreviewPanel(state: Signal<StudioState>, init: SettingsPreviewInit) -> Element {
     let sync_mode = use_signal(|| init.sync_mode);
     let sb = SandboxSignals {
-        profile: use_signal(|| init.profile.unwrap_or_else(|| state.peek().simulated_app)),
-        config: use_signal(|| {
-            init.profile
-                .map(|p| ThemeConfig::default_for(p.defaults()))
-                .unwrap_or_else(|| state.peek().config.clone())
+        dual_enabled: use_signal(|| {
+            init.dual_profile_enabled
+                .unwrap_or_else(|| state.peek().dual_profile_enabled)
         }),
+        series_labels: use_signal(|| {
+            init.series_labels
+                .unwrap_or_else(|| state.peek().series_labels)
+        }),
+        config: use_signal(|| state.peek().config.clone()),
         registry: use_signal(|| state.peek().registry.clone()),
         dual: use_signal(|| state.peek().dual_profile.clone()),
         os_dark: use_signal(|| {
@@ -45,10 +50,15 @@ pub fn SettingsPreviewPanel(state: Signal<StudioState>, init: SettingsPreviewIni
     let mode = *sync_mode.read();
     let is_synced = mode == SettingsSyncMode::SyncShell;
     let snap = state.read().clone();
-    let active_profile = if is_synced {
-        snap.simulated_app
+    let active_dual_enabled = if is_synced {
+        snap.dual_profile_enabled
     } else {
-        *sb.profile.read()
+        *sb.dual_enabled.read()
+    };
+    let active_series = if is_synced {
+        snap.series_labels
+    } else {
+        *sb.series_labels.read()
     };
     let active_config = if is_synced {
         snap.config.clone()
@@ -70,10 +80,11 @@ pub fn SettingsPreviewPanel(state: Signal<StudioState>, init: SettingsPreviewIni
     } else {
         *sb.os_dark.read()
     };
+    let active_defaults = host_defaults_for(active_dual_enabled);
     let resolved = resolve_theme(
         &active_config,
         &active_registry,
-        active_profile.defaults(),
+        active_defaults,
         active_os_dark,
     );
     let min_ratio = resolved.wcag_report().min_ratio();
@@ -83,9 +94,11 @@ pub fn SettingsPreviewPanel(state: Signal<StudioState>, init: SettingsPreviewIni
         div { class: "studio-view-stack",
             ItPanel {
                 heading: "Settings Panel Preview".to_string(),
-                description: "Live host simulator running the real drop-in ItAppearanceSettingsPanel across all 4 consuming app profiles.".to_string(),
+                description: "Live generic workbench preview of the drop-in ItAppearanceSettingsPanel with configurable host capability toggles.".to_string(),
                 actions: rsx! {
-                    ItBadge { tone: ItTone::Accent, "{active_profile.as_str()}" }
+                    ItBadge { tone: ItTone::Accent,
+                        if active_dual_enabled { "Dual Profiles" } else { "Single Profile" }
+                    }
                     ItBadge { tone: if is_synced { ItTone::Safe } else { ItTone::Info }, "{mode.label()}" }
                     ItBadge { tone: wcag_tone, leading_icon: wcag_icon,
                         span { class: "it-num", "{wcag_grade} {round2(min_ratio):.2}:1" }
@@ -98,7 +111,8 @@ pub fn SettingsPreviewPanel(state: Signal<StudioState>, init: SettingsPreviewIni
                     state,
                     sync_mode,
                     sb,
-                    active_profile,
+                    active_dual_enabled,
+                    active_series,
                     active_config: active_config.clone(),
                     active_os_dark,
                     is_synced,
@@ -108,11 +122,11 @@ pub fn SettingsPreviewPanel(state: Signal<StudioState>, init: SettingsPreviewIni
                 state,
                 sync_mode,
                 sb,
-                active_profile,
+                active_dual_enabled,
+                active_series,
                 active_config,
                 active_dual,
                 active_os_dark,
-                supports_dual: active_profile.defaults().supports_dual_profile,
                 active_kind: resolved.kind,
             }
         }
@@ -124,16 +138,13 @@ fn SimulatorHeaderCard(
     mut state: Signal<StudioState>,
     mut sync_mode: Signal<SettingsSyncMode>,
     mut sb: SandboxSignals,
-    active_profile: AppProfileId,
+    active_dual_enabled: bool,
+    active_series: SeriesLabelPreset,
     active_config: ThemeConfig,
     active_os_dark: bool,
     is_synced: bool,
 ) -> Element {
     let mode = *sync_mode.read();
-    let app_opts: Vec<ItSegmentedOption> = AppProfileId::ALL
-        .into_iter()
-        .map(|p| seg(p.as_str(), p.as_str()))
-        .collect();
     let mode_opts = vec![
         seg(
             SettingsSyncMode::SyncShell.as_str(),
@@ -144,43 +155,16 @@ fn SimulatorHeaderCard(
             SettingsSyncMode::IsolatedSandbox.label(),
         ),
     ];
-    let kv_items = profile_key_values(active_profile, &active_config);
-    let notes = profile_notes(active_profile);
+    let series_opts: Vec<ItSegmentedOption> = SeriesLabelPreset::ALL
+        .into_iter()
+        .map(|preset| seg(preset.as_str(), preset.label()))
+        .collect();
+    let kv_items = host_capability_key_values(active_dual_enabled, active_series, &active_config);
 
     rsx! {
         ItCard {
             div { class: "studio-sim-header",
                 div { class: "studio-sim-controls",
-                    ItSegmented {
-                        options: app_opts,
-                        value: active_profile.as_str().to_string(),
-                        aria_label: "Simulated app profile".to_string(),
-                        on_change: move |val: String| {
-                            let next = parse_profile_id(&val);
-                            let next_cfg = ThemeConfig::default_for(next.defaults());
-                            if *sync_mode.peek() == SettingsSyncMode::SyncShell {
-                                let mut w = state.write();
-                                w.simulated_app = next;
-                                w.config = next_cfg;
-                                w.dual_profile = DualProfileRecord::default();
-                                w.persist_now();
-                                w.push_toast(
-                                    ItAlertTone::Info,
-                                    format!("Simulating {}", next.as_str()),
-                                    Some("Applied locked AppThemeDefaults.".to_string()),
-                                );
-                            } else {
-                                sb.profile.set(next);
-                                sb.config.set(next_cfg);
-                                sb.dual.set(DualProfileRecord::default());
-                                state.write().push_toast(
-                                    ItAlertTone::Info,
-                                    format!("Sandbox profile: {}", next.as_str()),
-                                    Some("Studio shell remains unchanged.".to_string()),
-                                );
-                            }
-                        },
-                    }
                     ItSegmented {
                         options: mode_opts,
                         value: mode.as_str().to_string(),
@@ -191,7 +175,8 @@ fn SimulatorHeaderCard(
                                 && *sync_mode.peek() != SettingsSyncMode::IsolatedSandbox
                             {
                                 let cur = state.peek().clone();
-                                sb.profile.set(cur.simulated_app);
+                                sb.dual_enabled.set(cur.dual_profile_enabled);
+                                sb.series_labels.set(cur.series_labels);
                                 sb.config.set(cur.config);
                                 sb.registry.set(cur.registry);
                                 sb.dual.set(cur.dual_profile);
@@ -210,8 +195,37 @@ fn SimulatorHeaderCard(
                             );
                         },
                     }
+                    ItSegmented {
+                        options: series_opts,
+                        value: active_series.as_str().to_string(),
+                        aria_label: "Chart series labels".to_string(),
+                        on_change: move |val: String| {
+                            let next = SeriesLabelPreset::from_str_id(&val);
+                            if *sync_mode.peek() == SettingsSyncMode::SyncShell {
+                                let mut w = state.write();
+                                w.series_labels = next;
+                                w.persist_now();
+                            } else {
+                                sb.series_labels.set(next);
+                            }
+                        },
+                    }
                 }
                 div { class: "studio-sim-controls",
+                    ItSwitch {
+                        checked: active_dual_enabled,
+                        label: "Enable Dual Profiles".to_string(),
+                        description: "Toggles optional secondary profile theme pairing inside the settings panel".to_string(),
+                        on_toggle: move |val: bool| {
+                            if *sync_mode.peek() == SettingsSyncMode::SyncShell {
+                                let mut w = state.write();
+                                w.dual_profile_enabled = val;
+                                w.persist_now();
+                            } else {
+                                sb.dual_enabled.set(val);
+                            }
+                        },
+                    }
                     ItSwitch {
                         checked: active_os_dark,
                         label: "Simulate OS Dark Mode".to_string(),
@@ -231,10 +245,10 @@ fn SimulatorHeaderCard(
                         size: ItButtonSize::Sm,
                         leading_icon: IconId::Refresh,
                         onclick: move |_| {
-                            let reset_cfg = ThemeConfig::default_for(active_profile.defaults());
-                            reset_active_profile(state, sync_mode, sb, active_profile, reset_cfg, "Simulated profile reset");
+                            let reset_cfg = ThemeConfig::default_for(host_defaults_for(active_dual_enabled));
+                            reset_preview_settings(state, sync_mode, sb, reset_cfg, "Preview settings reset");
                         },
-                        "Reset Simulated Profile"
+                        "Reset Preview Settings"
                     }
                 }
                 if !is_synced {
@@ -244,13 +258,10 @@ fn SimulatorHeaderCard(
                         "Edits below stay inside this simulator and do not modify the Studio shell theme, density, or persisted state."
                     }
                 }
-                p { class: "it-panel-desc", "{profile_tagline(active_profile)}" }
-                ItKeyValueStrip { items: kv_items }
-                ul { class: "studio-rule-list",
-                    for note in notes {
-                        li { key: "{note}", "{note}" }
-                    }
+                p { class: "it-panel-desc",
+                    "All consuming applications share this identical ItAppearanceSettingsPanel and adjust theme, accent, density, glass, glow, corners, and chart tweaks via ThemeConfig."
                 }
+                ItKeyValueStrip { items: kv_items }
             }
         }
     }
@@ -261,11 +272,11 @@ fn LiveSettingsHost(
     mut state: Signal<StudioState>,
     sync_mode: Signal<SettingsSyncMode>,
     mut sb: SandboxSignals,
-    active_profile: AppProfileId,
+    active_dual_enabled: bool,
+    active_series: SeriesLabelPreset,
     active_config: ThemeConfig,
     active_dual: DualProfileRecord,
     active_os_dark: bool,
-    supports_dual: bool,
     active_kind: ThemeKind,
 ) -> Element {
     let active_registry = if *sync_mode.read() == SettingsSyncMode::SyncShell {
@@ -273,19 +284,19 @@ fn LiveSettingsHost(
     } else {
         sb.registry.read().clone()
     };
-    let dual_prop = supports_dual.then(|| active_dual.to_dual_profile_state());
+    let dual_prop = active_dual_enabled.then(|| active_dual.to_dual_profile_state());
     rsx! {
         ItAppearanceSettingsPanel {
             config: active_config,
             registry: active_registry,
-            defaults: active_profile.defaults(),
+            defaults: host_defaults_for(active_dual_enabled),
             os_prefers_dark: active_os_dark,
-            series_namespace: active_profile.series_namespace(),
-            theme_label_overrides: active_profile.theme_label_overrides(),
+            series_namespace: active_series.to_series_namespace(),
+            theme_label_overrides: BTreeMap::new(),
             dual_profile: dual_prop,
             on_change: move |next: ThemeConfig| {
                 let synced = *sync_mode.peek() == SettingsSyncMode::SyncShell;
-                handle_cfg_change(state, synced, sb, next, supports_dual, active_kind);
+                handle_cfg_change(state, synced, sb, next, active_dual_enabled, active_kind);
             },
             on_save_custom: move |def: ThemeDefinition| {
                 let synced = *sync_mode.peek() == SettingsSyncMode::SyncShell;
@@ -296,7 +307,7 @@ fn LiveSettingsHost(
                 handle_delete_custom(state, synced, sb, id);
             },
             on_reset_defaults: move |reset_cfg: ThemeConfig| {
-                reset_active_profile(state, sync_mode, sb, active_profile, reset_cfg, "Reset to app defaults");
+                reset_preview_settings(state, sync_mode, sb, reset_cfg, "Reset to default settings");
             },
             on_select_profile: move |profile: ItProfileKind| {
                 let synced = *sync_mode.peek() == SettingsSyncMode::SyncShell;
@@ -347,15 +358,14 @@ fn LiveSettingsHost(
     }
 }
 
-fn reset_active_profile(
+fn reset_preview_settings(
     mut state: Signal<StudioState>,
     sync_mode: Signal<SettingsSyncMode>,
     mut sb: SandboxSignals,
-    active_profile: AppProfileId,
     reset_cfg: ThemeConfig,
     heading: &str,
 ) {
-    let msg = format!("Restored {} defaults.", active_profile.as_str());
+    let msg = "Restored generic default appearance settings.".to_string();
     if *sync_mode.peek() == SettingsSyncMode::SyncShell {
         let mut w = state.write();
         w.config = reset_cfg;
@@ -378,11 +388,4 @@ fn seg(value: &str, label: &str) -> ItSegmentedOption {
         icon: None,
         disabled: false,
     }
-}
-
-fn parse_profile_id(value: &str) -> AppProfileId {
-    AppProfileId::ALL
-        .into_iter()
-        .find(|p| p.as_str() == value)
-        .unwrap_or_default()
 }

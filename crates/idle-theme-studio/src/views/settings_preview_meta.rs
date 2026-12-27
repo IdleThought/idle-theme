@@ -1,14 +1,13 @@
-//! Profile metadata, key-value builders, and state transition helpers for View 6.
+//! Host capability metadata, key-value builders, and state transition helpers for View 6.
 
+use dioxus::prelude::*;
 use idle_theme_core::{
-    DEFAULT_DARK_THEME_ID, DEFAULT_LIGHT_THEME_ID, ThemeConfig, ThemeDefinition, ThemeKind,
-    ThemeRegistry,
+    DEFAULT_APP_THEME_DEFAULTS, DEFAULT_DARK_THEME_ID, DEFAULT_LIGHT_THEME_ID, ThemeConfig,
+    ThemeDefinition, ThemeKind, ThemeRegistry,
 };
-use idle_theme_css::SeriesNamespace;
 use idle_theme_dioxus::{ItAlertTone, ItDualProfileState, ItKeyValueItem, ItProfileKind};
 
-use crate::state::{AppProfileId, DualProfileRecord, StudioState};
-use dioxus::prelude::*;
+use crate::state::{DualProfileRecord, SeriesLabelPreset, StudioState};
 
 /// Controls whether View 6 drives the global Studio shell or runs in an isolated sandbox.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -47,85 +46,35 @@ impl SettingsSyncMode {
 /// Optional initialization overrides for [`super::settings_preview::SettingsPreviewPanel`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct SettingsPreviewInit {
-    pub profile: Option<AppProfileId>,
     pub sync_mode: SettingsSyncMode,
+    pub dual_profile_enabled: Option<bool>,
+    pub series_labels: Option<SeriesLabelPreset>,
     pub os_prefers_dark: Option<bool>,
 }
 
 /// Local sandbox signals used when View 6 runs in [`SettingsSyncMode::IsolatedSandbox`].
 #[derive(Clone, Copy, PartialEq)]
 pub struct SandboxSignals {
-    pub profile: Signal<AppProfileId>,
+    pub dual_enabled: Signal<bool>,
+    pub series_labels: Signal<SeriesLabelPreset>,
     pub config: Signal<ThemeConfig>,
     pub registry: Signal<ThemeRegistry>,
     pub dual: Signal<DualProfileRecord>,
     pub os_dark: Signal<bool>,
 }
 
+/// Summarizes active generic host capability settings for the View 6 overview strip.
 #[must_use]
-pub const fn profile_tagline(profile: AppProfileId) -> &'static str {
-    match profile {
-        AppProfileId::IdleMarket => {
-            "Dioxus desktop + tray daemon: Liquid glass, dual-profile (Standard / KIT 31d), market series labels."
-        }
-        AppProfileId::IdleResource => {
-            "Dioxus desktop + pure-Rust Win32 GDI/SDF tray: Crisp default, telemetry series labels, tray palette sync."
-        }
-        AppProfileId::IdleSync => {
-            "Tauri 2 + Vanilla TypeScript bridge: gaming-safe Crisp (0px blur) default, Compact chrome strips."
-        }
-        AppProfileId::IdleSimCraft => {
-            "Dioxus desktop + Axum LiveView Docker server: cyan-pulse swatch default, legacy alias upgrade, COEP-safe."
-        }
-    }
-}
-
-#[must_use]
-pub const fn profile_notes(profile: AppProfileId) -> &'static [&'static str] {
-    const MARKET: &[&str] = &[
-        "Liquid glass default (20px Plane 2 leaf blur) with Comfortable density.",
-        "Dual-profile enabled: Standard vs KIT (31d) with enforce_distinct_profile_themes and one-click Swap Themes.",
-        "Series labels map --it-series-1..8 to Market labels (Price, VWAP, Bull, SPY, Shadow, Volume, Bear, Signal).",
-        "App label overrides: kit-violet-dark -> \"KIT Violet (31d Compliance)\", kit-violet-light -> \"KIT Violet Daylight (31d)\".",
-    ];
-    const RESOURCE: &[&str] = &[
-        "Crisp (0px blur) default with Comfortable density; optional Liquid glass in main window and Compact Mini HUD zone.",
-        "Series labels map --it-series-1..8 to Telemetry labels (CPU, RAM, GPU, Net Down, Net Up, Disk, Temp, Pinned).",
-        "Tray & taskbar propagation: ResolvedTheme::effective_palette() feeds Win32 GDI/SDF --tray-only (<= 18 MiB RAM cap).",
-    ];
-    const SYNC: &[&str] = &[
-        "Crisp (0px blur gaming-safe) default with Compact chrome-strip override (44px topbar / 40px strips via data-it-density=\"compact\").",
-        "Single-profile Tauri 2 + Vanilla TypeScript bridge context (theme:updated broadcasts to shell and toast windows only).",
-        "Retains both lime-spark and mint-frost swatches for persisted peers.json and groups.json tile colors.",
-    ];
-    const SIM_CRAFT: &[&str] = &[
-        "Crisp default with Comfortable density and cyan-pulse as the initial accent swatch default.",
-        "LegacyOrCanonicalTheme upgrades flat \"dark\" -> \"idle-midnight\" and \"light\" -> \"idle-daylight\" on first load.",
-        "Domain CSS (domain_nikke.css) owns --status-cliff (excluded from LEGACY_ALIAS_CSS) under strict COEP: require-corp.",
-    ];
-    match profile {
-        AppProfileId::IdleMarket => MARKET,
-        AppProfileId::IdleResource => RESOURCE,
-        AppProfileId::IdleSync => SYNC,
-        AppProfileId::IdleSimCraft => SIM_CRAFT,
-    }
-}
-
-#[must_use]
-pub fn profile_key_values(profile: AppProfileId, config: &ThemeConfig) -> Vec<ItKeyValueItem> {
-    let d = profile.defaults();
-    let initial_swatch = d
-        .default_accent_swatch_id
-        .map_or("Theme Default", |id| id.as_str());
-    let dual_label = if d.supports_dual_profile {
+pub fn host_capability_key_values(
+    dual_enabled: bool,
+    series_labels: SeriesLabelPreset,
+    config: &ThemeConfig,
+) -> Vec<ItKeyValueItem> {
+    let d = DEFAULT_APP_THEME_DEFAULTS;
+    let dual_label = if dual_enabled {
         "Enabled (Standard / KIT 31d)"
     } else {
         "Disabled (single profile)"
-    };
-    let ns_label = match profile.series_namespace() {
-        SeriesNamespace::Market => "Market (--series-price..)",
-        SeriesNamespace::Telemetry => "Telemetry (--series-cpu..)",
-        SeriesNamespace::None => "Generic (Series 1..8)",
     };
     let active_accent = if config.vibe.accent_override.is_some() {
         "Custom hex override"
@@ -135,20 +84,14 @@ pub fn profile_key_values(profile: AppProfileId, config: &ThemeConfig) -> Vec<It
             .as_deref()
             .unwrap_or("Theme Default")
     };
-    let density_note = if matches!(profile, AppProfileId::IdleSync) {
-        format!("{:?} (Compact strips)", d.density)
-    } else {
-        format!("{:?}", d.density)
-    };
     let default_themes = format!("{DEFAULT_DARK_THEME_ID} / {DEFAULT_LIGHT_THEME_ID}");
     vec![
         kv("Default Themes", &default_themes),
-        kv("Initial Swatch", initial_swatch),
-        kv("Default Density", &density_note),
+        kv("Default Density", &format!("{:?}", d.density)),
         kv("Default Glass", &format!("{:?}", d.glass)),
         kv("Glow / Corners", &format!("{:?} / {:?}", d.glow, d.corners)),
-        kv("Dual Profile", dual_label),
-        kv("Series Namespace", ns_label),
+        kv("Dual Profiles", dual_label),
+        kv("Series Labels", series_labels.namespace_summary()),
         kv("Active Swatch", active_accent),
     ]
 }

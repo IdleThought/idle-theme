@@ -2,14 +2,14 @@
 
 use dioxus::prelude::*;
 use idle_theme_dioxus::{
-    ItBadge, ItButton, ItButtonGroup, ItButtonSize, ItButtonVariant, ItCard, ItDataTable,
+    ItBadge, ItButton, ItButtonGroup, ItButtonSize, ItButtonVariant, ItCard, ItDataTable, ItInput,
     ItKeyValueItem, ItKeyValueStrip, ItSegmented, ItSegmentedOption, ItTableColumn, ItTableRow,
     ItTextarea, ItTone,
 };
 use idle_theme_icons::IconId;
 
 use crate::snippets::format_proposal_template;
-use crate::state::{AppProfileId, StudioState};
+use crate::state::StudioState;
 use crate::views::contract_data::{
     ArtifactPreviewKind, LiveContractSnapshot, artifact_excerpt, format_checksum_manifest,
 };
@@ -20,15 +20,16 @@ const MANIFEST_EXCERPT_LINES: usize = 120;
 #[component]
 pub fn ProposalProtocolSection(
     mut state: Signal<StudioState>,
-    mut proposal_app: Signal<AppProfileId>,
+    mut proposal_app_id: Signal<String>,
 ) -> Element {
-    let app = *proposal_app.read();
-    let template = format_proposal_template(app.as_str());
+    let raw_id = proposal_app_id.read().clone();
+    let effective_id = if raw_id.trim().is_empty() {
+        "<app-id>".to_string()
+    } else {
+        raw_id.trim().to_string()
+    };
+    let template = format_proposal_template(&effective_id);
     let copy_template = template.clone();
-    let app_opts: Vec<ItSegmentedOption> = AppProfileId::ALL
-        .into_iter()
-        .map(|p| seg(p.as_str(), p.as_str()))
-        .collect();
 
     rsx! {
         ItCard {
@@ -50,15 +51,11 @@ pub fn ProposalProtocolSection(
                     p { class: "it-panel-desc",
                         "Agents must stop before inventing bespoke CSS, raw hex/px, inline SVGs, or emoji icons, and emit this exact template from ai/AI_UI_CONTRACT.md."
                     }
-                    ItSegmented {
-                        options: app_opts,
-                        value: app.as_str().to_string(),
-                        aria_label: "Proposal consuming app".to_string(),
-                        on_change: move |val: String| {
-                            if let Some(found) = AppProfileId::ALL.into_iter().find(|p| p.as_str() == val) {
-                                proposal_app.set(found);
-                            }
-                        },
+                    ItInput {
+                        value: raw_id,
+                        placeholder: "<app-id>".to_string(),
+                        aria_label: "Consuming app identifier".to_string(),
+                        oninput: move |evt: FormEvent| proposal_app_id.set(evt.value()),
                     }
                 }
                 ItTextarea {

@@ -16,10 +16,10 @@ pub mod wcag;
 pub use color::{HexColor, Rgb8, Rgba8};
 pub use config::{
     AmbientGlowLevel, AppThemeDefaults, AppearanceMode, AreaFillOpacity, ChartColorMode,
-    CornerStyle, Density, FONT_SCALE_DEFAULT_PCT, FONT_SCALE_MAX_PCT, FONT_SCALE_MIN_PCT,
-    GlassIntensity, IDLE_MARKET_DEFAULTS, IDLE_RESOURCE_DEFAULTS, IDLE_SIM_CRAFT_DEFAULTS,
-    IDLE_SYNC_DEFAULTS, LegacyOrCanonicalTheme, LineStrokeStyle, ThemeConfig, ThemeKind,
-    ThemePolarity, VibeTweaks,
+    CornerStyle, DEFAULT_APP_THEME_DEFAULTS, Density, FONT_SCALE_DEFAULT_PCT, FONT_SCALE_MAX_PCT,
+    FONT_SCALE_MIN_PCT, GlassIntensity, IDLE_MARKET_DEFAULTS, IDLE_RESOURCE_DEFAULTS,
+    IDLE_SIM_CRAFT_DEFAULTS, IDLE_SYNC_DEFAULTS, LegacyOrCanonicalTheme, LineStrokeStyle,
+    ThemeConfig, ThemeKind, ThemePolarity, VibeTweaks,
 };
 pub use error::ThemeError;
 pub use palette::{ThemeDefinition, ThemePalette};

@@ -1,6 +1,7 @@
 //! View 3 specimens for Categories A (`App Shell`) and B (`Containers`).
 
 use dioxus::prelude::*;
+use idle_theme_css::DEFINED_IT_VARS;
 use idle_theme_dioxus::{
     ItBadge, ItButton, ItButtonSize, ItButtonVariant, ItCard, ItCardVariant, ItContextualStrip,
     ItDisclosure, ItDisclosureVariant, ItKpiTile, ItKpiVariant, ItNavGroup, ItNavItem, ItPanel,
@@ -284,7 +285,7 @@ fn KpiAndDisclosureGrid() -> Element {
         (
             ItKpiVariant::Bordered,
             "Token Vars",
-            "167",
+            &DEFINED_IT_VARS.len().to_string(),
             "Sorted catalog",
         ),
         (ItKpiVariant::Safe, "WCAG Min", "7.42:1", "AAA pass"),

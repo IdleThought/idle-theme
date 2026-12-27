@@ -308,9 +308,7 @@ fn build_icon_groups_json() -> Vec<Value> {
 
 fn allowlisted_namespaces_json() -> Value {
     json!({
-        "idle-market": ["--series-price", "--series-vwap", "--series-bull", "--series-spy", "--series-shadow", "--series-volume", "--series-bear", "--series-signal"],
-        "idle-resource": ["--series-cpu", "--series-ram", "--series-gpu", "--series-net-down", "--series-net-up", "--series-disk", "--series-temp", "--series-pinned"],
-        "idle-sim-craft": ["--status-cliff", "--burst-*", "--elem-*", "--ol-*"],
-        "idle-sync": ["--is-chrome-height", "--is-pairing-banner-height", "--is-waiting-strip-height", "--is-browse-strip-height", "--is-slideover-width", "--is-settings-rail-width"]
+        "market": ["--series-price", "--series-vwap", "--series-bull", "--series-spy", "--series-shadow", "--series-volume", "--series-bear", "--series-signal"],
+        "telemetry": ["--series-cpu", "--series-ram", "--series-gpu", "--series-net-down", "--series-net-up", "--series-disk", "--series-temp", "--series-pinned"]
     })
 }

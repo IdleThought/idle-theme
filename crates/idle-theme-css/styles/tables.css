@@ -1,5 +1,20 @@
 /* Wave 2C composable table modifiers, sort header states, and empty-row styling. */
 
+.it-table td {
+  transition: background var(--it-ease-fast);
+}
+
+.it-th-btn {
+  border-radius: var(--it-radius-xs);
+  user-select: none;
+  transition: color var(--it-ease-fast);
+}
+
+.it-th-btn:hover:not(:disabled) .it-th-sort-icon.is-inactive {
+  opacity: 0.85;
+  color: var(--it-text-secondary);
+}
+
 .it-table.is-compact th {
   height: calc(var(--it-table-head-h) - var(--it-space-1));
   padding: var(--it-space-1) var(--it-space-2);

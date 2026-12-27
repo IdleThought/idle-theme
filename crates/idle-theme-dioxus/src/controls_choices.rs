@@ -54,7 +54,8 @@ pub fn ItCheckbox(
     #[props(optional)] onchange: Option<EventHandler<FormEvent>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
-    let classes = join_classes(&["it-checkbox"], class.as_deref());
+    let disabled_cls = if disabled { "is-disabled" } else { "" };
+    let classes = join_classes(&["it-checkbox", disabled_cls], class.as_deref());
     let aria_checked = if indeterminate {
         "mixed"
     } else {

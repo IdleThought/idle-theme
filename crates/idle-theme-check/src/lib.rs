@@ -1,4 +1,4 @@
-//! Deterministic UI guardrail linter (`IT001`-`IT012`), AI contract exporter, and TS bridge.
+//! Deterministic UI guardrail linter (`IT001`-`IT017`), AI contract exporter, and TS bridge.
 
 #![forbid(unsafe_code)]
 
@@ -16,6 +16,9 @@ mod export_ts_primitives_ext;
 mod export_ts_tooltip;
 pub mod glob;
 pub mod hash;
+mod lint_advisory;
+mod lint_advisory_matchers;
+mod lint_advisory_suppress;
 pub mod model;
 pub mod rules;
 pub mod scan;

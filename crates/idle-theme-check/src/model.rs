@@ -44,7 +44,7 @@ impl fmt::Display for Severity {
     }
 }
 
-/// Identifier for all 12 static guardrail rules (`IT001`..`IT012`).
+/// Identifier for all 17 static guardrail rules (`IT001`..`IT017`).
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum LintRuleId {
@@ -60,11 +60,16 @@ pub enum LintRuleId {
     It010,
     It011,
     It012,
+    It013,
+    It014,
+    It015,
+    It016,
+    It017,
 }
 
 impl LintRuleId {
-    /// Complete ordered list of rules `IT001`..`IT012`.
-    pub const ALL: [Self; 12] = [
+    /// Complete ordered list of rules `IT001`..`IT017`.
+    pub const ALL: [Self; 17] = [
         Self::It001,
         Self::It002,
         Self::It003,
@@ -77,6 +82,11 @@ impl LintRuleId {
         Self::It010,
         Self::It011,
         Self::It012,
+        Self::It013,
+        Self::It014,
+        Self::It015,
+        Self::It016,
+        Self::It017,
     ];
 
     /// Canonical uppercase rule code (e.g. `"IT001"`).
@@ -95,6 +105,11 @@ impl LintRuleId {
             Self::It010 => "IT010",
             Self::It011 => "IT011",
             Self::It012 => "IT012",
+            Self::It013 => "IT013",
+            Self::It014 => "IT014",
+            Self::It015 => "IT015",
+            Self::It016 => "IT016",
+            Self::It017 => "IT017",
         }
     }
 
@@ -114,6 +129,11 @@ impl LintRuleId {
             Self::It010 => "no-external-urls-or-local-paths",
             Self::It011 => "safety-and-hygiene",
             Self::It012 => "file-line-caps",
+            Self::It013 => "no-stacked-legacy-btn-classes",
+            Self::It014 => "no-app-local-overlay-reimplementation",
+            Self::It015 => "no-unwrapped-select",
+            Self::It016 => "no-legacy-data-theme-attrs",
+            Self::It017 => "canonical-theme-toggle",
         }
     }
 

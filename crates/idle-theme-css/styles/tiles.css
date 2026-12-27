@@ -10,7 +10,7 @@
   border-radius: var(--it-radius-md);
   background: var(--it-bg-surface);
   color: var(--it-text-primary);
-  transition: border-color var(--it-ease-fast), background var(--it-ease-fast), box-shadow var(--it-ease-fast);
+  transition: border-color var(--it-ease-fast), background var(--it-ease-fast), box-shadow var(--it-ease-fast), transform var(--it-ease-fast);
 }
 
 .it-tile.is-accent {
@@ -40,6 +40,11 @@
 
 .it-tile.is-interactive {
   cursor: pointer;
+  user-select: none;
+}
+
+.it-tile.is-interactive:active {
+  transform: scale(0.99);
 }
 
 .it-tile.is-interactive:hover {

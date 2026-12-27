@@ -27,7 +27,7 @@
   cursor: pointer;
   white-space: nowrap;
   user-select: none;
-  transition: background var(--it-ease-fast), border-color var(--it-ease-fast), color var(--it-ease-fast);
+  transition: background var(--it-ease-fast), border-color var(--it-ease-fast), color var(--it-ease-fast), transform var(--it-ease-fast), box-shadow var(--it-ease-fast);
 }
 
 .it-btn:hover {
@@ -35,8 +35,8 @@
   border-color: var(--it-border-strong);
 }
 
-.it-btn:active {
-  transform: translateY(1px);
+.it-btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .it-btn.is-sm {
@@ -117,7 +117,7 @@
   background: var(--it-bg-elevated);
   color: var(--it-text-secondary);
   cursor: pointer;
-  transition: background var(--it-ease-fast), border-color var(--it-ease-fast), color var(--it-ease-fast);
+  transition: background var(--it-ease-fast), border-color var(--it-ease-fast), color var(--it-ease-fast), transform var(--it-ease-fast);
 }
 
 .it-icon-btn:hover {
@@ -160,7 +160,7 @@
   gap: var(--it-space-1);
   padding: var(--it-segmented-pad);
   border: 1px solid var(--it-border-default);
-  border-radius: var(--it-radius-pill);
+  border-radius: calc(var(--it-segmented-btn-h) / 2 + var(--it-segmented-pad) + 1px);
   background: var(--it-bg-inset);
 }
 
@@ -186,7 +186,7 @@
   font-weight: var(--it-weight-medium);
   cursor: pointer;
   white-space: nowrap;
-  transition: background var(--it-ease-med), color var(--it-ease-med), border-color var(--it-ease-med);
+  transition: background var(--it-ease-med), color var(--it-ease-med), border-color var(--it-ease-med), transform var(--it-ease-fast), box-shadow var(--it-ease-med);
 }
 
 .it-segmented-btn:hover {
@@ -239,7 +239,7 @@
   height: 14px;
   border-radius: var(--it-radius-pill);
   background: var(--it-text-secondary);
-  transition: transform var(--it-ease-med), background var(--it-ease-med);
+  transition: transform var(--it-ease-med), background var(--it-ease-med), width var(--it-ease-fast);
 }
 
 .it-switch[aria-checked="true"] .it-switch-track,
@@ -299,10 +299,10 @@
   border-radius: var(--it-radius-xs);
   background: var(--it-bg-inset);
   color: var(--it-accent-ink);
-  transition: background var(--it-ease-fast), border-color var(--it-ease-fast);
+  transition: background var(--it-ease-fast), border-color var(--it-ease-fast), transform var(--it-ease-fast);
 }
 
-.it-checkbox-input:checked + .it-checkbox-box {
+.it-checkbox-input:checked + .it-checkbox-box, .it-checkbox-input[aria-checked="mixed"] + .it-checkbox-box {
   background: var(--it-accent-primary);
   border-color: var(--it-accent-primary);
 }
@@ -328,7 +328,7 @@
   color: var(--it-text-primary);
   cursor: pointer;
   text-align: left;
-  transition: border-color var(--it-ease-fast), background var(--it-ease-fast);
+  transition: border-color var(--it-ease-fast), background var(--it-ease-fast), transform var(--it-ease-fast), box-shadow var(--it-ease-fast);
 }
 
 .it-radio-card:hover {

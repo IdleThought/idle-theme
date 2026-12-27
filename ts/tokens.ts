@@ -635,6 +635,7 @@ export const IT_VARS = {
   SHADOW_POPOVER: "--it-shadow-popover",
   SIDEBAR_W: "--it-sidebar-w",
   SIDEBAR_W_COLLAPSED: "--it-sidebar-w-collapsed",
+  SLIDER_PCT: "--it-slider-pct",
   SPACE_0: "--it-space-0",
   SPACE_1: "--it-space-1",
   SPACE_2: "--it-space-2",

@@ -113,7 +113,7 @@
     }
   ],
   "allowlisted_domain_namespaces": {
-    "idle-market": [
+    "market": [
       "--series-price",
       "--series-vwap",
       "--series-bull",
@@ -123,7 +123,7 @@
       "--series-bear",
       "--series-signal"
     ],
-    "idle-resource": [
+    "telemetry": [
       "--series-cpu",
       "--series-ram",
       "--series-gpu",
@@ -132,20 +132,6 @@
       "--series-disk",
       "--series-temp",
       "--series-pinned"
-    ],
-    "idle-sim-craft": [
-      "--status-cliff",
-      "--burst-*",
-      "--elem-*",
-      "--ol-*"
-    ],
-    "idle-sync": [
-      "--is-chrome-height",
-      "--is-pairing-banner-height",
-      "--is-waiting-strip-height",
-      "--is-browse-strip-height",
-      "--is-slideover-width",
-      "--is-settings-rail-width"
     ]
   },
   "class_prefix": "it-",
@@ -469,7 +455,7 @@
       ]
     },
     {
-      "aria_requirements": "Uses role=\"tablist\", role=\"tab\", and aria-selected; supports ItTabItem::new builders.",
+      "aria_requirements": "Uses role=\"tablist\", role=\"tab\", aria-selected, roving tabindex, and Arrow/Home/End keyboard navigation; supports ItTabItem::new builders.",
       "category": "Containers",
       "css_classes": [
         ".it-tabs",
@@ -490,7 +476,8 @@
       "variants": [
         "underline",
         "pill",
-        "rail"
+        "rail",
+        "wrap"
       ]
     },
     {
@@ -588,7 +575,7 @@
       ]
     },
     {
-      "aria_requirements": "Uses role=\"radiogroup\" / role=\"radio\" / aria-checked; supports ItSegmentOption::new builders.",
+      "aria_requirements": "Uses role=\"radiogroup\", role=\"radio\", aria-checked, roving tabindex, and Arrow/Home/End keyboard navigation; supports ItSegmentOption::new builders.",
       "category": "Actions & Controls",
       "css_classes": [
         ".it-segmented",
@@ -2654,7 +2641,7 @@
       "slug": "repeat"
     }
   ],
-  "idle_theme_version": "0.1.5",
+  "idle_theme_version": "0.1.6",
   "lint_rules": [
     "IT001",
     "IT002",
@@ -2667,7 +2654,12 @@
     "IT009",
     "IT010",
     "IT011",
-    "IT012"
+    "IT012",
+    "IT013",
+    "IT014",
+    "IT015",
+    "IT016",
+    "IT017"
   ],
   "msrv": "1.95",
   "schema_version": "1.0.0",
@@ -4133,6 +4125,7 @@
       "--it-shadow-popover",
       "--it-sidebar-w",
       "--it-sidebar-w-collapsed",
+      "--it-slider-pct",
       "--it-space-0",
       "--it-space-1",
       "--it-space-2",

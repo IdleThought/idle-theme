@@ -27,11 +27,11 @@ const PREVIEW_LINES: [&str; 4] = [
 #[component]
 pub fn EditorPreviewCard(state: Signal<StudioState>, edited_theme: ThemeDefinition) -> Element {
     let snap = state.read().clone();
-    let ns = snap.simulated_app.series_namespace();
+    let ns = snap.series_namespace();
     let resolved = resolve_theme(
         &snap.config,
         &snap.registry,
-        snap.simulated_app.defaults(),
+        snap.host_defaults(),
         snap.os_prefers_dark_sim,
     );
     let scoped_css = emit_theme_css(

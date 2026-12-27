@@ -200,10 +200,10 @@ const CORE_COMPONENTS: &[ComponentSpec] = &[
         "ItTabBar",
         "Containers",
         &[".it-tabs", ".it-tab"],
-        &["underline", "pill", "rail"],
+        &["underline", "pill", "rail", "wrap"],
         &["default", "sm"],
         DEFAULT_STATES,
-        "Uses role=\"tablist\", role=\"tab\", and aria-selected; supports ItTabItem::new builders.",
+        "Uses role=\"tablist\", role=\"tab\", aria-selected, roving tabindex, and Arrow/Home/End keyboard navigation; supports ItTabItem::new builders.",
     ),
     spec(
         "ItButton",
@@ -255,7 +255,7 @@ const CORE_COMPONENTS: &[ComponentSpec] = &[
         &["default", "full-width"],
         &["default", "sm"],
         DEFAULT_STATES,
-        "Uses role=\"radiogroup\" / role=\"radio\" / aria-checked; supports ItSegmentOption::new builders.",
+        "Uses role=\"radiogroup\", role=\"radio\", aria-checked, roving tabindex, and Arrow/Home/End keyboard navigation; supports ItSegmentOption::new builders.",
     ),
     spec(
         "ItSwitch",

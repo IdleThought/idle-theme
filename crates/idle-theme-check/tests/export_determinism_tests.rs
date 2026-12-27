@@ -105,6 +105,19 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
     assert!(contract_md.contains("ItThemeToggle"));
     assert!(contract_md.contains("createItThemeToggle"));
     assert!(contract_md.contains("14.81"));
+    for code in [
+        "IT013",
+        "IT014",
+        "IT015",
+        "IT016",
+        "IT017",
+        "idle-theme-allow",
+    ] {
+        assert!(
+            contract_md.contains(code),
+            "AI_UI_CONTRACT.md missing {code}"
+        );
+    }
 
     let manifest: Value = serde_json::from_str(manifest_raw).expect("valid manifest JSON");
     assert_eq!(manifest["themes"].as_array().map(Vec::len), Some(16));
@@ -124,13 +137,40 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
     assert_eq!(midnight["wcag_text_primary_on_surface"], 14.81);
     assert_eq!(midnight["wcag_text_muted_on_surface"], 6.01);
 
-    let sim_craft_ns = manifest["allowlisted_domain_namespaces"]["idle-sim-craft"]
-        .as_array()
-        .expect("idle-sim-craft allowlist");
+    let ns_obj = manifest["allowlisted_domain_namespaces"]
+        .as_object()
+        .expect("allowlisted_domain_namespaces object");
     assert!(
-        sim_craft_ns.iter().any(|v| v == "--status-cliff"),
-        "--status-cliff must be listed under idle-sim-craft"
+        ns_obj["market"]
+            .as_array()
+            .expect("market array")
+            .iter()
+            .any(|v| v == "--series-price"),
+        "--series-price must be listed under market"
     );
+    assert!(
+        ns_obj["telemetry"]
+            .as_array()
+            .expect("telemetry array")
+            .iter()
+            .any(|v| v == "--series-cpu"),
+        "--series-cpu must be listed under telemetry"
+    );
+    for app_name in [
+        "idle-market",
+        "idle-resource",
+        "idle-sync",
+        "idle-sim-craft",
+    ] {
+        assert!(
+            !ns_obj.contains_key(app_name),
+            "allowlisted_domain_namespaces must not hardcode consumer app '{app_name}'"
+        );
+    }
+    let lint_rules = manifest["lint_rules"].as_array().expect("lint_rules array");
+    assert_eq!(lint_rules.len(), 17);
+    assert!(lint_rules.iter().any(|v| v == "IT013"));
+    assert!(lint_rules.iter().any(|v| v == "IT017"));
 
     let defined_classes: BTreeSet<&str> = DEFINED_IT_CLASSES.iter().copied().collect();
     let components = manifest["components"].as_array().expect("components array");
