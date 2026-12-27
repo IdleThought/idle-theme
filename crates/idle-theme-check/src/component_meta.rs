@@ -3,6 +3,7 @@
 use serde::Serialize;
 
 use crate::component_meta_ext::EXTENDED_COMPONENTS;
+use crate::component_meta_wave2::{APP_SHELL_CLASSES, SIDEBAR_CLASSES, WAVE2_COMPONENTS};
 
 /// Machine-readable description of a canonical `idle-theme-dioxus` component.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -70,36 +71,29 @@ const CORE_COMPONENTS: &[ComponentSpec] = &[
     spec(
         "ItAppShell",
         "App Shell",
-        &[".it-app-shell", ".it-app-shell-body", ".it-app-shell-main"],
+        APP_SHELL_CLASSES,
         &["default"],
         &["default"],
         &["default"],
-        "Semantic shell frame for header, nav, main, and footer.",
+        "Semantic shell frame for topbar, strips, sidebar, pre-main, main, footer, and overlays.",
     ),
     spec(
         "ItTopBar",
         "App Shell",
         &[".it-topbar", ".it-topbar-zone"],
-        &["sticky", "glass-leaf"],
+        &["three-zone", "two-zone", "compact", "glass", "opaque"],
         &["comfortable", "compact"],
         &["default"],
-        "Uses <header role=\"banner\"> with three layout zones.",
+        "Uses <header role=\"banner\"> with configurable layout modes and optional opaque override.",
     ),
     spec(
         "ItSidebar",
         "App Shell",
-        &[
-            ".it-sidebar",
-            ".it-nav-group",
-            ".it-nav-group-label",
-            ".it-nav-item",
-            ".it-nav-divider",
-            ".it-sidebar-footer",
-        ],
+        SIDEBAR_CLASSES,
         &["expanded", "collapsed"],
         &["comfortable", "compact"],
         DEFAULT_STATES,
-        "Uses <nav aria-label>, aria-current=\"page\", and aria-expanded.",
+        "Uses <nav aria-label>, optional header/toggle, aria-current=\"page\", and collapsed right tooltips.",
     ),
     spec(
         "ItStatusFooter",
@@ -148,13 +142,15 @@ const CORE_COMPONENTS: &[ComponentSpec] = &[
             ".it-card",
             ".it-card-head",
             ".it-card-title",
+            ".it-card-title-group",
+            ".it-card-subtitle",
             ".it-card-body",
             ".it-card-foot",
         ],
         &["default", "elevated", "hero", "dashed", "accent"],
         &["comfortable", "compact"],
         &["default", "hover", "focus-visible"],
-        "Uses <section> with heading; Plane 1 never blurs.",
+        "Uses <section> with heading/header/subtitle/actions/footer slots; Plane 1 never blurs.",
     ),
     spec(
         "ItPanel",
@@ -173,11 +169,17 @@ const CORE_COMPONENTS: &[ComponentSpec] = &[
     spec(
         "ItKpiTile",
         "Containers",
-        &[".it-kpi", ".it-kpi-label", ".it-kpi-value", ".it-kpi-delta"],
+        &[
+            ".it-kpi",
+            ".it-kpi-label",
+            ".it-kpi-value",
+            ".it-kpi-delta",
+            ".it-kpi-foot",
+        ],
         &["default", "bordered", "safe", "warn", "danger"],
         &["comfortable", "compact"],
         &["default"],
-        "Uses .it-num on quantitative values.",
+        "Uses .it-num on quantitative values; supports icon, trend badge, info_tip, tooltip, and footer.",
     ),
     spec(
         "ItDisclosure",
@@ -185,22 +187,23 @@ const CORE_COMPONENTS: &[ComponentSpec] = &[
         &[
             ".it-disclosure",
             ".it-disclosure-summary",
+            ".it-disclosure-trailing",
             ".it-disclosure-body",
             ".it-disclosure-chevron",
         ],
         &["subtle", "card", "inline-row"],
         &["comfortable", "compact"],
         &["default", "hover", "focus-visible"],
-        "Uses native <details>/<summary> for keyboard toggling.",
+        "Uses native <details>/<summary> for keyboard toggling with optional trailing slot.",
     ),
     spec(
         "ItTabBar",
         "Containers",
         &[".it-tabs", ".it-tab"],
         &["underline", "pill", "rail"],
-        &["comfortable", "compact"],
+        &["default", "sm"],
         DEFAULT_STATES,
-        "Uses role=\"tablist\", role=\"tab\", and aria-selected.",
+        "Uses role=\"tablist\", role=\"tab\", and aria-selected; supports ItTabItem::new builders.",
     ),
     spec(
         "ItButton",
@@ -250,9 +253,9 @@ const CORE_COMPONENTS: &[ComponentSpec] = &[
         "Actions & Controls",
         &[".it-segmented", ".it-segmented-btn"],
         &["default", "full-width"],
-        &["default"],
+        &["default", "sm"],
         DEFAULT_STATES,
-        "Uses role=\"radiogroup\" / role=\"radio\" / aria-checked.",
+        "Uses role=\"radiogroup\" / role=\"radio\" / aria-checked; supports ItSegmentOption::new builders.",
     ),
     spec(
         "ItSwitch",
@@ -333,10 +336,10 @@ const CORE_COMPONENTS: &[ComponentSpec] = &[
         "ItSelect",
         "Actions & Controls",
         &[".it-select-wrap", ".it-select", ".it-select-chevron"],
-        &["default"],
-        &["comfortable", "compact"],
+        &["default", "inline"],
+        &["default", "sm"],
         &["default", "hover", "focus-visible", "disabled"],
-        "Native <select> with pointer-events-none ChevronDown.",
+        "Native <select> with ChevronDown and ItSelectOption::new builders; inline omits outer wrapper.",
     ),
     spec(
         "ItSlider",
@@ -353,13 +356,22 @@ const CORE_COMPONENTS: &[ComponentSpec] = &[
         &[
             ".it-slide-confirm",
             ".it-slide-track",
+            ".it-slide-fill",
             ".it-slide-thumb",
             ".it-slide-label",
+            ".it-slide-assist",
         ],
-        &["default", "danger"],
+        &["default", "danger", "floating-glass"],
         &["default"],
-        &["default", "focus-visible", "disabled"],
-        "Uses role=\"slider\" with aria-valuemin/max/valuenow.",
+        &[
+            "default",
+            "dragging",
+            "armed",
+            "confirmed",
+            "focus-visible",
+            "disabled",
+        ],
+        "Requires >=92% drag or sustained Enter/Space hold (or 2-step assist); role=\"slider\" + live status.",
     ),
 ];
 
@@ -369,6 +381,7 @@ pub fn canonical_components() -> Vec<ComponentSpec> {
     CORE_COMPONENTS
         .iter()
         .chain(EXTENDED_COMPONENTS.iter())
+        .chain(WAVE2_COMPONENTS.iter())
         .cloned()
         .collect()
 }

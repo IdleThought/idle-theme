@@ -541,6 +541,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--it-btn-gap);
+  flex-shrink: 0;
   min-height: var(--it-btn-h);
   padding: var(--it-btn-pad);
   border: 1px solid var(--it-border-default);
@@ -875,17 +876,19 @@
   cursor: not-allowed;
   pointer-events: none;
 }
-/* Category C (Part 2) — Inputs, textarea, select, slider, slide-to-confirm, color picker. */
+/* Category C (Part 2) — Inputs, textarea, select, slider, color picker. */
 
 .it-input-wrap {
   position: relative;
   display: flex;
   align-items: center;
   width: 100%;
+  min-width: 0;
 }
 
 .it-input {
   width: 100%;
+  min-width: 0;
   height: var(--it-input-h);
   padding: var(--it-input-pad);
   border: 1px solid var(--it-border-default);
@@ -929,6 +932,7 @@
 
 .it-textarea {
   width: 100%;
+  min-width: 0;
   min-height: 84px;
   padding: var(--it-textarea-pad);
   border: 1px solid var(--it-border-default);
@@ -947,12 +951,18 @@
   display: inline-flex;
   align-items: center;
   width: 100%;
+  min-width: 0;
+}
+
+.it-select-wrap.is-inline {
+  width: auto;
 }
 
 .it-select {
   appearance: none;
   -webkit-appearance: none;
   width: 100%;
+  min-width: 0;
   height: var(--it-input-h);
   padding: var(--it-select-pad);
   border: 1px solid var(--it-border-default);
@@ -962,6 +972,11 @@
   font-family: var(--it-font-sans);
   font-size: var(--it-text-sm);
   cursor: pointer;
+}
+
+.it-select.is-sm {
+  height: var(--it-control-h-sm);
+  font-size: var(--it-text-xs);
 }
 
 .it-select-chevron {
@@ -976,6 +991,7 @@
   display: flex;
   align-items: center;
   gap: var(--it-space-2);
+  min-width: 0;
   min-height: var(--it-control-h-sm);
 }
 
@@ -983,6 +999,7 @@
   appearance: none;
   -webkit-appearance: none;
   flex: 1 1 auto;
+  min-width: 0;
   height: 4px;
   border-radius: var(--it-radius-pill);
   background: var(--it-border-strong);
@@ -1017,76 +1034,12 @@
   cursor: not-allowed;
 }
 
-/* Slide-to-Confirm high-stakes control */
-.it-slide-confirm {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 44px;
-  padding: var(--it-space-1);
-  border: 1px solid var(--it-border-strong);
-  border-radius: var(--it-radius-pill);
-  background: var(--it-bg-inset);
-  overflow: hidden;
-  user-select: none;
-}
-
-.it-slide-confirm.is-danger {
-  border-color: color-mix(in oklch, var(--it-status-danger) 55%, transparent);
-  background: var(--it-status-danger-soft);
-}
-
-.it-slide-confirm.is-confirmed {
-  border-color: color-mix(in oklch, var(--it-status-safe) 55%, transparent);
-  background: var(--it-status-safe-soft);
-}
-
-.it-slide-track {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  height: 100%;
-}
-
-.it-slide-thumb {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: var(--it-radius-pill);
-  background: var(--it-accent-primary);
-  color: var(--it-accent-ink);
-  cursor: grab;
-  transition: transform var(--it-ease-fast), background var(--it-ease-fast);
-}
-
-.it-slide-confirm.is-danger .it-slide-thumb {
-  background: var(--it-status-danger);
-  color: var(--it-status-danger-ink);
-}
-
-.it-slide-confirm.is-confirmed .it-slide-thumb {
-  background: var(--it-status-safe);
-  color: var(--it-status-safe-ink);
-}
-
-.it-slide-label {
-  flex: 1 1 auto;
-  text-align: center;
-  font-size: var(--it-text-xs);
-  font-weight: var(--it-weight-semibold);
-  color: var(--it-text-secondary);
-}
-
 /* Color & Swatch Picker */
 .it-color-picker {
   display: flex;
   flex-direction: column;
   gap: var(--it-space-3);
+  min-width: 0;
 }
 
 .it-swatch-grid {
@@ -1101,6 +1054,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--it-space-1);
+  flex-shrink: 0;
   min-width: var(--it-swatch-size);
   height: var(--it-swatch-size);
   padding: 0 var(--it-space-1);
@@ -1131,6 +1085,7 @@
 }
 
 .it-color-input {
+  flex-shrink: 0;
   width: 28px;
   height: 24px;
   padding: 0;
@@ -1143,6 +1098,21 @@
 .it-color-hex {
   width: 112px;
   font-family: var(--it-font-mono);
+}
+
+.it-btn-group,
+.it-segmented,
+.it-switch,
+.it-checkbox,
+.it-radio-group,
+.it-radio-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.it-switch > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 /* Lightweight floating toast stylesheet (also exported standalone for idle-sync toast.html). */
 
@@ -1209,6 +1179,7 @@
 
 .it-toast-title {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: var(--it-text-sm);
   font-weight: var(--it-weight-semibold);
   color: var(--it-text-primary);
@@ -1216,6 +1187,7 @@
 
 .it-toast-body {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: var(--it-text-xs);
   color: var(--it-text-secondary);
 }
@@ -1223,6 +1195,7 @@
 .it-toast-actions {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--it-space-1);
   margin-top: var(--it-space-1);
 }

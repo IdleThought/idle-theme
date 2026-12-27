@@ -22,6 +22,10 @@ pub(crate) struct PortalOverlay {
     pub(crate) owner_id: u64,
     pub(crate) seq: u64,
     pub(crate) content: String,
+    pub(crate) heading: Option<String>,
+    pub(crate) body: Option<Element>,
+    pub(crate) multiline: bool,
+    pub(crate) pinned: bool,
     pub(crate) placement: ItTooltipPlacement,
     pub(crate) trigger_rect: ViewportRect,
     pub(crate) viewport: (f64, f64),
@@ -37,6 +41,7 @@ pub(crate) struct ItOverlayContext {
     pub(crate) tooltip_seq: Signal<u64>,
     pub(crate) active_infotip: Signal<Option<PortalOverlay>>,
     pub(crate) infotip_seq: Signal<u64>,
+    pub(crate) infotip_popover_hovered: Signal<bool>,
 }
 
 impl ItOverlayContext {
@@ -47,6 +52,7 @@ impl ItOverlayContext {
             tooltip_seq: Signal::new(0),
             active_infotip: Signal::new(None),
             infotip_seq: Signal::new(0),
+            infotip_popover_hovered: Signal::new(false),
         }
     }
 
@@ -86,6 +92,7 @@ impl ItOverlayContext {
         if let Ok(mut active) = self.active_infotip.try_write() {
             *active = None;
         }
+        self.set_infotip_popover_hovered(false);
         next
     }
 
@@ -102,6 +109,21 @@ impl ItOverlayContext {
             && let Ok(mut active) = self.active_infotip.try_write()
         {
             *active = Some(overlay);
+        }
+    }
+
+    pub(crate) fn set_infotip_popover_hovered(&mut self, hovered: bool) {
+        if let Ok(mut g) = self.infotip_popover_hovered.try_write() {
+            *g = hovered;
+        }
+    }
+
+    pub(crate) fn set_infotip_pinned(&mut self, owner_id: u64, pinned: bool) {
+        if let Ok(mut active) = self.active_infotip.try_write()
+            && let Some(item) = active.as_mut()
+            && item.owner_id == owner_id
+        {
+            item.pinned = pinned;
         }
     }
 
@@ -147,10 +169,12 @@ impl ItOverlayContext {
         }
     }
 
-    pub(crate) fn sync_tooltip_content(&mut self, owner_id: u64, content: &str) {
+    pub(crate) fn sync_tooltip_content(&mut self, owner_id: u64, content: &str, multiline: bool) {
         let needs_update = self.active_tooltip.try_peek().ok().is_some_and(|g| {
-            g.as_ref()
-                .is_some_and(|item| item.owner_id == owner_id && item.content != content)
+            g.as_ref().is_some_and(|item| {
+                item.owner_id == owner_id
+                    && (item.content != content || item.multiline != multiline)
+            })
         });
         if !needs_update {
             return;
@@ -162,11 +186,13 @@ impl ItOverlayContext {
             && item.owner_id == owner_id
         {
             item.content = content.to_string();
+            item.multiline = multiline;
         }
     }
 
     pub(crate) fn dismiss_infotip(&mut self) {
         let _ = Self::bump_seq(self.infotip_seq);
+        self.set_infotip_popover_hovered(false);
         if let Ok(mut active) = self.active_infotip.try_write()
             && active.is_some()
         {
@@ -185,6 +211,24 @@ impl ItOverlayContext {
         }
     }
 
+    pub(crate) fn close_infotip_if_unpinned(&mut self, owner_id: u64) {
+        let hovered = self
+            .infotip_popover_hovered
+            .try_peek()
+            .ok()
+            .is_some_and(|g| *g);
+        if hovered {
+            return;
+        }
+        let should_close = self.active_infotip.try_peek().ok().is_some_and(|g| {
+            g.as_ref()
+                .is_some_and(|item| item.owner_id == owner_id && !item.pinned)
+        });
+        if should_close {
+            self.dismiss_infotip();
+        }
+    }
+
     pub(crate) fn dismiss_all(&mut self) {
         self.dismiss_tooltip();
         self.dismiss_infotip();
@@ -195,6 +239,13 @@ impl ItOverlayContext {
             .try_read()
             .ok()
             .is_some_and(|g| g.as_ref().is_some_and(|item| item.owner_id == owner_id))
+    }
+
+    pub(crate) fn is_infotip_pinned(&self, owner_id: u64) -> bool {
+        self.active_infotip.try_peek().ok().is_some_and(|g| {
+            g.as_ref()
+                .is_some_and(|item| item.owner_id == owner_id && item.pinned)
+        })
     }
 }
 
@@ -261,11 +312,12 @@ pub(crate) fn ItTooltipLayer() -> Element {
             if let Some(tip) = active_tip {
                 {
                     let style_str = portal_style(&tip);
+                    let tip_cls = if tip.multiline { "it-tooltip is-multiline" } else { "it-tooltip" };
                     let tip_mount = tip.clone();
                     rsx! {
                         span {
                             key: "{tip.seq}",
-                            class: "it-tooltip",
+                            class: "{tip_cls}",
                             role: "tooltip",
                             "data-it-ready": bool_attr(tip.ready),
                             style: "{style_str}",
@@ -280,7 +332,9 @@ pub(crate) fn ItTooltipLayer() -> Element {
             if let Some(info) = active_info {
                 {
                     let style_str = portal_style(&info);
+                    let owner = info.owner_id;
                     let info_mount = info.clone();
+                    let has_structured = info.heading.is_some() || info.body.is_some();
                     rsx! {
                         div {
                             key: "{info.seq}",
@@ -290,10 +344,24 @@ pub(crate) fn ItTooltipLayer() -> Element {
                             style: "{style_str}",
                             onpointerdown: move |evt| evt.stop_propagation(),
                             onclick: move |evt| evt.stop_propagation(),
+                            onmouseenter: move |_| ctx.set_infotip_popover_hovered(true),
+                            onmouseleave: move |_| {
+                                ctx.set_infotip_popover_hovered(false);
+                                ctx.close_infotip_if_unpinned(owner);
+                            },
                             onmounted: move |evt| {
                                 spawn_finish_measure(info_mount.clone(), evt.data(), ctx.infotip_seq, ctx.active_infotip, true);
                             },
-                            "{info.content}"
+                            if let Some(title) = info.heading {
+                                div { class: "it-infotip-heading", "{title}" }
+                            }
+                            if let Some(body_el) = info.body {
+                                div { class: "it-infotip-body", {body_el} }
+                            } else if has_structured && !info.content.trim().is_empty() {
+                                div { class: "it-infotip-body", "{info.content}" }
+                            } else {
+                                "{info.content}"
+                            }
                         }
                     }
                 }

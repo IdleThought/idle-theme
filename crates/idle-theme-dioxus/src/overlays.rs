@@ -10,29 +10,10 @@ use crate::overlay_geom::{OverlayPosition, compute_overlay_position, format_posi
 use crate::overlay_portal::{ItOverlayContext, measure_trigger_and_viewport};
 use crate::util::{bool_attr, join_classes};
 
+pub use crate::dialogs::{ItModal, ItModalSize};
+pub use crate::infotip::ItInfoTip;
 pub use crate::overlay_geom::ItTooltipPlacement;
-pub use crate::tooltip::{ItInfoTip, ItTooltip};
-
-/// Standardized max-width tiers for [`ItModal`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub enum ItModalSize {
-    Sm,
-    #[default]
-    Md,
-    Lg,
-    Xl,
-}
-
-impl ItModalSize {
-    const fn class_name(self) -> &'static str {
-        match self {
-            Self::Sm => "is-sm",
-            Self::Md => "is-md",
-            Self::Lg => "is-lg",
-            Self::Xl => "is-xl",
-        }
-    }
-}
+pub use crate::tooltip::ItTooltip;
 
 /// Positioning behavior for [`ItDrawer`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -64,72 +45,6 @@ impl ItDrawerSide {
         match self {
             Self::Right => "",
             Self::Left => "is-left",
-        }
-    }
-}
-
-/// Plane 1 opaque modal dialog (`role="dialog"`, `aria-modal="true"`, Escape to close).
-#[component]
-pub fn ItModal(
-    #[props(default)] open: bool,
-    #[props(into)] heading: String,
-    #[props(default)] size: ItModalSize,
-    #[props(default = "it-modal-heading".to_string(), into)] heading_id: String,
-    #[props(default = true)] dismiss_on_scrim: bool,
-    #[props(optional)] on_close: Option<EventHandler<()>>,
-    #[props(optional)] footer: Option<Element>,
-    #[props(optional, into)] class: Option<String>,
-    children: Element,
-) -> Element {
-    if !open {
-        return rsx! {};
-    }
-    let modal_cls = join_classes(&["it-modal", size.class_name()], class.as_deref());
-    rsx! {
-        div {
-            class: "it-modal-backdrop",
-            onclick: move |_| {
-                if dismiss_on_scrim && let Some(handler) = &on_close {
-                    handler.call(());
-                }
-            },
-            div {
-                class: "{modal_cls}",
-                role: "dialog",
-                aria_modal: "true",
-                aria_labelledby: "{heading_id}",
-                tabindex: "-1",
-                onclick: move |evt| evt.stop_propagation(),
-                onkeydown: move |evt| {
-                    if matches!(evt.key(), Key::Escape) && let Some(handler) = &on_close {
-                        handler.call(());
-                    }
-                },
-                div { class: "it-modal-head",
-                    h2 { id: "{heading_id}", class: "it-card-title", "{heading}" }
-                    if on_close.is_some() {
-                        ItIconButton {
-                            icon: IconId::Close,
-                            aria_label: "Close dialog".to_string(),
-                            size: ItButtonSize::Sm,
-                            variant: ItIconButtonVariant::Ghost,
-                            onclick: move |_| {
-                                if let Some(handler) = &on_close {
-                                    handler.call(());
-                                }
-                            },
-                        }
-                    }
-                }
-                div { class: "it-modal-body",
-                    {children}
-                }
-                if let Some(foot) = footer {
-                    div { class: "it-modal-foot",
-                        {foot}
-                    }
-                }
-            }
         }
     }
 }

@@ -139,7 +139,7 @@ pub fn ArtifactsDigestSection(
     rsx! {
         div { class: "studio-stack-md",
             ItCard {
-                heading: "Deterministic Artifacts & SHA-256 Digests (8)".to_string(),
+                heading: format!("Deterministic Artifacts & SHA-256 Digests ({})", snapshot.artifacts.len()),
                 actions: rsx! {
                     ItBadge { tone: ItTone::Safe, leading_icon: IconId::Check, "Deterministic" }
                 },

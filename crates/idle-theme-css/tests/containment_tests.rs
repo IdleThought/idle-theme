@@ -1,0 +1,191 @@
+//! Regression tests for sidebar/nav containment and cross-library flex/grid overflow guards.
+
+use idle_theme_css::{
+    BASE_BUNDLE_CSS, COMPONENTS_CSS, DEFINED_IT_CLASSES, SETTINGS_PANEL_CSS, SHELL_CSS,
+    SHELL_EXT_CSS,
+};
+
+#[test]
+fn sidebar_and_nav_item_containment_rules() {
+    for cls in ["it-sidebar-nav", "it-nav-label", "it-nav-badge"] {
+        assert!(
+            DEFINED_IT_CLASSES.contains(&cls),
+            "DEFINED_IT_CLASSES must register '{cls}'"
+        );
+    }
+
+    let sidebar = collect_rule_body(SHELL_CSS, ".it-sidebar");
+    assert_decl(&sidebar, ".it-sidebar", "overflow-x: hidden;");
+    assert_decl(&sidebar, ".it-sidebar", "min-width: 0;");
+    assert_decl(&sidebar, ".it-sidebar", "box-sizing: border-box;");
+    assert_decl(&sidebar, ".it-sidebar", "flex: 0 0 var(--it-sidebar-w);");
+    assert_decl(&sidebar, ".it-sidebar", "max-width: var(--it-sidebar-w);");
+    assert!(
+        !sidebar.contains("overflow: visible;") && !sidebar.contains("overflow-x: visible;"),
+        ".it-sidebar must not allow visible horizontal overflow:\n{sidebar}"
+    );
+
+    let sidebar_nav = collect_rule_body(SHELL_EXT_CSS, ".it-sidebar-nav");
+    let direct_nav = collect_rule_body(SHELL_EXT_CSS, ".it-sidebar > nav");
+    for (sel, body) in [
+        (".it-sidebar-nav", &sidebar_nav),
+        (".it-sidebar > nav", &direct_nav),
+    ] {
+        assert_decl(body, sel, "min-width: 0;");
+        assert_decl(body, sel, "overflow-x: hidden;");
+        assert_decl(body, sel, "overflow-y: auto;");
+        assert_decl(body, sel, "box-sizing: border-box;");
+        assert!(
+            !body.contains("overflow: visible;") && !body.contains("overflow-x: visible;"),
+            "{sel} must not allow visible horizontal overflow:\n{body}"
+        );
+    }
+
+    let nav_item = collect_rule_body(SHELL_CSS, ".it-nav-item");
+    assert_decl(&nav_item, ".it-nav-item", "width: 100%;");
+    assert_decl(&nav_item, ".it-nav-item", "max-width: 100%;");
+    assert_decl(&nav_item, ".it-nav-item", "min-width: 0;");
+    assert_decl(&nav_item, ".it-nav-item", "box-sizing: border-box;");
+    assert_decl(&nav_item, ".it-nav-item", "overflow: hidden;");
+
+    let collapsed_item = collect_rule_body(SHELL_CSS, ".it-sidebar.is-collapsed .it-nav-item");
+    assert_decl(
+        &collapsed_item,
+        ".it-sidebar.is-collapsed .it-nav-item",
+        "justify-content: center;",
+    );
+    assert_decl(
+        &collapsed_item,
+        ".it-sidebar.is-collapsed .it-nav-item",
+        "width: var(--it-icon-btn-size);",
+    );
+    assert_decl(
+        &collapsed_item,
+        ".it-sidebar.is-collapsed .it-nav-item",
+        "height: var(--it-icon-btn-size);",
+    );
+
+    let nav_label = collect_rule_body(SHELL_EXT_CSS, ".it-nav-label");
+    assert_decl(&nav_label, ".it-nav-label", "flex: 1 1 auto;");
+    assert_decl(&nav_label, ".it-nav-label", "min-width: 0;");
+    assert_decl(&nav_label, ".it-nav-label", "overflow: hidden;");
+    assert_decl(&nav_label, ".it-nav-label", "text-overflow: ellipsis;");
+    assert_decl(&nav_label, ".it-nav-label", "white-space: nowrap;");
+    assert_decl(&nav_label, ".it-nav-label", "text-align: left;");
+
+    let nav_badge = collect_rule_body(SHELL_EXT_CSS, ".it-nav-badge");
+    assert_decl(&nav_badge, ".it-nav-badge", "flex-shrink: 0;");
+    assert_decl(&nav_badge, ".it-nav-badge", "margin-left: auto;");
+
+    let nav_icon = collect_rule_body(SHELL_EXT_CSS, ".it-nav-item > .it-icon");
+    assert_decl(&nav_icon, ".it-nav-item > .it-icon", "flex-shrink: 0;");
+
+    let nav_direct_badge = collect_rule_body(SHELL_EXT_CSS, ".it-nav-item > .it-badge");
+    assert_decl(
+        &nav_direct_badge,
+        ".it-nav-item > .it-badge",
+        "flex-shrink: 0;",
+    );
+    assert_decl(
+        &nav_direct_badge,
+        ".it-nav-item > .it-badge",
+        "margin-left: auto;",
+    );
+}
+
+#[test]
+fn app_shell_main_and_cross_library_overflow_guards() {
+    for sel in [
+        ".it-app-shell",
+        ".it-app-shell-body",
+        ".it-app-shell-content",
+        ".it-app-shell-main",
+        ".it-card",
+        ".it-card-head",
+        ".it-card-title",
+        ".it-panel-head",
+        ".it-page-title",
+        ".it-tile",
+        ".it-setting-row",
+        ".it-field",
+        ".it-toolbar",
+        ".it-topbar",
+        ".it-chart-head",
+        ".it-table-wrap",
+        ".it-settings-stack",
+        ".it-drawer",
+        ".it-input",
+        ".it-select",
+        ".it-modal-head",
+        ".it-modal-body",
+    ] {
+        let body = collect_rule_body(COMPONENTS_CSS, sel);
+        assert_decl(&body, sel, "min-width: 0;");
+    }
+
+    let settings_panel = collect_rule_body(SETTINGS_PANEL_CSS, ".it-settings-panel");
+    assert_decl(&settings_panel, ".it-settings-panel", "min-width: 0;");
+
+    for sel in [
+        ".it-badge",
+        ".it-btn",
+        ".it-infotip-btn",
+        ".it-strip-actions",
+    ] {
+        let body = collect_rule_body(BASE_BUNDLE_CSS, sel);
+        assert_decl(&body, sel, "flex-shrink: 0;");
+    }
+}
+
+fn assert_decl(body: &str, selector: &str, expected: &str) {
+    assert!(
+        body.contains(expected),
+        "selector '{selector}' missing declaration '{expected}', collected:\n{body}"
+    );
+}
+
+/// Collects all declarations declared in any non-comment top-level or `@layer` rule matching `target`.
+fn collect_rule_body(css: &str, target: &str) -> String {
+    let mut collected = String::new();
+    let mut pending_selectors: Vec<String> = Vec::new();
+    let mut rule_depth = 0usize;
+    let mut matching_rule = false;
+
+    for raw_line in css.lines() {
+        let line = raw_line.trim();
+        if line.is_empty() || line.starts_with("/*") || line.starts_with('*') {
+            continue;
+        }
+        if matching_rule {
+            if line == "}" {
+                matching_rule = false;
+                pending_selectors.clear();
+            } else {
+                collected.push_str(line);
+                collected.push('\n');
+            }
+            continue;
+        }
+        if line.ends_with('{') {
+            let head = line.trim_end_matches('{').trim();
+            if head.starts_with('@') {
+                rule_depth += 1;
+                pending_selectors.clear();
+                continue;
+            }
+            pending_selectors.extend(head.split(',').map(|s| s.trim().to_string()));
+            if pending_selectors.iter().any(|s| s == target) {
+                matching_rule = true;
+            } else {
+                rule_depth += 1;
+                pending_selectors.clear();
+            }
+        } else if line.ends_with(',') && rule_depth <= 1 {
+            pending_selectors.push(line.trim_end_matches(',').trim().to_string());
+        } else if line == "}" {
+            rule_depth = rule_depth.saturating_sub(1);
+            pending_selectors.clear();
+        }
+    }
+    collected
+}

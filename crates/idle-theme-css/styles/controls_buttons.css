@@ -12,6 +12,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--it-btn-gap);
+  flex-shrink: 0;
   min-height: var(--it-btn-h);
   padding: var(--it-btn-pad);
   border: 1px solid var(--it-border-default);

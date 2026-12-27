@@ -1,0 +1,92 @@
+/* Wave 2C composable table modifiers, sort header states, and empty-row styling. */
+
+.it-table.is-compact th {
+  height: calc(var(--it-table-head-h) - var(--it-space-1));
+  padding: var(--it-space-1) var(--it-space-2);
+}
+
+.it-table.is-compact td {
+  height: calc(var(--it-table-row-h) - var(--it-space-2));
+  padding: var(--it-space-1) var(--it-space-2);
+}
+
+.it-table.is-striped tbody tr:nth-child(even) td {
+  background: var(--it-bg-inset);
+}
+
+.it-table.is-striped tbody tr:hover td {
+  background: var(--it-bg-hover);
+}
+
+.it-table th.is-align-right,
+.it-table td.is-align-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.it-table th.is-align-center,
+.it-table td.is-align-center {
+  text-align: center;
+}
+
+.it-th-btn.is-align-right {
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.it-th-btn.is-align-center {
+  justify-content: center;
+  width: 100%;
+}
+
+.it-th-btn:hover:not(:disabled) {
+  color: var(--it-text-primary);
+}
+
+.it-th-btn.is-active {
+  color: var(--it-text-primary);
+}
+
+.it-th-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.it-th-sort-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--it-text-muted);
+  transition: color var(--it-ease-fast), opacity var(--it-ease-fast);
+}
+
+.it-th-sort-icon.is-inactive {
+  opacity: 0.45;
+}
+
+.it-th-sort-icon.is-active {
+  color: var(--it-accent-primary);
+  opacity: 1;
+}
+
+.it-table tbody tr.it-table-empty-row:hover td {
+  background: transparent;
+}
+
+.it-table-empty-cell {
+  padding: var(--it-empty-pad);
+  text-align: center;
+  color: var(--it-text-muted);
+}
+
+.it-table-empty-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--it-space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--it-text-sm);
+  color: var(--it-text-secondary);
+}

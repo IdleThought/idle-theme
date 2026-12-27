@@ -431,7 +431,7 @@ fn view7_contract_inspector_renders_live_kpis_rules_allowlists_proposal_and_dige
         StudioPersistedState::default(),
     );
     let body = strip_style_blocks(&html);
-    for kpi in ["16", "11", "71 / 36", "167", "176", "12", "WCAG 16x11 PASS"] {
+    for kpi in ["16", "11", "71 / 36", "167", "252", "12", "WCAG 16x11 PASS"] {
         assert!(body.contains(kpi), "view7 missing KPI '{kpi}'");
     }
     for rule in LintRuleId::ALL {
@@ -457,7 +457,7 @@ fn view7_contract_inspector_renders_live_kpis_rules_allowlists_proposal_and_dige
     }
 
     let snapshot = build_live_contract_snapshot();
-    assert_eq!(snapshot.artifacts.len(), 8);
+    assert_eq!(snapshot.artifacts.len(), 10);
     for entry in &snapshot.artifacts {
         assert_eq!(entry.sha256.len(), 64);
         assert!(entry.sha256.bytes().all(|b| b.is_ascii_hexdigit()));

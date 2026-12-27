@@ -4,12 +4,16 @@
 
 pub mod component_meta;
 mod component_meta_ext;
+mod component_meta_wave2;
 pub mod config;
 pub mod contract;
 mod contract_md;
 pub mod determinism;
 pub mod export_ts;
 mod export_ts_icons;
+mod export_ts_primitives;
+mod export_ts_primitives_ext;
+mod export_ts_tooltip;
 pub mod glob;
 pub mod hash;
 pub mod model;

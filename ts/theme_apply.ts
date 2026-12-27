@@ -2,6 +2,7 @@
 
 import { createItIcon, type IconId, type IconSize } from "./icons";
 import type { ThemeBundle, ThemeKind } from "./theme_types";
+import { attachItTooltip, type ItTooltipPlacement } from "./tooltip";
 
 const THEME_STYLE_ID = "it-theme-vars";
 
@@ -10,6 +11,7 @@ export interface ItThemeToggleOptions {
   size?: "default" | "sm";
   variant?: "default" | "ghost";
   disabled?: boolean;
+  placement?: ItTooltipPlacement;
   onToggle?: (nextKind: ThemeKind) => void;
 }
 
@@ -46,6 +48,14 @@ export function createItThemeToggle(options: ItThemeToggleOptions): HTMLButtonEl
   if (options.variant === "ghost") btn.classList.add("is-ghost");
   if (options.disabled) btn.disabled = true;
   updateItThemeToggle(btn, options.kind, size);
+  attachItTooltip(
+    btn,
+    () => {
+      const current: ThemeKind = btn.dataset.itThemeToggle === "light" ? "light" : "dark";
+      return themeToggleLabel(current);
+    },
+    { placement: options.placement ?? "bottom" },
+  );
   if (options.onToggle) {
     btn.addEventListener("click", () => {
       if (btn.disabled) return;

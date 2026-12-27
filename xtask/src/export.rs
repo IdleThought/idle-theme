@@ -50,7 +50,7 @@ pub fn run_export_contract(ws_root: &Path, out_dir: &Path, check: bool) -> TaskR
     Ok(entries.iter().all(|e| e.status == DeterminismStatus::Match))
 }
 
-/// Regenerates or verifies the 6-file TypeScript/CSS bridge under `out_dir`.
+/// Regenerates or verifies the 8-file TypeScript/CSS bridge under `out_dir`.
 pub fn run_export_ts(
     ws_root: &Path,
     out_dir: &Path,
@@ -66,7 +66,7 @@ pub fn run_export_ts(
     Ok(entries.iter().all(|e| e.status == DeterminismStatus::Match))
 }
 
-/// Verifies byte-for-byte SHA-256 parity across all 8 generated `ai/` and `ts/` artifacts.
+/// Verifies byte-for-byte SHA-256 parity across all 10 generated `ai/` and `ts/` artifacts.
 pub fn run_verify_determinism(ws_root: &Path, ai_dir: &Path, ts_dir: &Path) -> TaskResult<bool> {
     let ai = resolve_path(ws_root, ai_dir);
     let ts = resolve_path(ws_root, ts_dir);
@@ -78,15 +78,15 @@ pub fn run_verify_determinism(ws_root: &Path, ai_dir: &Path, ts_dir: &Path) -> T
         .entries
         .iter()
         .all(|e| e.status == DeterminismStatus::Match);
-    let ok = report.ok && all_match && report.entries.len() == 8;
+    let ok = report.ok && all_match && report.entries.len() == 10;
     if ok {
         println!(
-            "[PASS] Determinism verified: {}/8 files match byte-for-byte.",
+            "[PASS] Determinism verified: {}/10 files match byte-for-byte.",
             report.entries.len()
         );
     } else {
         eprintln!(
-            "[FAIL] Determinism check failed ({} entries checked, expected 8 matches).",
+            "[FAIL] Determinism check failed ({} entries checked, expected 10 matches).",
             report.entries.len()
         );
     }

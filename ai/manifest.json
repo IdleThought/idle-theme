@@ -208,12 +208,16 @@
       ]
     },
     {
-      "aria_requirements": "Semantic shell frame for header, nav, main, and footer.",
+      "aria_requirements": "Semantic shell frame for topbar, strips, sidebar, pre-main, main, footer, and overlays.",
       "category": "App Shell",
       "css_classes": [
         ".it-app-shell",
         ".it-app-shell-body",
-        ".it-app-shell-main"
+        ".it-app-shell-content",
+        ".it-app-shell-main",
+        ".it-app-shell-overlays",
+        ".it-app-shell-pre-main",
+        ".it-app-shell-strips"
       ],
       "id": "ItAppShell",
       "sizes": [
@@ -227,7 +231,7 @@
       ]
     },
     {
-      "aria_requirements": "Uses <header role=\"banner\"> with three layout zones.",
+      "aria_requirements": "Uses <header role=\"banner\"> with configurable layout modes and optional opaque override.",
       "category": "App Shell",
       "css_classes": [
         ".it-topbar",
@@ -242,18 +246,25 @@
         "default"
       ],
       "variants": [
-        "sticky",
-        "glass-leaf"
+        "three-zone",
+        "two-zone",
+        "compact",
+        "glass",
+        "opaque"
       ]
     },
     {
-      "aria_requirements": "Uses <nav aria-label>, aria-current=\"page\", and aria-expanded.",
+      "aria_requirements": "Uses <nav aria-label>, optional header/toggle, aria-current=\"page\", and collapsed right tooltips.",
       "category": "App Shell",
       "css_classes": [
         ".it-sidebar",
+        ".it-sidebar-header",
+        ".it-sidebar-nav",
         ".it-nav-group",
         ".it-nav-group-label",
         ".it-nav-item",
+        ".it-nav-label",
+        ".it-nav-badge",
         ".it-nav-divider",
         ".it-sidebar-footer"
       ],
@@ -355,12 +366,14 @@
       ]
     },
     {
-      "aria_requirements": "Uses <section> with heading; Plane 1 never blurs.",
+      "aria_requirements": "Uses <section> with heading/header/subtitle/actions/footer slots; Plane 1 never blurs.",
       "category": "Containers",
       "css_classes": [
         ".it-card",
         ".it-card-head",
         ".it-card-title",
+        ".it-card-title-group",
+        ".it-card-subtitle",
         ".it-card-body",
         ".it-card-foot"
       ],
@@ -404,13 +417,14 @@
       ]
     },
     {
-      "aria_requirements": "Uses .it-num on quantitative values.",
+      "aria_requirements": "Uses .it-num on quantitative values; supports icon, trend badge, info_tip, tooltip, and footer.",
       "category": "Containers",
       "css_classes": [
         ".it-kpi",
         ".it-kpi-label",
         ".it-kpi-value",
-        ".it-kpi-delta"
+        ".it-kpi-delta",
+        ".it-kpi-foot"
       ],
       "id": "ItKpiTile",
       "sizes": [
@@ -429,11 +443,12 @@
       ]
     },
     {
-      "aria_requirements": "Uses native <details>/<summary> for keyboard toggling.",
+      "aria_requirements": "Uses native <details>/<summary> for keyboard toggling with optional trailing slot.",
       "category": "Containers",
       "css_classes": [
         ".it-disclosure",
         ".it-disclosure-summary",
+        ".it-disclosure-trailing",
         ".it-disclosure-body",
         ".it-disclosure-chevron"
       ],
@@ -454,7 +469,7 @@
       ]
     },
     {
-      "aria_requirements": "Uses role=\"tablist\", role=\"tab\", and aria-selected.",
+      "aria_requirements": "Uses role=\"tablist\", role=\"tab\", and aria-selected; supports ItTabItem::new builders.",
       "category": "Containers",
       "css_classes": [
         ".it-tabs",
@@ -462,8 +477,8 @@
       ],
       "id": "ItTabBar",
       "sizes": [
-        "comfortable",
-        "compact"
+        "default",
+        "sm"
       ],
       "states": [
         "default",
@@ -573,7 +588,7 @@
       ]
     },
     {
-      "aria_requirements": "Uses role=\"radiogroup\" / role=\"radio\" / aria-checked.",
+      "aria_requirements": "Uses role=\"radiogroup\" / role=\"radio\" / aria-checked; supports ItSegmentOption::new builders.",
       "category": "Actions & Controls",
       "css_classes": [
         ".it-segmented",
@@ -581,7 +596,8 @@
       ],
       "id": "ItSegmented",
       "sizes": [
-        "default"
+        "default",
+        "sm"
       ],
       "states": [
         "default",
@@ -756,7 +772,7 @@
       ]
     },
     {
-      "aria_requirements": "Native <select> with pointer-events-none ChevronDown.",
+      "aria_requirements": "Native <select> with ChevronDown and ItSelectOption::new builders; inline omits outer wrapper.",
       "category": "Actions & Controls",
       "css_classes": [
         ".it-select-wrap",
@@ -765,8 +781,8 @@
       ],
       "id": "ItSelect",
       "sizes": [
-        "comfortable",
-        "compact"
+        "default",
+        "sm"
       ],
       "states": [
         "default",
@@ -775,7 +791,8 @@
         "disabled"
       ],
       "variants": [
-        "default"
+        "default",
+        "inline"
       ]
     },
     {
@@ -800,13 +817,15 @@
       ]
     },
     {
-      "aria_requirements": "Uses role=\"slider\" with aria-valuemin/max/valuenow.",
+      "aria_requirements": "Requires >=92% drag or sustained Enter/Space hold (or 2-step assist); role=\"slider\" + live status.",
       "category": "Actions & Controls",
       "css_classes": [
         ".it-slide-confirm",
         ".it-slide-track",
+        ".it-slide-fill",
         ".it-slide-thumb",
-        ".it-slide-label"
+        ".it-slide-label",
+        ".it-slide-assist"
       ],
       "id": "ItSlideToConfirm",
       "sizes": [
@@ -814,12 +833,16 @@
       ],
       "states": [
         "default",
+        "dragging",
+        "armed",
+        "confirmed",
         "focus-visible",
         "disabled"
       ],
       "variants": [
         "default",
-        "danger"
+        "danger",
+        "floating-glass"
       ]
     },
     {
@@ -920,7 +943,7 @@
       ]
     },
     {
-      "aria_requirements": "Text-bearing status pill; optional dot or IconId.",
+      "aria_requirements": "Text-bearing status pill; optional dot, IconId, numeric (.it-num), or wrapping mode.",
       "category": "Data & Media",
       "css_classes": [
         ".it-badge"
@@ -940,7 +963,9 @@
         "warn",
         "danger",
         "info",
-        "muted"
+        "muted",
+        "numeric",
+        "wrap"
       ]
     },
     {
@@ -989,16 +1014,26 @@
       ]
     },
     {
-      "aria_requirements": "Wraps app-domain SVGs marked data-it-chart=\"true\".",
+      "aria_requirements": "Wraps app-domain SVGs marked data-it-chart=\"true\" with aria-busy when loading.",
       "category": "Data & Media",
       "css_classes": [
         ".it-chart-frame",
         ".it-chart-head",
+        ".it-chart-title-group",
+        ".it-chart-actions",
         ".it-chart-legend",
         ".it-chart-legend-item",
         ".it-chart-canvas",
+        ".it-chart-plot",
         ".it-chart-yaxis",
-        ".it-chart-hover-pill"
+        ".it-chart-hover-pill",
+        ".it-chart-hover-card",
+        ".it-chart-svg",
+        ".it-chart-gridline",
+        ".it-chart-axis-text",
+        ".it-chart-line",
+        ".it-chart-area",
+        ".it-chart-crosshair"
       ],
       "id": "ItChartFrame",
       "sizes": [
@@ -1008,7 +1043,9 @@
         "default"
       ],
       "variants": [
-        "default"
+        "default",
+        "loading",
+        "empty"
       ]
     },
     {
@@ -1031,13 +1068,14 @@
       ]
     },
     {
-      "aria_requirements": "Uses role=\"log\" with aria-live=\"off\" or \"polite\".",
+      "aria_requirements": "Uses role=\"log\" with aria-live=\"off\" or \"polite\", data-it-auto-scroll, and empty slot.",
       "category": "Data & Media",
       "css_classes": [
         ".it-console",
         ".it-console-toolbar",
         ".it-console-list",
-        ".it-console-row"
+        ".it-console-row",
+        ".it-console-empty"
       ],
       "id": "ItLogConsole",
       "sizes": [
@@ -1048,16 +1086,21 @@
       ],
       "variants": [
         "paused",
-        "live"
+        "live",
+        "auto-scroll",
+        "empty"
       ]
     },
     {
-      "aria_requirements": "Uses role=\"dialog\" aria-modal=\"true\"; Plane 1 opaque.",
+      "aria_requirements": "Uses role=\"dialog\", aria-modal=\"true\", aria-labelledby, optional aria-describedby, focus, and Escape close.",
       "category": "Feedback & Overlays",
       "css_classes": [
         ".it-modal-backdrop",
         ".it-modal",
         ".it-modal-head",
+        ".it-modal-title-group",
+        ".it-modal-eyebrow",
+        ".it-modal-subtitle",
         ".it-modal-body",
         ".it-modal-foot"
       ],
@@ -1101,11 +1144,14 @@
       ]
     },
     {
-      "aria_requirements": "Single-Tooltip replacement with aria-expanded.",
+      "aria_requirements": "Hover/focus/click InfoTip with aria-expanded, Escape/outside dismiss, and optional heading/trigger/body slots.",
       "category": "Feedback & Overlays",
       "css_classes": [
         ".it-infotip-btn",
-        ".it-infotip-popover"
+        ".it-infotip-trigger",
+        ".it-infotip-popover",
+        ".it-infotip-heading",
+        ".it-infotip-body"
       ],
       "id": "ItInfoTip",
       "sizes": [
@@ -1117,11 +1163,12 @@
         "focus-visible"
       ],
       "variants": [
-        "auto"
+        "auto",
+        "rich-slotted"
       ]
     },
     {
-      "aria_requirements": "Custom tooltip wrapper avoiding native HTML title.",
+      "aria_requirements": "Custom tooltip wrapper avoiding native HTML title; multiline preserves line breaks.",
       "category": "Feedback & Overlays",
       "css_classes": [
         ".it-tooltip-wrap",
@@ -1138,7 +1185,8 @@
         "focus-visible"
       ],
       "variants": [
-        "default"
+        "default",
+        "multiline"
       ]
     },
     {
@@ -1333,6 +1381,391 @@
       "variants": [
         "single-profile",
         "dual-profile"
+      ]
+    },
+    {
+      "aria_requirements": "Composable Plane 1 tile; interactive clickable tiles set role=\"button\", tabindex=\"0\", and aria-pressed.",
+      "category": "Containers",
+      "css_classes": [
+        ".it-tile",
+        ".it-tile-body",
+        ".it-tile-foot"
+      ],
+      "id": "ItTile",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible",
+        "selected"
+      ],
+      "variants": [
+        "default",
+        "accent",
+        "safe",
+        "warn",
+        "danger",
+        "info"
+      ]
+    },
+    {
+      "aria_requirements": "Structured eyebrow/icon/title/actions header slot for ItTile.",
+      "category": "Containers",
+      "css_classes": [
+        ".it-tile-head",
+        ".it-tile-icon",
+        ".it-tile-title-group",
+        ".it-tile-eyebrow",
+        ".it-tile-title",
+        ".it-tile-actions"
+      ],
+      "id": "ItTileHeader",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Pairs visible <label for> with optional ItInfoTip, hint, and role=\"alert\" error message.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-field",
+        ".it-field-label-row",
+        ".it-field-label",
+        ".it-field-required",
+        ".it-field-hint",
+        ".it-field-error"
+      ],
+      "id": "ItField",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "default",
+        "error",
+        "required"
+      ]
+    },
+    {
+      "aria_requirements": "Horizontal label/description/InfoTip row with right-aligned control slot; sets aria-disabled when disabled.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-setting-row",
+        ".it-setting-row-copy",
+        ".it-setting-row-title",
+        ".it-setting-row-label",
+        ".it-setting-row-desc",
+        ".it-setting-row-control"
+      ],
+      "id": "ItSettingRow",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "disabled"
+      ],
+      "variants": [
+        "default",
+        "disabled"
+      ]
+    },
+    {
+      "aria_requirements": "Responsive CSS grid clamping columns to 1..=4 via data-it-cols.",
+      "category": "Containers",
+      "css_classes": [
+        ".it-form-grid"
+      ],
+      "id": "ItFormGrid",
+      "sizes": [
+        "1-col",
+        "2-col",
+        "3-col",
+        "4-col"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default",
+        "compact"
+      ]
+    },
+    {
+      "aria_requirements": "Semantic <header> with <h1> title, optional eyebrow/subtitle/badge/leading/actions slots.",
+      "category": "App Shell",
+      "css_classes": [
+        ".it-page-header",
+        ".it-page-header-main",
+        ".it-page-header-leading",
+        ".it-page-header-copy",
+        ".it-page-eyebrow",
+        ".it-page-title-row",
+        ".it-page-title",
+        ".it-page-subtitle",
+        ".it-page-actions"
+      ],
+      "id": "ItPageHeader",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default",
+        "compact"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"toolbar\" with aligned start/end groups and responsive wrapping.",
+      "category": "App Shell",
+      "css_classes": [
+        ".it-toolbar",
+        ".it-toolbar-group"
+      ],
+      "id": "ItToolbar",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default",
+        "compact",
+        "wrap"
+      ]
+    },
+    {
+      "aria_requirements": "Wraps router links or buttons with a right-placed ItTooltip when collapsed without nesting <button> in <a>.",
+      "category": "App Shell",
+      "css_classes": [
+        ".it-tooltip-wrap",
+        ".it-tooltip",
+        ".it-nav-item"
+      ],
+      "id": "ItNavLinkFrame",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "expanded",
+        "collapsed",
+        "tooltip-override"
+      ]
+    },
+    {
+      "aria_requirements": "Shared icon, screen-reader-safe label, and optional badge body for buttons and router links.",
+      "category": "App Shell",
+      "css_classes": [
+        ".it-icon",
+        ".it-nav-label",
+        ".it-nav-badge",
+        ".it-sr-only"
+      ],
+      "id": "ItNavItemContent",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "expanded",
+        "collapsed"
+      ]
+    },
+    {
+      "aria_requirements": "Composes ItModal for standard/destructive confirmation; Cancel stays enabled when Confirm is disabled.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-confirm-modal",
+        ".it-confirm-actions",
+        ".it-modal"
+      ],
+      "id": "ItConfirmModal",
+      "sizes": [
+        "sm"
+      ],
+      "states": [
+        "default",
+        "disabled"
+      ],
+      "variants": [
+        "default",
+        "primary",
+        "danger"
+      ]
+    },
+    {
+      "aria_requirements": "Two-step role=\"group\" confirm bar with polite live prompt; Escape cancels only when armed.",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-inline-confirm",
+        ".it-inline-confirm-prompt",
+        ".it-inline-confirm-actions"
+      ],
+      "id": "ItInlineConfirm",
+      "sizes": [
+        "default",
+        "sm"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "idle",
+        "armed",
+        "disabled"
+      ]
+    },
+    {
+      "aria_requirements": "Composable HTML table wrapper allowing arbitrary RSX cells with optional aria-label.",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-table-wrap",
+        ".it-table"
+      ],
+      "id": "ItTable",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover"
+      ],
+      "variants": [
+        "default",
+        "sticky-header",
+        "compact",
+        "striped"
+      ]
+    },
+    {
+      "aria_requirements": "Uses <th scope=\"col\" aria-sort=\"ascending|descending|none\"> with canonical .it-th-btn and ItTooltip.",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-th-btn",
+        ".it-th-sort-icon"
+      ],
+      "id": "ItSortHeader",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "left",
+        "right",
+        "center",
+        "active",
+        "disabled"
+      ]
+    },
+    {
+      "aria_requirements": "Spans all columns (colspan >= 1) with optional IconId and action slot.",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-table-empty-row",
+        ".it-table-empty-cell",
+        ".it-table-empty-body"
+      ],
+      "id": "ItTableEmptyRow",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Pure CSS-var swatches; interactive toggles render canonical .it-btn buttons with aria-pressed.",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-chart-legend",
+        ".it-chart-legend-item",
+        ".it-chart-swatch",
+        ".it-chart-legend-value"
+      ],
+      "id": "ItChartLegend",
+      "sizes": [
+        "default",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible"
+      ],
+      "variants": [
+        "static",
+        "interactive",
+        "dashed",
+        "compact"
+      ]
+    },
+    {
+      "aria_requirements": "Decorative aria-hidden tabular-numeral Y-axis column rendered alongside domain SVGs.",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-chart-yaxis",
+        ".it-chart-yaxis-tick"
+      ],
+      "id": "ItChartYAxis",
+      "sizes": [
+        "default",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "left",
+        "right",
+        "center",
+        "compact"
       ]
     }
   ],
@@ -2221,7 +2654,7 @@
       "slug": "repeat"
     }
   ],
-  "idle_theme_version": "0.1.4",
+  "idle_theme_version": "0.1.5",
   "lint_rules": [
     "IT001",
     "IT002",
@@ -3818,7 +4251,11 @@
     "defined_classes": [
       "it-app-shell",
       "it-app-shell-body",
+      "it-app-shell-content",
       "it-app-shell-main",
+      "it-app-shell-overlays",
+      "it-app-shell-pre-main",
+      "it-app-shell-strips",
       "it-badge",
       "it-banner",
       "it-banner-actions",
@@ -3829,21 +4266,39 @@
       "it-card-body",
       "it-card-foot",
       "it-card-head",
+      "it-card-subtitle",
       "it-card-title",
+      "it-card-title-group",
+      "it-chart-actions",
+      "it-chart-area",
+      "it-chart-axis-text",
       "it-chart-canvas",
+      "it-chart-crosshair",
       "it-chart-frame",
+      "it-chart-gridline",
       "it-chart-head",
+      "it-chart-hover-card",
       "it-chart-hover-pill",
       "it-chart-legend",
       "it-chart-legend-item",
+      "it-chart-legend-value",
+      "it-chart-line",
+      "it-chart-plot",
+      "it-chart-svg",
+      "it-chart-swatch",
+      "it-chart-title-group",
       "it-chart-yaxis",
+      "it-chart-yaxis-tick",
       "it-checkbox",
       "it-checkbox-box",
       "it-checkbox-input",
       "it-color-hex",
       "it-color-input",
       "it-color-picker",
+      "it-confirm-actions",
+      "it-confirm-modal",
       "it-console",
+      "it-console-empty",
       "it-console-list",
       "it-console-row",
       "it-console-toolbar",
@@ -3852,6 +4307,7 @@
       "it-disclosure-body",
       "it-disclosure-chevron",
       "it-disclosure-summary",
+      "it-disclosure-trailing",
       "it-dot",
       "it-drawer",
       "it-drawer-backdrop",
@@ -3863,13 +4319,26 @@
       "it-error-desc",
       "it-error-state",
       "it-error-title",
+      "it-field",
+      "it-field-error",
+      "it-field-hint",
+      "it-field-label",
+      "it-field-label-row",
+      "it-field-required",
       "it-font-scale-row",
       "it-footer",
       "it-footer-item",
+      "it-form-grid",
       "it-icon",
       "it-icon-btn",
+      "it-infotip-body",
       "it-infotip-btn",
+      "it-infotip-heading",
       "it-infotip-popover",
+      "it-infotip-trigger",
+      "it-inline-confirm",
+      "it-inline-confirm-actions",
+      "it-inline-confirm-prompt",
       "it-input",
       "it-input-error",
       "it-input-icon",
@@ -3877,6 +4346,7 @@
       "it-input-wrap",
       "it-kpi",
       "it-kpi-delta",
+      "it-kpi-foot",
       "it-kpi-label",
       "it-kpi-value",
       "it-kv-item",
@@ -3894,13 +4364,27 @@
       "it-modal",
       "it-modal-backdrop",
       "it-modal-body",
+      "it-modal-eyebrow",
       "it-modal-foot",
       "it-modal-head",
+      "it-modal-subtitle",
+      "it-modal-title-group",
+      "it-nav-badge",
       "it-nav-divider",
       "it-nav-group",
       "it-nav-group-label",
       "it-nav-item",
+      "it-nav-label",
       "it-num",
+      "it-page-actions",
+      "it-page-eyebrow",
+      "it-page-header",
+      "it-page-header-copy",
+      "it-page-header-leading",
+      "it-page-header-main",
+      "it-page-subtitle",
+      "it-page-title",
+      "it-page-title-row",
       "it-panel",
       "it-panel-desc",
       "it-panel-head",
@@ -3925,6 +4409,12 @@
       "it-select",
       "it-select-chevron",
       "it-select-wrap",
+      "it-setting-row",
+      "it-setting-row-control",
+      "it-setting-row-copy",
+      "it-setting-row-desc",
+      "it-setting-row-label",
+      "it-setting-row-title",
       "it-settings-controls-grid",
       "it-settings-group-head",
       "it-settings-header",
@@ -3937,8 +4427,12 @@
       "it-settings-stack",
       "it-sidebar",
       "it-sidebar-footer",
+      "it-sidebar-header",
+      "it-sidebar-nav",
       "it-skeleton",
+      "it-slide-assist",
       "it-slide-confirm",
+      "it-slide-fill",
       "it-slide-label",
       "it-slide-thumb",
       "it-slide-track",
@@ -3965,16 +4459,29 @@
       "it-switch-track",
       "it-tab",
       "it-table",
+      "it-table-empty-body",
+      "it-table-empty-cell",
+      "it-table-empty-row",
       "it-table-wrap",
       "it-tabs",
       "it-textarea",
       "it-th-btn",
+      "it-th-sort-icon",
       "it-theme-card",
       "it-theme-card-dots",
       "it-theme-card-meta",
       "it-theme-card-name",
       "it-theme-card-strip",
       "it-theme-grid",
+      "it-tile",
+      "it-tile-actions",
+      "it-tile-body",
+      "it-tile-eyebrow",
+      "it-tile-foot",
+      "it-tile-head",
+      "it-tile-icon",
+      "it-tile-title",
+      "it-tile-title-group",
       "it-toast",
       "it-toast-actions",
       "it-toast-body",
@@ -3983,6 +4490,8 @@
       "it-toast-stack",
       "it-toast-thumb",
       "it-toast-title",
+      "it-toolbar",
+      "it-toolbar-group",
       "it-tooltip",
       "it-tooltip-layer",
       "it-tooltip-wrap",

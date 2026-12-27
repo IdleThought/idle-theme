@@ -1,16 +1,17 @@
 //! Category C (Part 1) — Buttons, icon buttons, segmented control, switch, checkbox, radio.
 
 use dioxus::prelude::*;
-use idle_theme_core::ThemeKind;
 use idle_theme_icons::{IconId, IconSize};
 
 use crate::feedback::{ItSpinner, ItSpinnerSize};
 use crate::icon::ItIcon;
 use crate::overlays::{ItTooltip, ItTooltipPlacement};
-use crate::provider::try_use_it_theme;
 use crate::util::{bool_attr, join_classes};
 
 pub use crate::controls_choices::{ItCheckbox, ItRadioCard, ItRadioGroup, ItSwitch};
+pub use crate::theme_toggle::{
+    ItThemeToggle, theme_toggle_icon, theme_toggle_label, toggled_theme_kind,
+};
 
 /// Canonical `.it-btn` visual variants.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -46,14 +47,14 @@ pub enum ItButtonSize {
 }
 
 impl ItButtonSize {
-    const fn class_name(self) -> &'static str {
+    pub(crate) const fn class_name(self) -> &'static str {
         match self {
             Self::Default => "",
             Self::Sm => "is-sm",
         }
     }
 
-    const fn icon_size(self) -> IconSize {
+    pub(crate) const fn icon_size(self) -> IconSize {
         match self {
             Self::Default => IconSize::Sm,
             Self::Sm => IconSize::Xs,
@@ -110,6 +111,36 @@ pub struct ItSegmentedOption {
     pub icon: Option<IconId>,
     /// Disables selection when `true`.
     pub disabled: bool,
+}
+
+/// Concise alias for [`ItSegmentedOption`].
+pub type ItSegmentOption = ItSegmentedOption;
+
+impl ItSegmentedOption {
+    /// Creates an enabled segmented option without an icon.
+    #[must_use]
+    pub fn new(value: impl Into<String>, label: impl Into<String>) -> Self {
+        Self {
+            value: value.into(),
+            label: label.into(),
+            icon: None,
+            disabled: false,
+        }
+    }
+
+    /// Attaches a leading [`IconId`].
+    #[must_use]
+    pub const fn icon(mut self, icon: IconId) -> Self {
+        self.icon = Some(icon);
+        self
+    }
+
+    /// Marks the option disabled when `true`.
+    #[must_use]
+    pub const fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
 }
 
 /// Canonical `.it-btn` control enforcing design-system variants, sizes, and `IconId` slots.
@@ -228,74 +259,6 @@ pub fn ItIconButton(
     }
 }
 
-/// Returns the canonical toggle icon representing the theme polarity to switch to.
-#[must_use]
-pub const fn theme_toggle_icon(kind: ThemeKind) -> IconId {
-    match kind {
-        ThemeKind::Dark => IconId::Sun,
-        ThemeKind::Light => IconId::Moon,
-    }
-}
-
-/// Returns the canonical accessible label and tooltip text for the theme toggle.
-#[must_use]
-pub const fn theme_toggle_label(kind: ThemeKind) -> &'static str {
-    match kind {
-        ThemeKind::Dark => "Switch to light theme",
-        ThemeKind::Light => "Switch to dark theme",
-    }
-}
-
-/// Returns the opposite [`ThemeKind`] polarity.
-#[must_use]
-pub const fn toggled_theme_kind(kind: ThemeKind) -> ThemeKind {
-    match kind {
-        ThemeKind::Dark => ThemeKind::Light,
-        ThemeKind::Light => ThemeKind::Dark,
-    }
-}
-
-/// Canonical icon-only light/dark theme toggle button using `IconId::Sun` / `IconId::Moon`.
-#[component]
-pub fn ItThemeToggle(
-    #[props(optional)] kind: Option<ThemeKind>,
-    #[props(default)] variant: ItIconButtonVariant,
-    #[props(default)] size: ItButtonSize,
-    #[props(default)] disabled: bool,
-    #[props(default = true)] show_tooltip: bool,
-    #[props(default)] tooltip_open: bool,
-    #[props(default)] tooltip_placement: ItTooltipPlacement,
-    #[props(optional)] on_toggle: Option<EventHandler<ThemeKind>>,
-    #[props(optional, into)] class: Option<String>,
-) -> Element {
-    let active_kind = kind
-        .or_else(|| try_use_it_theme().map(|c| c.resolved.kind))
-        .unwrap_or(ThemeKind::Dark);
-    let icon = theme_toggle_icon(active_kind);
-    let label = theme_toggle_label(active_kind);
-    let next_kind = toggled_theme_kind(active_kind);
-    let tooltip = show_tooltip.then(|| label.to_string());
-
-    rsx! {
-        ItIconButton {
-            icon: icon,
-            aria_label: label.to_string(),
-            variant: variant,
-            size: size,
-            disabled: disabled,
-            tooltip: tooltip,
-            tooltip_open: tooltip_open,
-            tooltip_placement: tooltip_placement,
-            class: class,
-            onclick: move |_| {
-                if !disabled && let Some(handler) = &on_toggle {
-                    handler.call(next_kind);
-                }
-            },
-        }
-    }
-}
-
 /// Horizontal button group container with consistent tokenized spacing.
 #[component]
 pub fn ItButtonGroup(
@@ -319,13 +282,17 @@ pub fn ItButtonGroup(
 pub fn ItSegmented(
     options: Vec<ItSegmentedOption>,
     #[props(into)] value: String,
+    #[props(default)] size: ItButtonSize,
     #[props(default)] full_width: bool,
     #[props(default = "Options".to_string(), into)] aria_label: String,
     #[props(optional)] on_change: Option<EventHandler<String>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
     let full_cls = if full_width { "is-full" } else { "" };
-    let classes = join_classes(&["it-segmented", full_cls], class.as_deref());
+    let classes = join_classes(
+        &["it-segmented", size.class_name(), full_cls],
+        class.as_deref(),
+    );
     rsx! {
         div {
             class: "{classes}",

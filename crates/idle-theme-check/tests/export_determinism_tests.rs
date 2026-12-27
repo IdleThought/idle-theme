@@ -6,9 +6,9 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use idle_theme_check::{
-    DeterminismStatus, canonicalize_json_value, export_contract, export_ts_bridge,
-    render_contract_files, render_ts_files, sha256_hex, verify_all_builtin_wcag,
-    verify_determinism,
+    DeterminismStatus, LegacyStage, LintConfig, canonicalize_json_value, export_contract,
+    export_ts_bridge, render_contract_files, render_ts_files, run_lint, sha256_hex,
+    verify_all_builtin_wcag, verify_determinism,
 };
 use idle_theme_css::DEFINED_IT_CLASSES;
 use idle_theme_icons::ALL_ICONS;
@@ -66,7 +66,7 @@ fn double_run_exports_are_byte_for_byte_identical() {
 
     let det = verify_determinism(&ai_a, &ts_a).expect("verify determinism");
     assert!(det.ok);
-    assert_eq!(det.entries.len(), 8);
+    assert_eq!(det.entries.len(), 10);
     assert!(
         det.entries
             .iter()
@@ -163,7 +163,7 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
 #[test]
 fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
     let ts_files = render_ts_files(false);
-    assert_eq!(ts_files.len(), 6);
+    assert_eq!(ts_files.len(), 8);
 
     let icons_ts = ts_files.get("icons.ts").expect("icons.ts");
     assert!(icons_ts.contains("createIconSvg"));
@@ -178,11 +178,42 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
         "updateItThemeToggle",
         "themeToggleIcon",
         "themeToggleLabel",
+        "attachItTooltip",
     ] {
         assert!(apply_ts.contains(marker), "theme_apply.ts missing {marker}");
     }
     assert!(!apply_ts.contains("innerHTML"));
     assert!(!apply_ts.contains("title"));
+
+    let tooltip_ts = ts_files.get("tooltip.ts").expect("tooltip.ts");
+    for marker in [
+        "ItTooltipPlacement",
+        "ItTooltipOptions",
+        "attachItTooltip",
+        "dismissItTooltip",
+        "it-tooltip-layer",
+    ] {
+        assert!(tooltip_ts.contains(marker), "tooltip.ts missing {marker}");
+    }
+    assert!(!tooltip_ts.contains("innerHTML"));
+
+    let primitives_ts = ts_files.get("primitives.ts").expect("primitives.ts");
+    for marker in [
+        "createItThemeToggle",
+        "createItButton",
+        "createItIconButton",
+        "createItBadge",
+        "createItTile",
+        "createItSettingRow",
+        "createItPageHeader",
+        "createItInlineConfirm",
+    ] {
+        assert!(
+            primitives_ts.contains(marker),
+            "primitives.ts missing {marker}"
+        );
+    }
+    assert!(!primitives_ts.contains("innerHTML"));
     for spec in ALL_ICONS {
         assert!(
             icons_ts.contains(&format!("\"{}\": [", spec.slug)),
@@ -251,4 +282,40 @@ fn canonicalize_json_value_sorts_nested_objects_recursively() {
     let manifest_raw = files.get("manifest.json").expect("manifest.json");
     let manifest: Value = serde_json::from_str(manifest_raw).expect("parse manifest.json");
     assert_json_keys_sorted(&manifest);
+}
+
+#[test]
+fn generated_ts_tooltip_and_primitives_pass_strict_lint() {
+    let ts_files = render_ts_files(false);
+    let dir = temp_dir("strict-ts-lint");
+    for name in [
+        "tooltip.ts",
+        "primitives.ts",
+        "theme_apply.ts",
+        "theme_types.ts",
+    ] {
+        let content = ts_files.get(name).expect("generated ts file");
+        fs::write(dir.join(name), content.as_bytes()).expect("write generated ts file");
+    }
+
+    let cfg = LintConfig {
+        legacy_stage: LegacyStage::Strict,
+        scan_paths: vec![".".to_string()],
+        ..LintConfig::default()
+    };
+    let report = run_lint(&dir, &cfg).expect("strict lint generated ts");
+    let _ = fs::remove_dir_all(&dir);
+
+    assert_eq!(report.scanned_files, 4);
+    assert!(
+        report.violations.is_empty(),
+        "strict lint reported violations:\n{}",
+        report.format_text()
+    );
+    assert_eq!(report.error_count, 0);
+    assert_eq!(report.warning_count, 0);
+    println!(
+        "strict-ts-lint PASS: {} files, {} errors, {} warnings",
+        report.scanned_files, report.error_count, report.warning_count
+    );
 }

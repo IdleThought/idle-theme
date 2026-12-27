@@ -1,0 +1,84 @@
+/* Wave 2B — Modal v2 header typography, confirmation modal, and inline confirm (Plane 1 opaque). */
+
+.it-modal-head,
+.it-modal-body {
+  min-width: 0;
+}
+
+.it-modal-foot {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.it-modal-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-1);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.it-modal-eyebrow {
+  font-size: var(--it-text-xs);
+  font-weight: var(--it-weight-semibold);
+  line-height: var(--it-leading-tight);
+  color: var(--it-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.it-modal-subtitle {
+  margin: 0;
+  font-size: var(--it-text-sm);
+  line-height: var(--it-leading-normal);
+  color: var(--it-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.it-confirm-modal.is-danger {
+  border-color: color-mix(in oklch, var(--it-status-danger) 48%, var(--it-border-strong));
+}
+
+.it-confirm-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--it-space-2);
+}
+
+/* Two-step inline confirmation control */
+.it-inline-confirm {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--it-space-2);
+  min-width: 0;
+}
+
+.it-inline-confirm.is-armed {
+  padding: var(--it-space-1) var(--it-space-2);
+  border: 1px solid var(--it-border-strong);
+  border-radius: var(--it-radius-sm);
+  background: var(--it-bg-surface);
+}
+
+.it-inline-confirm.is-disabled {
+  opacity: 0.48;
+}
+
+.it-inline-confirm-prompt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--it-text-xs);
+  font-weight: var(--it-weight-medium);
+  color: var(--it-text-primary);
+}
+
+.it-inline-confirm-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--it-space-1);
+  flex-shrink: 0;
+}

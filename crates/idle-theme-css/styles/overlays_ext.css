@@ -1,0 +1,76 @@
+/* Additive Wave 2A overlay styles for ItInfoTip v2 (zero blur, zero raw colors). */
+
+.it-infotip-popover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-1);
+}
+
+.it-infotip-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--it-space-1);
+  border-bottom: 1px dotted var(--it-border-strong);
+  color: inherit;
+  cursor: pointer;
+}
+
+.it-infotip-trigger:hover {
+  border-bottom-color: var(--it-accent-primary);
+}
+
+.it-infotip-trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--it-focus-ring);
+  border-radius: var(--it-radius-xs);
+}
+
+.it-infotip-heading {
+  font-size: var(--it-text-xs);
+  font-weight: var(--it-weight-semibold);
+  line-height: var(--it-leading-snug);
+  color: var(--it-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.it-infotip-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-1);
+  font-size: var(--it-text-xs);
+  line-height: var(--it-leading-normal);
+  color: var(--it-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.it-drawer {
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.it-drawer-head,
+.it-drawer-body,
+.it-empty {
+  min-width: 0;
+}
+
+.it-infotip-btn {
+  flex-shrink: 0;
+}
+
+.it-infotip-popover,
+.it-popover {
+  max-width: min(320px, calc(100vw - var(--it-space-4)));
+  overflow-wrap: break-word;
+}
+
+.it-banner {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.it-banner-body,
+.it-empty-title,
+.it-empty-desc {
+  overflow-wrap: anywhere;
+}

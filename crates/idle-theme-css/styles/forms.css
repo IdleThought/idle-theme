@@ -1,0 +1,169 @@
+/* Wave 2A form layout primitives (ItField, ItSettingRow, ItFormGrid) and compact segmented. */
+
+.it-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-1);
+  min-width: 0;
+}
+
+.it-field-label-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--it-space-1);
+  min-width: 0;
+}
+
+.it-field-label {
+  font-size: var(--it-text-xs);
+  font-weight: var(--it-weight-semibold);
+  line-height: var(--it-leading-snug);
+  color: var(--it-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.it-field.is-error .it-field-label {
+  color: var(--it-status-danger);
+}
+
+.it-field-required {
+  margin-left: var(--it-space-1);
+  color: var(--it-status-danger);
+}
+
+.it-field-hint {
+  margin: 0;
+  font-size: var(--it-text-xs);
+  line-height: var(--it-leading-snug);
+  color: var(--it-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.it-field-error {
+  margin: 0;
+  font-size: var(--it-text-xs);
+  line-height: var(--it-leading-snug);
+  color: var(--it-status-danger);
+  overflow-wrap: anywhere;
+}
+
+/* Horizontal Settings Row */
+.it-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--it-space-4);
+  padding: var(--it-space-2) 0;
+  border-bottom: 1px solid var(--it-border-subtle);
+  min-width: 0;
+}
+
+.it-setting-row:last-child {
+  border-bottom: 0;
+}
+
+.it-setting-row.is-disabled {
+  opacity: 0.48;
+  pointer-events: none;
+}
+
+.it-setting-row-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-0);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.it-setting-row-title {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--it-space-1);
+  min-width: 0;
+}
+
+.it-setting-row-label {
+  font-size: var(--it-text-sm);
+  font-weight: var(--it-weight-medium);
+  line-height: var(--it-leading-snug);
+  color: var(--it-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.it-setting-row-desc {
+  margin: 0;
+  font-size: var(--it-text-xs);
+  line-height: var(--it-leading-normal);
+  color: var(--it-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.it-setting-row-control {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--it-space-2);
+  flex: none;
+  max-width: 100%;
+}
+
+/* Responsive Form Grid */
+.it-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--it-space-3);
+  min-width: 0;
+}
+
+.it-form-grid > * {
+  min-width: 0;
+}
+
+.it-form-grid.is-compact {
+  gap: var(--it-space-2);
+}
+
+.it-form-grid[data-it-cols="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.it-form-grid[data-it-cols="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.it-form-grid[data-it-cols="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.it-form-grid[data-it-cols="4"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 760px) {
+  .it-form-grid[data-it-cols="3"],
+  .it-form-grid[data-it-cols="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .it-form-grid[data-it-cols="2"],
+  .it-form-grid[data-it-cols="3"],
+  .it-form-grid[data-it-cols="4"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .it-setting-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--it-space-2);
+  }
+}
+
+/* Compact Segmented Control size parity */
+.it-segmented.is-sm .it-segmented-btn {
+  min-height: calc(var(--it-control-h-sm) - var(--it-space-1));
+  padding: 0 var(--it-space-2);
+  font-size: var(--it-text-xs);
+}

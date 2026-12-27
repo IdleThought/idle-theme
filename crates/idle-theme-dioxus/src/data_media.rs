@@ -1,18 +1,11 @@
-//! Category D (Part 2) — Chart frame, media/viewport container frame, and log console.
+//! Category D (Part 2) — Media/viewport container frame and log console (with chart re-exports).
 
 use dioxus::prelude::*;
 
 use crate::data::{ItBadge, ItTone};
-use crate::util::join_classes;
+use crate::util::{bool_attr, join_classes};
 
-/// Legend item paired with a canonical `--it-series-1..8` swatch dot.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ItChartLegendItem {
-    /// Series display label.
-    pub label: String,
-    /// Canonical series slot (`1..=8`).
-    pub series_slot: u8,
-}
+pub use crate::charts::{ItChartFrame, ItChartLegendItem};
 
 /// Structured row rendered inside [`ItLogConsole`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -25,65 +18,6 @@ pub struct ItLogEntry {
     pub source: String,
     /// Log message text.
     pub message: String,
-}
-
-/// Shared wrapper frame for app-domain SVGs (`data-it-chart="true"`).
-#[component]
-pub fn ItChartFrame(
-    #[props(optional, into)] heading: Option<String>,
-    #[props(default)] legend: Vec<ItChartLegendItem>,
-    #[props(optional, into)] yaxis_label: Option<String>,
-    #[props(optional, into)] hover_readout: Option<String>,
-    #[props(optional)] empty: Option<Element>,
-    #[props(optional, into)] class: Option<String>,
-    children: Element,
-) -> Element {
-    let classes = join_classes(&["it-chart-frame"], class.as_deref());
-    let has_head = heading.is_some() || !legend.is_empty();
-
-    rsx! {
-        section { class: "{classes}",
-            if has_head {
-                div { class: "it-chart-head",
-                    if let Some(text) = heading {
-                        h3 { class: "it-card-title", "{text}" }
-                    }
-                    if !legend.is_empty() {
-                        div { class: "it-chart-legend",
-                            for (idx, item) in legend.into_iter().enumerate() {
-                                {
-                                    let slot = item.series_slot.clamp(1, 8).to_string();
-                                    rsx! {
-                                        span { key: "{idx}", class: "it-chart-legend-item",
-                                            span {
-                                                class: "it-dot",
-                                                "data-it-series": "{slot}",
-                                                aria_hidden: "true",
-                                            }
-                                            span { "{item.label}" }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            div { class: "it-chart-canvas", "data-it-chart": "true",
-                if let Some(yaxis) = yaxis_label {
-                    span { class: "it-chart-yaxis it-num", "{yaxis}" }
-                }
-                if let Some(readout) = hover_readout {
-                    span { class: "it-chart-hover-pill it-num", "{readout}" }
-                }
-                if let Some(empty_el) = empty {
-                    {empty_el}
-                } else {
-                    {children}
-                }
-            }
-        }
-    }
 }
 
 /// Crisp zero-blur container frame for media players or embedded viewports.
@@ -126,17 +60,22 @@ pub fn ItMediaFrame(
     }
 }
 
-/// Monospace severity-badged log console using `column-reverse` auto-scroll order.
+/// Monospace severity-badged log console with optional `auto_scroll` flag and empty-state slot.
 #[component]
 pub fn ItLogConsole(
     entries: Vec<ItLogEntry>,
     #[props(optional)] toolbar: Option<Element>,
     #[props(default)] live: bool,
+    #[props(default = true)] auto_scroll: bool,
+    #[props(optional)] empty: Option<Element>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
     let classes = join_classes(&["it-console"], class.as_deref());
+    let is_empty = entries.is_empty();
     rsx! {
-        section { class: "{classes}",
+        section {
+            class: "{classes}",
+            "data-it-auto-scroll": bool_attr(auto_scroll),
             if let Some(tb) = toolbar {
                 div { class: "it-console-toolbar",
                     {tb}
@@ -146,12 +85,20 @@ pub fn ItLogConsole(
                 class: "it-console-list",
                 role: "log",
                 aria_live: if live { "polite" } else { "off" },
-                for (idx, entry) in entries.into_iter().enumerate() {
-                    div { key: "{idx}", class: "it-console-row",
-                        span { class: "it-num", "{entry.timestamp}" }
-                        ItBadge { tone: entry.severity, uppercase: true, "{severity_label(entry.severity)}" }
-                        span { "{entry.source}" }
-                        span { "{entry.message}" }
+                if is_empty {
+                    if let Some(empty_el) = empty {
+                        div { class: "it-console-empty",
+                            {empty_el}
+                        }
+                    }
+                } else {
+                    for (idx, entry) in entries.into_iter().enumerate() {
+                        div { key: "{idx}", class: "it-console-row",
+                            span { class: "it-num", "{entry.timestamp}" }
+                            ItBadge { tone: entry.severity, uppercase: true, "{severity_label(entry.severity)}" }
+                            span { "{entry.source}" }
+                            span { "{entry.message}" }
+                        }
                     }
                 }
             }

@@ -308,6 +308,9 @@ fn ssr_renders_all_seven_views_with_shell_and_active_sidebar() {
         assert!(html.contains("it-app-shell"));
         assert!(html.contains("it-topbar"));
         assert!(html.contains("it-sidebar"));
+        assert!(html.contains("class=\"it-sidebar-nav\""));
+        assert!(html.contains("class=\"it-nav-label\""));
+        assert!(html.contains("class=\"it-nav-badge\""));
         assert!(html.contains("it-footer"));
         assert!(html.contains("it-toast-stack"));
         assert!(html.contains("aria-current=\"page\""));

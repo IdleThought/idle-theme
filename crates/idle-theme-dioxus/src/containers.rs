@@ -3,10 +3,12 @@
 use dioxus::prelude::*;
 use idle_theme_icons::{IconId, IconSize};
 
+use crate::controls_buttons::ItButtonSize;
 use crate::data::{ItBadge, ItTone};
 use crate::icon::ItIcon;
-use crate::overlays::ItInfoTip;
 use crate::util::{bool_attr, join_classes};
+
+pub use crate::tiles::{ItKpiTile, ItKpiVariant};
 
 /// Surface styling variants for Plane 1 [`ItCard`] (zero `backdrop-filter`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -27,29 +29,6 @@ impl ItCardVariant {
             Self::Hero => "is-hero",
             Self::Dashed => "is-dashed",
             Self::Accent => "is-accent",
-        }
-    }
-}
-
-/// Visual emphasis variants for [`ItKpiTile`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub enum ItKpiVariant {
-    #[default]
-    Default,
-    Bordered,
-    Safe,
-    Warn,
-    Danger,
-}
-
-impl ItKpiVariant {
-    const fn class_name(self) -> &'static str {
-        match self {
-            Self::Default => "",
-            Self::Bordered => "is-bordered",
-            Self::Safe => "is-safe",
-            Self::Warn => "is-warn",
-            Self::Danger => "is-danger",
         }
     }
 }
@@ -114,11 +93,48 @@ pub struct ItTabItem {
     pub disabled: bool,
 }
 
+impl ItTabItem {
+    /// Creates an enabled tab item without icon or badge.
+    #[must_use]
+    pub fn new(id: impl Into<String>, label: impl Into<String>) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+            icon: None,
+            count: None,
+            disabled: false,
+        }
+    }
+
+    /// Attaches a leading [`IconId`].
+    #[must_use]
+    pub const fn icon(mut self, icon: IconId) -> Self {
+        self.icon = Some(icon);
+        self
+    }
+
+    /// Attaches a trailing numeric count badge.
+    #[must_use]
+    pub const fn badge(mut self, count: usize) -> Self {
+        self.count = Some(count);
+        self
+    }
+
+    /// Marks the tab disabled when `true`.
+    #[must_use]
+    pub const fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+}
+
 /// Plane 1 surface card container (zero `backdrop-filter`).
 #[component]
 pub fn ItCard(
     #[props(default)] variant: ItCardVariant,
     #[props(optional, into)] heading: Option<String>,
+    #[props(optional, into)] subtitle: Option<String>,
+    #[props(optional)] header: Option<Element>,
     #[props(optional)] actions: Option<Element>,
     #[props(optional)] footer: Option<Element>,
     #[props(default)] interactive: bool,
@@ -137,7 +153,8 @@ pub fn ItCard(
         ],
         class.as_deref(),
     );
-    let has_head = heading.is_some() || actions.is_some();
+    let has_title_group = header.is_some() || subtitle.is_some();
+    let has_head = heading.is_some() || has_title_group || actions.is_some();
 
     rsx! {
         section {
@@ -145,7 +162,19 @@ pub fn ItCard(
             tabindex: interactive.then_some("0"),
             if has_head {
                 div { class: "it-card-head",
-                    if let Some(text) = heading {
+                    if has_title_group {
+                        div { class: "it-card-title-group",
+                            if let Some(custom_head) = header {
+                                {custom_head}
+                            }
+                            if let Some(text) = heading {
+                                h3 { class: "it-card-title", "{text}" }
+                            }
+                            if let Some(sub) = subtitle {
+                                p { class: "it-card-subtitle", "{sub}" }
+                            }
+                        }
+                    } else if let Some(text) = heading {
                         h3 { class: "it-card-title", "{text}" }
                     }
                     if let Some(action_nodes) = actions {
@@ -202,39 +231,13 @@ pub fn ItPanel(
     }
 }
 
-/// Compact KPI/stat block enforcing tabular numerals (`.it-num`).
-#[component]
-pub fn ItKpiTile(
-    #[props(into)] label: String,
-    #[props(into)] value: String,
-    #[props(optional, into)] delta: Option<String>,
-    #[props(default)] variant: ItKpiVariant,
-    #[props(optional, into)] info_tip: Option<String>,
-    #[props(optional, into)] class: Option<String>,
-) -> Element {
-    let classes = join_classes(&["it-kpi", variant.class_name()], class.as_deref());
-    rsx! {
-        div { class: "{classes}",
-            div { class: "it-kpi-label",
-                span { "{label}" }
-                if let Some(tip) = info_tip {
-                    ItInfoTip { content: tip, aria_label: format!("Info: {label}") }
-                }
-            }
-            div { class: "it-kpi-value it-num", "{value}" }
-            if let Some(delta_text) = delta {
-                div { class: "it-kpi-delta it-num", "{delta_text}" }
-            }
-        }
-    }
-}
-
-/// Native `<details>/<summary>` collapsible disclosure / accordion row.
+/// Native `<details>/<summary>` collapsible disclosure / accordion row with optional trailing slot.
 #[component]
 pub fn ItDisclosure(
     #[props(into)] summary: String,
     #[props(default)] open: bool,
     #[props(default)] variant: ItDisclosureVariant,
+    #[props(optional)] trailing: Option<Element>,
     #[props(optional, into)] class: Option<String>,
     children: Element,
 ) -> Element {
@@ -243,10 +246,21 @@ pub fn ItDisclosure(
         details { class: "{classes}", open: open,
             summary { class: "it-disclosure-summary",
                 span { "{summary}" }
-                ItIcon {
-                    id: IconId::ChevronRight,
-                    size: IconSize::Sm,
-                    class: "it-disclosure-chevron",
+                if let Some(trail) = trailing {
+                    span { class: "it-disclosure-trailing",
+                        {trail}
+                        ItIcon {
+                            id: IconId::ChevronRight,
+                            size: IconSize::Sm,
+                            class: "it-disclosure-chevron",
+                        }
+                    }
+                } else {
+                    ItIcon {
+                        id: IconId::ChevronRight,
+                        size: IconSize::Sm,
+                        class: "it-disclosure-chevron",
+                    }
                 }
             }
             div { class: "it-disclosure-body",
@@ -256,17 +270,22 @@ pub fn ItDisclosure(
     }
 }
 
-/// Accessible tab bar supporting underline, pill, and vertical rail variants.
+/// Accessible tab bar supporting underline, pill, and vertical rail variants plus size parity.
 #[component]
 pub fn ItTabBar(
     items: Vec<ItTabItem>,
     #[props(into)] active_id: String,
     #[props(default)] variant: ItTabVariant,
+    #[props(default)] size: ItButtonSize,
     #[props(default = "Tabs".to_string(), into)] aria_label: String,
     #[props(optional)] on_select: Option<EventHandler<String>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
-    let classes = join_classes(&["it-tabs", variant.class_name()], class.as_deref());
+    let classes = join_classes(
+        &["it-tabs", variant.class_name(), size.class_name()],
+        class.as_deref(),
+    );
+    let icon_size = size.icon_size();
     rsx! {
         div {
             class: "{classes}",
@@ -295,11 +314,11 @@ pub fn ItTabBar(
                                 }
                             },
                             if let Some(icon_id) = item.icon {
-                                ItIcon { id: icon_id, size: IconSize::Sm }
+                                ItIcon { id: icon_id, size: icon_size }
                             }
                             span { "{item.label}" }
                             if let Some(count) = item.count {
-                                ItBadge { tone: ItTone::Neutral, "{count}" }
+                                ItBadge { tone: ItTone::Neutral, numeric: true, "{count}" }
                             }
                         }
                     }

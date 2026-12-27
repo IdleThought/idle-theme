@@ -6,85 +6,14 @@ use dioxus::prelude::*;
 use idle_theme_core::{
     BUILTIN_SWATCHES, HexColor, ThemeKind, evaluate_accent_meter, resolve_swatch_id,
 };
-use idle_theme_icons::{IconId, IconSize};
 
-use crate::icon::ItIcon;
 use crate::provider::try_use_it_theme;
 use crate::util::{bool_attr, join_classes};
 
-/// Visual tone variants for [`ItSlideToConfirm`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub enum ItSlideConfirmVariant {
-    #[default]
-    Default,
-    Danger,
-}
-
-impl ItSlideConfirmVariant {
-    const fn class_name(self) -> &'static str {
-        match self {
-            Self::Default => "",
-            Self::Danger => "is-danger",
-        }
-    }
-}
-
-/// High-stakes confirmation track supporting keyboard Space/Enter confirmation.
-#[component]
-pub fn ItSlideToConfirm(
-    #[props(into)] label: String,
-    #[props(default)] variant: ItSlideConfirmVariant,
-    #[props(default)] confirmed: bool,
-    #[props(default)] disabled: bool,
-    #[props(optional)] on_confirm: Option<EventHandler<()>>,
-    #[props(optional, into)] class: Option<String>,
-) -> Element {
-    let confirmed_cls = if confirmed { "is-confirmed" } else { "" };
-    let classes = join_classes(
-        &["it-slide-confirm", variant.class_name(), confirmed_cls],
-        class.as_deref(),
-    );
-    let icon = if confirmed {
-        IconId::Check
-    } else {
-        IconId::ArrowRight
-    };
-    let progress_now = if confirmed { "100" } else { "0" };
-
-    rsx! {
-        div { class: "{classes}",
-            div { class: "it-slide-track",
-                button {
-                    r#type: "button",
-                    role: "slider",
-                    class: "it-slide-thumb",
-                    aria_label: "{label}",
-                    aria_valuemin: "0",
-                    aria_valuemax: "100",
-                    aria_valuenow: "{progress_now}",
-                    aria_disabled: disabled.then_some("true"),
-                    disabled: disabled,
-                    onkeydown: move |evt| {
-                        if !disabled
-                            && !confirmed
-                            && matches!(evt.key(), Key::Enter)
-                            && let Some(handler) = &on_confirm
-                        {
-                            handler.call(());
-                        }
-                    },
-                    onclick: move |_| {
-                        if !disabled && !confirmed && let Some(handler) = &on_confirm {
-                            handler.call(());
-                        }
-                    },
-                    ItIcon { id: icon, size: IconSize::Sm }
-                }
-                span { class: "it-slide-label", "{label}" }
-            }
-        }
-    }
-}
+pub use crate::slide_confirm::{
+    ItSlideConfirmState, ItSlideConfirmVariant, ItSlideToConfirm, KEYBOARD_HOLD_STEPS,
+    SLIDE_CONFIRM_THRESHOLD, SlideConfirmOutcome, SlideKeyAction,
+};
 
 /// Polarity-aware 11-swatch accent picker with custom hex input and optional WCAG meter.
 #[component]

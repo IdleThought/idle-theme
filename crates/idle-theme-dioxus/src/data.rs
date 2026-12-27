@@ -166,22 +166,29 @@ pub fn ItStatusDot(
     }
 }
 
-/// Semantic pill badge with optional leading dot, icon, uppercase, and pulse animation.
+/// Semantic pill badge with optional dot, icon, uppercase, numeric, wrap, and pulse states.
 #[component]
 pub fn ItBadge(
     #[props(default)] tone: ItTone,
     #[props(default)] leading_dot: bool,
     #[props(optional)] leading_icon: Option<IconId>,
     #[props(default)] uppercase: bool,
+    #[props(default)] numeric: bool,
+    #[props(default)] wrap: bool,
     #[props(default)] pulse: bool,
     #[props(default)] live: bool,
     #[props(optional, into)] class: Option<String>,
     children: Element,
 ) -> Element {
-    let upper_cls = if uppercase { "is-uppercase" } else { "" };
-    let pulse_cls = if pulse { "is-pulse" } else { "" };
     let classes = join_classes(
-        &["it-badge", tone.badge_class(), upper_cls, pulse_cls],
+        &[
+            "it-badge",
+            tone.badge_class(),
+            if uppercase { "is-uppercase" } else { "" },
+            if numeric { "it-num" } else { "" },
+            if wrap { "is-wrap" } else { "" },
+            if pulse { "is-pulse" } else { "" },
+        ],
         class.as_deref(),
     );
     rsx! {

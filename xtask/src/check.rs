@@ -246,7 +246,7 @@ fn check_determinism(root: &Path, offline: bool) -> (bool, String) {
                 .filter(|e| e.status == DeterminismStatus::Match)
                 .count();
             let total = report.entries.len();
-            let ok = report.ok && matched == total && total == 8;
+            let ok = report.ok && matched == total && total == 10;
             if !ok {
                 for entry in &report.entries {
                     eprintln!("  {:?} {} {}", entry.status, entry.sha256, entry.path);
@@ -293,7 +293,7 @@ fn check_determinism_via_subprocess(root: &Path, offline: bool) -> (bool, String
     }
     (
         true,
-        "8/8 artifacts match SHA-256 (rebuilt idle-theme-check)".to_string(),
+        "10/10 artifacts match SHA-256 (rebuilt idle-theme-check)".to_string(),
     )
 }
 

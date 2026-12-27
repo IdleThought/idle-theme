@@ -41,6 +41,25 @@ pub struct ItSelectOption {
     pub disabled: bool,
 }
 
+impl ItSelectOption {
+    /// Creates an enabled select option.
+    #[must_use]
+    pub fn new(value: impl Into<String>, label: impl Into<String>) -> Self {
+        Self {
+            value: value.into(),
+            label: label.into(),
+            disabled: false,
+        }
+    }
+
+    /// Marks the option disabled when `true`.
+    #[must_use]
+    pub const fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+}
+
 /// Canonical text/search/number/password/email input with height parity to `.it-btn`.
 #[component]
 pub fn ItInput(
@@ -213,6 +232,8 @@ pub fn ItTextarea(
 pub fn ItSelect(
     options: Vec<ItSelectOption>,
     #[props(default, into)] value: String,
+    #[props(default)] size: ItButtonSize,
+    #[props(default)] inline: bool,
     #[props(optional, into)] id: Option<String>,
     #[props(optional, into)] aria_label: Option<String>,
     #[props(optional, into)] error: Option<String>,
@@ -221,7 +242,12 @@ pub fn ItSelect(
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
     let err_cls = if error.is_some() { "is-error" } else { "" };
-    let classes = join_classes(&["it-select", err_cls], class.as_deref());
+    let classes = join_classes(&["it-select", size.class_name(), err_cls], class.as_deref());
+    let wrap_cls = if inline {
+        "it-select-wrap is-inline"
+    } else {
+        "it-select-wrap"
+    };
     let err_id = id
         .as_deref()
         .filter(|_| error.is_some())
@@ -229,38 +255,46 @@ pub fn ItSelect(
     let err_id_attr = err_id.clone();
     let aria_invalid = error.is_some().then_some("true");
 
-    rsx! {
-        div {
-            div { class: "it-select-wrap",
-                select {
-                    id: id,
-                    class: "{classes}",
-                    value: "{value}",
-                    aria_label: aria_label,
-                    aria_invalid: aria_invalid,
-                    aria_describedby: err_id_attr,
-                    disabled: disabled,
-                    onchange: move |evt| {
-                        if let Some(handler) = &onchange {
-                            handler.call(evt);
-                        }
-                    },
-                    for opt in options {
-                        option {
-                            key: "{opt.value}",
-                            value: "{opt.value}",
-                            selected: opt.value == value,
-                            disabled: opt.disabled,
-                            "{opt.label}"
-                        }
+    let control = rsx! {
+        div { class: "{wrap_cls}",
+            select {
+                id: id,
+                class: "{classes}",
+                value: "{value}",
+                aria_label: aria_label,
+                aria_invalid: aria_invalid,
+                aria_describedby: err_id_attr,
+                disabled: disabled,
+                onchange: move |evt| {
+                    if let Some(handler) = &onchange {
+                        handler.call(evt);
+                    }
+                },
+                for opt in options {
+                    option {
+                        key: "{opt.value}",
+                        value: "{opt.value}",
+                        selected: opt.value == value,
+                        disabled: opt.disabled,
+                        "{opt.label}"
                     }
                 }
-                ItIcon {
-                    id: IconId::ChevronDown,
-                    size: IconSize::Sm,
-                    class: "it-select-chevron",
-                }
             }
+            ItIcon {
+                id: IconId::ChevronDown,
+                size: size.icon_size(),
+                class: "it-select-chevron",
+            }
+        }
+    };
+
+    if inline && error.is_none() {
+        return control;
+    }
+
+    rsx! {
+        div {
+            {control}
             if let Some(err_msg) = error {
                 p { id: err_id, class: "it-input-error", "{err_msg}" }
             }

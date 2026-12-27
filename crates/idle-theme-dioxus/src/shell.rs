@@ -3,9 +3,35 @@
 use dioxus::prelude::*;
 use idle_theme_icons::{IconId, IconSize};
 
-use crate::controls_buttons::{ItIconButton, ItIconButtonVariant};
 use crate::icon::ItIcon;
-use crate::util::{bool_attr, join_classes};
+use crate::util::join_classes;
+
+pub use crate::shell_nav::{
+    ItNavGroup, ItNavItem, ItNavItemContent, ItNavLinkFrame, ItSidebar, it_nav_item_class,
+    nav_item_tooltip_text,
+};
+
+/// Layout modes for [`ItTopBar`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum ItTopBarLayout {
+    /// Default 3-zone flex bar (start / centered / end).
+    #[default]
+    ThreeZone,
+    /// Two-zone flex bar (start / end) with no empty center track.
+    TwoZone,
+    /// Compact utility chrome bar enforcing compact density height and spacing.
+    Compact,
+}
+
+impl ItTopBarLayout {
+    const fn class_name(self) -> &'static str {
+        match self {
+            Self::ThreeZone => "",
+            Self::TwoZone => "is-two-zone",
+            Self::Compact => "is-compact",
+        }
+    }
+}
 
 /// Semantic tone variants for [`ItContextualStrip`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -57,13 +83,16 @@ pub enum ItSettingsLayout {
     HorizontalTabs,
 }
 
-/// Top-level application shell composing topbar, optional strip, sidebar, main area, and footer.
+/// Top-level application shell composing topbar, strips, sidebar, pre-main, main, footer, and overlays.
 #[component]
 pub fn ItAppShell(
     #[props(optional)] topbar: Option<Element>,
     #[props(optional)] strip: Option<Element>,
+    #[props(optional)] strips: Option<Element>,
     #[props(optional)] sidebar: Option<Element>,
+    #[props(optional)] pre_main: Option<Element>,
     #[props(optional)] footer: Option<Element>,
+    #[props(optional)] overlays: Option<Element>,
     #[props(optional, into)] class: Option<String>,
     children: Element,
 ) -> Element {
@@ -76,26 +105,49 @@ pub fn ItAppShell(
             if let Some(banner) = strip {
                 {banner}
             }
+            if let Some(strip_stack) = strips {
+                div { class: "it-app-shell-strips",
+                    {strip_stack}
+                }
+            }
             div { class: "it-app-shell-body",
                 if let Some(nav) = sidebar {
                     {nav}
                 }
-                main { class: "it-app-shell-main",
-                    {children}
+                if let Some(pre) = pre_main {
+                    div { class: "it-app-shell-content",
+                        div { class: "it-app-shell-pre-main",
+                            {pre}
+                        }
+                        main { class: "it-app-shell-main",
+                            {children}
+                        }
+                    }
+                } else {
+                    main { class: "it-app-shell-main",
+                        {children}
+                    }
                 }
             }
             if let Some(foot) = footer {
                 {foot}
             }
+            if let Some(overlay_nodes) = overlays {
+                div { class: "it-app-shell-overlays",
+                    {overlay_nodes}
+                }
+            }
         }
     }
 }
 
-/// Plane 2 chrome header bar with start/center/end zones and optional `Compact` override.
+/// Plane 2 chrome header bar with configurable layout modes and optional opaque override.
 #[component]
 pub fn ItTopBar(
     #[props(default = true)] sticky: bool,
     #[props(default)] compact: bool,
+    #[props(default)] layout: ItTopBarLayout,
+    #[props(default = true)] glass: bool,
     #[props(optional)] start: Option<Element>,
     #[props(optional)] center: Option<Element>,
     #[props(optional)] end: Option<Element>,
@@ -103,125 +155,51 @@ pub fn ItTopBar(
     children: Element,
 ) -> Element {
     let sticky_cls = if sticky { "is-sticky" } else { "" };
-    let classes = join_classes(&["it-topbar", sticky_cls], class.as_deref());
+    let opaque_cls = if glass { "" } else { "is-opaque" };
+    let is_compact = compact || matches!(layout, ItTopBarLayout::Compact);
+    let classes = join_classes(
+        &["it-topbar", sticky_cls, layout.class_name(), opaque_cls],
+        class.as_deref(),
+    );
     rsx! {
         header {
             class: "{classes}",
             role: "banner",
-            "data-it-density": compact.then_some("compact"),
-            div { class: "it-topbar-zone",
-                if let Some(node) = start {
-                    {node}
-                }
-            }
-            div { class: "it-topbar-zone is-center",
-                if let Some(node) = center {
-                    {node}
-                } else {
+            "data-it-density": is_compact.then_some("compact"),
+            if matches!(layout, ItTopBarLayout::TwoZone) {
+                div { class: "it-topbar-zone",
+                    if let Some(node) = start {
+                        {node}
+                    }
                     {children}
                 }
-            }
-            div { class: "it-topbar-zone is-end",
-                if let Some(node) = end {
-                    {node}
+                if let Some(node) = center {
+                    div { class: "it-topbar-zone is-center",
+                        {node}
+                    }
                 }
-            }
-        }
-    }
-}
-
-/// Collapsible Plane 2 navigation sidebar rail.
-#[component]
-pub fn ItSidebar(
-    #[props(default)] collapsed: bool,
-    #[props(default = "Primary".to_string(), into)] aria_label: String,
-    #[props(optional)] on_toggle_collapse: Option<EventHandler<()>>,
-    #[props(optional)] footer: Option<Element>,
-    #[props(optional, into)] class: Option<String>,
-    children: Element,
-) -> Element {
-    let collapsed_cls = if collapsed { "is-collapsed" } else { "" };
-    let classes = join_classes(&["it-sidebar", collapsed_cls], class.as_deref());
-    rsx! {
-        aside { class: "{classes}",
-            if let Some(on_toggle) = on_toggle_collapse {
-                ItIconButton {
-                    icon: IconId::PanelLeft,
-                    aria_label: "Toggle sidebar".to_string(),
-                    variant: ItIconButtonVariant::Ghost,
-                    expanded: Some(!collapsed),
-                    onclick: move |_| on_toggle.call(()),
+                div { class: "it-topbar-zone is-end",
+                    if let Some(node) = end {
+                        {node}
+                    }
                 }
-            }
-            nav { aria_label: "{aria_label}",
-                {children}
-            }
-            if let Some(foot) = footer {
-                div { class: "it-sidebar-footer",
-                    {foot}
+            } else {
+                div { class: "it-topbar-zone",
+                    if let Some(node) = start {
+                        {node}
+                    }
                 }
-            }
-        }
-    }
-}
-
-/// Grouped section inside [`ItSidebar`] with optional divider and uppercase label.
-#[component]
-pub fn ItNavGroup(
-    #[props(optional, into)] label: Option<String>,
-    #[props(default)] divider: bool,
-    #[props(optional, into)] class: Option<String>,
-    children: Element,
-) -> Element {
-    let classes = join_classes(&["it-nav-group"], class.as_deref());
-    rsx! {
-        if divider {
-            div { class: "it-nav-divider", role: "separator" }
-        }
-        div { class: "{classes}", role: "group",
-            if let Some(text) = label {
-                span { class: "it-nav-group-label", "{text}" }
-            }
-            {children}
-        }
-    }
-}
-
-/// Individual navigation button inside [`ItNavGroup`].
-#[component]
-pub fn ItNavItem(
-    #[props(into)] label: String,
-    #[props(optional)] icon: Option<IconId>,
-    #[props(default)] active: bool,
-    #[props(default)] disabled: bool,
-    #[props(default)] collapsed: bool,
-    #[props(optional)] badge: Option<Element>,
-    #[props(optional)] onclick: Option<EventHandler<MouseEvent>>,
-    #[props(optional, into)] class: Option<String>,
-) -> Element {
-    let active_cls = if active { "is-active" } else { "" };
-    let classes = join_classes(&["it-nav-item", active_cls], class.as_deref());
-    let text_cls = if collapsed { "it-sr-only" } else { "" };
-    rsx! {
-        button {
-            r#type: "button",
-            class: "{classes}",
-            aria_current: active.then_some("page"),
-            aria_label: collapsed.then_some(label.clone()),
-            aria_disabled: disabled.then_some(bool_attr(true)),
-            disabled: disabled,
-            onclick: move |evt| {
-                if let Some(handler) = &onclick {
-                    handler.call(evt);
+                div { class: "it-topbar-zone is-center",
+                    if let Some(node) = center {
+                        {node}
+                    } else {
+                        {children}
+                    }
                 }
-            },
-            if let Some(icon_id) = icon {
-                ItIcon { id: icon_id, size: IconSize::Sm }
-            }
-            span { class: "{text_cls}", "{label}" }
-            if !collapsed {
-                if let Some(badge_el) = badge {
-                    {badge_el}
+                div { class: "it-topbar-zone is-end",
+                    if let Some(node) = end {
+                        {node}
+                    }
                 }
             }
         }

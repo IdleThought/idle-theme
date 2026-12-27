@@ -260,7 +260,7 @@ fn view3_gallery_renders_all_five_categories_and_primitives() {
     );
     let body = strip_style_blocks(&html);
     for tab in [
-        "All (5)",
+        "All (6)",
         "App Shell",
         "Containers",
         "Actions &#38; Controls",
