@@ -3,7 +3,16 @@
 use dioxus::prelude::*;
 
 use crate::overlays::ItInfoTip;
-use crate::util::join_classes;
+use crate::util::{join_classes, next_uid};
+
+/// Context shared from [`ItField`] so child inputs inherit `id`, `aria-describedby`, `aria-invalid`, and `aria-required`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct ItFieldContext {
+    pub control_id: String,
+    pub described_by: Option<String>,
+    pub invalid: bool,
+    pub required: bool,
+}
 
 /// Labeled form field wrapper with optional inline InfoTip, required marker, hint, and error.
 #[component]
@@ -17,19 +26,33 @@ pub fn ItField(
     #[props(optional, into)] class: Option<String>,
     children: Element,
 ) -> Element {
+    let auto_id = use_hook(|| next_uid("it-field"));
+    let resolved_id = for_id.filter(|s| !s.trim().is_empty()).unwrap_or(auto_id);
     let err_cls = if error.is_some() { "is-error" } else { "" };
     let classes = join_classes(&["it-field", err_cls], class.as_deref());
-    let err_id = for_id
-        .as_deref()
-        .filter(|_| error.is_some())
-        .map(|id| format!("{id}-error"));
+    let hint_id = hint.as_ref().map(|_| format!("{resolved_id}-hint"));
+    let err_id = error.as_ref().map(|_| format!("{resolved_id}-error"));
+    let mut ids = Vec::with_capacity(2);
+    if let Some(ref h) = hint_id {
+        ids.push(h.as_str());
+    }
+    if let Some(ref e) = err_id {
+        ids.push(e.as_str());
+    }
+    let described_by = (!ids.is_empty()).then(|| ids.join(" "));
+    let _field_ctx = use_context_provider(|| ItFieldContext {
+        control_id: resolved_id.clone(),
+        described_by,
+        invalid: error.is_some(),
+        required,
+    });
 
     rsx! {
         div { class: "{classes}",
             div { class: "it-field-label-row",
                 label {
                     class: "it-field-label",
-                    r#for: for_id,
+                    r#for: "{resolved_id}",
                     "{label}"
                     if required {
                         span { class: "it-field-required", aria_hidden: "true", "*" }
@@ -41,7 +64,7 @@ pub fn ItField(
             }
             {children}
             if let Some(hint_text) = hint {
-                p { class: "it-field-hint", "{hint_text}" }
+                p { id: hint_id, class: "it-field-hint", "{hint_text}" }
             }
             if let Some(err_text) = error {
                 p { id: err_id, class: "it-field-error", role: "alert", "{err_text}" }
@@ -66,7 +89,6 @@ pub fn ItSettingRow(
     rsx! {
         div {
             class: "{classes}",
-            aria_disabled: disabled.then_some("true"),
             div { class: "it-setting-row-copy",
                 div { class: "it-setting-row-title",
                     span { class: "it-setting-row-label", "{label}" }

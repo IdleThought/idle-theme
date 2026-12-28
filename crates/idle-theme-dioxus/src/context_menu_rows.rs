@@ -14,96 +14,15 @@ use crate::overlay_portal::ItOverlayContext;
 use crate::slider::ItSlider;
 use crate::util::{RovingMove, bool_attr, focus_mounted, join_classes, roving_next_index};
 
-const MENU_MARGIN: f64 = 8.0;
+pub(crate) use crate::overlay_geom::{MENU_MARGIN, clamp_pct_f64};
+pub use crate::overlay_geom::{
+    compute_context_menu_position, compute_context_menu_position_in_bounds,
+};
+
 static NEXT_MENU_ITEM_ID: AtomicU64 = AtomicU64::new(1);
 
 fn next_menu_item_id() -> u64 {
     NEXT_MENU_ITEM_ID.fetch_add(1, Ordering::Relaxed)
-}
-
-/// Computes viewport-clamped context menu coordinates in percentages (`0..=100`, zero `px`).
-///
-/// Flips the menu left/up when opening from `(anchor_x_pct, anchor_y_pct)` would clip the
-/// right or bottom viewport edge, then clamps strictly inside [`MENU_MARGIN`] of each edge.
-#[must_use]
-pub fn compute_context_menu_position(
-    anchor_x_pct: f32,
-    anchor_y_pct: f32,
-    menu_size: (f64, f64),
-    viewport: (f64, f64),
-) -> Option<(f64, f64)> {
-    compute_context_menu_position_in_bounds(anchor_x_pct, anchor_y_pct, menu_size, viewport, None)
-}
-
-/// Computes context menu coordinates clamped inside optional `(left, top, width, height)` bounds.
-#[must_use]
-pub fn compute_context_menu_position_in_bounds(
-    anchor_x_pct: f32,
-    anchor_y_pct: f32,
-    menu_size: (f64, f64),
-    viewport: (f64, f64),
-    bounds: Option<(f64, f64, f64, f64)>,
-) -> Option<(f64, f64)> {
-    let (vw, vh) = viewport;
-    if !vw.is_finite() || !vh.is_finite() || vw <= 1.0 || vh <= 1.0 {
-        return None;
-    }
-    let (bx, by, bw, bh) = bounds
-        .and_then(|(x, y, w, h)| {
-            if !x.is_finite() || !y.is_finite() || !w.is_finite() || !h.is_finite() {
-                return None;
-            }
-            let left = x.max(0.0);
-            let top = y.max(0.0);
-            let right = (x + w).min(vw);
-            let bottom = (y + h).min(vh);
-            (right - left > 1.0 && bottom - top > 1.0).then_some((
-                left,
-                top,
-                right - left,
-                bottom - top,
-            ))
-        })
-        .unwrap_or((0.0, 0.0, vw, vh));
-    let ax = (clamp_pct_f64(f64::from(anchor_x_pct)) / 100.0) * vw;
-    let ay = (clamp_pct_f64(f64::from(anchor_y_pct)) / 100.0) * vh;
-    let mw = if menu_size.0.is_finite() {
-        menu_size.0.max(0.0)
-    } else {
-        0.0
-    };
-    let mh = if menu_size.1.is_finite() {
-        menu_size.1.max(0.0)
-    } else {
-        0.0
-    };
-    let mx = ((bw - mw) * 0.5).clamp(0.0, MENU_MARGIN);
-    let my = ((bh - mh) * 0.5).clamp(0.0, MENU_MARGIN);
-    let (min_x, min_y) = (bx + mx, by + my);
-    let max_x = (bx + bw - mw - mx).max(min_x);
-    let max_y = (by + bh - mh - my).max(min_y);
-    let raw_x = if ax + mw > bx + bw - mx && ax - mw >= min_x {
-        ax - mw
-    } else {
-        ax
-    };
-    let raw_y = if ay + mh > by + bh - my && ay - mh >= min_y {
-        ay - mh
-    } else {
-        ay
-    };
-    Some((
-        (raw_x.clamp(min_x, max_x) / vw * 100.0).clamp(0.0, 100.0),
-        (raw_y.clamp(min_y, max_y) / vh * 100.0).clamp(0.0, 100.0),
-    ))
-}
-
-pub(crate) fn clamp_pct_f64(value: f64) -> f64 {
-    if value.is_finite() {
-        value.clamp(0.0, 100.0)
-    } else {
-        0.0
-    }
 }
 
 /// Numeric range and optional detent configuration for [`ItContextMenuSliderRow`].
@@ -225,7 +144,19 @@ impl ItContextMenuState {
             *focused = Some(id);
         }
     }
-
+    pub(crate) fn focus_first_enabled(&mut self) -> bool {
+        let target = self.items.try_peek().ok().and_then(|list| {
+            let idx = roving_next_index(&list, None, RovingMove::First, |e| e.disabled)?;
+            list.get(idx).map(|e| (e.id, e.el.clone()))
+        });
+        if let Some((id, el)) = target {
+            self.set_focused(id);
+            focus_mounted(el);
+            true
+        } else {
+            false
+        }
+    }
     pub(crate) fn move_focus(&mut self, mv: RovingMove) {
         let target = self.items.try_peek().ok().and_then(|list| {
             let current_id = self.focused_id.try_peek().ok().and_then(|g| *g);

@@ -168,9 +168,11 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
         );
     }
     let lint_rules = manifest["lint_rules"].as_array().expect("lint_rules array");
-    assert_eq!(lint_rules.len(), 17);
+    assert_eq!(lint_rules.len(), 21);
     assert!(lint_rules.iter().any(|v| v == "IT013"));
     assert!(lint_rules.iter().any(|v| v == "IT017"));
+    assert!(lint_rules.iter().any(|v| v == "IT018"));
+    assert!(lint_rules.iter().any(|v| v == "IT021"));
 
     let defined_classes: BTreeSet<&str> = DEFINED_IT_CLASSES.iter().copied().collect();
     let components = manifest["components"].as_array().expect("components array");

@@ -126,7 +126,7 @@
 }
 
 .it-toolbar-group.is-end {
-  margin-left: auto;
+  margin-inline-start: auto;
   justify-content: flex-end;
   flex: none;
   max-width: 100%;

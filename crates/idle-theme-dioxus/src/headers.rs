@@ -58,6 +58,7 @@ pub fn ItToolbar(
     #[props(optional)] end: Option<Element>,
     #[props(default)] compact: bool,
     #[props(default = true)] wrap: bool,
+    #[props(default = "Toolbar".to_string(), into)] aria_label: String,
     #[props(optional, into)] class: Option<String>,
     children: Element,
 ) -> Element {
@@ -70,6 +71,7 @@ pub fn ItToolbar(
         div {
             class: "{classes}",
             role: "toolbar",
+            aria_label: "{aria_label}",
             if has_slots {
                 div { class: "it-toolbar-group is-start",
                     if let Some(start_nodes) = start {

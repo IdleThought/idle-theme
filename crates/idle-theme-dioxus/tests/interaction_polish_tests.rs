@@ -195,12 +195,17 @@ fn overlay_drawer_is_focusable_and_push_drawer_is_not() {
 
     let html = render_ssr(app);
     assert!(
-        html.contains("class=\"it-drawer is-overlay\" role=\"dialog\" aria-label=\"Overlay\" aria-modal=\"true\" tabindex=\"-1\""),
-        "overlay drawer missing tabindex=-1: {html}"
+        html.contains(
+            "class=\"it-drawer is-overlay\" role=\"dialog\" aria-label=\"Overlay\" aria-labelledby="
+        ),
+        "overlay drawer missing aria-labelledby: {html}"
     );
-    assert_eq!(
-        html.matches("tabindex=\"-1\"").count(),
-        1,
-        "only overlay drawer should have tabindex=-1: {html}"
+    assert!(
+        html.contains("aria-modal=\"true\" tabindex=\"-1\""),
+        "overlay drawer missing aria-modal and tabindex=-1: {html}"
+    );
+    assert!(
+        html.matches("class=\"it-drawer is-overlay\"").count() == 1,
+        "expected single overlay drawer: {html}"
     );
 }

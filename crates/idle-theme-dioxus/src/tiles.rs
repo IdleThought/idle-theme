@@ -7,7 +7,7 @@ use crate::data::{ItBadge, ItTone};
 use crate::icon::ItIcon;
 use crate::overlays::{ItInfoTip, ItTooltip, ItTooltipPlacement};
 use crate::tooltip::wrap_optional_tooltip;
-use crate::util::{bool_attr, join_classes};
+use crate::util::{bool_attr, is_activate_key, join_classes};
 
 /// Semantic accent tones for [`ItTile`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -106,10 +106,11 @@ pub fn ItTile(
     #[props(default)] tooltip_placement: ItTooltipPlacement,
     #[props(default)] tooltip_multiline: bool,
     #[props(optional)] onclick: Option<EventHandler<MouseEvent>>,
+    #[props(optional)] on_activate: Option<EventHandler<()>>,
     #[props(optional, into)] class: Option<String>,
     children: Element,
 ) -> Element {
-    let clickable = onclick.is_some();
+    let clickable = onclick.is_some() || on_activate.is_some();
     let is_interactive = interactive || clickable;
     let classes = join_classes(
         &[
@@ -130,6 +131,17 @@ pub fn ItTile(
             onclick: move |evt| {
                 if let Some(handler) = &onclick {
                     handler.call(evt);
+                }
+                if let Some(handler) = &on_activate {
+                    handler.call(());
+                }
+            },
+            onkeydown: move |evt| {
+                if clickable && is_activate_key(&evt.key()) {
+                    evt.prevent_default();
+                    if let Some(handler) = &on_activate {
+                        handler.call(());
+                    }
                 }
             },
             if let Some(head) = header {

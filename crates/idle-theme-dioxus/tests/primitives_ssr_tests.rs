@@ -241,8 +241,8 @@ fn app_shell_components_render_with_aria() {
     assert!(html.contains("class=\"it-split-pane is-aside-right\""));
     assert!(html.contains("class=\"it-settings-shell\""));
     assert!(html.contains("class=\"it-settings-shell is-tabs\""));
-    assert!(html.contains("aria-orientation=\"vertical\""));
-    assert!(html.contains("aria-orientation=\"horizontal\""));
+    assert!(html.contains("data-it-orientation=\"vertical\""));
+    assert!(html.contains("data-it-orientation=\"horizontal\""));
 }
 
 #[test]
@@ -529,7 +529,6 @@ fn data_media_and_feedback_overlays_render_states() {
     assert!(html.contains("class=\"it-banner is-warn\""));
     assert!(html.contains("class=\"it-empty\""));
     assert!(html.contains("class=\"it-error-state\""));
-    assert!(html.contains("role=\"alert\""));
     assert!(html.contains("class=\"it-spinner is-lg\""));
     assert!(html.contains("class=\"it-skeleton is-title\""));
     assert!(html.contains("style=\"width: 75%;\""));

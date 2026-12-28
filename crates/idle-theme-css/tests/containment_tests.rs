@@ -1,8 +1,8 @@
 //! Regression tests for sidebar/nav containment and cross-library flex/grid overflow guards.
 
 use idle_theme_css::{
-    BASE_BUNDLE_CSS, BASE_CSS, COMPONENTS_CSS, DEFINED_IT_CLASSES, SETTINGS_PANEL_CSS, SHELL_CSS,
-    SHELL_EXT_CSS,
+    BASE_BUNDLE_CSS, COMPONENTS_CSS, DEFINED_IT_CLASSES, MODIFIERS_CSS, SETTINGS_PANEL_CSS,
+    SHELL_CSS, SHELL_EXT_CSS,
 };
 
 #[test]
@@ -71,11 +71,11 @@ fn sidebar_and_nav_item_containment_rules() {
     assert_decl(&nav_label, ".it-nav-label", "overflow: hidden;");
     assert_decl(&nav_label, ".it-nav-label", "text-overflow: ellipsis;");
     assert_decl(&nav_label, ".it-nav-label", "white-space: nowrap;");
-    assert_decl(&nav_label, ".it-nav-label", "text-align: left;");
+    assert_decl(&nav_label, ".it-nav-label", "text-align: start;");
 
     let nav_badge = collect_rule_body(SHELL_EXT_CSS, ".it-nav-badge");
     assert_decl(&nav_badge, ".it-nav-badge", "flex-shrink: 0;");
-    assert_decl(&nav_badge, ".it-nav-badge", "margin-left: auto;");
+    assert_decl(&nav_badge, ".it-nav-badge", "margin-inline-start: auto;");
 
     let nav_icon = collect_rule_body(SHELL_EXT_CSS, ".it-nav-item > .it-icon");
     assert_decl(&nav_icon, ".it-nav-item > .it-icon", "flex-shrink: 0;");
@@ -89,7 +89,7 @@ fn sidebar_and_nav_item_containment_rules() {
     assert_decl(
         &nav_direct_badge,
         ".it-nav-item > .it-badge",
-        "margin-left: auto;",
+        "margin-inline-start: auto;",
     );
 }
 
@@ -244,7 +244,7 @@ fn responsive_shell_wrapping_and_clipping_containment_guards() {
     assert_decl(
         &topbar_wrap_end,
         ".it-topbar.is-wrap > .it-topbar-zone.is-end",
-        "margin-left: auto;",
+        "margin-inline-start: auto;",
     );
 
     let topbar_compact = collect_rule_body(BASE_BUNDLE_CSS, ".it-topbar.is-compact");
@@ -429,10 +429,10 @@ fn overlay_tooltip_signal_and_title_floor_guards() {
         );
     }
 
-    let reduced_idx = BASE_CSS
+    let reduced_idx = MODIFIERS_CSS
         .find("@media (prefers-reduced-motion: reduce)")
         .expect("missing prefers-reduced-motion block");
-    let reduced_slice = &BASE_CSS[reduced_idx..];
+    let reduced_slice = &MODIFIERS_CSS[reduced_idx..];
     let reduced_end = reduced_slice
         .find("\n}")
         .expect("unclosed prefers-reduced-motion block");

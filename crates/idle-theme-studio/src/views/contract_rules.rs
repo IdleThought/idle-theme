@@ -1,8 +1,8 @@
-//! Static `IT001`-`IT017` guardrail rule metadata and filtering helpers for View 7.
+//! Static `IT001`-`IT021` guardrail rule metadata and filtering helpers for View 7.
 
 use idle_theme_check::LintRuleId;
 
-/// Severity filter applied to the `IT001`-`IT017` guardrail rule matrix.
+/// Severity filter applied to the `IT001`-`IT021` guardrail rule matrix.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum RuleSeverityFilter {
     #[default]
@@ -33,7 +33,7 @@ impl RuleSeverityFilter {
     }
 }
 
-/// Metadata row describing one mechanical lint rule (`IT001`-`IT012`).
+/// Metadata row describing one mechanical lint rule (`IT001`-`IT021`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct GuardrailRuleMeta {
     pub rule: LintRuleId,
@@ -62,8 +62,8 @@ const fn rule_meta(
     }
 }
 
-/// Complete ordered catalog of all 17 static guardrail rules (`IT001`-`IT017`).
-pub const GUARDRAIL_RULES: [GuardrailRuleMeta; 17] = [
+/// Complete ordered catalog of all 21 static guardrail rules (`IT001`-`IT021`).
+pub const GUARDRAIL_RULES: [GuardrailRuleMeta; 21] = [
     rule_meta(
         LintRuleId::It001,
         "error",
@@ -199,6 +199,38 @@ pub const GUARDRAIL_RULES: [GuardrailRuleMeta; 17] = [
         "TopBar UI files (repo-wide)",
         "Flags consumer TopBars when neither ItThemeToggle nor createItThemeToggle is present.",
         "[rules] / idle-theme-allow: IT017",
+    ),
+    rule_meta(
+        LintRuleId::It018,
+        "error",
+        false,
+        "CSS",
+        "Prevents stripping focus outlines on :focus/:focus-visible; requires forced-colors-safe transparent outline.",
+        "idle-theme-allow: IT018",
+    ),
+    rule_meta(
+        LintRuleId::It019,
+        "error",
+        false,
+        "CSS",
+        "Enforces logical CSS properties and start/end alignment instead of physical left/right directions for RTL compliance.",
+        "idle-theme-allow: IT019",
+    ),
+    rule_meta(
+        LintRuleId::It020,
+        "error",
+        false,
+        "RSX & HTML",
+        "Enforces WCAG 2.4.3 natural focus order (no positive tabindex), valid aria-disabled, and keyboard handlers on clickable elements.",
+        "idle-theme-allow: IT020",
+    ),
+    rule_meta(
+        LintRuleId::It021,
+        "error",
+        false,
+        "CSS",
+        "Requires interactive box-shadow rules to include :not(:focus-visible) or preserve var(--it-focus-ring).",
+        "idle-theme-allow: IT021",
     ),
 ];
 

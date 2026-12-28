@@ -96,14 +96,19 @@ export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
 
   const onDocumentKeyDown = (evt: KeyboardEvent): void => {
     if (!opened || evt.key !== "Escape") return;
+    if (document.querySelector(".it-context-menu")) return;
     evt.stopPropagation();
     const shouldRefocus = surface.contains(document.activeElement);
     close();
     if (shouldRefocus) trigger.focus();
   };
 
+  let rafId = 0;
   const onViewportChange = (): void => {
-    reposition();
+    if (rafId !== 0) return;
+    const run = (): void => { rafId = 0; reposition(); };
+    if (typeof requestAnimationFrame === "function") rafId = requestAnimationFrame(run);
+    else run();
   };
 
   const detachGlobal = (): void => {
@@ -148,8 +153,10 @@ export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
     reposition();
     if (!opened) return;
     surface.setAttribute("data-it-ready", "true");
+    surface.tabIndex = -1;
     trigger.setAttribute("aria-expanded", "true");
     attachGlobal();
+    surface.focus();
     options.onOpenChange?.(true);
   };
 

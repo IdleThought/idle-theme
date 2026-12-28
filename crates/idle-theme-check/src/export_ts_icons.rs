@@ -42,11 +42,14 @@ pub(crate) fn render_icons_ts() -> String {
     let _ = write!(
         out,
         "}};\n\n\
-         const SVG_NS = \"http://www.w3.org/2000/svg\";\n\n\
+         const SVG_NS = \"http://www.w3.org/2000/svg\";\n\
+         export const RTL_MIRROR_ICONS: ReadonlySet<IconId> = new Set<IconId>([\n\
+         \x20 \"arrow-left\", \"arrow-right\", \"chevron-left\", \"chevron-right\", \"send\", \"external-link\",\n\
+         ]);\n\n\
          export function createIconSvg(id: IconId, size: IconSize = \"sm\", ariaLabel?: string): SVGSVGElement {{\n\
          \x20 const px = String(ICON_SIZE_PX[size]);\n\
          \x20 const svg = document.createElementNS(SVG_NS, \"svg\");\n\
-         \x20 svg.setAttribute(\"class\", \"it-icon\");\n\
+         \x20 svg.setAttribute(\"class\", RTL_MIRROR_ICONS.has(id) ? \"it-icon it-icon-rtl-mirror\" : \"it-icon\");\n\
          \x20 svg.setAttribute(\"width\", px);\n\
          \x20 svg.setAttribute(\"height\", px);\n\
          \x20 svg.setAttribute(\"viewBox\", \"{VIEWBOX}\");\n\
@@ -55,6 +58,7 @@ pub(crate) fn render_icons_ts() -> String {
          \x20 svg.setAttribute(\"stroke-width\", \"{STROKE_WIDTH}\");\n\
          \x20 svg.setAttribute(\"stroke-linecap\", \"{STROKE_LINECAP}\");\n\
          \x20 svg.setAttribute(\"stroke-linejoin\", \"{STROKE_LINEJOIN}\");\n\
+         \x20 svg.setAttribute(\"focusable\", \"false\");\n\
          \x20 svg.setAttribute(\"data-it-icon\", id);\n\
          \x20 const label = ariaLabel?.trim();\n\
          \x20 if (label) {{\n\
@@ -62,10 +66,12 @@ pub(crate) fn render_icons_ts() -> String {
          \x20   svg.setAttribute(\"aria-label\", label);\n\
          \x20 }} else {{\n\
          \x20   svg.setAttribute(\"aria-hidden\", \"true\");\n\
-         \x20   svg.setAttribute(\"focusable\", \"false\");\n\
          \x20 }}\n\
-         \x20 for (const prim of ICON_SPECS[id]) {{\n\
-         \x20   svg.appendChild(createPrimitiveNode(prim));\n\
+         \x20 const spec = ICON_SPECS[id];\n\
+         \x20 if (spec) {{\n\
+         \x20   for (const prim of spec) {{\n\
+         \x20     svg.appendChild(createPrimitiveNode(prim));\n\
+         \x20   }}\n\
          \x20 }}\n\
          \x20 return svg;\n\
          }}\n\n\

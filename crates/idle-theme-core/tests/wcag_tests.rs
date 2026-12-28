@@ -240,3 +240,39 @@ fn all_light_themes_pass_wcag_aa_on_derived_soft_and_slide_surfaces() {
         );
     }
 }
+
+#[test]
+fn all_16_themes_pass_wcag_1_4_11_nontext_control_and_focus_contrast() {
+    for theme in &BUILTIN_THEMES {
+        let p = &theme.palette;
+        let surf = p.bg_surface.as_rgb();
+        // --it-border-strong: 58% text_secondary over border_default
+        let border_strong = alpha_over(p.text_secondary.as_rgb(), 0.58, p.border_default.as_rgb());
+        let border_ratio = contrast_ratio(border_strong, surf);
+        assert!(
+            border_ratio >= 3.0,
+            "{}: --it-border-strong vs surface below WCAG 1.4.11 ({:.2}:1)",
+            theme.id,
+            round2(border_ratio)
+        );
+        // Solid --it-accent-primary outer focus ring vs surface
+        let focus_ratio = contrast_ratio(p.accent_primary.as_rgb(), surf);
+        assert!(
+            focus_ratio >= 3.0,
+            "{}: focus ring accent_primary vs surface below WCAG 1.4.11 ({:.2}:1)",
+            theme.id,
+            round2(focus_ratio)
+        );
+        for swatch in &BUILTIN_SWATCHES {
+            let sw = swatch.color_for_kind(theme.kind).as_rgb();
+            let sw_ratio = contrast_ratio(sw, surf);
+            assert!(
+                sw_ratio >= 3.0,
+                "{} / {}: swatch focus ring vs surface below WCAG 1.4.11 ({:.2}:1)",
+                theme.id,
+                swatch.id,
+                round2(sw_ratio)
+            );
+        }
+    }
+}

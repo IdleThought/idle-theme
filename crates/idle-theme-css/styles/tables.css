@@ -16,12 +16,12 @@
 }
 
 .it-table.is-compact th {
-  height: calc(var(--it-table-head-h) - var(--it-space-1));
+  min-height: calc(var(--it-table-head-h) - var(--it-space-1));
   padding: var(--it-space-1) var(--it-space-2);
 }
 
 .it-table.is-compact td {
-  height: calc(var(--it-table-row-h) - var(--it-space-2));
+  min-height: 24px;
   padding: var(--it-space-1) var(--it-space-2);
 }
 
@@ -35,7 +35,7 @@
 
 .it-table th.is-align-right,
 .it-table td.is-align-right {
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 

@@ -11,7 +11,9 @@ use crate::overlay_geom::{
     OverlayPosition, compute_overlay_position_in_bounds, format_position_style,
 };
 use crate::overlay_portal::ItOverlayContext;
-use crate::util::{bool_attr, focus_mounted, join_classes};
+use crate::util::{
+    bool_attr, focus_mounted, join_classes, next_uid, use_overlay_escape_and_focus_return,
+};
 
 pub use crate::context_menu::{
     ItContextMenu, ItContextMenuControlRow, ItContextMenuDivider, ItContextMenuItem,
@@ -69,10 +71,14 @@ pub fn ItDrawer(
     #[props(optional, into)] class: Option<String>,
     children: Element,
 ) -> Element {
+    let heading_id = use_hook(|| next_uid("it-drawer-heading"));
+    let mut drawer_el = use_signal(|| Option::<Rc<MountedData>>::None);
+    let is_overlay = matches!(mode, ItDrawerMode::Overlay);
+    let _saved = use_overlay_escape_and_focus_return(is_overlay && open, None, on_close);
+
     if !open {
         return rsx! {};
     }
-    let is_overlay = matches!(mode, ItDrawerMode::Overlay);
     let role = if is_overlay {
         "dialog"
     } else {
@@ -87,6 +93,7 @@ pub fn ItDrawer(
         if is_overlay {
             div {
                 class: "it-drawer-backdrop",
+                aria_hidden: "true",
                 onclick: move |_| {
                     if let Some(handler) = &on_close {
                         handler.call(());
@@ -98,11 +105,14 @@ pub fn ItDrawer(
             class: "{drawer_cls}",
             role: "{role}",
             aria_label: "{heading}",
+            aria_labelledby: "{heading_id}",
             aria_modal: is_overlay.then_some("true"),
             tabindex: is_overlay.then_some("-1"),
             onmounted: move |evt| {
+                let el = evt.data();
+                drawer_el.set(Some(el.clone()));
                 if is_overlay {
-                    focus_mounted(evt.data());
+                    focus_mounted(el);
                 }
             },
             onkeydown: move |evt| {
@@ -111,8 +121,20 @@ pub fn ItDrawer(
                     handler.call(());
                 }
             },
+            if is_overlay {
+                span {
+                    class: "it-sr-only",
+                    tabindex: "0",
+                    aria_hidden: "true",
+                    onfocus: move |_| {
+                        if let Some(el) = drawer_el.try_peek().ok().and_then(|g| g.clone()) {
+                            focus_mounted(el);
+                        }
+                    },
+                }
+            }
             div { class: "it-drawer-head",
-                h2 { class: "it-card-title", "{heading}" }
+                h2 { id: "{heading_id}", class: "it-card-title", "{heading}" }
                 if on_close.is_some() {
                     ItIconButton {
                         icon: IconId::Close,
@@ -129,6 +151,18 @@ pub fn ItDrawer(
             }
             div { class: "it-drawer-body",
                 {children}
+            }
+            if is_overlay {
+                span {
+                    class: "it-sr-only",
+                    tabindex: "0",
+                    aria_hidden: "true",
+                    onfocus: move |_| {
+                        if let Some(el) = drawer_el.try_peek().ok().and_then(|g| g.clone()) {
+                            focus_mounted(el);
+                        }
+                    },
+                }
             }
         }
     }
@@ -191,10 +225,58 @@ pub fn ItPopover(
     let bounds_ctx = try_use_context::<ItOverlayBoundsContext>();
     let mut wrap_el = use_signal(|| Option::<Rc<MountedData>>::None);
     let mut measured_pos = use_signal(|| Option::<OverlayPosition>::None);
+    let mut saved_focus = use_signal(|| Option::<Rc<MountedData>>::None);
+    let mut was_open = use_signal(|| false);
+    let mut last_escape = use_signal(|| {
+        overlay_ctx
+            .and_then(|c| c.escape_seq.try_peek().ok().map(|g| *g))
+            .unwrap_or(0)
+    });
+    let mut last_pd = use_signal(|| {
+        overlay_ctx
+            .and_then(|c| c.pointer_down_seq.try_peek().ok().map(|g| *g))
+            .unwrap_or(0)
+    });
     let measure_seq = use_signal(|| 0u64);
+    let popover_id = use_hook(|| next_uid("it-popover"));
 
-    if !open && measured_pos.try_peek().ok().is_some_and(|g| g.is_some()) {
-        measured_pos.set(None);
+    if open && !*was_open.peek() {
+        was_open.set(true);
+        saved_focus.set(overlay_ctx.and_then(|c| c.peek_focus_return()));
+        if let Some(ctx) = overlay_ctx {
+            if let Ok(g) = ctx.escape_seq.try_peek() {
+                last_escape.set(*g);
+            }
+            if let Ok(g) = ctx.pointer_down_seq.try_peek() {
+                last_pd.set(*g);
+            }
+        }
+    } else if !open && *was_open.peek() {
+        was_open.set(false);
+        if measured_pos.try_peek().ok().is_some_and(|g| g.is_some()) {
+            measured_pos.set(None);
+        }
+        if let Some(el) = saved_focus.try_write().ok().and_then(|mut g| g.take()) {
+            focus_mounted(el);
+        }
+    }
+    if open && let Some(ctx) = overlay_ctx {
+        if let Ok(cur) = ctx.escape_seq.try_read()
+            && *cur != *last_escape.peek()
+        {
+            last_escape.set(*cur);
+            if let Some(handler) = &on_close {
+                handler.call(());
+            }
+        }
+        if let Ok(cur) = ctx.pointer_down_seq.try_read()
+            && *cur != *last_pd.peek()
+        {
+            last_pd.set(*cur);
+            if let Some(handler) = &on_close {
+                handler.call(());
+            }
+        }
     }
 
     let live_ctx = overlay_ctx.filter(|_| wrap_el.read().is_some());
@@ -205,6 +287,11 @@ pub fn ItPopover(
         span {
             class: "{classes}",
             onmounted: move |evt| wrap_el.set(Some(evt.data())),
+            onpointerdown: move |evt| {
+                if open {
+                    evt.stop_propagation();
+                }
+            },
             onkeydown: move |evt| {
                 if open && matches!(evt.key(), Key::Escape) && let Some(handler) = &on_close {
                     evt.stop_propagation();
@@ -217,17 +304,21 @@ pub fn ItPopover(
                     {
                         let style_str = pos
                             .map(format_position_style)
-                            .unwrap_or_else(|| "left: 0%; top: 0%;".to_string());
+                            .unwrap_or_else(|| "inset-inline-start: 0%; top: 0%;".to_string());
                         rsx! {
                             div {
+                                id: "{popover_id}",
                                 class: "it-popover",
                                 role: "dialog",
+                                tabindex: "-1",
                                 aria_label: "{aria_label}",
                                 "data-it-positioned": "true",
                                 "data-it-ready": bool_attr(pos.is_some()),
                                 style: "{style_str}",
                                 onmounted: move |evt| {
-                                    spawn_popover_measure(ctx, bounds_ctx, wrap_el, evt.data(), measure_seq, measured_pos, placement);
+                                    let el = evt.data();
+                                    focus_mounted(el.clone());
+                                    spawn_popover_measure(ctx, bounds_ctx, wrap_el, el, measure_seq, measured_pos, placement);
                                 },
                                 {children}
                             }
@@ -235,9 +326,12 @@ pub fn ItPopover(
                     }
                 } else {
                     div {
+                        id: "{popover_id}",
                         class: "it-popover",
                         role: "dialog",
+                        tabindex: "-1",
                         aria_label: "{aria_label}",
+                        onmounted: move |evt| focus_mounted(evt.data()),
                         {children}
                     }
                 }

@@ -20,7 +20,8 @@
 }
 
 .it-infotip-trigger:focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   box-shadow: var(--it-focus-ring);
   border-radius: var(--it-radius-xs);
 }
@@ -56,6 +57,7 @@
 .it-drawer-body {
   min-width: 0;
   min-height: 0;
+  overscroll-behavior: contain;
 }
 
 .it-empty {
@@ -70,8 +72,11 @@
 .it-popover {
   max-width: min(320px, calc(100vw - var(--it-space-4)));
   max-height: calc(100vh - var(--it-space-8));
+  max-height: calc(100dvh - var(--it-space-8));
   overflow-y: auto;
+  overscroll-behavior: contain;
   overflow-wrap: break-word;
+  user-select: text;
 }
 
 .it-tooltip-wrap {
@@ -107,7 +112,7 @@
 .it-banner-actions {
   flex-wrap: wrap;
   max-width: 100%;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .it-error-title,
@@ -142,7 +147,9 @@
 
 .it-modal:focus-visible,
 .it-drawer:focus-visible {
-  box-shadow: var(--it-shadow-modal);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  box-shadow: var(--it-shadow-modal), var(--it-focus-ring);
 }
 
 .it-drawer.is-overlay {
@@ -163,7 +170,7 @@
   transition: color var(--it-ease-fast), background var(--it-ease-fast), transform var(--it-ease-fast);
 }
 
-.it-infotip-btn:active {
+.it-infotip-btn:active:not(:disabled) {
   transform: scale(0.94);
 }
 
@@ -201,6 +208,8 @@
   z-index: var(--it-z-tooltip);
   max-width: min(var(--it-tooltip-max-w), var(--it-overlay-max-w));
   overflow: hidden;
+  pointer-events: auto;
+  user-select: text;
 }
 
 .it-tooltip-layer > .it-tooltip.is-multiline {
@@ -277,7 +286,7 @@
 .it-banner.is-warn > .it-icon { color: var(--it-status-warn); }
 .it-banner.is-danger > .it-icon { color: var(--it-status-danger); }
 
-.it-banner.is-info::before, .it-banner.is-safe::before, .it-banner.is-warn::before, .it-banner.is-danger::before { content: ""; position: absolute; left: 3px; top: var(--it-space-2); bottom: var(--it-space-2); width: 3px; border-radius: var(--it-radius-pill); }
+.it-banner.is-info::before, .it-banner.is-safe::before, .it-banner.is-warn::before, .it-banner.is-danger::before { content: ""; position: absolute; inset-inline-start: 3px; top: var(--it-space-2); bottom: var(--it-space-2); width: 3px; border-radius: var(--it-radius-pill); }
 .it-banner.is-info::before { background: var(--it-status-info); }
 .it-banner.is-safe::before { background: var(--it-status-safe); }
 .it-banner.is-warn::before { background: var(--it-status-warn); }

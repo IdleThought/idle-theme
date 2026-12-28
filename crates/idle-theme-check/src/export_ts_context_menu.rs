@@ -94,6 +94,7 @@ export interface ItContextMenuHandle {
 
 interface ActiveContextMenu {
   menu: HTMLDivElement;
+  restoreFocus: HTMLElement | null;
   sliderHandles: ItSliderHandle[];
   resizeObserver: ResizeObserver | null;
   onClose?: () => void;
@@ -101,6 +102,7 @@ interface ActiveContextMenu {
 
 let activeMenu: ActiveContextMenu | null = null;
 let globalBound = false;
+const attachedMenuDisposers = new WeakMap<HTMLElement, () => void>();
 
 function appendClasses(el: Element, extra?: string): void {
   if (!extra) return;
@@ -149,7 +151,7 @@ function handleGlobalPointerDown(evt: PointerEvent): void {
 function handleGlobalKeyDown(evt: KeyboardEvent): void {
   if (!activeMenu) return;
   const { menu } = activeMenu;
-  if (evt.key === "Escape") {
+  if (evt.key === "Escape" || evt.key === "Tab") {
     evt.preventDefault();
     evt.stopPropagation();
     dismissItContextMenu();
@@ -175,6 +177,18 @@ function handleGlobalKeyDown(evt: KeyboardEvent): void {
     evt.preventDefault();
     evt.stopPropagation();
     moveMenuFocus(menu, "last");
+  } else if (evt.key.length === 1 && !evt.ctrlKey && !evt.altKey && !evt.metaKey) {
+    const ch = evt.key.toLowerCase();
+    const items = enabledMenuItems(menu);
+    const activeIdx = focused instanceof HTMLButtonElement ? items.indexOf(focused) : -1;
+    for (let i = 1; i <= items.length; i += 1) {
+      const cand = items[(activeIdx + i) % items.length];
+      if ((cand.textContent ?? "").trim().toLowerCase().startsWith(ch)) {
+        evt.preventDefault();
+        cand.focus();
+        break;
+      }
+    }
   }
 }
 
@@ -184,14 +198,19 @@ function handleGlobalScroll(evt: Event): void {
   if (target instanceof Node && activeMenu.menu.contains(target)) {
     return;
   }
-  dismissItContextMenu();
+  if (target === document || target === window) {
+    dismissItContextMenu();
+  }
 }
 
 function handleWindowBlur(): void {
   dismissItContextMenu();
 }
 
+let lastViewportW = typeof window !== "undefined" ? window.innerWidth : 0;
 function handleWindowResize(): void {
+  if (typeof window !== "undefined" && window.innerWidth === lastViewportW) return;
+  lastViewportW = typeof window !== "undefined" ? window.innerWidth : 0;
   dismissItContextMenu();
 }
 
@@ -228,6 +247,9 @@ export function dismissItContextMenu(): void {
     slider.destroy();
   }
   current.menu.remove();
+  if (current.restoreFocus && current.restoreFocus.isConnected) {
+    current.restoreFocus.focus();
+  }
   current.onClose?.();
 }
 "#;

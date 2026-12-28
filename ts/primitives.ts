@@ -10,6 +10,7 @@ import {
   computeItAnchoredOverlayPosition,
   dismissItTooltip,
   ensureItOverlayLayer,
+  refreshItTooltip,
   resolveItOverlayBoundsElement,
   resolveItOverlayBoundsRect,
   type ItOverlayBoundsSource,
@@ -55,6 +56,8 @@ export interface ItButtonOptions extends ItTooltipAttachProps {
   leadingIcon?: IconId;
   trailingIcon?: IconId;
   disabled?: boolean;
+  loading?: boolean;
+  pressed?: boolean;
   active?: boolean;
   type?: "button" | "submit" | "reset";
   ariaLabel?: string;
@@ -68,6 +71,8 @@ export interface ItIconButtonOptions {
   variant?: ItIconButtonVariant;
   size?: "default" | "sm";
   disabled?: boolean;
+  pressed?: boolean;
+  expanded?: boolean;
   active?: boolean;
   tooltip?: string | (() => string);
   showTooltip?: boolean;
@@ -122,6 +127,7 @@ export interface ItPageHeaderOptions {
   title: string;
   subtitle?: string;
   eyebrow?: string;
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   leading?: Node;
   badge?: Node;
   actions?: Node;
@@ -200,6 +206,7 @@ export function createItThemeToggle(options: ItThemeToggleControlOptions): ItThe
     btn.dataset.itThemeToggle = currentKind;
     btn.setAttribute("aria-label", labelText);
     btn.replaceChildren(createItIcon(themeToggleIcon(currentKind), iconSize));
+    refreshItTooltip(btn);
   };
 
   sync(currentKind);
@@ -242,26 +249,17 @@ export function createItButton(options: ItButtonOptions): HTMLButtonElement {
   const size = options.size ?? "default";
   if (size === "sm") btn.classList.add("is-sm");
   if (options.active) btn.classList.add("is-active");
-  if (options.disabled) {
-    btn.disabled = true;
-    btn.setAttribute("aria-disabled", "true");
-  }
+  if (options.loading) { btn.classList.add("is-loading"); btn.setAttribute("aria-busy", "true"); btn.setAttribute("aria-disabled", "true"); }
+  if (options.disabled) { btn.disabled = true; btn.setAttribute("aria-disabled", "true"); }
+  if (options.pressed !== undefined) btn.setAttribute("aria-pressed", options.pressed ? "true" : "false");
   if (options.ariaLabel) btn.setAttribute("aria-label", options.ariaLabel);
   appendExtraClasses(btn, options.className);
-
   const iconSize: IconSize = size === "sm" ? "xs" : "sm";
-  if (options.leadingIcon) btn.appendChild(createItIcon(options.leadingIcon, iconSize));
-  if (options.label) {
-    const labelEl = document.createElement("span");
-    labelEl.textContent = options.label;
-    btn.appendChild(labelEl);
-  }
+  if (options.loading) { const sp = document.createElement("span"); sp.className = "it-spinner is-sm"; sp.setAttribute("aria-hidden", "true"); btn.appendChild(sp); }
+  else if (options.leadingIcon) btn.appendChild(createItIcon(options.leadingIcon, iconSize));
+  if (options.label) { const labelEl = document.createElement("span"); labelEl.textContent = options.label; btn.appendChild(labelEl); }
   if (options.trailingIcon) btn.appendChild(createItIcon(options.trailingIcon, iconSize));
-  if (options.onClick) {
-    btn.addEventListener("click", (evt) => {
-      if (!btn.disabled) options.onClick?.(evt);
-    });
-  }
+  if (options.onClick) { btn.addEventListener("click", (evt) => { if (!btn.disabled && btn.getAttribute("aria-busy") !== "true") options.onClick?.(evt); }); }
   attachOptionalItTooltip(btn, options);
   return btn;
 }
@@ -273,14 +271,11 @@ export function createItIconButton(options: ItIconButtonOptions): HTMLButtonElem
   btn.setAttribute("aria-label", options.ariaLabel);
   const size = options.size ?? "default";
   if (size === "sm") btn.classList.add("is-sm");
-  if (options.variant && options.variant !== "default") {
-    btn.classList.add(`is-${options.variant}`);
-  }
+  if (options.variant && options.variant !== "default") btn.classList.add(`is-${options.variant}`);
   if (options.active) btn.classList.add("is-active");
-  if (options.disabled) {
-    btn.disabled = true;
-    btn.setAttribute("aria-disabled", "true");
-  }
+  if (options.pressed !== undefined) btn.setAttribute("aria-pressed", options.pressed ? "true" : "false");
+  if (options.expanded !== undefined) btn.setAttribute("aria-expanded", options.expanded ? "true" : "false");
+  if (options.disabled) { btn.disabled = true; btn.setAttribute("aria-disabled", "true"); }
   appendExtraClasses(btn, options.className);
   btn.appendChild(createItIcon(options.icon, size === "sm" ? "xs" : "sm"));
 
@@ -333,6 +328,7 @@ export function createItBadge(options: ItBadgeOptions): HTMLSpanElement {
     bars.appendChild(document.createElement("span"));
     bars.appendChild(document.createElement("span"));
     badge.appendChild(bars);
+    const sr = document.createElement("span"); sr.className = "it-sr-only"; sr.textContent = "Speaking"; badge.appendChild(sr);
   }
   badge.appendChild(document.createTextNode(options.text));
   attachOptionalItTooltip(badge, options);
@@ -346,20 +342,24 @@ export function createItTile(options: ItTileOptions): HTMLDivElement {
   if (tone !== "default") tile.classList.add(`is-${tone}`);
   const clickable = Boolean(options.onClick);
   const interactive = Boolean(options.interactive || clickable);
-  if (interactive) {
+  if (clickable) {
     tile.classList.add("is-interactive");
     tile.tabIndex = 0;
+  } else if (interactive) {
+    tile.classList.add("is-interactive");
   }
   if (options.selected) tile.classList.add("is-selected");
   if (clickable) {
     tile.setAttribute("role", "button");
-    tile.setAttribute("aria-pressed", options.selected ? "true" : "false");
+    if (options.selected !== undefined) tile.setAttribute("aria-pressed", options.selected ? "true" : "false");
     tile.addEventListener("click", (evt) => options.onClick?.(evt));
     tile.addEventListener("keydown", (evt) => {
-      if (evt.key === "Enter" || evt.key === " ") {
-        evt.preventDefault();
-        tile.click();
-      }
+      if (evt.target !== tile || evt.repeat) return;
+      if (evt.key === "Enter") { evt.preventDefault(); tile.click(); }
+      else if (evt.key === " ") evt.preventDefault();
+    });
+    tile.addEventListener("keyup", (evt) => {
+      if (evt.target === tile && evt.key === " ") tile.click();
     });
   }
   appendExtraClasses(tile, options.className);
@@ -390,7 +390,6 @@ export function createItSettingRow(options: ItSettingRowOptions): HTMLDivElement
   row.className = "it-setting-row";
   if (options.disabled) {
     row.classList.add("is-disabled");
-    row.setAttribute("aria-disabled", "true");
   }
   appendExtraClasses(row, options.className);
 
@@ -398,7 +397,9 @@ export function createItSettingRow(options: ItSettingRowOptions): HTMLDivElement
   copy.className = "it-setting-row-copy";
   const titleWrap = document.createElement("div");
   titleWrap.className = "it-setting-row-title";
-  const labelEl = document.createElement("span");
+  const ctrlEl = options.control instanceof HTMLElement ? options.control : null;
+  const labelEl = document.createElement(ctrlEl?.id ? "label" : "span");
+  if (labelEl instanceof HTMLLabelElement && ctrlEl?.id) labelEl.htmlFor = ctrlEl.id;
   labelEl.className = "it-setting-row-label";
   labelEl.textContent = options.label;
   titleWrap.appendChild(labelEl);
@@ -408,6 +409,10 @@ export function createItSettingRow(options: ItSettingRowOptions): HTMLDivElement
     const desc = document.createElement("p");
     desc.className = "it-setting-row-desc";
     desc.textContent = options.description;
+    if (ctrlEl?.id) {
+      desc.id = `${ctrlEl.id}-desc`;
+      ctrlEl.setAttribute("aria-describedby", desc.id);
+    }
     copy.appendChild(desc);
   }
 
@@ -445,7 +450,8 @@ export function createItPageHeader(options: ItPageHeaderOptions): HTMLElement {
   }
   const headingRow = document.createElement("div");
   headingRow.className = "it-page-title-row";
-  const heading = document.createElement("h1");
+  const level = Math.min(6, Math.max(1, Math.round(options.headingLevel ?? 1)));
+  const heading = document.createElement(`h${level}`);
   heading.className = "it-page-title";
   heading.textContent = options.title;
   headingRow.appendChild(heading);
@@ -514,20 +520,21 @@ export function createItInlineConfirm(options: ItInlineConfirmOptions): ItInline
           },
         }),
       );
-      actions.appendChild(
-        createItButton({
-          label: cancelLabel,
-          variant: "ghost",
-          size,
-          onClick: () => {
-            if (armed) {
-              armed = false;
-              render();
-            }
-          },
-        }),
-      );
+      const cancelBtn = createItButton({
+        label: cancelLabel,
+        variant: "ghost",
+        size,
+        onClick: () => {
+          if (armed) {
+            armed = false;
+            render();
+            root.querySelector<HTMLButtonElement>("button")?.focus();
+          }
+        },
+      });
+      actions.appendChild(cancelBtn);
       root.replaceChildren(prompt, actions);
+      cancelBtn.focus();
     } else {
       root.replaceChildren(
         createItButton({
@@ -551,6 +558,7 @@ export function createItInlineConfirm(options: ItInlineConfirmOptions): ItInline
       evt.stopPropagation();
       armed = false;
       render();
+      root.querySelector<HTMLButtonElement>("button")?.focus();
     }
   };
   root.addEventListener("keydown", onKeyDown);
@@ -569,6 +577,69 @@ export function createItInlineConfirm(options: ItInlineConfirmOptions): ItInline
       disposeTooltip?.();
     },
   };
+}
+
+export function createItSwitch(opts: { label: string; checked?: boolean; disabled?: boolean; description?: string; onToggle?: (checked: boolean) => void }): HTMLButtonElement {
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "it-switch"; btn.setAttribute("role", "switch");
+  let checked = Boolean(opts.checked);
+  const sync = (): void => { btn.classList.toggle("is-checked", checked); btn.setAttribute("aria-checked", checked ? "true" : "false"); };
+  if (opts.disabled) { btn.disabled = true; btn.setAttribute("aria-disabled", "true"); }
+  const track = document.createElement("span"); track.className = "it-switch-track";
+  const thumb = document.createElement("span"); thumb.className = "it-switch-thumb"; track.appendChild(thumb);
+  const textWrap = document.createElement("span");
+  const lbl = document.createElement("span"); lbl.className = "it-switch-label"; lbl.textContent = opts.label; textWrap.appendChild(lbl);
+  if (opts.description) { const d = document.createElement("span"); d.className = "it-switch-desc"; d.textContent = opts.description; textWrap.appendChild(d); }
+  btn.append(track, textWrap); sync();
+  btn.addEventListener("click", () => { if (btn.disabled) return; checked = !checked; sync(); opts.onToggle?.(checked); });
+  return btn;
+}
+
+export function createItCheckbox(opts: { label: string; checked?: boolean; indeterminate?: boolean; disabled?: boolean; onChange?: (checked: boolean) => void }): HTMLLabelElement {
+  const wrap = document.createElement("label"); wrap.className = opts.disabled ? "it-checkbox is-disabled" : "it-checkbox";
+  const input = document.createElement("input"); input.type = "checkbox"; input.className = "it-checkbox-input";
+  input.checked = Boolean(opts.checked); input.indeterminate = Boolean(opts.indeterminate); input.disabled = Boolean(opts.disabled);
+  input.setAttribute("aria-checked", input.indeterminate ? "mixed" : input.checked ? "true" : "false");
+  const box = document.createElement("span"); box.className = "it-checkbox-box"; box.setAttribute("aria-hidden", "true");
+  const syncIcon = (): void => {
+    input.setAttribute("aria-checked", input.indeterminate ? "mixed" : input.checked ? "true" : "false");
+    box.replaceChildren();
+    if (input.indeterminate) box.appendChild(createItIcon("minus", "xs"));
+    else if (input.checked) box.appendChild(createItIcon("check", "xs"));
+  };
+  const lbl = document.createElement("span"); lbl.textContent = opts.label;
+  wrap.append(input, box, lbl); syncIcon();
+  input.addEventListener("change", () => { input.indeterminate = false; syncIcon(); opts.onChange?.(input.checked); });
+  return wrap;
+}
+
+export function createItSpinner(size: "sm" | "md" | "lg" = "md", ariaLabel = "Loading"): HTMLSpanElement {
+  const sp = document.createElement("span"); sp.className = `it-spinner is-${size}`;
+  sp.setAttribute("role", "status"); sp.setAttribute("aria-label", ariaLabel); return sp;
+}
+
+export function createItBanner(opts: { tone?: "info" | "safe" | "warn" | "danger"; heading?: string; body: string; live?: boolean }): HTMLDivElement {
+  const tone = opts.tone ?? "info";
+  const el = document.createElement("div"); el.className = `it-banner is-${tone}`;
+  if (opts.live) { el.setAttribute("role", tone === "danger" ? "alert" : "status"); el.setAttribute("aria-live", tone === "danger" ? "assertive" : "polite"); }
+  else { el.setAttribute("role", "region"); el.setAttribute("aria-label", opts.heading ?? "Notice"); }
+  const iconId: IconId = tone === "safe" ? "check" : tone === "warn" ? "alert-triangle" : tone === "danger" ? "alert-circle" : "info";
+  const body = document.createElement("div"); body.className = "it-banner-body";
+  if (opts.heading) { const st = document.createElement("strong"); st.textContent = opts.heading; body.appendChild(st); }
+  body.appendChild(document.createTextNode(opts.body));
+  el.append(createItIcon(iconId, "sm"), body); return el;
+}
+
+export function createItToast(opts: { tone?: "info" | "safe" | "warn" | "danger"; heading: string; body?: string; onDismiss?: () => void }): HTMLDivElement {
+  const tone = opts.tone ?? "info";
+  const el = document.createElement("div"); el.className = `it-toast is-${tone}`;
+  const content = document.createElement("div"); content.className = "it-toast-content";
+  const live = document.createElement("div"); live.setAttribute("role", tone === "danger" ? "alert" : "status"); live.setAttribute("aria-live", tone === "danger" ? "assertive" : "polite");
+  const titleEl = document.createElement("p"); titleEl.className = "it-toast-title"; titleEl.textContent = opts.heading; live.appendChild(titleEl);
+  if (opts.body) { const b = document.createElement("p"); b.className = "it-toast-body"; b.textContent = opts.body; live.appendChild(b); }
+  content.appendChild(live); el.appendChild(content);
+  if (opts.onDismiss) el.appendChild(createItIconButton({ icon: "close", ariaLabel: "Dismiss notification", size: "sm", variant: "ghost", onClick: opts.onDismiss }));
+  return el;
 }
 
 export type ItLevelMeterState = "idle" | "active" | "warn" | "hot";
@@ -683,8 +754,10 @@ export function createItLevelMeter(options: ItLevelMeterOptions = {}): ItLevelMe
   };
   const syncLevel = (next: number, explicitState?: ItLevelMeterState): void => {
     currentLevel = clampUnit(next);
+    const pct = fmtPctValue(currentLevel * 100);
     root.style.setProperty("--it-level-scale", fmtUnitScale(currentLevel));
-    root.setAttribute("aria-valuenow", fmtPctValue(currentLevel * 100));
+    root.setAttribute("aria-valuenow", pct);
+    root.setAttribute("aria-valuetext", `${pct}%`);
     applyState(explicitState ?? fixedState ?? resolveItLevelMeterState(currentLevel, currentThreshold));
   };
 
@@ -750,10 +823,12 @@ export function createItChip(options: ItChipOptions): HTMLElement {
   if (options.deafened) el.classList.add("is-deafened");
   if (options.disabled) {
     el.classList.add("is-disabled");
-    el.setAttribute("aria-disabled", "true");
-    if (el instanceof HTMLButtonElement) el.disabled = true;
+    if (el instanceof HTMLButtonElement) {
+      el.setAttribute("aria-disabled", "true");
+      el.disabled = true;
+    }
   }
-  if (options.ariaLabel) el.setAttribute("aria-label", options.ariaLabel);
+  if (clickable && options.ariaLabel) el.setAttribute("aria-label", options.ariaLabel);
   appendExtraClasses(el, options.className);
 
   if (options.avatar) {
@@ -766,7 +841,7 @@ export function createItChip(options: ItChipOptions): HTMLElement {
   labelEl.textContent = options.label;
   el.appendChild(labelEl);
 
-  if (options.signalActive || options.trailing) {
+  if (options.signalActive || options.muted || options.deafened || options.trailing) {
     const statusEl = document.createElement("span");
     statusEl.className = "it-chip-status";
     if (options.signalActive) {
@@ -777,7 +852,10 @@ export function createItChip(options: ItChipOptions): HTMLElement {
       bars.appendChild(document.createElement("span"));
       bars.appendChild(document.createElement("span"));
       statusEl.appendChild(bars);
+      const sr = document.createElement("span"); sr.className = "it-sr-only"; sr.textContent = "Speaking"; statusEl.appendChild(sr);
     }
+    if (options.muted) { const sr = document.createElement("span"); sr.className = "it-sr-only"; sr.textContent = "Muted"; statusEl.appendChild(sr); }
+    if (options.deafened) { const sr = document.createElement("span"); sr.className = "it-sr-only"; sr.textContent = "Deafened"; statusEl.appendChild(sr); }
     if (options.trailing) {
       statusEl.appendChild(options.trailing);
     }
@@ -785,6 +863,7 @@ export function createItChip(options: ItChipOptions): HTMLElement {
   }
   if (options.onClick) {
     el.addEventListener("click", (evt) => {
+      if (el instanceof HTMLButtonElement && el.disabled) return;
       if (!options.disabled) options.onClick?.(evt as MouseEvent);
     });
   }
@@ -967,6 +1046,7 @@ export function createItSlider(options: ItSliderOptions = {}): ItSliderHandle {
     input.setAttribute("aria-valuemin", String(min));
     input.setAttribute("aria-valuemax", String(max));
     input.setAttribute("aria-valuenow", valStr);
+    input.setAttribute("aria-valuetext", formatFn ? formatFn(clamped) : `${valStr}${unit}`);
     const span = max - min;
     const pct = span > 0 ? Math.min(100, Math.max(0, ((clamped - min) / span) * 100)) : 0;
     input.style.setProperty("--it-slider-pct", `${fmtPctValue(pct)}%`);
@@ -989,8 +1069,16 @@ export function createItSlider(options: ItSliderOptions = {}): ItSliderHandle {
   };
 
   let pointerActive = false;
-  const onPointerDown = (): void => { pointerActive = true; };
-  const onPointerUp = (): void => { pointerActive = false; };
+  const onPointerDown = (): void => {
+    pointerActive = true;
+    window.addEventListener("pointerup", onPointerUp, { once: true });
+    window.addEventListener("pointercancel", onPointerUp, { once: true });
+  };
+  const onPointerUp = (): void => {
+    pointerActive = false;
+    window.removeEventListener("pointerup", onPointerUp);
+    window.removeEventListener("pointercancel", onPointerUp);
+  };
   const parseSnapped = (): number => {
     const raw = Number(input.value);
     if (detentValues.length > 0 && pointerActive && snapEpsilon > 0) {
@@ -1029,6 +1117,8 @@ export function createItSlider(options: ItSliderOptions = {}): ItSliderHandle {
       input.removeEventListener("pointerdown", onPointerDown);
       input.removeEventListener("pointerup", onPointerUp);
       input.removeEventListener("pointercancel", onPointerUp);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
       input.removeEventListener("input", onInput);
       input.removeEventListener("change", onChange);
     },
@@ -1131,14 +1221,19 @@ export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
 
   const onDocumentKeyDown = (evt: KeyboardEvent): void => {
     if (!opened || evt.key !== "Escape") return;
+    if (document.querySelector(".it-context-menu")) return;
     evt.stopPropagation();
     const shouldRefocus = surface.contains(document.activeElement);
     close();
     if (shouldRefocus) trigger.focus();
   };
 
+  let rafId = 0;
   const onViewportChange = (): void => {
-    reposition();
+    if (rafId !== 0) return;
+    const run = (): void => { rafId = 0; reposition(); };
+    if (typeof requestAnimationFrame === "function") rafId = requestAnimationFrame(run);
+    else run();
   };
 
   const detachGlobal = (): void => {
@@ -1183,8 +1278,10 @@ export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
     reposition();
     if (!opened) return;
     surface.setAttribute("data-it-ready", "true");
+    surface.tabIndex = -1;
     trigger.setAttribute("aria-expanded", "true");
     attachGlobal();
+    surface.focus();
     options.onOpenChange?.(true);
   };
 
@@ -1252,11 +1349,17 @@ export interface ItHotkeyInputHandle {
 export function formatHotkeyEvent(evt: KeyboardEvent): string | null {
   const key = evt.key;
   if (
+    evt.repeat ||
+    evt.isComposing ||
     key === "Escape" ||
     key === "Control" ||
     key === "Alt" ||
     key === "Shift" ||
-    key === "Meta"
+    key === "Meta" ||
+    key === "Dead" ||
+    key === "CapsLock" ||
+    key === "NumLock" ||
+    key === "ScrollLock"
   ) {
     return null;
   }
@@ -1344,12 +1447,18 @@ export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotke
       currentValue = null;
       recording = false;
       sync();
+      trigger.focus();
       options.onChange?.(null);
     },
   });
+  const liveStatus = document.createElement("span");
+  liveStatus.className = "it-sr-only";
+  liveStatus.setAttribute("role", "status");
+  liveStatus.setAttribute("aria-live", "polite");
 
   root.appendChild(trigger);
   root.appendChild(clearBtn);
+  root.appendChild(liveStatus);
 
   const sync = (): void => {
     root.classList.toggle("is-recording", recording && !disabled);
@@ -1361,7 +1470,14 @@ export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotke
     } else {
       trigger.removeAttribute("aria-disabled");
     }
-    trigger.setAttribute("aria-label", currentValue ? `${ariaLabel}: ${currentValue}` : ariaLabel);
+    trigger.setAttribute(
+      "aria-label",
+      recording && !disabled
+        ? `${ariaLabel}: ${recordingLabel}`
+        : currentValue
+          ? `${ariaLabel}: ${currentValue}`
+          : ariaLabel,
+    );
 
     if (recording && !disabled) {
       valueEl.textContent = recordingLabel;
@@ -1396,10 +1512,17 @@ export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotke
   };
   const onTriggerKeyDown = (evt: KeyboardEvent): void => {
     if (!recording || disabled) return;
+    if (evt.key === "Tab" && !evt.ctrlKey && !evt.altKey && !evt.metaKey) {
+      recording = false;
+      liveStatus.textContent = "Recording cancelled";
+      sync();
+      return;
+    }
     if (evt.key === "Escape") {
       evt.preventDefault();
       evt.stopPropagation();
       recording = false;
+      liveStatus.textContent = "Recording cancelled";
       sync();
       return;
     }
@@ -1409,6 +1532,7 @@ export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotke
       evt.stopPropagation();
       currentValue = combo;
       recording = false;
+      liveStatus.textContent = `Shortcut set to ${combo}`;
       sync();
       options.onChange?.(combo);
     }

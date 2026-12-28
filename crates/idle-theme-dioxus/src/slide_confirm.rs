@@ -9,7 +9,7 @@ use idle_theme_icons::{IconId, IconSize};
 use crate::controls_buttons::{ItButton, ItButtonSize, ItButtonVariant};
 use crate::icon::ItIcon;
 use crate::slide_confirm_state::DEFAULT_TRAVEL_PX;
-use crate::util::{fmt_pct, join_classes};
+use crate::util::{fmt_pct, focus_mounted, join_classes};
 
 pub use crate::slide_confirm_state::{
     ItSlideConfirmState, ItSlideConfirmVariant, KEYBOARD_HOLD_STEPS, SLIDE_CONFIRM_THRESHOLD,
@@ -99,6 +99,7 @@ pub fn ItSlideToConfirm(
     });
     let last_confirmed = use_signal(|| confirmed);
     let travel_px = use_signal(|| DEFAULT_TRAVEL_PX);
+    let mut thumb_el = use_signal(|| Option::<Rc<MountedData>>::None);
     sync_props(state, last_confirmed, reset_gen, confirmed);
 
     let snap = state.read().clone();
@@ -140,8 +141,16 @@ pub fn ItSlideToConfirm(
         format!("-{pct_str}")
     };
     let fill_style = format!("width: {pct_str}%;");
-    let thumb_style = format!("left: {pct_str}%; transform: translate({neg_pct}%, -50%);");
+    let thumb_style =
+        format!("inset-inline-start: {pct_str}%; transform: translate({neg_pct}%, -50%);");
     let progress_now = snap.progress_int().to_string();
+    let value_text = if is_confirmed {
+        "Confirmed".to_string()
+    } else if snap.progress_int() == 0 {
+        "0% — slide or activate to confirm".to_string()
+    } else {
+        format!("{progress_now}%")
+    };
     let show_assist = snap.is_keyboard_armed() && !is_confirmed && !disabled;
 
     rsx! {
@@ -175,8 +184,11 @@ pub fn ItSlideToConfirm(
                     aria_valuemin: "0",
                     aria_valuemax: "100",
                     aria_valuenow: "{progress_now}",
+                    aria_valuetext: "{value_text}",
+                    aria_readonly: is_confirmed.then_some("true"),
                     aria_disabled: disabled.then_some("true"),
                     disabled: disabled,
+                    onmounted: move |evt| thumb_el.set(Some(evt.data())),
                     onpointerdown: move |evt| {
                         let btn = evt.data().trigger_button();
                         if matches!(btn, Some(MouseButton::Secondary | MouseButton::Auxiliary)) {
@@ -215,7 +227,7 @@ pub fn ItSlideToConfirm(
                     },
                     ItIcon { id: icon, size: IconSize::Sm }
                 }
-                span { class: "it-slide-label", "{display_label}" }
+                span { class: "it-slide-label", aria_hidden: "true", "{display_label}" }
             }
             if show_assist {
                 div { class: "it-slide-assist",
@@ -226,6 +238,9 @@ pub fn ItSlideToConfirm(
                             variant: ItButtonVariant::Ghost,
                             onclick: move |_| {
                                 state.write().cancel();
+                                if let Some(el) = thumb_el.try_peek().ok().and_then(|g| g.clone()) {
+                                    focus_mounted(el);
+                                }
                             },
                             "Cancel"
                         }

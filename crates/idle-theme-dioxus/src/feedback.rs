@@ -93,15 +93,15 @@ impl ItSkeletonShape {
     }
 }
 
-/// Fixed bottom-right stack hosting transient [`ItToast`] notifications.
+/// Fixed bottom-right stack hosting transient [`ItToast`] notifications (live region lives on each toast body).
 #[component]
 pub fn ItToastStack(#[props(optional, into)] class: Option<String>, children: Element) -> Element {
     let classes = join_classes(&["it-toast-stack"], class.as_deref());
     rsx! {
         div {
             class: "{classes}",
-            aria_live: "polite",
-            aria_relevant: "additions text",
+            role: "region",
+            aria_label: "Notifications",
             {children}
         }
     }
@@ -123,17 +123,19 @@ pub fn ItToast(
     rsx! {
         div {
             class: "{classes}",
-            role: tone.role(),
-            aria_live: tone.aria_live(),
             if let Some(thumb_el) = thumb {
                 div { class: "it-toast-thumb",
                     {thumb_el}
                 }
             }
             div { class: "it-toast-content",
-                p { class: "it-toast-title", "{heading}" }
-                if let Some(text) = body {
-                    p { class: "it-toast-body", "{text}" }
+                div {
+                    role: tone.role(),
+                    aria_live: tone.aria_live(),
+                    p { class: "it-toast-title", "{heading}" }
+                    if let Some(text) = body {
+                        p { class: "it-toast-body", "{text}" }
+                    }
                 }
                 if let Some(action_nodes) = actions {
                     div { class: "it-toast-actions",
@@ -175,6 +177,7 @@ pub fn ItBanner(
     #[props(default)] tone: ItAlertTone,
     #[props(optional)] icon: Option<IconId>,
     #[props(optional, into)] heading: Option<String>,
+    #[props(default)] live: bool,
     #[props(optional)] actions: Option<Element>,
     #[props(optional)] on_dismiss: Option<EventHandler<()>>,
     #[props(optional, into)] class: Option<String>,
@@ -182,12 +185,14 @@ pub fn ItBanner(
 ) -> Element {
     let classes = join_classes(&["it-banner", tone.class_name()], class.as_deref());
     let icon_id = icon.unwrap_or_else(|| tone.icon());
+    let region_label = heading.clone().unwrap_or_else(|| "Notice".to_string());
 
     rsx! {
         div {
             class: "{classes}",
-            role: tone.role(),
-            aria_live: tone.aria_live(),
+            role: if live { tone.role() } else { "region" },
+            aria_label: (!live).then_some(region_label),
+            aria_live: live.then_some(tone.aria_live()),
             ItIcon { id: icon_id, size: IconSize::Sm }
             div { class: "it-banner-body",
                 if let Some(text) = heading {
@@ -243,20 +248,24 @@ pub fn ItEmptyState(
     }
 }
 
-/// Semantic error state (`role="alert"`) with icon, message, and optional retry action.
+/// Semantic error state with icon, message, and optional retry action (opt-in `live` for `role="alert"`).
 #[component]
 pub fn ItErrorState(
     #[props(default = IconId::AlertCircle)] icon: IconId,
     #[props(into)] heading: String,
     #[props(optional, into)] description: Option<String>,
     #[props(default = "Retry".to_string(), into)] retry_label: String,
+    #[props(default)] live: bool,
     #[props(optional)] on_retry: Option<EventHandler<()>>,
     #[props(optional)] action: Option<Element>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
     let classes = join_classes(&["it-error-state"], class.as_deref());
     rsx! {
-        div { class: "{classes}", role: "alert",
+        div {
+            class: "{classes}",
+            role: if live { "alert" } else { "region" },
+            aria_label: (!live).then_some(heading.clone()),
             ItIcon { id: icon, size: IconSize::Lg }
             h3 { class: "it-error-title", "{heading}" }
             if let Some(desc) = description {

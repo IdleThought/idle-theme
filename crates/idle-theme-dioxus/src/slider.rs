@@ -2,6 +2,7 @@
 
 use dioxus::prelude::*;
 
+use crate::forms::ItFieldContext;
 use crate::overlays::ItTooltipPlacement;
 use crate::tooltip::wrap_optional_tooltip;
 use crate::util::{fmt_pct, join_classes};
@@ -33,7 +34,9 @@ pub fn ItSlider(
     #[props(default = 50.0)] value: f64,
     #[props(optional)] detent_pct: Option<f64>,
     #[props(optional, into)] unit_label: Option<String>,
+    #[props(optional, into)] id: Option<String>,
     #[props(optional, into)] aria_label: Option<String>,
+    #[props(optional, into)] aria_valuetext: Option<String>,
     #[props(default)] disabled: bool,
     #[props(optional, into)] tooltip: Option<String>,
     #[props(default)] tooltip_placement: ItTooltipPlacement,
@@ -41,6 +44,9 @@ pub fn ItSlider(
     #[props(optional)] oninput: Option<EventHandler<FormEvent>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
+    let field_ctx = try_use_context::<ItFieldContext>();
+    let resolved_id = id.or_else(|| field_ctx.as_ref().map(|c| c.control_id.clone()));
+    let described_by = field_ctx.as_ref().and_then(|c| c.described_by.clone());
     let classes = join_classes(&["it-slider"], class.as_deref());
     let min_s = min.to_string();
     let max_s = max.to_string();
@@ -50,10 +56,12 @@ pub fn ItSlider(
     let pct_s = slider_fill_pct(value, min, max);
     let track_style = format!("--it-slider-pct: {pct_s}%;");
     let unit = unit_label.unwrap_or_default();
+    let resolved_valuetext = aria_valuetext.unwrap_or_else(|| format!("{val_s}{unit}"));
 
     let input_el = rsx! {
         input {
             r#type: "range",
+            id: resolved_id,
             class: "{classes}",
             style: "{track_style}",
             min: "{min_s}",
@@ -61,9 +69,11 @@ pub fn ItSlider(
             step: "{step_s}",
             value: "{val_s}",
             aria_label: aria_label,
+            aria_describedby: described_by,
             aria_valuemin: "{min_s}",
             aria_valuemax: "{max_s}",
             aria_valuenow: "{val_s}",
+            aria_valuetext: "{resolved_valuetext}",
             disabled: disabled,
             oninput: move |evt| {
                 if let Some(handler) = &oninput {

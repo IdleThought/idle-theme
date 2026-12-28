@@ -1,7 +1,7 @@
 # idle-theme AI UI Contract
 
 - Version: `0.1.18` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`
-- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `84` icons / `37` groups, `177` vars, `284` classes).
+- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `84` icons / `37` groups, `177` vars, `286` classes).
 
 ## Top 10 Non-Negotiable UI Rules
 
@@ -87,7 +87,7 @@
 
 App-specific domain variables belong in each consuming repository's `.idle-theme-check.toml` allowlists.
 
-## Guardrail Rules (`IT001`-`IT017`)
+## Guardrail Rules (`IT001`-`IT021`)
 
 - `IT001`: `no-raw-colors`
 - `IT002`: `no-raw-dimensions`
@@ -106,7 +106,17 @@ App-specific domain variables belong in each consuming repository's `.idle-theme
 - `IT015`: `no-unwrapped-select`
 - `IT016`: `no-legacy-data-theme-attrs`
 - `IT017`: `canonical-theme-toggle`
+- `IT018`: `no-focus-outline-suppression`
+- `IT019`: `logical-css-properties`
+- `IT020`: `interactive-keyboard-parity`
+- `IT021`: `focus-visible-shadow-guard`
 - Tier 3 advisory rules `IT013`-`IT017` default to `warn`, support `[rules]` overrides (`"off" | "warn" | "error"`), and support targeted single-line `// idle-theme-allow: IT01X` comments.
+
+## Google M3 / WCAG 2.2 / WAI-ARIA APG / Apple HIG Standards (`IT018`-`IT021`)
+
+- **Contrast & Targets:** WCAG 1.4.11 `>= 3.0:1` non-text borders (`--it-border-strong`) and dual-ring `--it-focus-ring` across all 16 themes; `>= 24x24px` desktop (`44px` on `pointer: coarse`); `--it-text-xs >= 0.75rem`.
+- **Media & Polarity:** Unlayered `prefers-reduced-motion: reduce` (keeps `.it-spinner` rotating), `prefers-contrast: more`, `forced-colors: active` system keywords, static `color-scheme`, and `overscroll-behavior: contain` on scrollable overlays.
+- **Keyboard & ARIA:** `IT018` bans stripping `:focus-visible` outlines; `IT019` enforces CSS logical properties for RTL; `IT020` bans positive `tabindex`, roleless `aria-disabled`, and mouse-only non-interactive handlers; `IT021` protects `:focus-visible` rings from `box-shadow` clobbering.
 
 ## Stop-and-Propose Protocol
 

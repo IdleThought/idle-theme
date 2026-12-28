@@ -44,7 +44,7 @@ impl fmt::Display for Severity {
     }
 }
 
-/// Identifier for all 17 static guardrail rules (`IT001`..`IT017`).
+/// Identifier for all 21 static guardrail rules (`IT001`..`IT021`).
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum LintRuleId {
@@ -65,11 +65,15 @@ pub enum LintRuleId {
     It015,
     It016,
     It017,
+    It018,
+    It019,
+    It020,
+    It021,
 }
 
 impl LintRuleId {
-    /// Complete ordered list of rules `IT001`..`IT017`.
-    pub const ALL: [Self; 17] = [
+    /// Complete ordered list of rules `IT001`..`IT021`.
+    pub const ALL: [Self; 21] = [
         Self::It001,
         Self::It002,
         Self::It003,
@@ -87,6 +91,10 @@ impl LintRuleId {
         Self::It015,
         Self::It016,
         Self::It017,
+        Self::It018,
+        Self::It019,
+        Self::It020,
+        Self::It021,
     ];
 
     /// Canonical uppercase rule code (e.g. `"IT001"`).
@@ -110,6 +118,10 @@ impl LintRuleId {
             Self::It015 => "IT015",
             Self::It016 => "IT016",
             Self::It017 => "IT017",
+            Self::It018 => "IT018",
+            Self::It019 => "IT019",
+            Self::It020 => "IT020",
+            Self::It021 => "IT021",
         }
     }
 
@@ -134,6 +146,10 @@ impl LintRuleId {
             Self::It015 => "no-unwrapped-select",
             Self::It016 => "no-legacy-data-theme-attrs",
             Self::It017 => "canonical-theme-toggle",
+            Self::It018 => "no-focus-outline-suppression",
+            Self::It019 => "logical-css-properties",
+            Self::It020 => "interactive-keyboard-parity",
+            Self::It021 => "focus-visible-shadow-guard",
         }
     }
 

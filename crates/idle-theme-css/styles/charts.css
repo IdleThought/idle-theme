@@ -47,11 +47,11 @@
 }
 
 .it-chart-yaxis.is-column.is-align-left {
-  text-align: left;
+  text-align: start;
 }
 
 .it-chart-yaxis.is-column.is-align-right {
-  text-align: right;
+  text-align: end;
 }
 
 .it-chart-yaxis.is-column.is-align-center {
@@ -74,7 +74,7 @@
 }
 
 .it-btn.it-chart-legend-item {
-  min-height: auto;
+  min-height: 24px;
   padding: var(--it-space-0) var(--it-space-2);
   gap: var(--it-space-1);
   font-size: var(--it-text-xs);
@@ -213,7 +213,7 @@
 .it-chart-hover-card {
   position: absolute;
   top: var(--it-space-2);
-  right: var(--it-space-2);
+  inset-inline-end: var(--it-space-2);
   z-index: var(--it-z-raised);
   display: flex;
   flex-direction: column;

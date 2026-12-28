@@ -2,7 +2,7 @@
 
 import { createItIcon, type IconId, type IconSize } from "./icons";
 import type { ThemeBundle, ThemeKind } from "./theme_types";
-import { attachItTooltip, type ItTooltipPlacement } from "./tooltip";
+import { attachItTooltip, refreshItTooltip, type ItTooltipPlacement } from "./tooltip";
 
 const THEME_STYLE_ID = "it-theme-vars";
 
@@ -36,6 +36,7 @@ export function updateItThemeToggle(
   button.dataset.itThemeToggle = kind;
   button.setAttribute("aria-label", themeToggleLabel(kind));
   button.replaceChildren(createItIcon(themeToggleIcon(kind), iconSize));
+  refreshItTooltip(button);
 }
 
 export function createItThemeToggle(options: ItThemeToggleOptions): HTMLButtonElement {
@@ -66,18 +67,21 @@ export function createItThemeToggle(options: ItThemeToggleOptions): HTMLButtonEl
   return btn;
 }
 
-export function applyThemeCssVars(cssVars: string): void {
+export function applyThemeCssVars(cssVars: string, nonce?: string): void {
+  if (typeof document === "undefined") return;
   let el = document.getElementById(THEME_STYLE_ID) as HTMLStyleElement | null;
   if (!el) {
     el = document.createElement("style");
     el.id = THEME_STYLE_ID;
+    if (nonce) el.nonce = nonce;
     document.head.appendChild(el);
   }
   el.textContent = cssVars;
 }
 
-export function applyThemeBundle(bundle: ThemeBundle): void {
-  applyThemeCssVars(bundle.css_vars);
+export function applyThemeBundle(bundle: ThemeBundle, nonce?: string): void {
+  if (typeof document === "undefined") return;
+  applyThemeCssVars(bundle.css_vars, nonce);
   const root = document.documentElement;
   root.dataset.itTheme = bundle.theme_id;
   root.dataset.itKind = bundle.kind;
@@ -85,7 +89,16 @@ export function applyThemeBundle(bundle: ThemeBundle): void {
   root.dataset.itGlow = bundle.glow;
   root.dataset.itCorners = bundle.corners;
   root.dataset.itDensity = bundle.density;
-  const clampedScale = Math.min(135, Math.max(85, bundle.font_scale_pct));
+  if (bundle.reduced_motion !== undefined) {
+    if (bundle.reduced_motion) root.dataset.itReducedMotion = "true";
+    else delete root.dataset.itReducedMotion;
+  }
+  if (bundle.reduced_transparency !== undefined) {
+    if (bundle.reduced_transparency) root.dataset.itReducedTransparency = "true";
+    else delete root.dataset.itReducedTransparency;
+  }
+  const rawScale = Number.isFinite(bundle.font_scale_pct) ? bundle.font_scale_pct : 100;
+  const clampedScale = Math.min(200, Math.max(85, rawScale));
   root.style.fontSize = `${clampedScale}%`;
   root.style.colorScheme = bundle.kind;
 }

@@ -51,7 +51,7 @@ pub fn ItSidebar(
     let toggle_btn = show_collapse_toggle.then_some(on_toggle_collapse).flatten();
 
     rsx! {
-        aside { class: "{classes}",
+        aside { class: "{classes}", aria_label: "Sidebar",
             if let Some(head) = header {
                 div { class: "it-sidebar-header",
                     {head}
@@ -74,7 +74,7 @@ pub fn ItSidebar(
                     onclick: move |_| on_toggle.call(()),
                 }
             }
-            nav { class: "it-sidebar-nav", aria_label: "{aria_label}",
+            nav { id: "it-sidebar-nav", class: "it-sidebar-nav", aria_label: "{aria_label}",
                 {children}
             }
             if let Some(foot) = footer {

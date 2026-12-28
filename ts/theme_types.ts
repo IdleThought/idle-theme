@@ -71,5 +71,7 @@ export interface ThemeBundle {
   canvas_rgba: [number, number, number, number];
   accent_swatch_id: string | null;
   font_scale_pct: number;
+  reduced_motion?: boolean;
+  reduced_transparency?: boolean;
   contrast: AccentContrastMeter;
 }

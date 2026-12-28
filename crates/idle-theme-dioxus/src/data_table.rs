@@ -72,6 +72,7 @@ pub fn ItDataTable(
     #[props(optional)] on_sort: Option<EventHandler<String>>,
     #[props(optional)] on_toggle_expand: Option<EventHandler<String>>,
     #[props(default)] sticky_header: bool,
+    #[props(optional, into)] aria_label: Option<String>,
     #[props(optional)] empty: Option<Element>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
@@ -83,15 +84,15 @@ pub fn ItDataTable(
         && let Some(empty_el) = empty
     {
         return rsx! {
-            div { class: "it-table-wrap",
+            div { class: "it-table-wrap", tabindex: "0",
                 {empty_el}
             }
         };
     }
 
     rsx! {
-        div { class: "it-table-wrap",
-            table { class: "{table_cls}",
+        div { class: "it-table-wrap", tabindex: "0",
+            table { class: "{table_cls}", aria_label: aria_label,
                 thead {
                     tr {
                         for col in columns {
@@ -148,9 +149,9 @@ pub fn ItDataTable(
                                                 IconId::ChevronRight
                                             };
                                             let expand_label = if row.expanded {
-                                                "Collapse row"
+                                                format!("Collapse row {row_id}")
                                             } else {
-                                                "Expand row"
+                                                format!("Expand row {row_id}")
                                             };
                                             rsx! {
                                                 td { key: "{idx}", class: "{td_cls}",

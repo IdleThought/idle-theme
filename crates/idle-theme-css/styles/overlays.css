@@ -8,6 +8,8 @@
   align-items: center;
   justify-content: center;
   padding: var(--it-space-4);
+  padding-top: calc(var(--it-space-4) + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(var(--it-space-4) + env(safe-area-inset-bottom, 0px));
   background: var(--it-bg-scrim);
 }
 
@@ -19,6 +21,7 @@
   width: 100%;
   max-width: 640px;
   max-height: calc(100vh - var(--it-space-8));
+  max-height: calc(100dvh - var(--it-space-8));
   padding: var(--it-modal-pad);
   border: 1px solid var(--it-border-strong);
   border-radius: var(--it-radius-lg);
@@ -54,6 +57,7 @@
 .it-modal-body {
   flex: 1 1 auto;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .it-modal-foot {
@@ -80,12 +84,12 @@
   max-width: 100%;
   background: var(--it-bg-surface);
   color: var(--it-text-primary);
-  border-left: 1px solid var(--it-border-default);
+  border-inline-start: 1px solid var(--it-border-default);
 }
 
 .it-drawer.is-left {
-  border-left: 0;
-  border-right: 1px solid var(--it-border-default);
+  border-inline-start: 0;
+  border-inline-end: 1px solid var(--it-border-default);
 }
 
 .it-drawer.is-push {
@@ -95,17 +99,18 @@
 
 .it-drawer.is-overlay {
   position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  inset-block: 0;
+  inset-inline-end: 0;
   z-index: var(--it-z-drawer);
   width: var(--it-drawer-w-overlay);
+  padding-top: calc(var(--it-space-0) + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(var(--it-space-0) + env(safe-area-inset-bottom, 0px));
   box-shadow: var(--it-shadow-modal);
 }
 
 .it-drawer.is-overlay.is-left {
-  right: auto;
-  left: 0;
+  inset-inline-end: auto;
+  inset-inline-start: 0;
 }
 
 .it-drawer-head {
@@ -148,7 +153,7 @@
 .it-popover {
   position: absolute;
   top: calc(100% + var(--it-space-1));
-  left: 0;
+  inset-inline-start: 0;
   z-index: var(--it-z-popover);
   width: max-content;
   max-width: 320px;

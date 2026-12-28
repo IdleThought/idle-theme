@@ -217,7 +217,7 @@ impl ItSlideConfirmState {
         SlideConfirmOutcome::InProgress
     }
 
-    /// Finalizes the active drag; confirms once at `>= 92%`, otherwise snaps back to `0%`.
+    /// Finalizes the active drag; confirms once at `>= 92%`, arms single-pointer assist on tap.
     pub fn pointer_up(&mut self, pointer_id: i32, disabled: bool) -> SlideConfirmOutcome {
         if disabled
             || self.confirmed
@@ -230,6 +230,12 @@ impl ItSlideConfirmState {
         self.active_pointer_id = None;
         if self.progress >= SLIDE_CONFIRM_THRESHOLD {
             self.lock_confirmed()
+        } else if self.progress < 0.03 {
+            // WCAG 2.5.7 single-pointer click/tap alternative to dragging.
+            self.progress = 0.0;
+            self.keyboard_assist_armed = true;
+            self.announcement = "Tap Confirm below to finish or Cancel";
+            SlideConfirmOutcome::InProgress
         } else {
             self.progress = 0.0;
             self.announcement = "Slide cancelled; returned to start";

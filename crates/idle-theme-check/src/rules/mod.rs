@@ -5,6 +5,7 @@ pub mod safety_arch;
 pub mod tokens;
 pub mod tokens_checks;
 pub mod ui_a11y;
+pub mod ui_standards;
 mod ui_theme_toggle;
 pub mod ui_unicode;
 pub mod urls_paths;

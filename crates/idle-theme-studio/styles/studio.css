@@ -136,7 +136,7 @@
 /* Wave S2: Overview & Tokens */
 .studio-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(176px, 100%), 1fr));
   gap: var(--it-card-gap);
 }
 
@@ -152,13 +152,13 @@
 
 .studio-swatch-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
   gap: var(--it-space-2);
 }
 
 .studio-token-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
   gap: var(--it-space-2);
 }
 
@@ -187,6 +187,23 @@
   background: var(--it-bg-inset);
 }
 
+@media (max-width: 520px) {
+  .studio-space-row,
+  .studio-editor-slot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-icon-sizes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studio-popover-stack {
+    min-width: 0;
+  }
+  .studio-theme-select {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
 .studio-type-2xl { font-size: var(--it-text-2xl); font-weight: var(--it-weight-bold); line-height: var(--it-leading-tight); }
 .studio-type-xl { font-size: var(--it-text-xl); font-weight: var(--it-weight-bold); line-height: var(--it-leading-tight); }
 .studio-type-lg { font-size: var(--it-text-lg); font-weight: var(--it-weight-semibold); line-height: var(--it-leading-snug); }
@@ -194,7 +211,7 @@
 .studio-type-base { font-size: var(--it-text-base); font-weight: var(--it-weight-regular); line-height: var(--it-leading-normal); }
 .studio-type-sm { font-size: var(--it-text-sm); font-weight: var(--it-weight-medium); line-height: var(--it-leading-normal); }
 .studio-type-xs { font-size: var(--it-text-xs); font-weight: var(--it-weight-medium); line-height: var(--it-leading-tight); }
-.studio-num-col { text-align: right; min-width: 112px; }
+.studio-num-col { text-align: end; min-width: 112px; }
 
 .studio-space-row {
   display: grid;
@@ -209,7 +226,7 @@
 .studio-space-bar { height: 10px; min-width: 2px; border-radius: var(--it-radius-xs); background: var(--it-accent-primary); }
 .studio-radius-demo { height: 48px; border: 1px solid var(--it-accent-border); background: var(--it-accent-soft); }
 
-.studio-glass-demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--it-space-3); }
+.studio-glass-demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--it-space-3); }
 .studio-glass-plane {
   padding: var(--it-space-3);
   border: 1px solid var(--it-border-default);
@@ -230,12 +247,29 @@
   background: var(--it-bg-inset);
 }
 
+@media (max-width: 520px) {
+  .studio-space-row,
+  .studio-editor-slot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-icon-sizes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studio-popover-stack {
+    min-width: 0;
+  }
+  .studio-theme-select {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
 .studio-wcag-row,
 .studio-swatch-row { padding: var(--it-space-1) var(--it-space-2); border-bottom: 1px solid var(--it-border-subtle); }
 .studio-swatch-chip { width: var(--it-swatch-size); height: var(--it-swatch-size); border: 1px solid var(--it-border-default); border-radius: var(--it-radius-sm); flex: none; }
 
 /* Wave S2: Icon Browser */
-.studio-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: var(--it-space-2); }
+.studio-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(156px, 100%), 1fr)); gap: var(--it-space-2); }
 .studio-icon-tile {
   height: auto;
   min-height: 86px;
@@ -244,7 +278,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--it-space-2);
-  text-align: left;
+  text-align: start;
   white-space: normal;
 }
 
@@ -260,4 +294,21 @@
   border: 1px solid var(--it-border-subtle);
   border-radius: var(--it-radius-sm);
   background: var(--it-bg-inset);
+}
+
+@media (max-width: 520px) {
+  .studio-space-row,
+  .studio-editor-slot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-icon-sizes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studio-popover-stack {
+    min-width: 0;
+  }
+  .studio-theme-select {
+    min-width: 0;
+    max-width: 100%;
+  }
 }

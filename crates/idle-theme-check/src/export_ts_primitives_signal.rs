@@ -112,8 +112,10 @@ export function createItLevelMeter(options: ItLevelMeterOptions = {}): ItLevelMe
   };
   const syncLevel = (next: number, explicitState?: ItLevelMeterState): void => {
     currentLevel = clampUnit(next);
+    const pct = fmtPctValue(currentLevel * 100);
     root.style.setProperty("--it-level-scale", fmtUnitScale(currentLevel));
-    root.setAttribute("aria-valuenow", fmtPctValue(currentLevel * 100));
+    root.setAttribute("aria-valuenow", pct);
+    root.setAttribute("aria-valuetext", `${pct}%`);
     applyState(explicitState ?? fixedState ?? resolveItLevelMeterState(currentLevel, currentThreshold));
   };
 
@@ -179,10 +181,12 @@ export function createItChip(options: ItChipOptions): HTMLElement {
   if (options.deafened) el.classList.add("is-deafened");
   if (options.disabled) {
     el.classList.add("is-disabled");
-    el.setAttribute("aria-disabled", "true");
-    if (el instanceof HTMLButtonElement) el.disabled = true;
+    if (el instanceof HTMLButtonElement) {
+      el.setAttribute("aria-disabled", "true");
+      el.disabled = true;
+    }
   }
-  if (options.ariaLabel) el.setAttribute("aria-label", options.ariaLabel);
+  if (clickable && options.ariaLabel) el.setAttribute("aria-label", options.ariaLabel);
   appendExtraClasses(el, options.className);
 
   if (options.avatar) {
@@ -195,7 +199,7 @@ export function createItChip(options: ItChipOptions): HTMLElement {
   labelEl.textContent = options.label;
   el.appendChild(labelEl);
 
-  if (options.signalActive || options.trailing) {
+  if (options.signalActive || options.muted || options.deafened || options.trailing) {
     const statusEl = document.createElement("span");
     statusEl.className = "it-chip-status";
     if (options.signalActive) {
@@ -206,7 +210,10 @@ export function createItChip(options: ItChipOptions): HTMLElement {
       bars.appendChild(document.createElement("span"));
       bars.appendChild(document.createElement("span"));
       statusEl.appendChild(bars);
+      const sr = document.createElement("span"); sr.className = "it-sr-only"; sr.textContent = "Speaking"; statusEl.appendChild(sr);
     }
+    if (options.muted) { const sr = document.createElement("span"); sr.className = "it-sr-only"; sr.textContent = "Muted"; statusEl.appendChild(sr); }
+    if (options.deafened) { const sr = document.createElement("span"); sr.className = "it-sr-only"; sr.textContent = "Deafened"; statusEl.appendChild(sr); }
     if (options.trailing) {
       statusEl.appendChild(options.trailing);
     }
@@ -214,6 +221,7 @@ export function createItChip(options: ItChipOptions): HTMLElement {
   }
   if (options.onClick) {
     el.addEventListener("click", (evt) => {
+      if (el instanceof HTMLButtonElement && el.disabled) return;
       if (!options.disabled) options.onClick?.(evt as MouseEvent);
     });
   }

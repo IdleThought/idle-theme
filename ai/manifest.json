@@ -3047,7 +3047,11 @@
     "IT014",
     "IT015",
     "IT016",
-    "IT017"
+    "IT017",
+    "IT018",
+    "IT019",
+    "IT020",
+    "IT021"
   ],
   "msrv": "1.95",
   "schema_version": "1.0.0",
@@ -4739,6 +4743,7 @@
       "it-hotkey-value",
       "it-icon",
       "it-icon-btn",
+      "it-icon-rtl-mirror",
       "it-infotip-body",
       "it-infotip-btn",
       "it-infotip-heading",
@@ -4846,6 +4851,7 @@
       "it-sidebar-nav",
       "it-signal-bars",
       "it-skeleton",
+      "it-skip-link",
       "it-slide-assist",
       "it-slide-confirm",
       "it-slide-fill",

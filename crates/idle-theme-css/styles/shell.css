@@ -10,6 +10,9 @@
   min-height: var(--it-topbar-h);
   min-width: 0;
   padding: var(--it-topbar-pad);
+  padding-inline-start: calc(var(--it-space-4) + env(safe-area-inset-left, 0px));
+  padding-inline-end: calc(var(--it-space-4) + env(safe-area-inset-right, 0px));
+  padding-top: calc(var(--it-space-1) + env(safe-area-inset-top, 0px));
   border-bottom: 1px solid var(--it-border-subtle);
   z-index: var(--it-z-topbar);
   isolation: isolate;
@@ -60,7 +63,7 @@
   box-sizing: border-box;
   overflow-x: hidden;
   padding: var(--it-space-3) var(--it-space-2);
-  border-right: 1px solid var(--it-border-subtle);
+  border-inline-end: 1px solid var(--it-border-subtle);
   z-index: var(--it-z-sidebar);
   isolation: isolate;
   transition: width var(--it-ease-swap), flex-basis var(--it-ease-swap), max-width var(--it-ease-swap);
@@ -192,6 +195,7 @@
   min-height: var(--it-footer-h);
   min-width: 0;
   padding: var(--it-footer-pad);
+  padding-bottom: calc(var(--it-space-0) + env(safe-area-inset-bottom, 0px));
   overflow: hidden;
   border-top: 1px solid var(--it-border-subtle);
   background: var(--it-bg-surface);

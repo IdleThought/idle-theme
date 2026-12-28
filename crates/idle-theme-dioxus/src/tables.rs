@@ -56,7 +56,7 @@ pub fn ItTable(
         class.as_deref(),
     );
     rsx! {
-        div { class: "it-table-wrap",
+        div { class: "it-table-wrap", tabindex: "0",
             table {
                 class: "{table_cls}",
                 aria_label: aria_label,
@@ -99,7 +99,9 @@ pub fn ItSortHeader(
     } else {
         "it-th-sort-icon is-inactive"
     };
-    let icon_id = if active && descending {
+    let icon_id = if !active {
+        IconId::ChevronsUpDown
+    } else if descending {
         IconId::ChevronDown
     } else {
         IconId::ChevronUp

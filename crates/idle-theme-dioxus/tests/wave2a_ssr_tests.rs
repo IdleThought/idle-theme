@@ -20,8 +20,9 @@ fn slide_confirm_early_release_and_single_click_never_confirm() {
         SlideConfirmOutcome::InProgress
     );
     assert!(st.is_dragging());
-    // Single click (zero travel) snaps back and never confirms.
-    assert_eq!(st.pointer_up(1, false), SlideConfirmOutcome::Cancelled);
+    // Single click (zero travel) snaps back, arms 2-step assist (WCAG 2.5.7), and never confirms.
+    assert_eq!(st.pointer_up(1, false), SlideConfirmOutcome::InProgress);
+    assert!(st.is_keyboard_armed());
     assert!(!st.is_confirmed());
     assert_eq!(st.progress_int(), 0);
 

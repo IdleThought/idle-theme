@@ -1,5 +1,7 @@
 //! Wave 2B modal dialog v2 (`ItModal`), `ItConfirmModal`, and `ItInlineConfirm`.
 
+use std::rc::Rc;
+
 use dioxus::prelude::*;
 use idle_theme_icons::IconId;
 
@@ -8,7 +10,7 @@ use crate::controls_buttons::{
 };
 use crate::overlays::ItTooltipPlacement;
 use crate::tooltip::wrap_optional_tooltip;
-use crate::util::join_classes;
+use crate::util::{focus_mounted, join_classes, next_uid, use_overlay_escape_and_focus_return};
 
 /// Standardized max-width tiers for [`ItModal`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -31,13 +33,15 @@ impl ItModalSize {
     }
 }
 
-/// Plane 1 opaque modal dialog (`role="dialog"`, `aria-modal="true"`, Escape & focus support).
+/// Plane 1 opaque modal dialog (`role="dialog"`, `aria-modal="true"`, Escape & focus trap/return).
 #[component]
 pub fn ItModal(
     #[props(default)] open: bool,
     #[props(into)] heading: String,
     #[props(default)] size: ItModalSize,
-    #[props(default = "it-modal-heading".to_string(), into)] heading_id: String,
+    #[props(optional, into)] heading_id: Option<String>,
+    #[props(default = "dialog".to_string(), into)] role: String,
+    #[props(optional, into)] aria_describedby: Option<String>,
     #[props(optional, into)] eyebrow: Option<String>,
     #[props(optional, into)] subtitle: Option<String>,
     #[props(default = true)] dismiss_on_scrim: bool,
@@ -47,14 +51,22 @@ pub fn ItModal(
     #[props(optional, into)] class: Option<String>,
     children: Element,
 ) -> Element {
+    let auto_heading_id = use_hook(|| next_uid("it-modal-heading"));
+    let mut modal_el = use_signal(|| Option::<Rc<MountedData>>::None);
+    let _saved_focus = use_overlay_escape_and_focus_return(open, None, on_close);
+
     if !open {
         return rsx! {};
     }
+    let resolved_heading_id = heading_id
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or(auto_heading_id);
     let allow_backdrop_close = close_on_backdrop.unwrap_or(dismiss_on_scrim);
     let modal_cls = join_classes(&["it-modal", size.class_name()], class.as_deref());
     let has_title_group = eyebrow.is_some() || subtitle.is_some();
-    let subtitle_id = format!("{heading_id}-subtitle");
-    let described_by = subtitle.is_some().then_some(subtitle_id.clone());
+    let subtitle_id = format!("{resolved_heading_id}-subtitle");
+    let described_by =
+        aria_describedby.or_else(|| subtitle.is_some().then_some(subtitle_id.clone()));
 
     rsx! {
         div {
@@ -66,15 +78,15 @@ pub fn ItModal(
             },
             div {
                 class: "{modal_cls}",
-                role: "dialog",
+                role: "{role}",
                 aria_modal: "true",
-                aria_labelledby: "{heading_id}",
+                aria_labelledby: "{resolved_heading_id}",
                 aria_describedby: described_by,
                 tabindex: "-1",
                 onmounted: move |evt| {
-                    spawn(async move {
-                        let _ = evt.data().set_focus(true).await;
-                    });
+                    let el = evt.data();
+                    modal_el.set(Some(el.clone()));
+                    focus_mounted(el);
                 },
                 onclick: move |evt| evt.stop_propagation(),
                 onkeydown: move |evt| {
@@ -85,19 +97,20 @@ pub fn ItModal(
                         }
                     }
                 },
+                span { class: "it-sr-only", tabindex: "0", aria_hidden: "true", onfocus: move |_| { if let Some(el) = modal_el.try_peek().ok().and_then(|g| g.clone()) { focus_mounted(el); } } }
                 div { class: "it-modal-head",
                     if has_title_group {
                         div { class: "it-modal-title-group",
                             if let Some(eyebrow_text) = eyebrow {
                                 span { class: "it-modal-eyebrow", "{eyebrow_text}" }
                             }
-                            h2 { id: "{heading_id}", class: "it-card-title", "{heading}" }
+                            h2 { id: "{resolved_heading_id}", class: "it-card-title", "{heading}" }
                             if let Some(sub_text) = subtitle {
                                 p { id: "{subtitle_id}", class: "it-modal-subtitle", "{sub_text}" }
                             }
                         }
                     } else {
-                        h2 { id: "{heading_id}", class: "it-card-title", "{heading}" }
+                        h2 { id: "{resolved_heading_id}", class: "it-card-title", "{heading}" }
                     }
                     if on_close.is_some() {
                         ItIconButton {
@@ -121,12 +134,13 @@ pub fn ItModal(
                         {foot}
                     }
                 }
+                span { class: "it-sr-only", tabindex: "0", aria_hidden: "true", onfocus: move |_| { if let Some(el) = modal_el.try_peek().ok().and_then(|g| g.clone()) { focus_mounted(el); } } }
             }
         }
     }
 }
 
-/// Standard or destructive confirmation dialog composing [`ItModal`].
+/// Standard or destructive confirmation dialog composing [`ItModal`] (`role="alertdialog"`).
 #[component]
 pub fn ItConfirmModal(
     #[props(default)] open: bool,
@@ -140,45 +154,34 @@ pub fn ItConfirmModal(
     #[props(optional, into)] class: Option<String>,
     children: Element,
 ) -> Element {
-    let danger_cls = if matches!(variant, ItButtonVariant::Danger) {
-        "is-danger"
-    } else {
-        ""
-    };
-    let modal_cls = join_classes(&["it-confirm-modal", danger_cls], class.as_deref());
-
+    let heading_id = use_hook(|| next_uid("it-confirm-modal-heading"));
+    let body_id = format!("{heading_id}-body");
+    let is_danger = matches!(variant, ItButtonVariant::Danger);
+    let modal_cls = join_classes(
+        &["it-confirm-modal", if is_danger { "is-danger" } else { "" }],
+        class.as_deref(),
+    );
     rsx! {
         ItModal {
-            open: open,
-            heading: title,
-            size: ItModalSize::Sm,
-            heading_id: "it-confirm-modal-heading".to_string(),
-            on_close: on_cancel,
-            class: Some(modal_cls),
+            open: open, heading: title, role: "alertdialog".to_string(),
+            aria_describedby: Some(body_id.clone()), size: ItModalSize::Sm,
+            heading_id: Some(heading_id), on_close: on_cancel, class: Some(modal_cls),
             footer: rsx! {
                 div { class: "it-confirm-actions",
                     ItButton {
                         variant: ItButtonVariant::Ghost,
-                        onclick: move |_| {
-                            if let Some(handler) = &on_cancel {
-                                handler.call(());
-                            }
-                        },
+                        on_mount: move |evt: MountedEvent| { if is_danger { focus_mounted(evt.data()); } },
+                        onclick: move |_| { if let Some(handler) = &on_cancel { handler.call(()); } },
                         "{cancel_label}"
                     }
                     ItButton {
-                        variant: variant,
-                        disabled: disabled,
-                        onclick: move |_| {
-                            if !disabled && let Some(handler) = &on_confirm {
-                                handler.call(());
-                            }
-                        },
+                        variant: variant, disabled: disabled,
+                        onclick: move |_| { if !disabled && let Some(handler) = &on_confirm { handler.call(()); } },
                         "{confirm_label}"
                     }
                 }
             },
-            {children}
+            div { id: "{body_id}", {children} }
         }
     }
 }
@@ -264,6 +267,8 @@ pub fn ItInlineConfirm(
 ) -> Element {
     let mut state = use_signal(|| ItInlineConfirmState::from_armed(armed && !disabled));
     let mut last_armed = use_signal(|| armed);
+    let mut trigger_el = use_signal(|| Option::<Rc<MountedData>>::None);
+    let mut return_to_trigger = use_signal(|| false);
 
     if last_armed
         .try_peek()
@@ -327,8 +332,10 @@ pub fn ItInlineConfirm(
                     ItButton {
                         variant: ItButtonVariant::Ghost,
                         size: size,
+                        on_mount: move |evt: MountedEvent| focus_mounted(evt.data()),
                         onclick: move |_| {
                             let _ = state.write().cancel();
+                            return_to_trigger.set(true);
                         },
                         "{cancel_label}"
                     }
@@ -338,6 +345,14 @@ pub fn ItInlineConfirm(
                     variant: variant,
                     size: size,
                     disabled: disabled,
+                    on_mount: move |evt: MountedEvent| {
+                        let el = evt.data();
+                        trigger_el.set(Some(el.clone()));
+                        if *return_to_trigger.peek() {
+                            return_to_trigger.set(false);
+                            focus_mounted(el);
+                        }
+                    },
                     onclick: move |_| {
                         let _ = state.write().arm(disabled);
                     },

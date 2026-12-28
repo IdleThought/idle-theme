@@ -1,6 +1,6 @@
 //! Centralized TS tooltip configuration, native topmost host bridge, and runtime state helpers.
 
-pub(crate) const TOOLTIP_CONFIG_HOST_TS: &str = r#"export type ItTooltipPlacement = "auto" | "top" | "bottom" | "left" | "right";
+pub(crate) const TOOLTIP_CONFIG_HOST_TS: &str = r#"export type ItTooltipPlacement = "auto" | "top" | "bottom" | "left" | "right" | "start" | "end";
 
 export interface ItTooltipConfig {
   enabled: boolean;
@@ -52,8 +52,8 @@ const MAX_TOOLTIP_MAX_W = 720;
 
 export const DEFAULT_IT_TOOLTIP_CONFIG: Readonly<ItTooltipConfig> = Object.freeze({
   enabled: true,
-  showDelayMs: 0,
-  hideDelayMs: 0,
+  showDelayMs: 250,
+  hideDelayMs: 120,
   autoHideMs: null,
   maxWidthPx: 320,
   multilineMaxWidthPx: 460,
@@ -183,5 +183,28 @@ function buildHostPayload(
     },
     maxWidthPx: multiline ? tooltipConfig.multilineMaxWidthPx : tooltipConfig.maxWidthPx,
   };
+}
+
+function resolveLogicalPlacement(target: HTMLElement, placement: ItTooltipPlacement): "auto" | "top" | "bottom" | "left" | "right" {
+  const rtl = typeof getComputedStyle === "function" && getComputedStyle(target).direction === "rtl";
+  if (placement === "start") return rtl ? "right" : "left";
+  if (placement === "end") return rtl ? "left" : "right";
+  if (rtl && placement === "left") return "right";
+  if (rtl && placement === "right") return "left";
+  return placement;
+}
+
+function addDescribedBy(el: HTMLElement, id: string): void {
+  const tokens = (el.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
+  if (!tokens.includes(id)) {
+    tokens.push(id);
+    el.setAttribute("aria-describedby", tokens.join(" "));
+  }
+}
+
+function removeDescribedBy(el: HTMLElement, id: string): void {
+  const tokens = (el.getAttribute("aria-describedby") ?? "").split(/\s+/).filter((t) => t && t !== id);
+  if (tokens.length > 0) el.setAttribute("aria-describedby", tokens.join(" "));
+  else el.removeAttribute("aria-describedby");
 }
 "#;

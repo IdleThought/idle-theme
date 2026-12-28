@@ -174,13 +174,13 @@
   --it-badge-pad: 1px 6px;
   --it-banner-pad: 8px 12px;
   --it-empty-pad: 16px 12px;
-  --it-segmented-btn-h: 22px;
+  --it-segmented-btn-h: 24px;
   --it-scrollbar-size: 6px;
-  --it-swatch-size: 22px;
+  --it-swatch-size: 24px;
   --it-dot-size: 6px;
 }
 
-/* Reduced motion & transparency accessibility collapses */
+/* Reduced motion & transparency accessibility collapses (unlayered so they beat @layer idle-theme) */
 @media (prefers-reduced-motion: reduce) {
   :root,
   .it-preview-scope {
@@ -188,6 +188,17 @@
     --it-ease-med: 0ms;
     --it-ease-swap: 0ms;
   }
+  .it-root, .it-root *, .it-root *::before, .it-root *::after,
+  .it-preview-scope, .it-preview-scope *, .it-preview-scope *::before, .it-preview-scope *::after,
+  .it-tooltip-layer, .it-tooltip-layer *, .it-tooltip-layer *::before, .it-tooltip-layer *::after,
+  .it-tooltip-host-stage, .it-tooltip-host-stage *, .it-tooltip-host-stage *::before, .it-tooltip-host-stage *::after,
+  .it-toast-stack, .it-toast-stack *, .it-toast-stack *::before, .it-toast-stack *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0ms;
+    scroll-behavior: auto;
+  }
+  .it-spinner { animation-duration: 3s; animation-iteration-count: infinite; }
 }
 
 [data-it-reduced-motion="true"] {
@@ -196,14 +207,13 @@
   --it-ease-swap: 0ms;
 }
 
-[data-it-reduced-motion="true"],
-[data-it-reduced-motion="true"] *,
-[data-it-reduced-motion="true"] *::before,
-[data-it-reduced-motion="true"] *::after {
+[data-it-reduced-motion="true"], [data-it-reduced-motion="true"] *, [data-it-reduced-motion="true"] *::before, [data-it-reduced-motion="true"] *::after {
   animation-duration: 0.01ms;
   animation-iteration-count: 1;
   transition-duration: 0ms;
+  scroll-behavior: auto;
 }
+[data-it-reduced-motion="true"] .it-spinner { animation-duration: 3s; animation-iteration-count: infinite; }
 
 @media (prefers-reduced-transparency: reduce) {
   :root:root,
@@ -238,6 +248,7 @@
 
 /* Light-polarity token derivations, glow toning, opaque soft tints, and shadows */
 [data-it-kind="light"] {
+  color-scheme: light;
   --it-bg-active: color-mix(in oklch, var(--it-accent-primary) 10%, var(--it-bg-surface));
   --it-bg-popover: var(--it-bg-surface);
   --it-bg-scrim: color-mix(in oklch, var(--it-text-primary) 34%, transparent);

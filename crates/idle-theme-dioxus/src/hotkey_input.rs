@@ -1,12 +1,14 @@
 //! Accessible click-to-record keyboard shortcut pill (`ItHotkeyInput`).
 
+use std::rc::Rc;
+
 use dioxus::prelude::*;
 use idle_theme_icons::IconId;
 
 use crate::controls_buttons::{ItButtonSize, ItIconButton, ItIconButtonVariant};
 use crate::overlays::ItTooltipPlacement;
 use crate::tooltip::wrap_optional_tooltip;
-use crate::util::{bool_attr, join_classes};
+use crate::util::{bool_attr, focus_mounted, join_classes};
 
 /// Formats a Dioxus keyboard event into a canonical ASCII shortcut string.
 ///
@@ -117,6 +119,9 @@ pub fn ItHotkeyInput(
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
     let mut is_recording = use_signal(|| recording && !disabled);
+    let mut trigger_el = use_signal(|| Option::<Rc<MountedData>>::None);
+    let mut live_msg = use_signal(String::new);
+    let mut return_focus = use_signal(|| false);
     let active_rec = *is_recording.read() && !disabled;
     let normalized = value
         .as_deref()
@@ -126,7 +131,7 @@ pub fn ItHotkeyInput(
     let has_value = normalized.is_some();
 
     let display_text = if active_rec {
-        recording_label
+        recording_label.clone()
     } else {
         normalized.clone().unwrap_or(placeholder)
     };
@@ -144,11 +149,14 @@ pub fn ItHotkeyInput(
     } else {
         "it-hotkey-value"
     };
-    let trigger_aria = if let Some(ref bound) = normalized {
+    let trigger_aria = if active_rec {
+        format!("{aria_label}: {recording_label}")
+    } else if let Some(ref bound) = normalized {
         format!("{aria_label}: {bound}")
     } else {
         aria_label.clone()
     };
+    let rec_announce = recording_label.clone();
 
     let control = rsx! {
         div {
@@ -162,15 +170,25 @@ pub fn ItHotkeyInput(
                 aria_pressed: bool_attr(active_rec),
                 aria_disabled: disabled.then_some("true"),
                 disabled: disabled,
+                onmounted: move |evt| {
+                    let el = evt.data();
+                    trigger_el.set(Some(el.clone()));
+                    if *return_focus.peek() {
+                        return_focus.set(false);
+                        focus_mounted(el);
+                    }
+                },
                 onclick: move |_| {
                     if !disabled {
                         let next = !*is_recording.read();
                         is_recording.set(next);
+                        live_msg.set(if next { rec_announce.clone() } else { "Recording cancelled".to_string() });
                     }
                 },
                 onblur: move |_| {
                     if *is_recording.read() {
                         is_recording.set(false);
+                        live_msg.set("Recording cancelled".to_string());
                     }
                 },
                 onkeydown: move |evt: KeyboardEvent| {
@@ -178,16 +196,24 @@ pub fn ItHotkeyInput(
                         return;
                     }
                     let key = evt.key();
+                    // Never trap bare Tab/Shift+Tab inside recording (WCAG 2.1.2).
+                    if matches!(key, Key::Tab) && !evt.modifiers().contains(Modifiers::CONTROL) && !evt.modifiers().contains(Modifiers::ALT) && !evt.modifiers().contains(Modifiers::META) {
+                        is_recording.set(false);
+                        live_msg.set("Recording cancelled".to_string());
+                        return;
+                    }
                     if matches!(key, Key::Escape) {
                         evt.prevent_default();
                         evt.stop_propagation();
                         is_recording.set(false);
+                        live_msg.set("Recording cancelled".to_string());
                         return;
                     }
                     if let Some(combo) = format_dioxus_hotkey(&key, evt.modifiers()) {
                         evt.prevent_default();
                         evt.stop_propagation();
                         is_recording.set(false);
+                        live_msg.set(format!("Shortcut set to {combo}"));
                         if let Some(handler) = &on_change {
                             handler.call(Some(combo));
                         }
@@ -211,12 +237,18 @@ pub fn ItHotkeyInput(
                     variant: ItIconButtonVariant::Ghost,
                     class: "it-hotkey-clear".to_string(),
                     onclick: move |_| {
+                        return_focus.set(true);
+                        live_msg.set("Shortcut cleared".to_string());
+                        if let Some(el) = trigger_el.try_peek().ok().and_then(|g| g.clone()) {
+                            focus_mounted(el);
+                        }
                         if let Some(handler) = &on_change {
                             handler.call(None);
                         }
                     },
                 }
             }
+            span { class: "it-sr-only", role: "status", aria_live: "polite", "{live_msg}" }
         }
     };
     wrap_optional_tooltip(

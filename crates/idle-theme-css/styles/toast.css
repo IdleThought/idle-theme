@@ -2,8 +2,8 @@
 
 .it-toast-stack {
   position: fixed;
-  right: var(--it-space-4);
-  bottom: var(--it-space-4);
+  inset-inline-end: calc(var(--it-space-4) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--it-space-4) + env(safe-area-inset-bottom, 0px));
   z-index: var(--it-z-toast);
   display: flex;
   flex-direction: column;
@@ -20,7 +20,7 @@
   gap: var(--it-space-3);
   min-width: 0;
   padding: var(--it-toast-pad);
-  padding-left: calc(var(--it-toast-pad) + var(--it-space-1));
+  padding-inline-start: calc(var(--it-toast-pad) + var(--it-space-1));
   border: 1px solid var(--it-border-strong);
   border-radius: var(--it-radius-md);
   background: var(--it-bg-elevated);
@@ -51,7 +51,7 @@
   background: color-mix(in oklch, var(--it-status-danger) 6%, var(--it-bg-elevated));
 }
 
-.it-toast.is-info::before, .it-toast.is-safe::before, .it-toast.is-warn::before, .it-toast.is-danger::before { content: ""; position: absolute; left: 4px; top: var(--it-space-2); bottom: var(--it-space-2); width: 3px; border-radius: var(--it-radius-pill); }
+.it-toast.is-info::before, .it-toast.is-safe::before, .it-toast.is-warn::before, .it-toast.is-danger::before { content: ""; position: absolute; inset-inline-start: 4px; top: var(--it-space-2); bottom: var(--it-space-2); width: 3px; border-radius: var(--it-radius-pill); }
 .it-toast.is-info::before { background: var(--it-status-info); }
 .it-toast.is-safe::before { background: var(--it-status-safe); }
 .it-toast.is-warn::before { background: var(--it-status-warn); }

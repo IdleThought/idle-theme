@@ -169,9 +169,13 @@ export function openItContextMenu(
     if (boundsEl) resizeObserver.observe(boundsEl);
   }
 
-  activeMenu = { menu, sliderHandles, resizeObserver, onClose: options.onClose };
+  const restoreFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  activeMenu = { menu, restoreFocus, sliderHandles, resizeObserver, onClose: options.onClose };
+  lastViewportW = typeof window !== "undefined" ? window.innerWidth : 0;
   bindGlobal();
-  menu.focus();
+  const firstEnabled = enabledMenuItems(menu)[0];
+  if (firstEnabled) firstEnabled.focus();
+  else menu.focus();
 
   return {
     element: menu,
@@ -188,13 +192,13 @@ export function attachItContextMenu(
   buildItems: () => readonly ItContextMenuEntry[],
   options: ItContextMenuOptions = {},
 ): () => void {
+  const existing = attachedMenuDisposers.get(target);
+  if (existing) existing();
   let currentHandle: ItContextMenuHandle | null = null;
-  const onContextMenu = (evt: MouseEvent): void => {
-    evt.preventDefault();
-    evt.stopPropagation();
+  const openAt = (x: number, y: number): void => {
     const items = buildItems();
     if (items.length === 0) return;
-    currentHandle = openItContextMenu(evt.clientX, evt.clientY, items, {
+    currentHandle = openItContextMenu(x, y, items, {
       ...options,
       anchor: options.anchor ?? target,
       onClose: () => {
@@ -203,11 +207,31 @@ export function attachItContextMenu(
       },
     });
   };
+  const onContextMenu = (evt: MouseEvent): void => {
+    evt.preventDefault();
+    evt.stopPropagation();
+    openAt(evt.clientX, evt.clientY);
+  };
+  const onKeyDown = (evt: KeyboardEvent): void => {
+    if (evt.key === "ContextMenu" || (evt.shiftKey && evt.key === "F10")) {
+      evt.preventDefault();
+      evt.stopPropagation();
+      const r = target.getBoundingClientRect();
+      openAt(r.left + Math.min(r.width * 0.5, 24), r.bottom);
+    }
+  };
   target.addEventListener("contextmenu", onContextMenu);
-  return (): void => {
+  target.addEventListener("keydown", onKeyDown);
+  const dispose = (): void => {
     target.removeEventListener("contextmenu", onContextMenu);
+    target.removeEventListener("keydown", onKeyDown);
+    if (attachedMenuDisposers.get(target) === dispose) {
+      attachedMenuDisposers.delete(target);
+    }
     currentHandle?.close();
     currentHandle = null;
   };
+  attachedMenuDisposers.set(target, dispose);
+  return dispose;
 }
 "#;

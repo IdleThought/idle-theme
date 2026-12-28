@@ -212,11 +212,11 @@ pub fn ItThemeProvider(props: ItThemeProviderProps) -> Element {
             "data-it-reduced-motion": props.reduced_motion.then_some("true"),
             "data-it-reduced-transparency": props.reduced_transparency.then_some("true"),
             "data-it-debug-spacing": props.debug_spacing.then_some("true"),
-            onpointerdown: move |_| overlay_ctx.dismiss_all(),
+            onpointerdown: move |_| overlay_ctx.notify_pointer_down(),
             onwheel: move |_| overlay_ctx.dismiss_tooltip(),
             onkeydown: move |evt| {
                 if matches!(evt.key(), Key::Escape) {
-                    overlay_ctx.dismiss_all();
+                    overlay_ctx.notify_escape();
                 }
             },
             if props.inject_base_css {

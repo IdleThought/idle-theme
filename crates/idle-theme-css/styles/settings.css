@@ -99,7 +99,7 @@
   background: var(--it-bg-surface);
   color: var(--it-text-primary);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   transition: border-color var(--it-ease-fast), background var(--it-ease-fast), box-shadow var(--it-ease-fast), transform var(--it-ease-fast);
 }
 .it-theme-card:active:not(:disabled) { transform: scale(0.99); }

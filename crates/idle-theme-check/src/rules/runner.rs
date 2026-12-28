@@ -13,7 +13,7 @@ use crate::lint_advisory::{
     check_script_advisory,
 };
 use crate::model::{CheckError, LintReport, LintRuleId, Severity, Violation};
-use crate::rules::{safety_arch, tokens, ui_a11y, urls_paths};
+use crate::rules::{safety_arch, tokens, ui_a11y, ui_standards, urls_paths};
 use crate::scan::css::parse_css;
 use crate::scan::rust::scan_rust;
 use crate::scan::web::{scan_html, scan_script};
@@ -83,6 +83,7 @@ impl<'a> RuleContext<'a> {
                 tokens::check_css_tokens(self, rel, &doc, out);
                 safety_arch::check_css_backdrop(self, rel, &doc, out);
                 urls_paths::check_css_urls(self, rel, &doc, out);
+                ui_standards::check_css_standards(self, rel, text, &doc, out);
                 check_css_advisory(self, rel, text, &doc, out);
             }
             FileKind::Rust => {
@@ -104,6 +105,7 @@ impl<'a> RuleContext<'a> {
                 safety_arch::check_rust_safety(self, rel, &scan, out);
                 tokens::check_rust_tokens(self, rel, &scan, out);
                 ui_a11y::check_rust_ui(self, rel, &scan, out);
+                ui_standards::check_rust_standards(self, rel, text, &scan, out);
                 urls_paths::check_rust_urls(self, rel, &scan, out);
                 check_rust_advisory(self, rel, text, &scan, tracker, out);
             }
@@ -111,6 +113,7 @@ impl<'a> RuleContext<'a> {
                 let scan = scan_html(text);
                 tokens::check_html_tokens(self, rel, &scan, out);
                 ui_a11y::check_html_ui(self, rel, &scan, out);
+                ui_standards::check_html_standards(self, rel, text, &scan, out);
                 urls_paths::check_html_urls(self, rel, &scan, out);
                 check_html_advisory(self, rel, text, &scan, tracker, out);
             }
@@ -126,7 +129,7 @@ impl<'a> RuleContext<'a> {
     }
 }
 
-/// Executes all rules `IT001`..`IT017` against files selected under `root` and `config`.
+/// Executes all rules `IT001`..`IT021` against files selected under `root` and `config`.
 pub fn run_lint(root: &Path, config: &LintConfig) -> Result<LintReport, CheckError> {
     config.validate()?;
     let files = walk_files(root, config)?;

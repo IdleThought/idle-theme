@@ -15,7 +15,7 @@
   flex-shrink: 0;
   min-height: var(--it-btn-h);
   padding: var(--it-btn-pad);
-  border: 1px solid var(--it-border-default);
+  border: 1px solid var(--it-border-strong);
   border-radius: var(--it-radius-sm);
   background: var(--it-bg-elevated);
   color: var(--it-text-primary);
@@ -112,7 +112,7 @@
   height: var(--it-icon-btn-size);
   aspect-ratio: 1;
   padding: 0;
-  border: 1px solid var(--it-border-default);
+  border: 1px solid var(--it-border-strong);
   border-radius: var(--it-radius-sm);
   background: var(--it-bg-elevated);
   color: var(--it-text-secondary);
@@ -199,7 +199,7 @@
   color: var(--it-text-primary);
 }
 
-.it-segmented-btn:disabled {
+.it-segmented-btn:disabled, .it-segmented-btn[aria-disabled="true"] {
   opacity: 0.48;
   cursor: not-allowed;
   pointer-events: none;
@@ -210,6 +210,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--it-space-2);
+  min-height: 24px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -217,7 +218,7 @@
   font-family: var(--it-font-sans);
   font-size: var(--it-text-sm);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
 }
 
 .it-switch-track {
@@ -234,7 +235,7 @@
 .it-switch-thumb {
   position: absolute;
   top: 2px;
-  left: 2px;
+  inset-inline-start: 2px;
   width: 14px;
   height: 14px;
   border-radius: var(--it-radius-pill);
@@ -275,6 +276,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--it-space-2);
+  min-width: 24px;
   min-height: var(--it-control-h-sm);
   font-size: var(--it-text-sm);
   color: var(--it-text-primary);
@@ -322,12 +324,12 @@
   flex-direction: column;
   gap: var(--it-space-1);
   padding: var(--it-radio-card-pad);
-  border: 1px solid var(--it-border-default);
+  border: 1px solid var(--it-border-strong);
   border-radius: var(--it-radius-md);
   background: var(--it-bg-surface);
   color: var(--it-text-primary);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   transition: border-color var(--it-ease-fast), background var(--it-ease-fast), transform var(--it-ease-fast), box-shadow var(--it-ease-fast);
 }
 
@@ -341,8 +343,7 @@
   border-color: color-mix(in oklch, var(--it-accent-primary) 62%, transparent);
 }
 
-.it-radio-card.is-locked,
-.it-radio-card:disabled {
+.it-radio-card.is-locked, .it-radio-card:disabled, .it-radio-card[aria-disabled="true"] {
   opacity: 0.48;
   cursor: not-allowed;
   pointer-events: none;

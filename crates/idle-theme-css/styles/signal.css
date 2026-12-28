@@ -23,10 +23,10 @@
   border-radius: inherit;
   transform-origin: left center;
   transform: scaleX(var(--it-level-scale));
-  will-change: transform;
   background: var(--it-text-muted);
   transition: background var(--it-ease-fast);
 }
+.it-level-meter:not(.is-idle) .it-level-meter-fill { will-change: transform; }
 
 .it-level-meter.is-idle .it-level-meter-fill { background: var(--it-text-muted); opacity: 0.55; }
 .it-level-meter.is-active .it-level-meter-fill { background: linear-gradient(90deg, color-mix(in oklch, var(--it-status-safe) 72%, var(--it-accent-primary)), var(--it-status-safe)); opacity: 1; }
@@ -152,7 +152,7 @@
   max-width: 100%;
   min-height: var(--it-control-h-sm);
   padding: calc(var(--it-space-1) * 0.75) calc(var(--it-space-2) + var(--it-space-1) / 2);
-  border: 1px solid var(--it-border-default);
+  border: 1px solid var(--it-border-strong);
   border-radius: var(--it-radius-md);
   background: var(--it-bg-elevated);
   color: var(--it-text-primary);
@@ -163,7 +163,7 @@
   transition: border-color var(--it-ease-fast), background var(--it-ease-fast), color var(--it-ease-fast), box-shadow var(--it-ease-fast), transform var(--it-ease-fast), opacity var(--it-ease-fast);
 }
 
-.it-chip:has(.it-avatar) { padding-left: var(--it-space-1); }
+.it-chip:has(.it-avatar) { padding-inline-start: var(--it-space-1); }
 .it-chip .it-avatar { border-radius: var(--it-radius-sm); border-color: transparent; background: color-mix(in oklch, var(--it-text-primary) 8%, var(--it-bg-surface)); }
 .it-chip .it-avatar.is-signal-active { box-shadow: none; border-color: transparent; }
 
@@ -219,7 +219,7 @@ button.it-chip:disabled,
 [data-it-reduced-motion="true"] .it-signal-bars > span { animation: none; }
 
 .it-list-row.is-signal-active { background: var(--it-status-safe-soft); }
-.it-list-row.is-signal-active::before { content: ""; position: absolute; left: 3px; top: 20%; bottom: 20%; width: 3px; border-radius: var(--it-radius-pill); background: var(--it-status-safe); }
+.it-list-row.is-signal-active::before { content: ""; position: absolute; inset-inline-start: 3px; top: 20%; bottom: 20%; width: 3px; border-radius: var(--it-radius-pill); background: var(--it-status-safe); }
 
 .it-avatar.is-muted,
 .it-avatar.is-inactive-audio,
@@ -264,7 +264,7 @@ button.it-chip:disabled,
   max-width: 100%;
   min-height: var(--it-control-h);
   padding: calc(var(--it-space-1) * 0.75) var(--it-space-1);
-  border: 1px solid var(--it-border-default);
+  border: 1px solid var(--it-border-strong);
   border-radius: var(--it-radius-sm);
   background: var(--it-glass-recessed);
   color: var(--it-text-primary);
@@ -301,7 +301,7 @@ button.it-chip:disabled,
 .it-hotkey-trigger:focus-visible { box-shadow: none; }
 .it-hotkey-trigger:disabled { cursor: not-allowed; }
 .it-hotkey-value { display: inline-flex; align-items: center; gap: calc(var(--it-space-1) * 0.75); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.it-hotkey-key { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 calc(var(--it-space-1) + var(--it-space-1) / 2); border: 1px solid var(--it-border-strong); border-radius: var(--it-radius-xs); background: var(--it-bg-elevated); box-shadow: inset 0 -1px 0 var(--it-border-default); font-family: var(--it-font-mono); font-size: var(--it-text-xs); font-weight: var(--it-weight-semibold); line-height: 1; color: var(--it-text-primary); }
+.it-hotkey-key { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; min-height: 22px; padding: 0 calc(var(--it-space-1) + var(--it-space-1) / 2); border: 1px solid var(--it-border-strong); border-radius: var(--it-radius-xs); background: var(--it-bg-elevated); box-shadow: inset 0 -1px 0 var(--it-border-default); font-family: var(--it-font-mono); font-size: var(--it-text-xs); font-weight: var(--it-weight-semibold); line-height: 1; color: var(--it-text-primary); }
 .it-hotkey-value.is-placeholder { font-family: var(--it-font-sans); color: var(--it-text-muted); }
 .it-hotkey-input.is-recording .it-hotkey-value { font-family: var(--it-font-sans); color: var(--it-accent-primary); }
 .it-hotkey-clear { flex: none; }

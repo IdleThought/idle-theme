@@ -155,6 +155,7 @@ pub fn ItLevelMeter(
             aria_valuemin: "0",
             aria_valuemax: "100",
             aria_valuenow: "{pct_s}",
+            aria_valuetext: "{pct_s}%",
             div { class: "it-level-meter-fill", aria_hidden: "true" }
             if threshold.is_some() {
                 span { class: "it-level-meter-threshold", aria_hidden: "true" }
@@ -266,7 +267,7 @@ pub fn ItChip(
                     ItIcon { id: icon_id, size: IconSize::Xs }
                 }
                 span { class: "it-chip-label", "{label}" }
-                if signal_active || trailing.is_some() {
+                if signal_active || muted || deafened || trailing.is_some() {
                     span { class: "it-chip-status",
                         if signal_active {
                             span { class: "it-signal-bars", aria_hidden: "true",
@@ -274,6 +275,13 @@ pub fn ItChip(
                                 span {}
                                 span {}
                             }
+                            span { class: "it-sr-only", "Speaking" }
+                        }
+                        if muted {
+                            span { class: "it-sr-only", "Muted" }
+                        }
+                        if deafened {
+                            span { class: "it-sr-only", "Deafened" }
                         }
                         if let Some(trail) = trailing {
                             {trail}
@@ -286,15 +294,13 @@ pub fn ItChip(
         rsx! {
             span {
                 class: "{classes}",
-                aria_label: aria_label,
-                aria_disabled: disabled.then_some("true"),
                 if let Some(av) = avatar {
                     {av}
                 } else if let Some(icon_id) = leading_icon {
                     ItIcon { id: icon_id, size: IconSize::Xs }
                 }
                 span { class: "it-chip-label", "{label}" }
-                if signal_active || trailing.is_some() {
+                if signal_active || muted || deafened || trailing.is_some() {
                     span { class: "it-chip-status",
                         if signal_active {
                             span { class: "it-signal-bars", aria_hidden: "true",
@@ -302,6 +308,13 @@ pub fn ItChip(
                                 span {}
                                 span {}
                             }
+                            span { class: "it-sr-only", "Speaking" }
+                        }
+                        if muted {
+                            span { class: "it-sr-only", "Muted" }
+                        }
+                        if deafened {
+                            span { class: "it-sr-only", "Deafened" }
                         }
                         if let Some(trail) = trailing {
                             {trail}

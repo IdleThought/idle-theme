@@ -93,12 +93,18 @@ pub fn ItAppShell(
     #[props(optional)] pre_main: Option<Element>,
     #[props(optional)] footer: Option<Element>,
     #[props(optional)] overlays: Option<Element>,
+    #[props(default = "it-main-content".to_string(), into)] main_id: String,
+    #[props(default = true)] show_skip_link: bool,
     #[props(optional, into)] class: Option<String>,
     children: Element,
 ) -> Element {
     let classes = join_classes(&["it-app-shell"], class.as_deref());
+    let skip_href = format!("#{main_id}");
     rsx! {
         div { class: "{classes}",
+            if show_skip_link {
+                a { class: "it-skip-link", href: "{skip_href}", "Skip to main content" }
+            }
             if let Some(bar) = topbar {
                 {bar}
             }
@@ -119,12 +125,12 @@ pub fn ItAppShell(
                         div { class: "it-app-shell-pre-main",
                             {pre}
                         }
-                        main { class: "it-app-shell-main",
+                        main { id: "{main_id}", class: "it-app-shell-main", tabindex: "-1",
                             {children}
                         }
                     }
                 } else {
-                    main { class: "it-app-shell-main",
+                    main { id: "{main_id}", class: "it-app-shell-main", tabindex: "-1",
                         {children}
                     }
                 }
@@ -316,10 +322,10 @@ pub fn ItSettingsShell(
     let classes = join_classes(&["it-settings-shell", tabs_cls], class.as_deref());
     rsx! {
         div { class: "{classes}",
-            div {
+            nav {
                 class: "it-settings-rail",
-                role: "tablist",
-                aria_orientation: "{orientation}",
+                aria_label: "Settings sections",
+                "data-it-orientation": "{orientation}",
                 {rail}
             }
             div { class: "it-settings-stack",

@@ -82,6 +82,7 @@ export interface ItContextMenuHandle {
 
 interface ActiveContextMenu {
   menu: HTMLDivElement;
+  restoreFocus: HTMLElement | null;
   sliderHandles: ItSliderHandle[];
   resizeObserver: ResizeObserver | null;
   onClose?: () => void;
@@ -89,6 +90,7 @@ interface ActiveContextMenu {
 
 let activeMenu: ActiveContextMenu | null = null;
 let globalBound = false;
+const attachedMenuDisposers = new WeakMap<HTMLElement, () => void>();
 
 function appendClasses(el: Element, extra?: string): void {
   if (!extra) return;
@@ -137,7 +139,7 @@ function handleGlobalPointerDown(evt: PointerEvent): void {
 function handleGlobalKeyDown(evt: KeyboardEvent): void {
   if (!activeMenu) return;
   const { menu } = activeMenu;
-  if (evt.key === "Escape") {
+  if (evt.key === "Escape" || evt.key === "Tab") {
     evt.preventDefault();
     evt.stopPropagation();
     dismissItContextMenu();
@@ -163,6 +165,18 @@ function handleGlobalKeyDown(evt: KeyboardEvent): void {
     evt.preventDefault();
     evt.stopPropagation();
     moveMenuFocus(menu, "last");
+  } else if (evt.key.length === 1 && !evt.ctrlKey && !evt.altKey && !evt.metaKey) {
+    const ch = evt.key.toLowerCase();
+    const items = enabledMenuItems(menu);
+    const activeIdx = focused instanceof HTMLButtonElement ? items.indexOf(focused) : -1;
+    for (let i = 1; i <= items.length; i += 1) {
+      const cand = items[(activeIdx + i) % items.length];
+      if ((cand.textContent ?? "").trim().toLowerCase().startsWith(ch)) {
+        evt.preventDefault();
+        cand.focus();
+        break;
+      }
+    }
   }
 }
 
@@ -172,14 +186,19 @@ function handleGlobalScroll(evt: Event): void {
   if (target instanceof Node && activeMenu.menu.contains(target)) {
     return;
   }
-  dismissItContextMenu();
+  if (target === document || target === window) {
+    dismissItContextMenu();
+  }
 }
 
 function handleWindowBlur(): void {
   dismissItContextMenu();
 }
 
+let lastViewportW = typeof window !== "undefined" ? window.innerWidth : 0;
 function handleWindowResize(): void {
+  if (typeof window !== "undefined" && window.innerWidth === lastViewportW) return;
+  lastViewportW = typeof window !== "undefined" ? window.innerWidth : 0;
   dismissItContextMenu();
 }
 
@@ -216,6 +235,9 @@ export function dismissItContextMenu(): void {
     slider.destroy();
   }
   current.menu.remove();
+  if (current.restoreFocus && current.restoreFocus.isConnected) {
+    current.restoreFocus.focus();
+  }
   current.onClose?.();
 }
 
@@ -388,9 +410,13 @@ export function openItContextMenu(
     if (boundsEl) resizeObserver.observe(boundsEl);
   }
 
-  activeMenu = { menu, sliderHandles, resizeObserver, onClose: options.onClose };
+  const restoreFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  activeMenu = { menu, restoreFocus, sliderHandles, resizeObserver, onClose: options.onClose };
+  lastViewportW = typeof window !== "undefined" ? window.innerWidth : 0;
   bindGlobal();
-  menu.focus();
+  const firstEnabled = enabledMenuItems(menu)[0];
+  if (firstEnabled) firstEnabled.focus();
+  else menu.focus();
 
   return {
     element: menu,
@@ -407,13 +433,13 @@ export function attachItContextMenu(
   buildItems: () => readonly ItContextMenuEntry[],
   options: ItContextMenuOptions = {},
 ): () => void {
+  const existing = attachedMenuDisposers.get(target);
+  if (existing) existing();
   let currentHandle: ItContextMenuHandle | null = null;
-  const onContextMenu = (evt: MouseEvent): void => {
-    evt.preventDefault();
-    evt.stopPropagation();
+  const openAt = (x: number, y: number): void => {
     const items = buildItems();
     if (items.length === 0) return;
-    currentHandle = openItContextMenu(evt.clientX, evt.clientY, items, {
+    currentHandle = openItContextMenu(x, y, items, {
       ...options,
       anchor: options.anchor ?? target,
       onClose: () => {
@@ -422,10 +448,30 @@ export function attachItContextMenu(
       },
     });
   };
+  const onContextMenu = (evt: MouseEvent): void => {
+    evt.preventDefault();
+    evt.stopPropagation();
+    openAt(evt.clientX, evt.clientY);
+  };
+  const onKeyDown = (evt: KeyboardEvent): void => {
+    if (evt.key === "ContextMenu" || (evt.shiftKey && evt.key === "F10")) {
+      evt.preventDefault();
+      evt.stopPropagation();
+      const r = target.getBoundingClientRect();
+      openAt(r.left + Math.min(r.width * 0.5, 24), r.bottom);
+    }
+  };
   target.addEventListener("contextmenu", onContextMenu);
-  return (): void => {
+  target.addEventListener("keydown", onKeyDown);
+  const dispose = (): void => {
     target.removeEventListener("contextmenu", onContextMenu);
+    target.removeEventListener("keydown", onKeyDown);
+    if (attachedMenuDisposers.get(target) === dispose) {
+      attachedMenuDisposers.delete(target);
+    }
     currentHandle?.close();
     currentHandle = null;
   };
+  attachedMenuDisposers.set(target, dispose);
+  return dispose;
 }

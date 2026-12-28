@@ -120,7 +120,7 @@ impl StudioView {
                 "Generic host preview for the real ItAppearanceSettingsPanel with toggleable dual-profile and series-label capabilities."
             }
             Self::ContractInspector => {
-                "Live read-only audit dashboard powered by idle-theme-check covering IT001-IT017, optional namespaces, proposal template, and SHA-256 digests."
+                "Live read-only audit dashboard powered by idle-theme-check covering IT001-IT021, optional namespaces, proposal template, and SHA-256 digests."
             }
         }
     }

@@ -3,6 +3,7 @@
 :root,
 .it-preview-scope,
 [data-it-kind="dark"] {
+  color-scheme: dark;
   /* Derived surface tokens (color-mix in oklch only) */
   --it-bg-inset: color-mix(in oklch, var(--it-text-primary) 4%, transparent);
   --it-bg-hover: color-mix(in oklch, var(--it-text-primary) 7%, var(--it-bg-surface));
@@ -27,8 +28,8 @@
   --it-status-danger-soft: color-mix(in oklch, var(--it-status-danger) 14%, transparent);
   --it-status-info-soft: color-mix(in oklch, var(--it-status-info) 14%, transparent);
 
-  /* Unified focus ring */
-  --it-focus-ring: 0 0 0 2px color-mix(in oklch, var(--it-accent-primary) 65%, transparent);
+  /* Unified focus ring (dual-ring offset guarantees >= 3:1 contrast on solid accents) */
+  --it-focus-ring: 0 0 0 2px var(--it-bg-surface), 0 0 0 4px var(--it-accent-primary);
 
   /* Chart defaults and derived area fills */
   --it-chart-stroke-width: 1.5px;
@@ -51,7 +52,7 @@
   --it-font-sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
   --it-font-mono: "Cascadia Mono", "JetBrains Mono", "Fira Code", "Consolas", ui-monospace, monospace;
   --it-font-scale: 100%;
-  --it-text-xs: 0.72rem;
+  --it-text-xs: 0.75rem;
   --it-text-sm: 0.8125rem;
   --it-text-base: 0.875rem;
   --it-text-md: 0.95rem;
@@ -189,4 +190,58 @@
   --it-dot-size: 8px;
   --it-overlay-max-w: calc(100vw - var(--it-space-4));
   --it-overlay-max-h: calc(100vh - var(--it-space-4));
+}
+
+/* Touch-target upscaling toward Apple HIG / M3 44px minimum on coarse pointers */
+@media (pointer: coarse) {
+  :root,
+  .it-preview-scope {
+    --it-control-h: max(44px, 2.75rem);
+    --it-btn-h: var(--it-control-h);
+    --it-input-h: var(--it-control-h);
+    --it-control-h-sm: max(40px, 2.5rem);
+    --it-icon-btn-size: 44px;
+    --it-icon-btn-size-sm: 40px;
+    --it-segmented-btn-h: 40px;
+    --it-swatch-size: 44px;
+    --it-nav-item-h: 44px;
+    --it-table-row-h: 44px;
+    --it-scrollbar-size: 10px;
+  }
+  .it-slider::-webkit-slider-thumb { width: 24px; height: 24px; }
+  .it-slider::-moz-range-thumb { width: 24px; height: 24px; }
+  .it-th-btn, .it-chart-legend-item, .it-segmented.is-sm .it-segmented-btn, .it-switch, .it-checkbox { min-height: 44px; }
+}
+
+/* High-contrast preference strengthening */
+@media (prefers-contrast: more) {
+  :root,
+  .it-preview-scope {
+    --it-border-default: var(--it-border-strong);
+    --it-border-strong: var(--it-text-secondary);
+    --it-focus-ring: 0 0 0 2px var(--it-bg-surface), 0 0 0 4px var(--it-text-primary);
+    --it-glass-blur: 0px;
+    --it-glass-surface: var(--it-bg-surface);
+    --it-glass-surface-elevated: var(--it-bg-elevated);
+    --it-glass-chrome: var(--it-bg-surface);
+    --it-glass-popover: var(--it-bg-surface);
+  }
+  .it-btn.is-ghost, .it-icon-btn.is-ghost { border-color: var(--it-border-strong); }
+}
+
+/* Forced colors / Windows High Contrast mode */
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .it-swatch-dot, .it-swatch-btn, .it-theme-card-strip, .it-theme-card-dots, .it-chart-swatch { forced-color-adjust: none; }
+  .it-topbar::before, .it-sidebar::before, .it-popover, .it-infotip-popover, .it-context-menu { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .it-switch-track, .it-checkbox-box, .it-progress, .it-level-meter, .it-slide-track, .it-modal, .it-popover, .it-infotip-popover, .it-context-menu, .it-toast, .it-tooltip { border: 1px solid CanvasText; background: Canvas; }
+  .it-switch-thumb, .it-progress-fill, .it-level-meter-fill, .it-dot, .it-slide-fill { background: CanvasText; }
+  .it-switch[aria-checked="true"] .it-switch-track, .it-switch.is-checked .it-switch-track, .it-checkbox-input:checked + .it-checkbox-box, .it-checkbox-input[aria-checked="mixed"] + .it-checkbox-box, .it-slide-thumb { background: Highlight; border-color: Highlight; color: HighlightText; }
+  .it-segmented-btn.is-active, .it-tab.is-active, .it-radio-card.is-selected, .it-nav-item.is-active, .it-list-row.is-active, .it-theme-card.is-active { border: 2px solid Highlight; background: Canvas; color: CanvasText; }
+  .it-nav-item.is-active::before, .it-list-row.is-active::before, .it-tabs.is-rail .it-tab.is-active::before, .it-toast::before, .it-banner::before, .it-tile::before, .it-kpi::before { background: Highlight; }
+  .it-spinner { background: none; border: 2px solid CanvasText; border-top-color: Highlight; }
+  .it-btn:disabled, .it-btn[aria-disabled="true"], .it-icon-btn:disabled, .it-icon-btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
+  .it-slider { border: 1px solid ButtonText; background: Canvas; }
+  .it-slider::-webkit-slider-thumb { background: Highlight; border-color: ButtonText; }
+  .it-slider::-moz-range-thumb { background: Highlight; border-color: ButtonText; }
 }

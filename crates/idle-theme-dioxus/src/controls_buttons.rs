@@ -1,10 +1,13 @@
 //! Category C (Part 1) — Buttons, icon buttons, button group, and re-exported controls.
 
+use std::rc::Rc;
+
 use dioxus::prelude::*;
 use idle_theme_icons::{IconId, IconSize};
 
 use crate::feedback::{ItSpinner, ItSpinnerSize};
 use crate::icon::ItIcon;
+use crate::overlay_portal::ItOverlayContext;
 use crate::overlays::{ItTooltip, ItTooltipPlacement};
 use crate::tooltip::wrap_optional_tooltip;
 use crate::util::{bool_attr, join_classes};
@@ -120,9 +123,12 @@ pub fn ItButton(
     #[props(default)] tooltip_placement: ItTooltipPlacement,
     #[props(default)] tooltip_multiline: bool,
     #[props(optional)] onclick: Option<EventHandler<MouseEvent>>,
+    #[props(optional)] on_mount: Option<EventHandler<MountedEvent>>,
     #[props(optional, into)] class: Option<String>,
     children: Element,
 ) -> Element {
+    let overlay_ctx = try_use_context::<ItOverlayContext>();
+    let mut btn_el = use_signal(|| Option::<Rc<MountedData>>::None);
     let is_disabled = disabled || loading;
     let active_cls = if active { "is-active" } else { "" };
     let loading_cls = if loading { "is-loading" } else { "" };
@@ -142,11 +148,21 @@ pub fn ItButton(
         button {
             r#type: button_type.as_str(),
             class: "{classes}",
-            disabled: is_disabled,
+            // Keep loading buttons focusable via aria-disabled/aria-busy (WCAG focus continuity).
+            disabled: disabled,
             aria_disabled: is_disabled.then_some("true"),
             aria_busy: loading.then_some("true"),
             aria_pressed: pressed.map(bool_attr),
+            onmounted: move |evt| {
+                btn_el.set(Some(evt.data()));
+                if let Some(handler) = &on_mount {
+                    handler.call(evt);
+                }
+            },
             onclick: move |evt| {
+                if let (Some(mut ctx), Some(el)) = (overlay_ctx, btn_el.try_peek().ok().and_then(|g| g.clone())) {
+                    ctx.record_focus_el(el);
+                }
                 if !is_disabled && let Some(handler) = &onclick {
                     handler.call(evt);
                 }
@@ -188,8 +204,11 @@ pub fn ItIconButton(
     #[props(default)] tooltip_placement: ItTooltipPlacement,
     #[props(default)] tooltip_multiline: bool,
     #[props(optional)] onclick: Option<EventHandler<MouseEvent>>,
+    #[props(optional)] on_mount: Option<EventHandler<MountedEvent>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
+    let overlay_ctx = try_use_context::<ItOverlayContext>();
+    let mut btn_el = use_signal(|| Option::<Rc<MountedData>>::None);
     let active_cls = if active { "is-active" } else { "" };
     let classes = join_classes(
         &[
@@ -212,7 +231,16 @@ pub fn ItIconButton(
             aria_disabled: disabled.then_some("true"),
             aria_pressed: pressed.map(bool_attr),
             aria_expanded: expanded.map(bool_attr),
+            onmounted: move |evt| {
+                btn_el.set(Some(evt.data()));
+                if let Some(handler) = &on_mount {
+                    handler.call(evt);
+                }
+            },
             onclick: move |evt| {
+                if let (Some(mut ctx), Some(el)) = (overlay_ctx, btn_el.try_peek().ok().and_then(|g| g.clone())) {
+                    ctx.record_focus_el(el);
+                }
                 if !disabled && let Some(handler) = &onclick {
                     handler.call(evt);
                 }

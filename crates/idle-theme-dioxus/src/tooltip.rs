@@ -28,7 +28,7 @@ fn close_tooltip(
         *g = false;
     }
     if let Some(mut ctx) = overlay_ctx {
-        ctx.close_tooltip_if_owner(owner_id);
+        ctx.force_close_tooltip_if_owner(owner_id);
     }
 }
 
@@ -38,15 +38,15 @@ fn schedule_close_tooltip(
     local_seq: Signal<u64>,
     mut inline_open: Signal<bool>,
 ) {
-    let delay_ms = active_config(overlay_ctx).hide_delay_ms;
-    if delay_ms == 0 {
-        close_tooltip(owner_id, overlay_ctx, local_seq, inline_open);
-        return;
-    }
+    // WCAG 1.4.13 hover grace delay allows pointer travel onto the tooltip bubble.
+    let delay_ms = active_config(overlay_ctx).hide_delay_ms.max(120);
     let my_local = ItOverlayContext::bump_seq(local_seq);
     spawn(async move {
         sleep_ms(delay_ms).await;
         if !ItOverlayContext::seq_matches(local_seq, my_local) {
+            return;
+        }
+        if overlay_ctx.is_some_and(|c| c.is_tooltip_hovered()) {
             return;
         }
         if inline_open.try_peek().ok().is_some_and(|g| *g)
@@ -223,13 +223,24 @@ pub fn ItTooltip(
     let mut suppressed = use_signal(|| false);
     let inline_open = use_signal(|| false);
     let local_seq = use_signal(|| 0u64);
+    let mut last_escape = use_signal(|| {
+        overlay_ctx
+            .and_then(|c| c.escape_seq.try_peek().ok().map(|g| *g))
+            .unwrap_or(0)
+    });
 
     if let Some(mut ctx) = overlay_ctx {
         ctx.sync_tooltip_content(owner_id, &content, multiline);
+        if let Ok(cur) = ctx.escape_seq.try_read()
+            && *cur != *last_escape.peek()
+        {
+            last_escape.set(*cur);
+            close_tooltip(owner_id, overlay_ctx, local_seq, inline_open);
+        }
     }
     use_drop(move || {
         if let Some(mut ctx) = overlay_ctx {
-            ctx.close_tooltip_if_owner(owner_id);
+            ctx.force_close_tooltip_if_owner(owner_id);
         }
     });
 
@@ -237,6 +248,14 @@ pub fn ItTooltip(
     let enter_text = content.clone();
     let focus_text = content.clone();
     let show_inline = cfg.enabled && (open || *inline_open.read()) && !content.trim().is_empty();
+    let portal_active = overlay_ctx.is_some_and(|c| {
+        c.active_tooltip
+            .try_read()
+            .ok()
+            .is_some_and(|g| g.as_ref().is_some_and(|t| t.owner_id == owner_id))
+    });
+    let tip_id = format!("it-tooltip-{owner_id}");
+    let described_by = (show_inline || portal_active).then_some(tip_id.clone());
     let block_cls = if block { "is-block" } else { "" };
     let classes = join_classes(&["it-tooltip-wrap", block_cls], class.as_deref());
     let tip_cls = if multiline {
@@ -248,6 +267,7 @@ pub fn ItTooltip(
     rsx! {
         span {
             class: "{classes}",
+            aria_describedby: described_by,
             onmounted: move |evt| wrap_el.set(Some(evt.data())),
             onpointerdown: move |_| {
                 pointer_down.set(true);
@@ -287,7 +307,7 @@ pub fn ItTooltip(
             },
             {children}
             if show_inline {
-                span { class: "{tip_cls}", role: "tooltip", "data-it-placement": placement.data_attr(), "{content}" }
+                span { id: "{tip_id}", class: "{tip_cls}", role: "tooltip", "data-it-placement": placement.data_attr(), "{content}" }
             }
         }
     }

@@ -181,10 +181,15 @@ pub fn ItInfoTip(
         placement,
     };
     let has_content = payload.has_content();
-    let has_structured = heading.is_some() || body.is_some();
+    let has_body = body.is_some();
+    let has_structured = heading.is_some() || has_body;
+    let inline_role = if has_body { "dialog" } else { "tooltip" };
+    let inline_label = has_body.then(|| heading.clone().unwrap_or_else(|| aria_label.clone()));
     let portal_active = overlay_ctx.is_some_and(|ctx| ctx.is_infotip_active(owner_id));
     let expanded = has_content && (open || portal_active || *inline_open.read());
     let show_inline = has_content && (open || *inline_open.read());
+    let info_id = format!("it-infotip-{owner_id}");
+    let controls_id = expanded.then_some(info_id.clone());
     let classes = join_classes(&["it-tooltip-wrap"], class.as_deref());
     let p_enter = payload.clone();
     let p_focus = payload.clone();
@@ -218,6 +223,7 @@ pub fn ItInfoTip(
                     tabindex: "0",
                     aria_label: "{aria_label}",
                     aria_expanded: bool_attr(expanded),
+                    aria_controls: controls_id.clone(),
                     onpointerdown: move |evt| {
                         pointer_down.set(true);
                         evt.stop_propagation();
@@ -253,6 +259,7 @@ pub fn ItInfoTip(
                     class: "it-infotip-btn",
                     aria_label: "{aria_label}",
                     aria_expanded: bool_attr(expanded),
+                    aria_controls: controls_id.clone(),
                     onpointerdown: move |evt| {
                         pointer_down.set(true);
                         evt.stop_propagation();
@@ -273,7 +280,17 @@ pub fn ItInfoTip(
                 }
             }
             if show_inline {
-                div { class: "it-infotip-popover", role: "tooltip",
+                div {
+                    id: "{info_id}",
+                    class: "it-infotip-popover",
+                    role: "{inline_role}",
+                    aria_label: inline_label,
+                    onkeydown: move |evt| {
+                        if matches!(evt.key(), Key::Escape) {
+                            evt.stop_propagation();
+                            close_infotip(owner_id, overlay_ctx, inline_open, inline_pinned, true);
+                        }
+                    },
                     if let Some(title) = heading {
                         div { class: "it-infotip-heading", "{title}" }
                     }

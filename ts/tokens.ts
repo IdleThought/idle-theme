@@ -70,10 +70,10 @@ export interface AccentSwatchToken {
   lightHex: string;
 }
 
-export const THEME_ALIASES: Record<string, BuiltinThemeId> = {
+export const THEME_ALIASES: Readonly<Record<string, BuiltinThemeId>> = Object.freeze({
   dark: "idle-midnight",
   light: "idle-daylight",
-};
+});
 
 export const BUILTIN_THEMES: readonly ThemeMetadata[] = [
   {

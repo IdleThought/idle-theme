@@ -175,6 +175,7 @@ export function createItSlider(options: ItSliderOptions = {}): ItSliderHandle {
     input.setAttribute("aria-valuemin", String(min));
     input.setAttribute("aria-valuemax", String(max));
     input.setAttribute("aria-valuenow", valStr);
+    input.setAttribute("aria-valuetext", formatFn ? formatFn(clamped) : `${valStr}${unit}`);
     const span = max - min;
     const pct = span > 0 ? Math.min(100, Math.max(0, ((clamped - min) / span) * 100)) : 0;
     input.style.setProperty("--it-slider-pct", `${fmtPctValue(pct)}%`);
@@ -197,8 +198,16 @@ export function createItSlider(options: ItSliderOptions = {}): ItSliderHandle {
   };
 
   let pointerActive = false;
-  const onPointerDown = (): void => { pointerActive = true; };
-  const onPointerUp = (): void => { pointerActive = false; };
+  const onPointerDown = (): void => {
+    pointerActive = true;
+    window.addEventListener("pointerup", onPointerUp, { once: true });
+    window.addEventListener("pointercancel", onPointerUp, { once: true });
+  };
+  const onPointerUp = (): void => {
+    pointerActive = false;
+    window.removeEventListener("pointerup", onPointerUp);
+    window.removeEventListener("pointercancel", onPointerUp);
+  };
   const parseSnapped = (): number => {
     const raw = Number(input.value);
     if (detentValues.length > 0 && pointerActive && snapEpsilon > 0) {
@@ -237,6 +246,8 @@ export function createItSlider(options: ItSliderOptions = {}): ItSliderHandle {
       input.removeEventListener("pointerdown", onPointerDown);
       input.removeEventListener("pointerup", onPointerUp);
       input.removeEventListener("pointercancel", onPointerUp);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
       input.removeEventListener("input", onInput);
       input.removeEventListener("change", onChange);
     },

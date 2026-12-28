@@ -131,6 +131,8 @@ fn render_theme_types_ts() -> String {
          \x20 canvas_rgba: [number, number, number, number];\n\
          \x20 accent_swatch_id: string | null;\n\
          \x20 font_scale_pct: number;\n\
+         \x20 reduced_motion?: boolean;\n\
+         \x20 reduced_transparency?: boolean;\n\
          \x20 contrast: AccentContrastMeter;\n\
          }\n",
     );
@@ -185,7 +187,7 @@ fn render_tokens_ts() -> String {
     }
     out.push_str("}\n\nexport interface ThemeMetadata {\n  id: BuiltinThemeId;\n  name: string;\n  kind: ThemeKind;\n  palette: ThemePaletteHex;\n}\n\n");
     out.push_str("export interface AccentSwatchToken {\n  id: AccentSwatchId;\n  name: string;\n  darkHex: string;\n  lightHex: string;\n}\n\n");
-    out.push_str("export const THEME_ALIASES: Record<string, BuiltinThemeId> = {\n  dark: \"idle-midnight\",\n  light: \"idle-daylight\",\n};\n\n");
+    out.push_str("export const THEME_ALIASES: Readonly<Record<string, BuiltinThemeId>> = Object.freeze({\n  dark: \"idle-midnight\",\n  light: \"idle-daylight\",\n});\n\n");
     out.push_str("export const BUILTIN_THEMES: readonly ThemeMetadata[] = [\n");
     for theme in &BUILTIN_THEMES {
         write_theme_ts_entry(&mut out, theme);
@@ -256,7 +258,7 @@ fn render_theme_apply_ts() -> String {
     out.push_str(
         "import { createItIcon, type IconId, type IconSize } from \"./icons\";\n\
          import type { ThemeBundle, ThemeKind } from \"./theme_types\";\n\
-         import { attachItTooltip, type ItTooltipPlacement } from \"./tooltip\";\n\n\
+         import { attachItTooltip, refreshItTooltip, type ItTooltipPlacement } from \"./tooltip\";\n\n\
          const THEME_STYLE_ID = \"it-theme-vars\";\n\n\
          export interface ItThemeToggleOptions {\n\
          \x20 kind: ThemeKind;\n\
@@ -284,6 +286,7 @@ fn render_theme_apply_ts() -> String {
          \x20 button.dataset.itThemeToggle = kind;\n\
          \x20 button.setAttribute(\"aria-label\", themeToggleLabel(kind));\n\
          \x20 button.replaceChildren(createItIcon(themeToggleIcon(kind), iconSize));\n\
+         \x20 refreshItTooltip(button);\n\
          }\n\n\
          export function createItThemeToggle(options: ItThemeToggleOptions): HTMLButtonElement {\n\
          \x20 const btn = document.createElement(\"button\");\n\
@@ -312,17 +315,20 @@ fn render_theme_apply_ts() -> String {
          \x20 }\n\
          \x20 return btn;\n\
          }\n\n\
-         export function applyThemeCssVars(cssVars: string): void {\n\
+         export function applyThemeCssVars(cssVars: string, nonce?: string): void {\n\
+         \x20 if (typeof document === \"undefined\") return;\n\
          \x20 let el = document.getElementById(THEME_STYLE_ID) as HTMLStyleElement | null;\n\
          \x20 if (!el) {\n\
          \x20   el = document.createElement(\"style\");\n\
          \x20   el.id = THEME_STYLE_ID;\n\
+         \x20   if (nonce) el.nonce = nonce;\n\
          \x20   document.head.appendChild(el);\n\
          \x20 }\n\
          \x20 el.textContent = cssVars;\n\
          }\n\n\
-         export function applyThemeBundle(bundle: ThemeBundle): void {\n\
-         \x20 applyThemeCssVars(bundle.css_vars);\n\
+         export function applyThemeBundle(bundle: ThemeBundle, nonce?: string): void {\n\
+         \x20 if (typeof document === \"undefined\") return;\n\
+         \x20 applyThemeCssVars(bundle.css_vars, nonce);\n\
          \x20 const root = document.documentElement;\n\
          \x20 root.dataset.itTheme = bundle.theme_id;\n\
          \x20 root.dataset.itKind = bundle.kind;\n\
@@ -330,7 +336,16 @@ fn render_theme_apply_ts() -> String {
          \x20 root.dataset.itGlow = bundle.glow;\n\
          \x20 root.dataset.itCorners = bundle.corners;\n\
          \x20 root.dataset.itDensity = bundle.density;\n\
-         \x20 const clampedScale = Math.min(135, Math.max(85, bundle.font_scale_pct));\n\
+         \x20 if (bundle.reduced_motion !== undefined) {\n\
+         \x20   if (bundle.reduced_motion) root.dataset.itReducedMotion = \"true\";\n\
+         \x20   else delete root.dataset.itReducedMotion;\n\
+         \x20 }\n\
+         \x20 if (bundle.reduced_transparency !== undefined) {\n\
+         \x20   if (bundle.reduced_transparency) root.dataset.itReducedTransparency = \"true\";\n\
+         \x20   else delete root.dataset.itReducedTransparency;\n\
+         \x20 }\n\
+         \x20 const rawScale = Number.isFinite(bundle.font_scale_pct) ? bundle.font_scale_pct : 100;\n\
+         \x20 const clampedScale = Math.min(200, Math.max(85, rawScale));\n\
          \x20 root.style.fontSize = `${clampedScale}%`;\n\
          \x20 root.style.colorScheme = bundle.kind;\n\
          }\n",

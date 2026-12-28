@@ -10,7 +10,7 @@ use crate::context_menu_rows::{
 use crate::overlay_bounds::ItOverlayBoundsContext;
 use crate::overlay_geom::{OverlayPosition, format_position_style};
 use crate::overlay_portal::ItOverlayContext;
-use crate::util::{RovingMove, focus_mounted, join_classes};
+use crate::util::{RovingMove, focus_mounted, join_classes, use_overlay_escape_and_focus_return};
 
 pub use crate::context_menu_rows::{
     ItContextMenuItem, ItSliderRange, compute_context_menu_position,
@@ -35,6 +35,7 @@ pub fn ItContextMenu(
     let mut menu_el = use_signal(|| Option::<Rc<MountedData>>::None);
     let mut last_anchor = use_signal(|| Option::<(u32, u32)>::None);
     let measure_seq = use_signal(|| 0u64);
+    let _saved_focus = use_overlay_escape_and_focus_return(open, None, Some(on_close));
 
     if !open {
         if measured_pos.try_peek().ok().is_some_and(|g| g.is_some()) {
@@ -101,7 +102,9 @@ pub fn ItContextMenu(
                     let el = evt.data();
                     menu_el.set(Some(el.clone()));
                     last_anchor.set(Some(anchor_key));
-                    focus_mounted(el.clone());
+                    if !menu_state.focus_first_enabled() {
+                        focus_mounted(el.clone());
+                    }
                     spawn_menu_measure(
                         overlay_ctx,
                         bounds_ctx,
@@ -119,7 +122,7 @@ pub fn ItContextMenu(
                     evt.stop_propagation();
                 },
                 onkeydown: move |evt| match evt.key() {
-                    Key::Escape => {
+                    Key::Escape | Key::Tab => {
                         evt.prevent_default();
                         evt.stop_propagation();
                         on_close.call(());

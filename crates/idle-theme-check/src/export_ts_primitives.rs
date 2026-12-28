@@ -34,6 +34,7 @@ import {
   computeItAnchoredOverlayPosition,
   dismissItTooltip,
   ensureItOverlayLayer,
+  refreshItTooltip,
   resolveItOverlayBoundsElement,
   resolveItOverlayBoundsRect,
   type ItOverlayBoundsSource,
@@ -79,6 +80,8 @@ export interface ItButtonOptions extends ItTooltipAttachProps {
   leadingIcon?: IconId;
   trailingIcon?: IconId;
   disabled?: boolean;
+  loading?: boolean;
+  pressed?: boolean;
   active?: boolean;
   type?: "button" | "submit" | "reset";
   ariaLabel?: string;
@@ -92,6 +95,8 @@ export interface ItIconButtonOptions {
   variant?: ItIconButtonVariant;
   size?: "default" | "sm";
   disabled?: boolean;
+  pressed?: boolean;
+  expanded?: boolean;
   active?: boolean;
   tooltip?: string | (() => string);
   showTooltip?: boolean;
@@ -146,6 +151,7 @@ export interface ItPageHeaderOptions {
   title: string;
   subtitle?: string;
   eyebrow?: string;
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   leading?: Node;
   badge?: Node;
   actions?: Node;
@@ -224,6 +230,7 @@ export function createItThemeToggle(options: ItThemeToggleControlOptions): ItThe
     btn.dataset.itThemeToggle = currentKind;
     btn.setAttribute("aria-label", labelText);
     btn.replaceChildren(createItIcon(themeToggleIcon(currentKind), iconSize));
+    refreshItTooltip(btn);
   };
 
   sync(currentKind);
@@ -266,26 +273,17 @@ export function createItButton(options: ItButtonOptions): HTMLButtonElement {
   const size = options.size ?? "default";
   if (size === "sm") btn.classList.add("is-sm");
   if (options.active) btn.classList.add("is-active");
-  if (options.disabled) {
-    btn.disabled = true;
-    btn.setAttribute("aria-disabled", "true");
-  }
+  if (options.loading) { btn.classList.add("is-loading"); btn.setAttribute("aria-busy", "true"); btn.setAttribute("aria-disabled", "true"); }
+  if (options.disabled) { btn.disabled = true; btn.setAttribute("aria-disabled", "true"); }
+  if (options.pressed !== undefined) btn.setAttribute("aria-pressed", options.pressed ? "true" : "false");
   if (options.ariaLabel) btn.setAttribute("aria-label", options.ariaLabel);
   appendExtraClasses(btn, options.className);
-
   const iconSize: IconSize = size === "sm" ? "xs" : "sm";
-  if (options.leadingIcon) btn.appendChild(createItIcon(options.leadingIcon, iconSize));
-  if (options.label) {
-    const labelEl = document.createElement("span");
-    labelEl.textContent = options.label;
-    btn.appendChild(labelEl);
-  }
+  if (options.loading) { const sp = document.createElement("span"); sp.className = "it-spinner is-sm"; sp.setAttribute("aria-hidden", "true"); btn.appendChild(sp); }
+  else if (options.leadingIcon) btn.appendChild(createItIcon(options.leadingIcon, iconSize));
+  if (options.label) { const labelEl = document.createElement("span"); labelEl.textContent = options.label; btn.appendChild(labelEl); }
   if (options.trailingIcon) btn.appendChild(createItIcon(options.trailingIcon, iconSize));
-  if (options.onClick) {
-    btn.addEventListener("click", (evt) => {
-      if (!btn.disabled) options.onClick?.(evt);
-    });
-  }
+  if (options.onClick) { btn.addEventListener("click", (evt) => { if (!btn.disabled && btn.getAttribute("aria-busy") !== "true") options.onClick?.(evt); }); }
   attachOptionalItTooltip(btn, options);
   return btn;
 }
@@ -297,14 +295,11 @@ export function createItIconButton(options: ItIconButtonOptions): HTMLButtonElem
   btn.setAttribute("aria-label", options.ariaLabel);
   const size = options.size ?? "default";
   if (size === "sm") btn.classList.add("is-sm");
-  if (options.variant && options.variant !== "default") {
-    btn.classList.add(`is-${options.variant}`);
-  }
+  if (options.variant && options.variant !== "default") btn.classList.add(`is-${options.variant}`);
   if (options.active) btn.classList.add("is-active");
-  if (options.disabled) {
-    btn.disabled = true;
-    btn.setAttribute("aria-disabled", "true");
-  }
+  if (options.pressed !== undefined) btn.setAttribute("aria-pressed", options.pressed ? "true" : "false");
+  if (options.expanded !== undefined) btn.setAttribute("aria-expanded", options.expanded ? "true" : "false");
+  if (options.disabled) { btn.disabled = true; btn.setAttribute("aria-disabled", "true"); }
   appendExtraClasses(btn, options.className);
   btn.appendChild(createItIcon(options.icon, size === "sm" ? "xs" : "sm"));
 
@@ -357,6 +352,7 @@ export function createItBadge(options: ItBadgeOptions): HTMLSpanElement {
     bars.appendChild(document.createElement("span"));
     bars.appendChild(document.createElement("span"));
     badge.appendChild(bars);
+    const sr = document.createElement("span"); sr.className = "it-sr-only"; sr.textContent = "Speaking"; badge.appendChild(sr);
   }
   badge.appendChild(document.createTextNode(options.text));
   attachOptionalItTooltip(badge, options);

@@ -24,11 +24,17 @@ export interface ItHotkeyInputHandle {
 export function formatHotkeyEvent(evt: KeyboardEvent): string | null {
   const key = evt.key;
   if (
+    evt.repeat ||
+    evt.isComposing ||
     key === "Escape" ||
     key === "Control" ||
     key === "Alt" ||
     key === "Shift" ||
-    key === "Meta"
+    key === "Meta" ||
+    key === "Dead" ||
+    key === "CapsLock" ||
+    key === "NumLock" ||
+    key === "ScrollLock"
   ) {
     return null;
   }
@@ -116,12 +122,18 @@ export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotke
       currentValue = null;
       recording = false;
       sync();
+      trigger.focus();
       options.onChange?.(null);
     },
   });
+  const liveStatus = document.createElement("span");
+  liveStatus.className = "it-sr-only";
+  liveStatus.setAttribute("role", "status");
+  liveStatus.setAttribute("aria-live", "polite");
 
   root.appendChild(trigger);
   root.appendChild(clearBtn);
+  root.appendChild(liveStatus);
 
   const sync = (): void => {
     root.classList.toggle("is-recording", recording && !disabled);
@@ -133,7 +145,14 @@ export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotke
     } else {
       trigger.removeAttribute("aria-disabled");
     }
-    trigger.setAttribute("aria-label", currentValue ? `${ariaLabel}: ${currentValue}` : ariaLabel);
+    trigger.setAttribute(
+      "aria-label",
+      recording && !disabled
+        ? `${ariaLabel}: ${recordingLabel}`
+        : currentValue
+          ? `${ariaLabel}: ${currentValue}`
+          : ariaLabel,
+    );
 
     if (recording && !disabled) {
       valueEl.textContent = recordingLabel;
@@ -168,10 +187,17 @@ export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotke
   };
   const onTriggerKeyDown = (evt: KeyboardEvent): void => {
     if (!recording || disabled) return;
+    if (evt.key === "Tab" && !evt.ctrlKey && !evt.altKey && !evt.metaKey) {
+      recording = false;
+      liveStatus.textContent = "Recording cancelled";
+      sync();
+      return;
+    }
     if (evt.key === "Escape") {
       evt.preventDefault();
       evt.stopPropagation();
       recording = false;
+      liveStatus.textContent = "Recording cancelled";
       sync();
       return;
     }
@@ -181,6 +207,7 @@ export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotke
       evt.stopPropagation();
       currentValue = combo;
       recording = false;
+      liveStatus.textContent = `Shortcut set to ${combo}`;
       sync();
       options.onChange?.(combo);
     }

@@ -84,7 +84,9 @@ pub fn ItLogConsole(
             div {
                 class: "it-console-list",
                 role: "log",
+                aria_label: "Log output",
                 aria_live: if live { "polite" } else { "off" },
+                tabindex: "0",
                 if is_empty {
                     if let Some(empty_el) = empty {
                         div { class: "it-console-empty",

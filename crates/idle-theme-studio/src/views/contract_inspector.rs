@@ -1,4 +1,4 @@
-//! View 7 (`Guardrail Contract Inspector`): live KPIs, `IT001`-`IT017` matrix, and namespaces.
+//! View 7 (`Guardrail Contract Inspector`): live KPIs, `IT001`-`IT021` matrix, and namespaces.
 
 use dioxus::prelude::*;
 use idle_theme_check::LintRuleId;
@@ -79,7 +79,7 @@ pub fn ContractInspectorPanel(state: Signal<StudioState>, init: ContractInspecto
         div { class: "studio-view-stack",
             ItPanel {
                 heading: "Guardrail Contract Inspector".to_string(),
-                description: "Live read-only audit dashboard powered directly by idle-theme-check (in-memory manifest generation, IT001-IT017 rules, optional namespaces, and SHA-256 digests).".to_string(),
+                description: "Live read-only audit dashboard powered directly by idle-theme-check (in-memory manifest generation, IT001-IT021 rules, optional namespaces, and SHA-256 digests).".to_string(),
                 actions: rsx! {
                     ItBadge {
                         tone: if wcag_ok { ItTone::Safe } else { ItTone::Danger },
@@ -122,7 +122,7 @@ pub fn ContractInspectorPanel(state: Signal<StudioState>, init: ContractInspecto
                     ItKpiTile {
                         label: "Guardrail Rules".to_string(),
                         value: LintRuleId::ALL.len().to_string(),
-                        delta: "IT001-IT017 active".to_string(),
+                        delta: "IT001-IT021 active".to_string(),
                         variant: if wcag_ok { ItKpiVariant::Safe } else { ItKpiVariant::Danger },
                     }
                 }
@@ -197,7 +197,7 @@ fn RuleMatrixSection(
     let rules_label = format!("{} / {total_count} rules", rows.len());
     rsx! {
         ItCard {
-            heading: "Guardrail Rule Matrix (IT001-IT017)".to_string(),
+            heading: "Guardrail Rule Matrix (IT001-IT021)".to_string(),
             actions: rsx! {
                 ItBadge { tone: ItTone::Neutral,
                     span { class: "it-num", "{rules_label}" }

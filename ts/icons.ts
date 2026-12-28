@@ -186,11 +186,14 @@ export const ICON_SPECS: Record<IconId, readonly IconPrimitiveSpec[]> = {
 };
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+export const RTL_MIRROR_ICONS: ReadonlySet<IconId> = new Set<IconId>([
+  "arrow-left", "arrow-right", "chevron-left", "chevron-right", "send", "external-link",
+]);
 
 export function createIconSvg(id: IconId, size: IconSize = "sm", ariaLabel?: string): SVGSVGElement {
   const px = String(ICON_SIZE_PX[size]);
   const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("class", "it-icon");
+  svg.setAttribute("class", RTL_MIRROR_ICONS.has(id) ? "it-icon it-icon-rtl-mirror" : "it-icon");
   svg.setAttribute("width", px);
   svg.setAttribute("height", px);
   svg.setAttribute("viewBox", "0 0 24 24");
@@ -199,6 +202,7 @@ export function createIconSvg(id: IconId, size: IconSize = "sm", ariaLabel?: str
   svg.setAttribute("stroke-width", "1.75");
   svg.setAttribute("stroke-linecap", "round");
   svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("focusable", "false");
   svg.setAttribute("data-it-icon", id);
   const label = ariaLabel?.trim();
   if (label) {
@@ -206,10 +210,12 @@ export function createIconSvg(id: IconId, size: IconSize = "sm", ariaLabel?: str
     svg.setAttribute("aria-label", label);
   } else {
     svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("focusable", "false");
   }
-  for (const prim of ICON_SPECS[id]) {
-    svg.appendChild(createPrimitiveNode(prim));
+  const spec = ICON_SPECS[id];
+  if (spec) {
+    for (const prim of spec) {
+      svg.appendChild(createPrimitiveNode(prim));
+    }
   }
   return svg;
 }

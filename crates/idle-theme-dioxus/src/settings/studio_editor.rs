@@ -119,7 +119,7 @@ pub fn StudioEditorSection(props: StudioEditorSectionProps) -> Element {
                     }
                 }
                 if let Some(banner) = props.status_banner {
-                    ItBanner { tone: banner.tone, heading: banner.heading, "{banner.message}" }
+                    ItBanner { tone: banner.tone, heading: banner.heading, live: true, "{banner.message}" }
                 }
                 if confirm_delete {
                     {

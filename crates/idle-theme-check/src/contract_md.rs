@@ -132,11 +132,17 @@ pub(crate) fn build_contract_markdown() -> String {
     out.push_str("| `telemetry` (`SeriesNamespace::Telemetry`) | `--series-cpu`, `--series-ram`, `--series-gpu`, `--series-net-down`, `--series-net-up`, `--series-disk`, `--series-temp`, `--series-pinned` |\n");
     out.push_str("\nApp-specific domain variables belong in each consuming repository's `.idle-theme-check.toml` allowlists.\n");
 
-    out.push_str("\n## Guardrail Rules (`IT001`-`IT017`)\n\n");
+    out.push_str("\n## Guardrail Rules (`IT001`-`IT021`)\n\n");
     for rule in LintRuleId::ALL {
         let _ = writeln!(out, "- `{}`: `{}`", rule.as_str(), rule.slug());
     }
     out.push_str("- Tier 3 advisory rules `IT013`-`IT017` default to `warn`, support `[rules]` overrides (`\"off\" | \"warn\" | \"error\"`), and support targeted single-line `// idle-theme-allow: IT01X` comments.\n");
+    out.push_str(
+        "\n## Google M3 / WCAG 2.2 / WAI-ARIA APG / Apple HIG Standards (`IT018`-`IT021`)\n\n",
+    );
+    out.push_str("- **Contrast & Targets:** WCAG 1.4.11 `>= 3.0:1` non-text borders (`--it-border-strong`) and dual-ring `--it-focus-ring` across all 16 themes; `>= 24x24px` desktop (`44px` on `pointer: coarse`); `--it-text-xs >= 0.75rem`.\n");
+    out.push_str("- **Media & Polarity:** Unlayered `prefers-reduced-motion: reduce` (keeps `.it-spinner` rotating), `prefers-contrast: more`, `forced-colors: active` system keywords, static `color-scheme`, and `overscroll-behavior: contain` on scrollable overlays.\n");
+    out.push_str("- **Keyboard & ARIA:** `IT018` bans stripping `:focus-visible` outlines; `IT019` enforces CSS logical properties for RTL; `IT020` bans positive `tabindex`, roleless `aria-disabled`, and mouse-only non-interactive handlers; `IT021` protects `:focus-visible` rings from `box-shadow` clobbering.\n");
 
     out.push_str("\n## Stop-and-Propose Protocol\n\n");
     out.push_str("If a required component, variant, token, or icon does not exist in `ai/manifest.json`, STOP before inventing bespoke CSS, raw colors, raw dimensions, inline SVGs, or emoji icons, and emit:\n\n");

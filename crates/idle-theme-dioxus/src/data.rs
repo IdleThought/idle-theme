@@ -6,7 +6,7 @@ use idle_theme_icons::{IconId, IconSize};
 use crate::icon::ItIcon;
 use crate::overlays::ItTooltipPlacement;
 use crate::tooltip::wrap_optional_tooltip;
-use crate::util::{bool_attr, fmt_pct, join_classes};
+use crate::util::{bool_attr, fmt_pct, is_activate_key, join_classes};
 
 pub use crate::data_table::{ItDataTable, ItSortDirection, ItTableColumn, ItTableRow};
 
@@ -115,9 +115,12 @@ pub fn ItListRow(
     #[props(default)] interactive: bool,
     #[props(default)] active: bool,
     #[props(optional)] onclick: Option<EventHandler<MouseEvent>>,
+    #[props(optional)] on_activate: Option<EventHandler<()>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
-    let interactive_cls = if interactive { "is-interactive" } else { "" };
+    let clickable = onclick.is_some() || on_activate.is_some();
+    let is_interactive = interactive || clickable;
+    let interactive_cls = if is_interactive { "is-interactive" } else { "" };
     let active_cls = if active { "is-active" } else { "" };
     let classes = join_classes(
         &["it-list-row", interactive_cls, active_cls],
@@ -126,10 +129,25 @@ pub fn ItListRow(
     rsx! {
         li {
             class: "{classes}",
-            tabindex: interactive.then_some("0"),
+            role: is_interactive.then_some("button"),
+            tabindex: is_interactive.then_some("0"),
+            aria_current: (is_interactive && active).then_some("true"),
             onclick: move |evt| {
-                if interactive && let Some(handler) = &onclick {
-                    handler.call(evt);
+                if is_interactive {
+                    if let Some(handler) = &onclick {
+                        handler.call(evt);
+                    }
+                    if let Some(handler) = &on_activate {
+                        handler.call(());
+                    }
+                }
+            },
+            onkeydown: move |evt| {
+                if is_interactive && is_activate_key(&evt.key()) {
+                    evt.prevent_default();
+                    if let Some(handler) = &on_activate {
+                        handler.call(());
+                    }
                 }
             },
             div { class: "it-list-row-main",
@@ -223,6 +241,7 @@ pub fn ItBadge(
                     span {}
                     span {}
                 }
+                span { class: "it-sr-only", "Speaking" }
             }
             {children}
         }
@@ -252,10 +271,11 @@ pub fn ItProgressBar(
         div {
             class: "{classes}",
             role: "progressbar",
-            aria_label: aria_label,
+            aria_label: aria_label.unwrap_or_else(|| "Progress".to_string()),
             aria_valuemin: "0",
             aria_valuemax: "100",
             aria_valuenow: "{now_str}",
+            aria_valuetext: "{now_str}%",
             if segments.is_empty() {
                 div {
                     class: "it-progress-fill {tone.progress_class()}",
