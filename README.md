@@ -78,7 +78,7 @@ Run Cargo with `--config .cargo/config.local.toml` while iterating locally.
 
 ### Automated Publish & Consumer Upgrades
 
-Running `cargo xtask publish --bump patch --upgrade-consumers` (or clicking `.run/9_Publish_Patch_And_Upgrade_Apps.run.xml`) performs preflight checks on `main`, runs the full 10/10 gate before touching git, publishes the annotated tag, and reads the optional gitignored `.idle-theme-consumers.local.toml` manifest to upgrade every clean `main` consumer repository that references `idle-theme.git`:
+Running `cargo xtask publish --bump patch --upgrade-consumers` (or clicking `.run/9_Publish_Patch_And_Upgrade_Apps.run.xml`) performs preflight checks on `main`, runs the full 10/10 gate before touching git, publishes the annotated tag, and reads the optional gitignored `.idle-theme-consumers.local.toml` manifest to upgrade every clean `main` consumer repository that references `idle-theme.git`. Omitting `--upgrade-consumers` (`cargo xtask publish --bump patch` or `.run/11_Publish_Patch_Only.run.xml`) publishes and pushes the new release version without upgrading consumer repositories:
 
 ```toml
 [[consumer]]
@@ -111,6 +111,7 @@ All `xtask`-backed configs use `buildProfileId="dev"`, the built-in `run --packa
 | `.run/8_Release_Prep_DryRun.run.xml` | `8. Release: Prep Dry-Run` | `run --package xtask -- release-prep --dry-run` | Active |
 | `.run/9_Publish_Patch_And_Upgrade_Apps.run.xml` | `9. Release: Publish Patch & Upgrade Apps` | `run --package xtask -- publish --bump patch --upgrade-consumers` | Active |
 | `.run/10_Sweep_Target_Cache.run.xml` | `10. Maintenance: Sweep Target Cache (<= 3 GB / 2d)` | `run --package xtask -- sweep-target` | Active |
+| `.run/11_Publish_Patch_Only.run.xml` | `11. Release: Publish Patch Only` | `run --package xtask -- publish --bump patch` | Active |
 
 ## AI Guardrails & Stop-and-Propose Protocol
 
