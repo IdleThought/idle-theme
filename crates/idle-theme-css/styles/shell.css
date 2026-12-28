@@ -222,7 +222,8 @@
   min-height: var(--it-strip-h);
   min-width: 0;
   padding: var(--it-strip-pad);
-  border-bottom: 1px solid var(--it-border-default);
+  border: 1px solid var(--it-border-default);
+  border-radius: var(--it-radius-sm);
   background: var(--it-bg-surface);
   color: var(--it-text-primary);
   font-size: var(--it-text-sm);
@@ -236,6 +237,10 @@
 [dir="rtl"] .it-strip.is-safe { box-shadow: inset -3px 0 0 var(--it-status-safe); }
 [dir="rtl"] .it-strip.is-warn { box-shadow: inset -3px 0 0 var(--it-status-warn); }
 [dir="rtl"] .it-strip.is-danger { box-shadow: inset -3px 0 0 var(--it-status-danger); }
+.it-app-shell > .it-strip,
+.it-app-shell-strips > .it-strip,
+.it-app-shell-pre-main > .it-strip,
+.it-topbar + .it-strip { border-inline: 0; border-top: 0; border-radius: 0; }
 
 .it-strip-actions {
   display: inline-flex;

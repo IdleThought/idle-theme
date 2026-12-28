@@ -310,6 +310,19 @@ fn cascade_layer_wrapping_flexible_heights_and_tooltip_rules() {
     assert!(BASE_BUNDLE_CSS.contains(".it-empty > .it-icon"));
     assert!(BASE_BUNDLE_CSS.contains(".it-error-state > .it-icon"));
     assert!(BASE_BUNDLE_CSS.contains(".it-strip.is-safe > .it-topbar-zone > .it-icon"));
+    let strip_start = BASE_BUNDLE_CSS
+        .find(".it-strip {")
+        .expect("missing .it-strip rule");
+    let strip_end = BASE_BUNDLE_CSS[strip_start..]
+        .find('}')
+        .expect("unclosed .it-strip rule")
+        + strip_start;
+    assert!(
+        BASE_BUNDLE_CSS[strip_start..=strip_end].contains("border-radius: var(--it-radius-sm);"),
+        ".it-strip must use rounded corners when standalone"
+    );
+    assert!(BASE_BUNDLE_CSS.contains(".it-app-shell > .it-strip"));
+    assert!(BASE_BUNDLE_CSS.contains("border-inline: 0; border-top: 0; border-radius: 0;"));
     assert!(
         BASE_BUNDLE_CSS
             .contains(".it-list-row.is-active:not(:focus-visible) { box-shadow: inset 3px 0 0")
