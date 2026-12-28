@@ -4039,6 +4039,13 @@ button.it-chip:disabled,
 }
 
 /* Canonical unconstrained host-window stage for native topmost tooltip overlays */
+.it-tooltip-host-stage,
+.it-tooltip-host-stage *,
+.it-tooltip-host-stage *::before,
+.it-tooltip-host-stage *::after {
+  box-sizing: border-box;
+}
+
 .it-tooltip-host-stage {
   position: fixed;
   top: 0;
@@ -4047,6 +4054,7 @@ button.it-chip:disabled,
   width: max-content;
   height: max-content;
   padding: var(--it-space-3);
+  font-family: var(--it-font-sans);
   overflow: visible;
   pointer-events: none;
   user-select: none;
@@ -4060,6 +4068,7 @@ button.it-chip:disabled,
   right: auto;
   transform: none;
   display: inline-block;
+  width: max-content;
   max-width: var(--it-tooltip-max-w);
   overflow: visible;
 }

@@ -265,6 +265,12 @@ fn tooltips_and_host_stage_prevent_mid_word_shattering_and_viewport_pinch() {
     );
 
     let stage = collect_rule_body(OVERLAYS_EXT_CSS, ".it-tooltip-host-stage");
+    assert_decl(&stage, ".it-tooltip-host-stage", "box-sizing: border-box;");
+    assert_decl(
+        &stage,
+        ".it-tooltip-host-stage",
+        "font-family: var(--it-font-sans);",
+    );
     assert_decl(&stage, ".it-tooltip-host-stage", "width: max-content;");
     assert_decl(&stage, ".it-tooltip-host-stage", "overflow: visible;");
     assert!(
@@ -276,7 +282,17 @@ fn tooltips_and_host_stage_prevent_mid_word_shattering_and_viewport_pinch() {
     assert_decl(
         &stage_tip,
         ".it-tooltip-host-stage > .it-tooltip",
+        "width: max-content;",
+    );
+    assert_decl(
+        &stage_tip,
+        ".it-tooltip-host-stage > .it-tooltip",
         "max-width: var(--it-tooltip-max-w);",
+    );
+    assert_decl(
+        &stage_tip,
+        ".it-tooltip-host-stage > .it-tooltip",
+        "overflow: visible;",
     );
     assert!(
         !stage_tip.contains("100vw"),
