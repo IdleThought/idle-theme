@@ -214,6 +214,14 @@
   flex: 1 1 120px;
 }
 
+.it-card-title-group > .it-card-title,
+.it-chart-title-group > .it-card-title,
+.it-modal-title-group > .it-card-title,
+.it-card > .it-card-title,
+.it-card-body > .it-card-title {
+  flex: 0 0 auto;
+}
+
 .it-disclosure-summary > span:first-child {
   flex: 1 1 120px;
 }

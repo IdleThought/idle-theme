@@ -1,8 +1,8 @@
 //! CSS regression tests for topmost tooltip layering, scrollbar elimination, and wrapping guards.
 
 use idle_theme_css::{
-    BASE_BUNDLE_CSS, DEFINED_IT_CLASSES, DEFINED_IT_VARS, OVERLAYS_CSS, OVERLAYS_EXT_CSS,
-    TOKENS_CSS,
+    BASE_BUNDLE_CSS, DEFINED_IT_CLASSES, DEFINED_IT_VARS, FORMS_CSS, OVERLAYS_CSS,
+    OVERLAYS_EXT_CSS, TOKENS_CSS,
 };
 
 #[test]
@@ -281,6 +281,66 @@ fn tooltips_and_host_stage_prevent_mid_word_shattering_and_viewport_pinch() {
     assert!(
         !stage_tip.contains("100vw"),
         ".it-tooltip-host-stage > .it-tooltip must not pinch max-width to 100vw:\n{stage_tip}"
+    );
+}
+
+#[test]
+fn column_containers_reset_child_flex_basis() {
+    let row_title = collect_rule_body(BASE_BUNDLE_CSS, ".it-card-title");
+    assert_decl(&row_title, ".it-card-title", "flex: 1 1 120px;");
+
+    let base_idx = BASE_BUNDLE_CSS
+        .find(".it-card-title {\n  flex: 1 1 120px;\n}")
+        .expect("missing .it-card-title flex: 1 1 120px rule in BASE_BUNDLE_CSS");
+    let reset_idx = BASE_BUNDLE_CSS
+        .find(".it-card-title-group > .it-card-title")
+        .expect("missing .it-card-title-group > .it-card-title reset rule in BASE_BUNDLE_CSS");
+    assert!(
+        reset_idx > base_idx,
+        "column-flex reset rule must appear after .it-card-title base flex rule"
+    );
+
+    for sel in [
+        ".it-card-title-group > .it-card-title",
+        ".it-chart-title-group > .it-card-title",
+        ".it-modal-title-group > .it-card-title",
+        ".it-card > .it-card-title",
+        ".it-card-body > .it-card-title",
+    ] {
+        let body = collect_rule_body(BASE_BUNDLE_CSS, sel);
+        assert_decl(&body, sel, "flex: 0 0 auto;");
+        assert!(
+            !body.contains("120px"),
+            "{sel} must not inherit vertical 120px flex-basis:\n{body}"
+        );
+    }
+
+    let media_idx = FORMS_CSS
+        .find("@media (max-width: 520px)")
+        .expect("missing @media (max-width: 520px) block in FORMS_CSS");
+    let media_slice = &FORMS_CSS[media_idx..];
+    let media_end = media_slice
+        .find("\n}")
+        .expect("unclosed @media (max-width: 520px) block in FORMS_CSS");
+    let media_520 = &media_slice[..media_end];
+
+    let row_520 = collect_rule_body(media_520, ".it-setting-row");
+    assert_decl(
+        &row_520,
+        ".it-setting-row (<=520px)",
+        "flex-direction: column;",
+    );
+
+    let copy_520 = collect_rule_body(media_520, ".it-setting-row-copy");
+    assert_decl(
+        &copy_520,
+        ".it-setting-row-copy (<=520px)",
+        "flex: 0 0 auto;",
+    );
+    assert_decl(&copy_520, ".it-setting-row-copy (<=520px)", "width: 100%;");
+    assert!(
+        !copy_520.contains("12rem"),
+        ".it-setting-row-copy (<=520px) must not keep 12rem vertical flex-basis:\n{copy_520}"
     );
 }
 

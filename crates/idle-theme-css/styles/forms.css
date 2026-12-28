@@ -163,6 +163,11 @@
     gap: var(--it-space-2);
   }
 
+  .it-setting-row-copy {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
   .it-setting-row-control {
     margin-left: 0;
   }

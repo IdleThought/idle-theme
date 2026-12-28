@@ -5077,6 +5077,14 @@ button.it-chip:disabled,
   flex: 1 1 120px;
 }
 
+.it-card-title-group > .it-card-title,
+.it-chart-title-group > .it-card-title,
+.it-modal-title-group > .it-card-title,
+.it-card > .it-card-title,
+.it-card-body > .it-card-title {
+  flex: 0 0 auto;
+}
+
 .it-disclosure-summary > span:first-child {
   flex: 1 1 120px;
 }
@@ -5322,6 +5330,11 @@ button.it-chip:disabled,
     flex-direction: column;
     align-items: flex-start;
     gap: var(--it-space-2);
+  }
+
+  .it-setting-row-copy {
+    flex: 0 0 auto;
+    width: 100%;
   }
 
   .it-setting-row-control {
