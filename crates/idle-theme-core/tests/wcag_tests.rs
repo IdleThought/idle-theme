@@ -1,9 +1,9 @@
 //! Programmatic WCAG 2.1 contrast compliance tests across 16 themes x 11 swatches.
 
 use idle_theme_core::{
-    BUILTIN_SWATCHES, BUILTIN_THEMES, HexColor, Rgb8, WcagGrade, accent_ink_for_color,
-    contrast_ratio, evaluate_accent_meter, evaluate_theme_wcag, find_builtin_theme,
-    relative_luminance, round2,
+    BUILTIN_SWATCHES, BUILTIN_THEMES, HexColor, LIGHT_THEMES, Rgb8, WcagGrade,
+    accent_ink_for_color, contrast_ratio, evaluate_accent_meter, evaluate_theme_wcag,
+    find_builtin_theme, relative_luminance, round2,
 };
 
 #[test]
@@ -150,4 +150,93 @@ fn low_contrast_custom_accent_is_flagged_and_auto_ink_chooses_best() {
         accent_ink_for_color(HexColor::from_hex_u32(0x2dd4bf).as_rgb()),
         HexColor::DARK_INK
     );
+}
+
+fn alpha_over(fg: Rgb8, alpha: f64, bg: Rgb8) -> Rgb8 {
+    let blend = |f: u8, b: u8| -> u8 {
+        (f64::from(f) * alpha + f64::from(b) * (1.0 - alpha))
+            .round()
+            .clamp(0.0, 255.0) as u8
+    };
+    Rgb8::new(blend(fg.r, bg.r), blend(fg.g, bg.g), blend(fg.b, bg.b))
+}
+
+#[test]
+fn all_light_themes_pass_wcag_aa_on_derived_soft_and_slide_surfaces() {
+    for theme in &LIGHT_THEMES {
+        let p = &theme.palette;
+        let surf = p.bg_surface.as_rgb();
+        let tp = p.text_primary.as_rgb();
+        let tm = p.text_muted.as_rgb();
+        let safe = p.status_safe.as_rgb();
+        let warn = p.status_warn.as_rgb();
+        let danger = p.status_danger.as_rgb();
+        let info = p.accent_secondary.as_rgb();
+        let accent = p.accent_primary.as_rgb();
+
+        let safe_soft = alpha_over(safe, 0.09, surf);
+        let warn_soft = alpha_over(warn, 0.09, surf);
+        let danger_soft = alpha_over(danger, 0.09, surf);
+        let info_soft = alpha_over(info, 0.09, surf);
+        let accent_soft = alpha_over(accent, 0.09, surf);
+
+        for (label, fg, bg) in [
+            ("safe on safe_soft", safe, safe_soft),
+            ("warn on warn_soft", warn, warn_soft),
+            ("danger on danger_soft", danger, danger_soft),
+            ("info on info_soft", info, info_soft),
+            ("accent on accent_soft", accent, accent_soft),
+            ("muted on safe_soft", tm, safe_soft),
+            ("muted on warn_soft", tm, warn_soft),
+            ("muted on danger_soft", tm, danger_soft),
+            ("muted on info_soft", tm, info_soft),
+            ("muted on accent_soft", tm, accent_soft),
+            (
+                "safe on chip_avatar_active",
+                safe,
+                alpha_over(safe, 0.14, surf),
+            ),
+        ] {
+            let ratio = contrast_ratio(fg, bg);
+            assert!(
+                ratio >= 4.5,
+                "{}: {label} below AA ({:.2}:1)",
+                theme.id,
+                round2(ratio)
+            );
+        }
+
+        for swatch in &BUILTIN_SWATCHES {
+            let sw = swatch.light_hex.as_rgb();
+            let sw_soft = alpha_over(sw, 0.09, surf);
+            let ratio = contrast_ratio(sw, sw_soft);
+            assert!(
+                ratio >= 4.5,
+                "{} / {}: swatch on 9% soft below AA ({:.2}:1)",
+                theme.id,
+                swatch.id,
+                round2(ratio)
+            );
+        }
+
+        let confirmed_fill = alpha_over(safe, 0.16, safe_soft);
+        let confirmed_ratio = contrast_ratio(tp, confirmed_fill);
+        assert!(
+            confirmed_ratio >= 7.0,
+            "{}: text_primary on confirmed slide fill below AAA ({:.2}:1)",
+            theme.id,
+            round2(confirmed_ratio)
+        );
+
+        let danger_track = alpha_over(danger, 0.07, surf);
+        let danger_fill = alpha_over(danger, 0.16, danger_track);
+        let danger_lbl = alpha_over(danger, 0.65, tp);
+        let danger_ratio = contrast_ratio(danger_lbl, danger_fill);
+        assert!(
+            danger_ratio >= 4.5,
+            "{}: danger slide label on 16% fill below AA ({:.2}:1)",
+            theme.id,
+            round2(danger_ratio)
+        );
+    }
 }

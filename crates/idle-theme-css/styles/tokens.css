@@ -1,7 +1,8 @@
 /* Canonical structural tokens, Material 4px/8px grid, oklch derivations, and defaults. */
 
 :root,
-.it-preview-scope {
+.it-preview-scope,
+[data-it-kind="dark"] {
   /* Derived surface tokens (color-mix in oklch only) */
   --it-bg-inset: color-mix(in oklch, var(--it-text-primary) 4%, transparent);
   --it-bg-hover: color-mix(in oklch, var(--it-text-primary) 7%, var(--it-bg-surface));

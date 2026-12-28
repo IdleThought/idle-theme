@@ -235,3 +235,86 @@
   --it-glass-saturate: 100%;
   --it-shadow-card: none;
 }
+
+/* Light-polarity token derivations, glow toning, opaque soft tints, and shadows */
+[data-it-kind="light"] {
+  --it-bg-active: color-mix(in oklch, var(--it-accent-primary) 10%, var(--it-bg-surface));
+  --it-bg-popover: var(--it-bg-surface);
+  --it-bg-scrim: color-mix(in oklch, var(--it-text-primary) 34%, transparent);
+  --it-accent-soft: color-mix(in oklch, var(--it-accent-primary) 9%, var(--it-bg-surface));
+  --it-accent-secondary-soft: color-mix(in oklch, var(--it-accent-secondary) 9%, var(--it-bg-surface));
+  --it-status-safe-soft: color-mix(in oklch, var(--it-status-safe) 9%, var(--it-bg-surface));
+  --it-status-warn-soft: color-mix(in oklch, var(--it-status-warn) 9%, var(--it-bg-surface));
+  --it-status-danger-soft: color-mix(in oklch, var(--it-status-danger) 9%, var(--it-bg-surface));
+  --it-status-info-soft: color-mix(in oklch, var(--it-status-info) 9%, var(--it-bg-surface));
+  --it-glass-popover: var(--it-bg-surface);
+  --it-shadow-popover: inset 0 1px 0 color-mix(in oklch, var(--it-bg-surface) 80%, transparent), 0 8px 24px -4px color-mix(in oklch, var(--it-text-primary) 14%, transparent);
+  --it-shadow-modal: inset 0 1px 0 color-mix(in oklch, var(--it-bg-surface) 80%, transparent), 0 18px 48px -8px color-mix(in oklch, var(--it-text-primary) 20%, transparent);
+}
+
+[data-it-kind="light"][data-it-glow="subtle"] {
+  --it-ambient-glow-primary: color-mix(in oklch, var(--it-accent-primary) 12%, transparent);
+  --it-ambient-glow-secondary: color-mix(in oklch, var(--it-accent-secondary) 8%, transparent);
+}
+
+[data-it-kind="light"][data-it-glow="vivid"] {
+  --it-ambient-glow-primary: color-mix(in oklch, var(--it-accent-primary) 18%, transparent);
+  --it-ambient-glow-secondary: color-mix(in oklch, var(--it-accent-secondary) 12%, transparent);
+}
+
+[data-it-kind="light"][data-it-glass="crisp"] {
+  --it-glass-surface: var(--it-bg-surface);
+  --it-glass-surface-elevated: var(--it-bg-elevated);
+  --it-glass-recessed: var(--it-bg-canvas);
+  --it-glass-chrome: var(--it-bg-surface);
+  --it-glass-popover: var(--it-bg-surface);
+  --it-glass-rim-highlight: transparent;
+  --it-glass-sheen: none;
+  --it-glass-blur: 0px;
+  --it-glass-saturate: 100%;
+  --it-shadow-card: none;
+  --it-shadow-popover: inset 0 1px 0 color-mix(in oklch, var(--it-bg-surface) 80%, transparent), 0 8px 24px -4px color-mix(in oklch, var(--it-text-primary) 14%, transparent);
+  --it-shadow-modal: inset 0 1px 0 color-mix(in oklch, var(--it-bg-surface) 80%, transparent), 0 18px 48px -8px color-mix(in oklch, var(--it-text-primary) 20%, transparent);
+}
+
+[data-it-kind="light"][data-it-glass="subtle"] {
+  --it-glass-surface: color-mix(in oklch, var(--it-bg-surface) 90%, transparent);
+  --it-glass-surface-elevated: color-mix(in oklch, var(--it-bg-elevated) 92%, transparent);
+  --it-glass-recessed: color-mix(in oklch, var(--it-bg-canvas) 74%, var(--it-bg-surface));
+  --it-glass-chrome: color-mix(in oklch, var(--it-bg-surface) 86%, transparent);
+  --it-glass-popover: color-mix(in oklch, var(--it-bg-surface) 92%, transparent);
+  --it-glass-rim-highlight: color-mix(in oklch, var(--it-bg-surface) 75%, transparent);
+  --it-glass-sheen: linear-gradient(180deg, color-mix(in oklch, var(--it-bg-surface) 50%, transparent), transparent);
+  --it-glass-blur: 12px;
+  --it-glass-saturate: 145%;
+  --it-shadow-card: inset 0 1px 0 var(--it-glass-rim-highlight), inset 0 0 0 1px color-mix(in oklch, var(--it-text-primary) 5%, transparent), 0 8px 24px -8px color-mix(in oklch, var(--it-text-primary) 10%, transparent);
+  --it-shadow-popover: inset 0 1px 0 var(--it-glass-rim-highlight), 0 12px 32px -6px color-mix(in oklch, var(--it-text-primary) 16%, transparent);
+  --it-shadow-modal: inset 0 1px 0 var(--it-glass-rim-highlight), 0 18px 48px -8px color-mix(in oklch, var(--it-text-primary) 22%, transparent);
+}
+
+[data-it-kind="light"][data-it-glass="liquid"] {
+  --it-glass-surface: color-mix(in oklch, var(--it-bg-surface) 84%, transparent);
+  --it-glass-surface-elevated: color-mix(in oklch, var(--it-bg-elevated) 88%, transparent);
+  --it-glass-recessed: color-mix(in oklch, var(--it-bg-canvas) 62%, var(--it-bg-surface));
+  --it-glass-chrome: color-mix(in oklch, var(--it-bg-surface) 78%, transparent);
+  --it-glass-popover: color-mix(in oklch, var(--it-bg-surface) 88%, transparent);
+  --it-glass-rim-highlight: color-mix(in oklch, var(--it-bg-surface) 90%, transparent);
+  --it-glass-sheen: linear-gradient(180deg, color-mix(in oklch, var(--it-bg-surface) 65%, transparent), transparent);
+  --it-glass-blur: 20px;
+  --it-glass-saturate: 180%;
+  --it-shadow-card: inset 0 1px 0 var(--it-glass-rim-highlight), inset 0 0 0 1px color-mix(in oklch, var(--it-text-primary) 5%, transparent), 0 8px 24px -8px color-mix(in oklch, var(--it-text-primary) 10%, transparent);
+  --it-shadow-popover: inset 0 1px 0 var(--it-glass-rim-highlight), 0 12px 32px -6px color-mix(in oklch, var(--it-text-primary) 16%, transparent);
+  --it-shadow-modal: inset 0 1px 0 var(--it-glass-rim-highlight), 0 18px 48px -8px color-mix(in oklch, var(--it-text-primary) 22%, transparent);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-it-kind="light"],
+  [data-it-kind="light"] [data-it-glass] {
+    --it-glass-popover: var(--it-bg-surface);
+  }
+}
+
+[data-it-reduced-transparency="true"][data-it-kind="light"],
+[data-it-reduced-transparency="true"] [data-it-kind="light"] {
+  --it-glass-popover: var(--it-bg-surface);
+}

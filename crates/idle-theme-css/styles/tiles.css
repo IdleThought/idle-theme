@@ -307,3 +307,8 @@
   background: var(--it-accent-primary);
 }
 .it-tabs.is-rail .it-tab.is-active > .it-icon { color: var(--it-accent-primary); }
+
+[data-it-kind="light"] .it-card.is-elevated:not([data-it-kind="light"] [data-it-kind="dark"] *) { box-shadow: inset 0 1px 0 color-mix(in oklch, var(--it-bg-surface) 75%, transparent), 0 1px 3px color-mix(in oklch, var(--it-text-primary) 8%, transparent); }
+[data-it-kind="light"] .it-card.is-hero:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: color-mix(in oklch, var(--it-accent-primary) 7%, var(--it-glass-surface)); }
+[data-it-kind="light"] .it-tabs.is-pill .it-tab.is-active:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: var(--it-bg-surface); box-shadow: inset 0 1px 0 color-mix(in oklch, var(--it-bg-surface) 85%, transparent), 0 1px 3px color-mix(in oklch, var(--it-text-primary) 12%, transparent); }
+[data-it-kind="light"] .it-tile.is-selected:not(:focus-visible):not([data-it-kind="light"] [data-it-kind="dark"] *) { box-shadow: 0 0 0 1px color-mix(in oklch, var(--it-accent-primary) 26%, transparent), inset 0 1px 0 color-mix(in oklch, var(--it-bg-surface) 75%, transparent); }

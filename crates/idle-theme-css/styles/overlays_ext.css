@@ -299,3 +299,6 @@
   border: 1px solid color-mix(in oklch, var(--it-status-danger) 32%, transparent);
   color: var(--it-status-danger);
 }
+
+[data-it-kind="light"] .it-skeleton:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: linear-gradient(90deg, var(--it-bg-elevated) 0%, color-mix(in oklch, var(--it-bg-surface) 72%, var(--it-bg-elevated)) 50%, var(--it-bg-elevated) 100%); background-size: 200% 100%; }
+[data-it-kind="light"] .it-empty > .it-icon:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: var(--it-bg-surface); }

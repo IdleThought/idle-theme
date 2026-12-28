@@ -314,6 +314,20 @@ fn cascade_layer_wrapping_flexible_heights_and_tooltip_rules() {
     assert!(BASE_BUNDLE_CSS.contains(".it-confirm-modal.is-danger"));
     assert!(BASE_BUNDLE_CSS.contains("radial-gradient(80% 55% at 50% 0%"));
     assert!(BASE_BUNDLE_CSS.contains(".it-hotkey-input:not(.is-recording)"));
+    assert!(TOKENS_CSS.contains("[data-it-kind=\"dark\"]"));
+    assert!(TOKENS_CSS.contains("[data-it-kind=\"light\"]"));
+    assert!(
+        TOKENS_CSS.contains(
+            "--it-bg-scrim: color-mix(in oklch, var(--it-text-primary) 34%, transparent);"
+        )
+    );
+    assert!(TOKENS_CSS.contains(
+        "--it-status-danger-soft: color-mix(in oklch, var(--it-status-danger) 9%, var(--it-bg-surface));"
+    ));
+    assert!(!BASE_BUNDLE_CSS.contains(".it-chip.is-deafened { opacity: 0.85; }"));
+    assert!(BASE_BUNDLE_CSS.contains(".it-slide-confirm.is-confirmed .it-slide-label"));
+    assert!(BASE_BUNDLE_CSS.contains(":not([data-it-kind=\"light\"] [data-it-kind=\"dark\"] *)"));
+    assert!(TOAST_BUNDLE_CSS.contains(":not([data-it-kind=\"light\"] [data-it-kind=\"dark\"] *)"));
 }
 
 #[test]

@@ -122,3 +122,9 @@
 .it-toast.is-danger .it-toast-progress {
   background: var(--it-status-danger);
 }
+
+[data-it-kind="light"] .it-toast:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: var(--it-bg-surface); }
+[data-it-kind="light"] .it-toast.is-info:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: color-mix(in oklch, var(--it-status-info) 6%, var(--it-bg-surface)); }
+[data-it-kind="light"] .it-toast.is-safe:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: color-mix(in oklch, var(--it-status-safe) 6%, var(--it-bg-surface)); }
+[data-it-kind="light"] .it-toast.is-warn:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: color-mix(in oklch, var(--it-status-warn) 6%, var(--it-bg-surface)); }
+[data-it-kind="light"] .it-toast.is-danger:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: color-mix(in oklch, var(--it-status-danger) 6%, var(--it-bg-surface)); }

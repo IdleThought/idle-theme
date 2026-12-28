@@ -118,6 +118,7 @@
 .it-theme-card.is-active { border-color: color-mix(in oklch, var(--it-accent-primary) 68%, transparent); background: color-mix(in oklch, var(--it-accent-primary) 8%, var(--it-bg-surface)); }
 .it-theme-card.is-active:not(:focus-visible) { box-shadow: 0 0 0 1px color-mix(in oklch, var(--it-accent-primary) 28%, transparent), inset 0 1px 0 color-mix(in oklch, var(--it-text-primary) 8%, transparent); }
 .it-theme-card.is-active .it-theme-card-strip > .it-icon { color: var(--it-accent-primary); }
+[data-it-kind="light"] .it-theme-card.is-active:not(:focus-visible):not([data-it-kind="light"] [data-it-kind="dark"] *) { box-shadow: 0 0 0 1px color-mix(in oklch, var(--it-accent-primary) 28%, transparent), inset 0 1px 0 color-mix(in oklch, var(--it-bg-surface) 75%, transparent); }
 
 .it-theme-card-strip {
   display: flex;

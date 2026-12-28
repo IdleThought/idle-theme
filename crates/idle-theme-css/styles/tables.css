@@ -119,3 +119,5 @@
     grid-column: 1 / -1;
   }
 }
+
+[data-it-kind="light"] .it-table th:not([data-it-kind="light"] [data-it-kind="dark"] *), [data-it-kind="light"] .it-table.is-sticky-head th:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: color-mix(in oklch, var(--it-text-primary) 2%, var(--it-bg-canvas)); }
