@@ -79,7 +79,7 @@
   color: var(--it-text-secondary);
   font-size: var(--it-text-xs);
   font-weight: var(--it-weight-semibold);
-  line-height: var(--it-leading-tight);
+  line-height: var(--it-leading-snug);
   white-space: nowrap;
 }
 
@@ -134,7 +134,7 @@
   max-width: 100%;
   border-radius: var(--it-radius-md);
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-dot {

@@ -9,7 +9,7 @@ mod overlay_geom_unit;
 
 use overlay_geom_unit::{
     ItTooltipPlacement as UnitPlacement, OverlayPosition as UnitPos, ViewportRect as UnitRect,
-    compute_overlay_position_in_bounds, format_position_style,
+    compute_overlay_position_in_bounds, format_initial_portal_style, format_position_style,
 };
 
 fn compute_overlay_position(
@@ -266,6 +266,25 @@ fn narrow_bounds_emits_percentage_max_width_without_px() {
         "got: {style}"
     );
     assert!(!style.contains("px"), "inline px forbidden: {style}");
+}
+
+#[test]
+fn initial_portal_style_emits_bounds_max_vars_before_measurement() {
+    let unbounded = format_initial_portal_style((1000.0, 600.0), None);
+    assert_eq!(unbounded, "left: 0%; top: 0%;");
+
+    let narrow = rect(100.0, 100.0, 180.0, 120.0);
+    let bounded = format_initial_portal_style((1000.0, 600.0), Some(narrow));
+    assert!(bounded.starts_with("left: 0%; top: 0%;"), "got: {bounded}");
+    assert!(
+        bounded.contains("--it-overlay-max-w: 16.4%;"),
+        "got: {bounded}"
+    );
+    assert!(
+        bounded.contains("--it-overlay-max-h: 17.333%;"),
+        "got: {bounded}"
+    );
+    assert!(!bounded.contains("px"), "inline px forbidden: {bounded}");
 }
 
 #[test]

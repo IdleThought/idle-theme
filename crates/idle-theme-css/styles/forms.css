@@ -20,7 +20,7 @@
   font-weight: var(--it-weight-semibold);
   line-height: var(--it-leading-snug);
   color: var(--it-text-secondary);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-field.is-error .it-field-label {
@@ -37,7 +37,7 @@
   font-size: var(--it-text-xs);
   line-height: var(--it-leading-snug);
   color: var(--it-text-muted);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-field-error {
@@ -45,7 +45,7 @@
   font-size: var(--it-text-xs);
   line-height: var(--it-leading-snug);
   color: var(--it-status-danger);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* Horizontal Settings Row */
@@ -90,7 +90,7 @@
   font-weight: var(--it-weight-medium);
   line-height: var(--it-leading-snug);
   color: var(--it-text-primary);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-setting-row-desc {
@@ -98,7 +98,7 @@
   font-size: var(--it-text-xs);
   line-height: var(--it-leading-normal);
   color: var(--it-text-muted);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-setting-row-control {
@@ -189,5 +189,5 @@
 }
 
 .it-input-error {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }

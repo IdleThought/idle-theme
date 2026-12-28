@@ -230,7 +230,12 @@ pub(crate) const EXTENDED_COMPONENTS: &[ComponentSpec] = &[
     spec(
         "ItTooltip",
         "Feedback & Overlays",
-        &[".it-tooltip-wrap", ".it-tooltip", ".it-tooltip-layer"],
+        &[
+            ".it-tooltip-wrap",
+            ".it-tooltip",
+            ".it-tooltip-layer",
+            ".it-tooltip-host-stage",
+        ],
         &["default", "multiline"],
         &["default"],
         &["default", "hover", "focus-visible"],

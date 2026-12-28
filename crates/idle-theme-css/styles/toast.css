@@ -65,7 +65,7 @@
 
 .it-toast-title {
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   font-size: var(--it-text-sm);
   font-weight: var(--it-weight-semibold);
   color: var(--it-text-primary);
@@ -73,7 +73,7 @@
 
 .it-toast-body {
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   font-size: var(--it-text-xs);
   color: var(--it-text-secondary);
 }

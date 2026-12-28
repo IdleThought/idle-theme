@@ -107,6 +107,7 @@
   font-size: var(--it-text-xs);
   font-weight: var(--it-weight-medium);
   color: var(--it-text-secondary);
+  line-height: var(--it-leading-snug);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -157,7 +158,7 @@
   font-family: var(--it-font-sans);
   font-size: var(--it-text-xs);
   font-weight: var(--it-weight-medium);
-  line-height: var(--it-leading-tight);
+  line-height: var(--it-leading-snug);
   transition: border-color var(--it-ease-fast), background var(--it-ease-fast), color var(--it-ease-fast), box-shadow var(--it-ease-fast), transform var(--it-ease-fast), opacity var(--it-ease-fast);
 }
 
@@ -305,6 +306,7 @@ button.it-chip:disabled,
   font-family: var(--it-font-mono);
   font-size: var(--it-text-xs);
   font-weight: var(--it-weight-medium);
+  line-height: var(--it-leading-snug);
   white-space: nowrap;
   cursor: pointer;
 }

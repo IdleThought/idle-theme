@@ -185,12 +185,7 @@ pub fn compute_overlay_position_in_bounds(
         }
     };
 
-    let avail_w = (box_rect.width - 2.0 * MARGIN).max(0.0);
-    let avail_h = (box_rect.height - 2.0 * MARGIN).max(0.0);
-    let max_width_pct =
-        (avail_w < vw - 2.0 * MARGIN - 0.5).then(|| (avail_w / vw * 100.0).clamp(0.0, 100.0));
-    let max_height_pct =
-        (avail_h < vh - 2.0 * MARGIN - 0.5).then(|| (avail_h / vh * 100.0).clamp(0.0, 100.0));
+    let (max_width_pct, max_height_pct) = compute_bounds_max_pcts(viewport, bounds);
 
     Some(OverlayPosition {
         left_pct: (x / vw * 100.0).clamp(0.0, 100.0),
@@ -198,6 +193,42 @@ pub fn compute_overlay_position_in_bounds(
         max_width_pct,
         max_height_pct,
     })
+}
+
+fn compute_bounds_max_pcts(
+    viewport: (f64, f64),
+    bounds: Option<ViewportRect>,
+) -> (Option<f64>, Option<f64>) {
+    let (vw, vh) = viewport;
+    if !vw.is_finite() || !vh.is_finite() || vw <= 1.0 || vh <= 1.0 {
+        return (None, None);
+    }
+    let Some(box_rect) = bounds.and_then(|b| intersect_with_viewport(b, vw, vh)) else {
+        return (None, None);
+    };
+    let avail_w = (box_rect.width - 2.0 * MARGIN).max(0.0);
+    let avail_h = (box_rect.height - 2.0 * MARGIN).max(0.0);
+    let max_width_pct =
+        (avail_w < vw - 2.0 * MARGIN - 0.5).then(|| (avail_w / vw * 100.0).clamp(0.0, 100.0));
+    let max_height_pct =
+        (avail_h < vh - 2.0 * MARGIN - 0.5).then(|| (avail_h / vh * 100.0).clamp(0.0, 100.0));
+    (max_width_pct, max_height_pct)
+}
+
+/// Formats pre-measurement inline style preserving bounds constraints before `get_client_rect()`.
+pub(crate) fn format_initial_portal_style(
+    viewport: (f64, f64),
+    bounds: Option<ViewportRect>,
+) -> String {
+    let (max_width_pct, max_height_pct) = compute_bounds_max_pcts(viewport, bounds);
+    let mut out = String::from("left: 0%; top: 0%;");
+    if let Some(mw) = max_width_pct {
+        out.push_str(&format!(" --it-overlay-max-w: {}%;", trim_pct(mw)));
+    }
+    if let Some(mh) = max_height_pct {
+        out.push_str(&format!(" --it-overlay-max-h: {}%;", trim_pct(mh)));
+    }
+    out
 }
 
 /// Formats [`OverlayPosition`] as inline percentage CSS (`left: X%; top: Y%;` + optional bounds vars).

@@ -292,11 +292,11 @@
 .it-switch > span:last-child,
 .it-checkbox > span:last-child {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-btn { max-width: 100%; }
-.it-btn.is-wrap { flex-shrink: 1; white-space: normal; text-align: center; line-height: var(--it-leading-tight); }
+.it-btn.is-wrap { flex-shrink: 1; white-space: normal; text-align: center; line-height: var(--it-leading-snug); }
 .it-radio-card { align-items: stretch; width: 100%; }
 
 /* Additive button, icon-button, segmented, switch, checkbox, and radio-card polish */

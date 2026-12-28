@@ -1166,7 +1166,8 @@
       "css_classes": [
         ".it-tooltip-wrap",
         ".it-tooltip",
-        ".it-tooltip-layer"
+        ".it-tooltip-layer",
+        ".it-tooltip-host-stage"
       ],
       "id": "ItTooltip",
       "sizes": [
@@ -4908,6 +4909,7 @@
       "it-toolbar",
       "it-toolbar-group",
       "it-tooltip",
+      "it-tooltip-host-stage",
       "it-tooltip-layer",
       "it-tooltip-wrap",
       "it-topbar",

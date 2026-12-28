@@ -96,10 +96,13 @@ export interface ItIconButtonOptions {
   tooltip?: string | (() => string);
   showTooltip?: boolean;
   placement?: ItTooltipPlacement;
+  tooltipPlacement?: ItTooltipPlacement;
   multiline?: boolean;
   tooltipMultiline?: boolean;
   bounds?: ItOverlayBoundsSource;
+  tooltipBounds?: ItOverlayBoundsSource;
   avoid?: readonly ItOverlayBoundsSource[];
+  tooltipAvoid?: readonly ItOverlayBoundsSource[];
   className?: string;
   onClick?: (evt: MouseEvent) => void;
 }
@@ -307,10 +310,10 @@ export function createItIconButton(options: ItIconButtonOptions): HTMLButtonElem
 
   if (options.showTooltip !== false) {
     attachItTooltip(btn, options.tooltip ?? options.ariaLabel, {
-      placement: options.placement ?? "auto",
+      placement: options.tooltipPlacement ?? options.placement ?? "auto",
       multiline: options.tooltipMultiline ?? options.multiline ?? false,
-      bounds: options.bounds,
-      avoid: options.avoid,
+      bounds: options.tooltipBounds ?? options.bounds,
+      avoid: options.tooltipAvoid ?? options.avoid,
     });
   }
   if (options.onClick) {
@@ -318,7 +321,6 @@ export function createItIconButton(options: ItIconButtonOptions): HTMLButtonElem
       if (!btn.disabled) options.onClick?.(evt);
     });
   }
-  attachOptionalItTooltip(btn, options);
   return btn;
 }
 

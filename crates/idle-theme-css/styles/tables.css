@@ -101,7 +101,7 @@
   justify-content: center;
   gap: var(--it-space-2);
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   font-size: var(--it-text-sm);
   color: var(--it-text-secondary);
 }

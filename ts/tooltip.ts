@@ -411,6 +411,16 @@ export interface ItTooltipOptions {
   autoHideMs?: number | null;
 }
 
+export interface ItTooltipMeasuredSize {
+  width: number;
+  height: number;
+}
+
+export const IT_TOOLTIP_HOST_SHADOW_PAD = 12;
+export const IT_TOOLTIP_HOST_SLACK = 8;
+export const IT_TOOLTIP_HOST_STAGING_WIDTH = 768;
+export const IT_TOOLTIP_HOST_STAGING_HEIGHT = 480;
+
 const MIN_TOOLTIP_MAX_W = 160;
 const MAX_TOOLTIP_MAX_W = 720;
 
@@ -500,6 +510,26 @@ export function registerItTooltipHost(adapter: ItTooltipHostAdapter | null): () 
 function nextTooltipSeq(): number {
   tooltipSeq += 1;
   return tooltipSeq;
+}
+
+export function measureItTooltipBubble(bubble: HTMLElement): ItTooltipMeasuredSize {
+  const rect = bubble.getBoundingClientRect();
+  const rw = Number.isFinite(rect.width) ? rect.width : 0;
+  const rh = Number.isFinite(rect.height) ? rect.height : 0;
+  const sw = Number.isFinite(bubble.scrollWidth) ? bubble.scrollWidth : 0;
+  const sh = Number.isFinite(bubble.scrollHeight) ? bubble.scrollHeight : 0;
+  const bx =
+    Number.isFinite(bubble.offsetWidth) && Number.isFinite(bubble.clientWidth)
+      ? Math.max(0, bubble.offsetWidth - bubble.clientWidth)
+      : 0;
+  const by =
+    Number.isFinite(bubble.offsetHeight) && Number.isFinite(bubble.clientHeight)
+      ? Math.max(0, bubble.offsetHeight - bubble.clientHeight)
+      : 0;
+  return {
+    width: Math.max(1, Math.ceil(Math.max(rw, sw + bx))),
+    height: Math.max(1, Math.ceil(Math.max(rh, sh + by))),
+  };
 }
 
 function buildHostPayload(

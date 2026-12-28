@@ -261,6 +261,11 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
         "ItTooltipConfig",
         "configureItTooltips",
         "registerItTooltipHost",
+        "IT_TOOLTIP_HOST_SHADOW_PAD",
+        "IT_TOOLTIP_HOST_SLACK",
+        "IT_TOOLTIP_HOST_STAGING_WIDTH",
+        "ItTooltipMeasuredSize",
+        "measureItTooltipBubble",
         "it-tooltip-layer",
     ] {
         assert!(tooltip_ts.contains(marker), "tooltip.ts missing {marker}");
@@ -304,6 +309,17 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
         );
     }
     assert!(!primitives_ts.contains("innerHTML"));
+    let icon_fn_start = primitives_ts
+        .find("export function createItIconButton")
+        .expect("createItIconButton start");
+    let icon_fn_end = primitives_ts[icon_fn_start..]
+        .find("export function createItBadge")
+        .expect("createItBadge start");
+    let icon_fn_body = &primitives_ts[icon_fn_start..icon_fn_start + icon_fn_end];
+    assert!(
+        !icon_fn_body.contains("attachOptionalItTooltip"),
+        "createItIconButton must not attach a duplicate tooltip"
+    );
     let context_menu_ts = ts_files.get("context_menu.ts").expect("context_menu.ts");
     for marker in [
         "openItContextMenu",

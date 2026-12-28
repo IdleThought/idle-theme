@@ -108,7 +108,7 @@
   font-family: var(--it-font-sans);
   font-size: var(--it-text-sm);
   font-weight: var(--it-weight-medium);
-  line-height: var(--it-leading-tight);
+  line-height: var(--it-leading-snug);
   text-align: left;
   cursor: pointer;
   user-select: none;
@@ -223,6 +223,7 @@
   min-width: 0;
   font-size: var(--it-text-xs);
   font-weight: var(--it-weight-medium);
+  line-height: var(--it-leading-snug);
   color: var(--it-text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;

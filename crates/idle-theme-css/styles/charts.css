@@ -233,7 +233,7 @@
 .it-chart-hover-pill {
   max-width: calc(100% - var(--it-space-4));
   z-index: var(--it-z-raised);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-chart-legend-item {

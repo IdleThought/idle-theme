@@ -94,7 +94,7 @@
   color: var(--it-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-tile-title {
@@ -103,7 +103,7 @@
   font-weight: var(--it-weight-semibold);
   line-height: var(--it-leading-snug);
   color: var(--it-text-primary);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-tile-actions {
@@ -149,7 +149,7 @@
   font-size: var(--it-text-xs);
   line-height: var(--it-leading-snug);
   color: var(--it-text-muted);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* ItKpiTile v2 footer */
@@ -173,7 +173,7 @@
 
 .it-kpi-label > span {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-disclosure-summary {
@@ -206,7 +206,7 @@
 }
 
 .it-kv-key {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* Cross-component button, segmented, badge, tab, and title-column containment guards */
@@ -236,7 +236,7 @@
 
 .it-btn.is-wrap {
   overflow: visible;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-btn.is-wrap > span {
@@ -248,6 +248,7 @@
 .it-segmented-btn {
   min-width: 0;
   max-width: 100%;
+  line-height: var(--it-leading-snug);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -282,6 +283,7 @@
 .it-tab {
   min-width: 0;
   max-width: 100%;
+  line-height: var(--it-leading-snug);
   overflow: hidden;
 }
 

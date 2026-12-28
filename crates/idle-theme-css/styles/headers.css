@@ -45,7 +45,7 @@
   color: var(--it-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-page-title-row {
@@ -59,7 +59,7 @@
 .it-page-title {
   margin: 0;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   font-size: var(--it-text-xl);
   font-weight: var(--it-weight-semibold);
   line-height: var(--it-leading-tight);
@@ -72,7 +72,7 @@
 
 .it-page-subtitle {
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   font-size: var(--it-text-sm);
   line-height: var(--it-leading-normal);
   color: var(--it-text-secondary);

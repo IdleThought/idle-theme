@@ -275,6 +275,7 @@ pub const DEFINED_IT_CLASSES: &[&str] = &[
     "it-toolbar",
     "it-toolbar-group",
     "it-tooltip",
+    "it-tooltip-host-stage",
     "it-tooltip-layer",
     "it-tooltip-wrap",
     "it-topbar",

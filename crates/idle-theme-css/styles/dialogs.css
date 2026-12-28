@@ -32,7 +32,7 @@
   color: var(--it-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-modal-subtitle {
@@ -40,7 +40,7 @@
   font-size: var(--it-text-sm);
   line-height: var(--it-leading-normal);
   color: var(--it-text-secondary);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-confirm-modal.is-danger {
@@ -78,7 +78,7 @@
 
 .it-inline-confirm-prompt {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   font-size: var(--it-text-xs);
   font-weight: var(--it-weight-medium);
   color: var(--it-text-primary);

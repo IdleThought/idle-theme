@@ -8,7 +8,7 @@ use idle_theme_core::ItTooltipConfig;
 
 use crate::overlay_geom::{
     ItTooltipPlacement, OverlayPosition, ViewportRect, compute_overlay_position_in_bounds,
-    format_position_style,
+    format_initial_portal_style, format_position_style,
 };
 use crate::util::bool_attr;
 
@@ -280,7 +280,7 @@ pub(crate) fn portal_style(overlay: &PortalOverlay) -> String {
         .pos
         .filter(|_| overlay.ready)
         .map(format_position_style)
-        .unwrap_or_else(|| "left: 0%; top: 0%;".to_string())
+        .unwrap_or_else(|| format_initial_portal_style(overlay.viewport, overlay.bounds))
 }
 
 pub(crate) fn spawn_finish_measure(

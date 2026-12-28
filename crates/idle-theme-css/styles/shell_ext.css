@@ -55,6 +55,7 @@
 
 .it-footer-item > span {
   min-width: 0;
+  line-height: var(--it-leading-snug);
   overflow: hidden;
   text-overflow: ellipsis;
 }

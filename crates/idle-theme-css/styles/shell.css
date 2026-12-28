@@ -103,6 +103,7 @@
   white-space: nowrap;
   font-size: var(--it-text-xs);
   font-weight: var(--it-weight-semibold);
+  line-height: var(--it-leading-snug);
   color: var(--it-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -130,6 +131,7 @@
   font-family: var(--it-font-sans);
   font-size: var(--it-text-sm);
   font-weight: var(--it-weight-medium);
+  line-height: var(--it-leading-snug);
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;

@@ -1,7 +1,8 @@
 //! CSS regression tests for topmost tooltip layering, scrollbar elimination, and wrapping guards.
 
 use idle_theme_css::{
-    BASE_BUNDLE_CSS, DEFINED_IT_VARS, OVERLAYS_CSS, OVERLAYS_EXT_CSS, TOKENS_CSS,
+    BASE_BUNDLE_CSS, DEFINED_IT_CLASSES, DEFINED_IT_VARS, OVERLAYS_CSS, OVERLAYS_EXT_CSS,
+    TOKENS_CSS,
 };
 
 #[test]
@@ -217,7 +218,69 @@ fn component_wrapping_and_clipping_guards_present_in_bundle() {
     assert_decl(
         &collect_rule_body(BASE_BUNDLE_CSS, ".it-input-error"),
         ".it-input-error",
-        "overflow-wrap: anywhere;",
+        "overflow-wrap: break-word;",
+    );
+}
+
+#[test]
+fn controls_use_snug_line_height_to_prevent_descender_clipping() {
+    let btn = collect_rule_body(BASE_BUNDLE_CSS, ".it-btn");
+    assert_decl(&btn, ".it-btn", "line-height: var(--it-leading-snug);");
+    assert!(
+        !btn.contains("line-height: 1;"),
+        ".it-btn must not clip descenders with line-height: 1:\n{btn}"
+    );
+    for sel in [
+        ".it-btn.is-wrap",
+        ".it-badge",
+        ".it-chip",
+        ".it-menu-item",
+        ".it-segmented-btn",
+        ".it-tab",
+        ".it-nav-group-label",
+        ".it-nav-item",
+        ".it-hotkey-trigger",
+        ".it-slider-label",
+        ".it-context-menu-control-label",
+        ".it-footer-item > span",
+        ".it-slide-label",
+    ] {
+        let body = collect_rule_body(BASE_BUNDLE_CSS, sel);
+        assert_decl(&body, sel, "line-height: var(--it-leading-snug);");
+    }
+}
+
+#[test]
+fn tooltips_and_host_stage_prevent_mid_word_shattering_and_viewport_pinch() {
+    let tip = collect_rule_body(BASE_BUNDLE_CSS, ".it-tooltip");
+    assert_decl(&tip, ".it-tooltip", "overflow-wrap: break-word;");
+    assert!(
+        !tip.contains("overflow-wrap: anywhere;"),
+        ".it-tooltip must not shatter words via overflow-wrap: anywhere:\n{tip}"
+    );
+
+    assert!(
+        DEFINED_IT_CLASSES.contains(&"it-tooltip-host-stage"),
+        "DEFINED_IT_CLASSES missing it-tooltip-host-stage"
+    );
+
+    let stage = collect_rule_body(OVERLAYS_EXT_CSS, ".it-tooltip-host-stage");
+    assert_decl(&stage, ".it-tooltip-host-stage", "width: max-content;");
+    assert_decl(&stage, ".it-tooltip-host-stage", "overflow: visible;");
+    assert!(
+        !stage.contains("100vw"),
+        ".it-tooltip-host-stage must not pinch width to 100vw:\n{stage}"
+    );
+
+    let stage_tip = collect_rule_body(OVERLAYS_EXT_CSS, ".it-tooltip-host-stage > .it-tooltip");
+    assert_decl(
+        &stage_tip,
+        ".it-tooltip-host-stage > .it-tooltip",
+        "max-width: var(--it-tooltip-max-w);",
+    );
+    assert!(
+        !stage_tip.contains("100vw"),
+        ".it-tooltip-host-stage > .it-tooltip must not pinch max-width to 100vw:\n{stage_tip}"
     );
 }
 

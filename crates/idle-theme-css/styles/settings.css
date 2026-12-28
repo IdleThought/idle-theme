@@ -262,7 +262,7 @@
 
 .it-theme-card-name {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   font-size: var(--it-text-sm);
   font-weight: var(--it-weight-semibold);
   color: var(--it-text-primary);

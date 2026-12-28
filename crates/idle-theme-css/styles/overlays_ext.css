@@ -30,7 +30,7 @@
   font-weight: var(--it-weight-semibold);
   line-height: var(--it-leading-snug);
   color: var(--it-text-primary);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-infotip-body {
@@ -40,7 +40,7 @@
   font-size: var(--it-text-xs);
   line-height: var(--it-leading-normal);
   color: var(--it-text-secondary);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-drawer {
@@ -96,7 +96,7 @@
 .it-tooltip {
   max-width: min(var(--it-tooltip-max-w), var(--it-overlay-max-w));
   font-family: var(--it-font-sans);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   user-select: none;
 }
 
@@ -112,7 +112,7 @@
 
 .it-error-title,
 .it-error-desc {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-banner {
@@ -123,7 +123,7 @@
 .it-banner-body,
 .it-empty-title,
 .it-empty-desc {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .it-banner > .it-icon {
@@ -218,4 +218,38 @@
   max-width: min(320px, var(--it-overlay-max-w));
   max-height: min(calc(100vh - var(--it-space-8)), var(--it-overlay-max-h));
   overflow-x: hidden;
+}
+
+/* Canonical unconstrained host-window stage for native topmost tooltip overlays */
+.it-tooltip-host-stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: inline-block;
+  width: max-content;
+  height: max-content;
+  padding: var(--it-space-3);
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+
+.it-tooltip-host-stage > .it-tooltip {
+  position: relative;
+  left: auto;
+  top: auto;
+  bottom: auto;
+  right: auto;
+  transform: none;
+  display: inline-block;
+  max-width: var(--it-tooltip-max-w);
+  overflow: visible;
+}
+
+.it-tooltip-host-stage > .it-tooltip.is-multiline {
+  max-width: var(--it-tooltip-multiline-max-w);
+}
+
+.it-tooltip-host-stage > .it-tooltip[data-it-ready="false"] {
+  visibility: hidden;
 }
