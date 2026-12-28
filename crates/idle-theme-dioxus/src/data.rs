@@ -217,6 +217,12 @@ pub fn ItBadge(
                 ItStatusDot { tone: tone, pulse: pulse }
             } else if let Some(icon_id) = leading_icon {
                 ItIcon { id: icon_id, size: IconSize::Xs }
+            } else if signal_active {
+                span { class: "it-signal-bars", aria_hidden: "true",
+                    span {}
+                    span {}
+                    span {}
+                }
             }
             {children}
         }

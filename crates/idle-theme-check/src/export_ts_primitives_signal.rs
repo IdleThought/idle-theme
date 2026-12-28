@@ -195,10 +195,21 @@ export function createItChip(options: ItChipOptions): HTMLElement {
   labelEl.textContent = options.label;
   el.appendChild(labelEl);
 
-  if (options.trailing) {
+  if (options.signalActive || options.trailing) {
     const statusEl = document.createElement("span");
     statusEl.className = "it-chip-status";
-    statusEl.appendChild(options.trailing);
+    if (options.signalActive) {
+      const bars = document.createElement("span");
+      bars.className = "it-signal-bars";
+      bars.setAttribute("aria-hidden", "true");
+      bars.appendChild(document.createElement("span"));
+      bars.appendChild(document.createElement("span"));
+      bars.appendChild(document.createElement("span"));
+      statusEl.appendChild(bars);
+    }
+    if (options.trailing) {
+      statusEl.appendChild(options.trailing);
+    }
     el.appendChild(statusEl);
   }
   if (options.onClick) {

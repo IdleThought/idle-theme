@@ -20,6 +20,7 @@
   gap: var(--it-space-3);
   min-width: 0;
   padding: var(--it-toast-pad);
+  padding-left: calc(var(--it-toast-pad) + var(--it-space-1));
   border: 1px solid var(--it-border-strong);
   border-radius: var(--it-radius-md);
   background: var(--it-bg-elevated);
@@ -31,20 +32,30 @@
 }
 
 .it-toast.is-info {
-  border-color: color-mix(in oklch, var(--it-status-info) 50%, transparent);
+  border-color: color-mix(in oklch, var(--it-status-info) 32%, var(--it-border-default));
+  background: color-mix(in oklch, var(--it-status-info) 6%, var(--it-bg-elevated));
 }
 
 .it-toast.is-safe {
-  border-color: color-mix(in oklch, var(--it-status-safe) 50%, transparent);
+  border-color: color-mix(in oklch, var(--it-status-safe) 32%, var(--it-border-default));
+  background: color-mix(in oklch, var(--it-status-safe) 6%, var(--it-bg-elevated));
 }
 
 .it-toast.is-warn {
-  border-color: color-mix(in oklch, var(--it-status-warn) 50%, transparent);
+  border-color: color-mix(in oklch, var(--it-status-warn) 32%, var(--it-border-default));
+  background: color-mix(in oklch, var(--it-status-warn) 6%, var(--it-bg-elevated));
 }
 
 .it-toast.is-danger {
-  border-color: color-mix(in oklch, var(--it-status-danger) 55%, transparent);
+  border-color: color-mix(in oklch, var(--it-status-danger) 32%, var(--it-border-default));
+  background: color-mix(in oklch, var(--it-status-danger) 6%, var(--it-bg-elevated));
 }
+
+.it-toast.is-info::before, .it-toast.is-safe::before, .it-toast.is-warn::before, .it-toast.is-danger::before { content: ""; position: absolute; left: 4px; top: var(--it-space-2); bottom: var(--it-space-2); width: 3px; border-radius: var(--it-radius-pill); }
+.it-toast.is-info::before { background: var(--it-status-info); }
+.it-toast.is-safe::before { background: var(--it-status-safe); }
+.it-toast.is-warn::before { background: var(--it-status-warn); }
+.it-toast.is-danger::before { background: var(--it-status-danger); }
 
 .it-toast-thumb {
   flex: none;
@@ -93,8 +104,9 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 3px;
+  height: 2px;
   background: var(--it-accent-primary);
+  opacity: 0.85;
   transform-origin: left center;
   transition: width var(--it-ease-fast);
 }

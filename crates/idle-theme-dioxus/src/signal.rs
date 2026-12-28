@@ -266,8 +266,19 @@ pub fn ItChip(
                     ItIcon { id: icon_id, size: IconSize::Xs }
                 }
                 span { class: "it-chip-label", "{label}" }
-                if let Some(trail) = trailing {
-                    span { class: "it-chip-status", {trail} }
+                if signal_active || trailing.is_some() {
+                    span { class: "it-chip-status",
+                        if signal_active {
+                            span { class: "it-signal-bars", aria_hidden: "true",
+                                span {}
+                                span {}
+                                span {}
+                            }
+                        }
+                        if let Some(trail) = trailing {
+                            {trail}
+                        }
+                    }
                 }
             }
         }
@@ -283,8 +294,19 @@ pub fn ItChip(
                     ItIcon { id: icon_id, size: IconSize::Xs }
                 }
                 span { class: "it-chip-label", "{label}" }
-                if let Some(trail) = trailing {
-                    span { class: "it-chip-status", {trail} }
+                if signal_active || trailing.is_some() {
+                    span { class: "it-chip-status",
+                        if signal_active {
+                            span { class: "it-signal-bars", aria_hidden: "true",
+                                span {}
+                                span {}
+                                span {}
+                            }
+                        }
+                        if let Some(trail) = trailing {
+                            {trail}
+                        }
+                    }
                 }
             }
         }

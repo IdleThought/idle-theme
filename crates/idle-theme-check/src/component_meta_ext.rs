@@ -89,7 +89,7 @@ pub(crate) const EXTENDED_COMPONENTS: &[ComponentSpec] = &[
     spec(
         "ItBadge",
         "Data & Media",
-        &[".it-badge"],
+        &[".it-badge", ".it-signal-bars"],
         &[
             "neutral",
             "accent",

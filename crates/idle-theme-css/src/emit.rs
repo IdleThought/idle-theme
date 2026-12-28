@@ -209,8 +209,8 @@ fn write_glass_vars(out: &mut String, glass: GlassIntensity) {
                  \x20 --it-glass-blur: 0px;\n\
                  \x20 --it-glass-saturate: 100%;\n\
                  \x20 --it-shadow-card: none;\n\
-                 \x20 --it-shadow-popover: 0 8px 24px -4px color-mix(in oklch, var(--it-bg-canvas) 65%, transparent);\n\
-                 \x20 --it-shadow-modal: 0 18px 48px -8px color-mix(in oklch, var(--it-bg-canvas) 76%, transparent);\n",
+                 \x20 --it-shadow-popover: inset 0 1px 0 color-mix(in oklch, var(--it-text-primary) 9%, transparent), 0 8px 24px -4px color-mix(in oklch, var(--it-bg-canvas) 65%, transparent);\n\
+                 \x20 --it-shadow-modal: inset 0 1px 0 color-mix(in oklch, var(--it-text-primary) 9%, transparent), 0 18px 48px -8px color-mix(in oklch, var(--it-bg-canvas) 76%, transparent);\n",
             );
         }
         GlassIntensity::Subtle => {
@@ -226,7 +226,7 @@ fn write_glass_vars(out: &mut String, glass: GlassIntensity) {
                  \x20 --it-glass-saturate: 145%;\n\
                  \x20 --it-shadow-card: inset 0 1px 0 var(--it-glass-rim-highlight), inset 0 0 0 1px color-mix(in oklch, var(--it-text-primary) 7%, transparent), 0 10px 28px -10px color-mix(in oklch, var(--it-bg-canvas) 50%, transparent);\n\
                  \x20 --it-shadow-popover: inset 0 1px 0 var(--it-glass-rim-highlight), 0 14px 36px -8px color-mix(in oklch, var(--it-bg-canvas) 72%, transparent);\n\
-                 \x20 --it-shadow-modal: 0 20px 56px -12px color-mix(in oklch, var(--it-bg-canvas) 82%, transparent);\n",
+                 \x20 --it-shadow-modal: inset 0 1px 0 var(--it-glass-rim-highlight), 0 20px 56px -12px color-mix(in oklch, var(--it-bg-canvas) 82%, transparent);\n",
             );
         }
         GlassIntensity::Liquid => {
@@ -242,7 +242,7 @@ fn write_glass_vars(out: &mut String, glass: GlassIntensity) {
                  \x20 --it-glass-saturate: 180%;\n\
                  \x20 --it-shadow-card: inset 0 1px 0 var(--it-glass-rim-highlight), inset 0 0 0 1px color-mix(in oklch, var(--it-text-primary) 7%, transparent), 0 10px 28px -10px color-mix(in oklch, var(--it-bg-canvas) 50%, transparent);\n\
                  \x20 --it-shadow-popover: inset 0 1px 0 var(--it-glass-rim-highlight), 0 14px 36px -8px color-mix(in oklch, var(--it-bg-canvas) 72%, transparent);\n\
-                 \x20 --it-shadow-modal: 0 20px 56px -12px color-mix(in oklch, var(--it-bg-canvas) 82%, transparent);\n",
+                 \x20 --it-shadow-modal: inset 0 1px 0 var(--it-glass-rim-highlight), 0 20px 56px -12px color-mix(in oklch, var(--it-bg-canvas) 82%, transparent);\n",
             );
         }
     }

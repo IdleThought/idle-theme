@@ -325,6 +325,14 @@ export function createItBadge(options: ItBadgeOptions): HTMLSpanElement {
     badge.appendChild(dot);
   } else if (options.leadingIcon) {
     badge.appendChild(createItIcon(options.leadingIcon, "xs"));
+  } else if (options.signalActive) {
+    const bars = document.createElement("span");
+    bars.className = "it-signal-bars";
+    bars.setAttribute("aria-hidden", "true");
+    bars.appendChild(document.createElement("span"));
+    bars.appendChild(document.createElement("span"));
+    bars.appendChild(document.createElement("span"));
+    badge.appendChild(bars);
   }
   badge.appendChild(document.createTextNode(options.text));
   attachOptionalItTooltip(badge, options);
@@ -758,10 +766,21 @@ export function createItChip(options: ItChipOptions): HTMLElement {
   labelEl.textContent = options.label;
   el.appendChild(labelEl);
 
-  if (options.trailing) {
+  if (options.signalActive || options.trailing) {
     const statusEl = document.createElement("span");
     statusEl.className = "it-chip-status";
-    statusEl.appendChild(options.trailing);
+    if (options.signalActive) {
+      const bars = document.createElement("span");
+      bars.className = "it-signal-bars";
+      bars.setAttribute("aria-hidden", "true");
+      bars.appendChild(document.createElement("span"));
+      bars.appendChild(document.createElement("span"));
+      bars.appendChild(document.createElement("span"));
+      statusEl.appendChild(bars);
+    }
+    if (options.trailing) {
+      statusEl.appendChild(options.trailing);
+    }
     el.appendChild(statusEl);
   }
   if (options.onClick) {
@@ -1266,6 +1285,26 @@ export function formatHotkeyEvent(evt: KeyboardEvent): string | null {
   return parts.join("+");
 }
 
+function splitHotkeyParts(combo: string): string[] {
+  const parts: string[] = [];
+  let start = 0;
+  for (let i = 0; i < combo.length; i++) {
+    if (combo[i] === "+") {
+      if (i > start) {
+        parts.push(combo.slice(start, i));
+        start = i + 1;
+      } else if (i + 1 === combo.length) {
+        parts.push("+");
+        start = combo.length;
+      }
+    }
+  }
+  if (start < combo.length) {
+    parts.push(combo.slice(start));
+  }
+  return parts;
+}
+
 export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotkeyInputHandle {
   const placeholder = options.placeholder ?? "Not set";
   const recordingLabel = options.recordingLabel ?? "Press a key...";
@@ -1328,7 +1367,13 @@ export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotke
       valueEl.textContent = recordingLabel;
       valueEl.classList.remove("is-placeholder");
     } else if (currentValue) {
-      valueEl.textContent = currentValue;
+      valueEl.textContent = "";
+      for (const part of splitHotkeyParts(currentValue)) {
+        const cap = document.createElement("kbd");
+        cap.className = "it-hotkey-key";
+        cap.textContent = part;
+        valueEl.appendChild(cap);
+      }
       valueEl.classList.remove("is-placeholder");
     } else {
       valueEl.textContent = placeholder;

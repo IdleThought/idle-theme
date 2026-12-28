@@ -239,7 +239,12 @@ pub(crate) const WAVE2_COMPONENTS: &[ComponentSpec] = &[
     spec(
         "ItChip",
         "Data & Media",
-        &[".it-chip", ".it-chip-label", ".it-chip-status"],
+        &[
+            ".it-chip",
+            ".it-chip-label",
+            ".it-chip-status",
+            ".it-signal-bars",
+        ],
         &[
             "default",
             "interactive",
@@ -249,13 +254,14 @@ pub(crate) const WAVE2_COMPONENTS: &[ComponentSpec] = &[
         ],
         &["default"],
         &["default", "hover", "active", "focus-visible", "disabled"],
-        "Compact entity/participant pill supporting avatar, status slot, and live signal/muted/deafened modifiers.",
+        "Compact entity/participant chip supporting avatar, live signal equalizer bars, status slot, and muted/deafened modifiers.",
     ),
     spec(
         "ItHotkeyInput",
         "Actions & Controls",
         &[
             ".it-hotkey-input",
+            ".it-hotkey-key",
             ".it-hotkey-trigger",
             ".it-hotkey-value",
             ".it-hotkey-clear",
@@ -263,7 +269,7 @@ pub(crate) const WAVE2_COMPONENTS: &[ComponentSpec] = &[
         &["idle", "recording", "disabled"],
         &["default", "sm"],
         &["default", "hover", "focus-visible", "recording", "disabled"],
-        "Click-to-record shortcut pill using role=\"group\", aria-pressed trigger, Escape cancel, and canonical close clear button.",
+        "Click-to-record shortcut input rendering keycaps using role=\"group\", aria-pressed trigger, Escape cancel, and canonical close clear button.",
     ),
     spec(
         "ItContextMenu",

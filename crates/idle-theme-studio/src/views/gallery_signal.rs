@@ -24,6 +24,7 @@ pub fn SignalAudioCard(
     let mut menu_open = use_signal(|| init_context_menu_open);
     let mut user_vol = use_signal(|| 100.0_f64);
     let mut local_muted = use_signal(|| false);
+    let mut speaker_active = use_signal(|| true);
 
     let audio_icons = [
         (IconId::Mic, "mic"),
@@ -116,10 +117,20 @@ pub fn SignalAudioCard(
                     ItAvatar { icon: IconId::HeadphonesOff, size: ItAvatarSize::Sm, deafened: true, aria_label: "Deafened avatar".to_string() }
                     ItChip {
                         label: "Speaker One".to_string(),
-                        avatar: rsx! { ItAvatar { initials: "S1".to_string(), size: ItAvatarSize::Sm, signal_active: true } },
+                        avatar: rsx! { ItAvatar { initials: "S1".to_string(), size: ItAvatarSize::Sm } },
                         trailing: rsx! { ItIcon { id: IconId::Mic, size: IconSize::Xs } },
-                        signal_active: true,
+                        signal_active: *speaker_active.read(),
                         interactive: true,
+                        disabled: controls.disabled,
+                        onclick: move |_| {
+                            let next = !*speaker_active.read();
+                            speaker_active.set(next);
+                        },
+                    }
+                    ItChip {
+                        label: "Quiet Peer".to_string(),
+                        avatar: rsx! { ItAvatar { initials: "Q2".to_string(), size: ItAvatarSize::Sm } },
+                        trailing: rsx! { ItIcon { id: IconId::Mic, size: IconSize::Xs } },
                         disabled: controls.disabled,
                     }
                     ItChip {
@@ -173,7 +184,7 @@ pub fn SignalAudioCard(
                         },
                         ItChip {
                             label: "Right-click Speaker One".to_string(),
-                            avatar: rsx! { ItAvatar { initials: "S1".to_string(), size: ItAvatarSize::Sm, signal_active: true } },
+                            avatar: rsx! { ItAvatar { initials: "S1".to_string(), size: ItAvatarSize::Sm } },
                             trailing: rsx! { ItIcon { id: IconId::PhoneCall, size: IconSize::Xs } },
                             signal_active: true,
                             muted: *local_muted.read(),

@@ -143,7 +143,7 @@ fn concentric_pill_radii_wrap_and_interaction_polish_rules() {
     assert_decl(
         &pill_tabs,
         ".it-tabs.is-pill",
-        "border-radius: calc(var(--it-control-h) / 2 + var(--it-segmented-pad) + 1px);",
+        "border-radius: var(--it-radius-md);",
     );
     assert!(
         !pill_tabs.contains("border-radius: var(--it-radius-pill);"),
@@ -154,25 +154,25 @@ fn concentric_pill_radii_wrap_and_interaction_polish_rules() {
     assert_decl(
         &pill_tabs_sm,
         ".it-tabs.is-pill.is-sm",
-        "border-radius: calc(var(--it-control-h-sm) / 2 + var(--it-segmented-pad) + 1px);",
+        "border-radius: var(--it-radius-sm);",
     );
 
     let segmented = collect_rule_body(BASE_BUNDLE_CSS, ".it-segmented");
     assert_decl(
         &segmented,
         ".it-segmented",
-        "border-radius: calc(var(--it-segmented-btn-h) / 2 + var(--it-segmented-pad) + 1px);",
+        "border-radius: var(--it-radius-md);",
     );
     assert!(
         !segmented.contains("border-radius: var(--it-radius-pill);"),
-        ".it-segmented must use concentric radius:\n{segmented}"
+        ".it-segmented must use rounded-track radius:\n{segmented}"
     );
 
     let segmented_sm = collect_rule_body(BASE_BUNDLE_CSS, ".it-segmented.is-sm");
     assert_decl(
         &segmented_sm,
         ".it-segmented.is-sm",
-        "border-radius: calc((var(--it-control-h-sm) - var(--it-space-1)) / 2 + var(--it-segmented-pad) + 1px);",
+        "border-radius: var(--it-radius-sm);",
     );
 
     let wrap_tabs = collect_rule_body(BASE_BUNDLE_CSS, ".it-tabs.is-wrap");
@@ -399,21 +399,35 @@ fn overlay_tooltip_signal_and_title_floor_guards() {
     );
 
     let sig_idx = BASE_BUNDLE_CSS
-        .find("@keyframes it-signal-ring")
-        .expect("missing @keyframes it-signal-ring");
-    let sig_slice = &BASE_BUNDLE_CSS[sig_idx..];
-    let sig_end = sig_slice
-        .find("\n}")
-        .expect("unclosed @keyframes it-signal-ring");
-    let sig_block = &sig_slice[..sig_end];
+        .find("@keyframes it-signal-bar")
+        .expect("missing @keyframes it-signal-bar");
+    let sig_line_end = BASE_BUNDLE_CSS[sig_idx..]
+        .find('\n')
+        .unwrap_or(BASE_BUNDLE_CSS.len() - sig_idx);
+    let sig_block = &BASE_BUNDLE_CSS[sig_idx..sig_idx + sig_line_end];
     assert!(
-        sig_block.contains("inset 0 0 0 1px"),
-        "active signal ring must use compact inset ring:\n{sig_block}"
+        sig_block.contains("scaleY("),
+        "signal equalizer animation must use GPU scaleY transform:\n{sig_block}"
     );
-    assert!(
-        !sig_block.contains("0 0 0 6px"),
-        "active signal ring must not emit clip-prone 6px outer shadow:\n{sig_block}"
+    let nested_av = collect_rule_body(BASE_BUNDLE_CSS, ".it-chip .it-avatar.is-signal-active");
+    assert_decl(
+        &nested_av,
+        ".it-chip .it-avatar.is-signal-active",
+        "box-shadow: none;",
     );
+    for sel in [
+        ".it-avatar.is-signal-active",
+        ".it-chip.is-signal-active",
+        ".it-badge.is-signal-active",
+        ".it-tile.is-signal-active",
+        ".it-icon-btn.is-signal-active",
+    ] {
+        let body = collect_rule_body(BASE_BUNDLE_CSS, sel);
+        assert!(
+            !body.contains("0 0 0 6px"),
+            "{sel} must not emit clip-prone 6px outer shadow:\n{body}"
+        );
+    }
 
     let reduced_idx = BASE_CSS
         .find("@media (prefers-reduced-motion: reduce)")
@@ -454,6 +468,20 @@ fn collect_rule_body(css: &str, target: &str) -> String {
             } else {
                 collected.push_str(line);
                 collected.push('\n');
+            }
+            continue;
+        }
+        if let Some((head_raw, rest)) = line.split_once('{')
+            && let Some((body_inline, _)) = rest.split_once('}')
+        {
+            let head = head_raw.trim();
+            if !head.starts_with('@') {
+                pending_selectors.extend(head.split(',').map(|s| s.trim().to_string()));
+                if pending_selectors.iter().any(|s| s == target) {
+                    collected.push_str(body_inline.trim());
+                    collected.push('\n');
+                }
+                pending_selectors.clear();
             }
             continue;
         }

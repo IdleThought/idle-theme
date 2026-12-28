@@ -349,6 +349,14 @@ export function createItBadge(options: ItBadgeOptions): HTMLSpanElement {
     badge.appendChild(dot);
   } else if (options.leadingIcon) {
     badge.appendChild(createItIcon(options.leadingIcon, "xs"));
+  } else if (options.signalActive) {
+    const bars = document.createElement("span");
+    bars.className = "it-signal-bars";
+    bars.setAttribute("aria-hidden", "true");
+    bars.appendChild(document.createElement("span"));
+    bars.appendChild(document.createElement("span"));
+    bars.appendChild(document.createElement("span"));
+    badge.appendChild(bars);
   }
   badge.appendChild(document.createTextNode(options.text));
   attachOptionalItTooltip(badge, options);

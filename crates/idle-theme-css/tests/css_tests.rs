@@ -296,10 +296,20 @@ fn cascade_layer_wrapping_flexible_heights_and_tooltip_rules() {
     assert!(BASE_BUNDLE_CSS.contains(".it-menu-item {"));
     assert!(BASE_BUNDLE_CSS.contains(".it-slider-field {"));
     assert!(DEFINED_IT_CLASSES.contains(&"it-context-menu"));
-    assert!(BASE_BUNDLE_CSS.contains("@keyframes it-signal-ring"));
-    assert!(
-        BASE_BUNDLE_CSS.contains("[data-it-reduced-motion=\"true\"] .it-avatar.is-signal-active")
-    );
+    assert!(DEFINED_IT_CLASSES.contains(&"it-signal-bars"));
+    assert!(DEFINED_IT_CLASSES.contains(&"it-hotkey-key"));
+    assert!(BASE_BUNDLE_CSS.contains("@keyframes it-signal-bar"));
+    assert!(BASE_BUNDLE_CSS.contains("[data-it-reduced-motion=\"true\"] .it-signal-bars > span"));
+    assert!(BASE_BUNDLE_CSS.contains("conic-gradient("));
+    assert!(BASE_BUNDLE_CSS.contains(".it-radio-card .it-card-head::before"));
+    assert!(BASE_BUNDLE_CSS.contains(".it-nav-item.is-active::before"));
+    assert!(TOAST_BUNDLE_CSS.contains(".it-toast.is-safe::before"));
+    assert!(BASE_BUNDLE_CSS.contains(".it-empty > .it-icon"));
+    assert!(BASE_BUNDLE_CSS.contains(".it-error-state > .it-icon"));
+    assert!(BASE_BUNDLE_CSS.contains(".it-strip.is-safe > .it-topbar-zone > .it-icon"));
+    assert!(BASE_BUNDLE_CSS.contains(".it-list-row.is-active::before"));
+    assert!(BASE_BUNDLE_CSS.contains(".it-color-input::-webkit-color-swatch-wrapper"));
+    assert!(TOKENS_CSS.contains("--it-shadow-popover: inset 0 1px 0"));
 }
 
 #[test]

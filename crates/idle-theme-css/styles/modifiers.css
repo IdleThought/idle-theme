@@ -51,8 +51,8 @@
   --it-glass-blur: 0px;
   --it-glass-saturate: 100%;
   --it-shadow-card: none;
-  --it-shadow-popover: 0 8px 24px -4px color-mix(in oklch, var(--it-bg-canvas) 65%, transparent);
-  --it-shadow-modal: 0 18px 48px -8px color-mix(in oklch, var(--it-bg-canvas) 76%, transparent);
+  --it-shadow-popover: inset 0 1px 0 color-mix(in oklch, var(--it-text-primary) 9%, transparent), 0 8px 24px -4px color-mix(in oklch, var(--it-bg-canvas) 65%, transparent);
+  --it-shadow-modal: inset 0 1px 0 color-mix(in oklch, var(--it-text-primary) 9%, transparent), 0 18px 48px -8px color-mix(in oklch, var(--it-bg-canvas) 76%, transparent);
 }
 
 [data-it-glass="subtle"] {
@@ -67,7 +67,7 @@
   --it-glass-saturate: 145%;
   --it-shadow-card: inset 0 1px 0 var(--it-glass-rim-highlight), inset 0 0 0 1px color-mix(in oklch, var(--it-text-primary) 7%, transparent), 0 10px 28px -10px color-mix(in oklch, var(--it-bg-canvas) 50%, transparent);
   --it-shadow-popover: inset 0 1px 0 var(--it-glass-rim-highlight), 0 14px 36px -8px color-mix(in oklch, var(--it-bg-canvas) 72%, transparent);
-  --it-shadow-modal: 0 20px 56px -12px color-mix(in oklch, var(--it-bg-canvas) 82%, transparent);
+  --it-shadow-modal: inset 0 1px 0 var(--it-glass-rim-highlight), 0 20px 56px -12px color-mix(in oklch, var(--it-bg-canvas) 82%, transparent);
 }
 
 [data-it-glass="liquid"] {
@@ -82,7 +82,7 @@
   --it-glass-saturate: 180%;
   --it-shadow-card: inset 0 1px 0 var(--it-glass-rim-highlight), inset 0 0 0 1px color-mix(in oklch, var(--it-text-primary) 7%, transparent), 0 10px 28px -10px color-mix(in oklch, var(--it-bg-canvas) 50%, transparent);
   --it-shadow-popover: inset 0 1px 0 var(--it-glass-rim-highlight), 0 14px 36px -8px color-mix(in oklch, var(--it-bg-canvas) 72%, transparent);
-  --it-shadow-modal: 0 20px 56px -12px color-mix(in oklch, var(--it-bg-canvas) 82%, transparent);
+  --it-shadow-modal: inset 0 1px 0 var(--it-glass-rim-highlight), 0 20px 56px -12px color-mix(in oklch, var(--it-bg-canvas) 82%, transparent);
 }
 
 /* Per-zone density overrides (works on any subtree element in either nesting direction) */

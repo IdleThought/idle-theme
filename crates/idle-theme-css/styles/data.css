@@ -73,8 +73,8 @@
   gap: var(--it-space-1);
   flex-shrink: 0;
   padding: var(--it-badge-pad);
-  border: 1px solid var(--it-border-default);
-  border-radius: var(--it-radius-pill);
+  border: 1px solid var(--it-border-subtle);
+  border-radius: var(--it-radius-sm);
   background: var(--it-bg-inset);
   color: var(--it-text-secondary);
   font-size: var(--it-text-xs);
@@ -138,6 +138,7 @@
 }
 
 .it-dot {
+  position: relative;
   display: inline-block;
   flex: none;
   width: var(--it-dot-size);
@@ -166,28 +167,17 @@
   background: var(--it-text-muted);
 }
 
-.it-dot.is-pulse,
-.it-badge.is-pulse .it-dot {
-  animation: it-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes it-pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.4;
-  }
-}
+.it-dot.is-pulse::after, .it-badge.is-pulse .it-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: it-pulse 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
+@keyframes it-pulse { 0% { transform: scale(1); opacity: 0.65; } 100% { transform: scale(2); opacity: 0; } }
 
 /* Progress Bar */
 .it-progress {
   display: flex;
   width: 100%;
   min-width: 0;
-  height: 8px;
+  height: 6px;
   border-radius: var(--it-radius-pill);
-  background: var(--it-bg-inset);
+  background: color-mix(in oklch, var(--it-text-primary) 8%, var(--it-bg-canvas));
   overflow: hidden;
 }
 
@@ -196,11 +186,11 @@
 }
 
 .it-progress.is-md {
-  height: 8px;
+  height: 6px;
 }
 
 .it-progress.is-lg {
-  height: 12px;
+  height: 10px;
 }
 
 .it-progress-fill,
@@ -212,7 +202,7 @@
 
 .it-progress-fill.is-safe,
 .it-progress-seg.is-safe {
-  background: var(--it-status-safe);
+  background: linear-gradient(90deg, color-mix(in oklch, var(--it-status-safe) 72%, var(--it-accent-primary)), var(--it-status-safe));
 }
 
 .it-progress-fill.is-warn,

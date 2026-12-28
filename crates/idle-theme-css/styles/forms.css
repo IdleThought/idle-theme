@@ -179,7 +179,7 @@
 
 /* Compact Segmented Control size parity */
 .it-segmented.is-sm {
-  border-radius: calc((var(--it-control-h-sm) - var(--it-space-1)) / 2 + var(--it-segmented-pad) + 1px);
+  border-radius: var(--it-radius-sm);
 }
 
 .it-segmented.is-sm .it-segmented-btn {

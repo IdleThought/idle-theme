@@ -937,7 +937,8 @@
       "aria_requirements": "Text-bearing status pill; optional dot, IconId, numeric (.it-num), or wrapping mode.",
       "category": "Data & Media",
       "css_classes": [
-        ".it-badge"
+        ".it-badge",
+        ".it-signal-bars"
       ],
       "id": "ItBadge",
       "sizes": [
@@ -1832,12 +1833,13 @@
       ]
     },
     {
-      "aria_requirements": "Compact entity/participant pill supporting avatar, status slot, and live signal/muted/deafened modifiers.",
+      "aria_requirements": "Compact entity/participant chip supporting avatar, live signal equalizer bars, status slot, and muted/deafened modifiers.",
       "category": "Data & Media",
       "css_classes": [
         ".it-chip",
         ".it-chip-label",
-        ".it-chip-status"
+        ".it-chip-status",
+        ".it-signal-bars"
       ],
       "id": "ItChip",
       "sizes": [
@@ -1859,10 +1861,11 @@
       ]
     },
     {
-      "aria_requirements": "Click-to-record shortcut pill using role=\"group\", aria-pressed trigger, Escape cancel, and canonical close clear button.",
+      "aria_requirements": "Click-to-record shortcut input rendering keycaps using role=\"group\", aria-pressed trigger, Escape cancel, and canonical close clear button.",
       "category": "Actions & Controls",
       "css_classes": [
         ".it-hotkey-input",
+        ".it-hotkey-key",
         ".it-hotkey-trigger",
         ".it-hotkey-value",
         ".it-hotkey-clear"
@@ -4731,6 +4734,7 @@
       "it-form-grid",
       "it-hotkey-clear",
       "it-hotkey-input",
+      "it-hotkey-key",
       "it-hotkey-trigger",
       "it-hotkey-value",
       "it-icon",
@@ -4840,6 +4844,7 @@
       "it-sidebar-footer",
       "it-sidebar-header",
       "it-sidebar-nav",
+      "it-signal-bars",
       "it-skeleton",
       "it-slide-assist",
       "it-slide-confirm",

@@ -117,7 +117,7 @@
   background: var(--it-bg-elevated);
   color: var(--it-text-secondary);
   cursor: pointer;
-  transition: background var(--it-ease-fast), border-color var(--it-ease-fast), color var(--it-ease-fast), transform var(--it-ease-fast);
+  transition: background var(--it-ease-fast), border-color var(--it-ease-fast), color var(--it-ease-fast), transform var(--it-ease-fast), box-shadow var(--it-ease-fast);
 }
 
 .it-icon-btn:hover {
@@ -157,10 +157,10 @@
 .it-segmented {
   display: inline-flex;
   align-items: center;
-  gap: var(--it-space-1);
+  gap: calc(var(--it-space-1) / 2);
   padding: var(--it-segmented-pad);
-  border: 1px solid var(--it-border-default);
-  border-radius: calc(var(--it-segmented-btn-h) / 2 + var(--it-segmented-pad) + 1px);
+  border: 1px solid var(--it-border-subtle);
+  border-radius: var(--it-radius-md);
   background: var(--it-bg-inset);
 }
 
@@ -178,7 +178,7 @@
   min-height: var(--it-segmented-btn-h);
   padding: var(--it-btn-pad-sm);
   border: 1px solid transparent;
-  border-radius: var(--it-radius-pill);
+  border-radius: var(--it-radius-sm);
   background: transparent;
   color: var(--it-text-secondary);
   font-family: var(--it-font-sans);
@@ -195,7 +195,7 @@
 
 .it-segmented-btn.is-active {
   background: var(--it-bg-elevated);
-  border-color: var(--it-accent-border);
+  border-color: transparent;
   color: var(--it-text-primary);
 }
 
@@ -227,7 +227,7 @@
   height: 20px;
   border: 1px solid var(--it-border-strong);
   border-radius: var(--it-radius-pill);
-  background: var(--it-bg-inset);
+  background: color-mix(in oklch, var(--it-text-primary) 10%, var(--it-bg-canvas));
   transition: background var(--it-ease-med), border-color var(--it-ease-med);
 }
 
@@ -238,7 +238,7 @@
   width: 14px;
   height: 14px;
   border-radius: var(--it-radius-pill);
-  background: var(--it-text-secondary);
+  background: var(--it-text-primary);
   transition: transform var(--it-ease-med), background var(--it-ease-med), width var(--it-ease-fast);
 }
 
@@ -297,7 +297,7 @@
   height: 18px;
   border: 1px solid var(--it-border-strong);
   border-radius: var(--it-radius-xs);
-  background: var(--it-bg-inset);
+  background: color-mix(in oklch, var(--it-text-primary) 10%, var(--it-bg-canvas));
   color: var(--it-accent-ink);
   transition: background var(--it-ease-fast), border-color var(--it-ease-fast), transform var(--it-ease-fast);
 }
@@ -337,8 +337,8 @@
 }
 
 .it-radio-card.is-selected {
-  background: var(--it-bg-active);
-  border-color: var(--it-accent-primary);
+  background: color-mix(in oklch, var(--it-accent-primary) 10%, var(--it-bg-surface));
+  border-color: color-mix(in oklch, var(--it-accent-primary) 62%, transparent);
 }
 
 .it-radio-card.is-locked,

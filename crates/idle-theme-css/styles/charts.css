@@ -79,7 +79,8 @@
   gap: var(--it-space-1);
   font-size: var(--it-text-xs);
   font-weight: var(--it-weight-medium);
-  border-radius: var(--it-radius-pill);
+  border-color: var(--it-border-subtle);
+  border-radius: var(--it-radius-sm);
 }
 
 .it-chart-swatch {

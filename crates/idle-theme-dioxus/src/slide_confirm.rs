@@ -16,7 +16,7 @@ pub use crate::slide_confirm_state::{
     SlideConfirmOutcome, SlideKeyAction,
 };
 
-const THUMB_WIDTH_PX: f64 = 42.0;
+const THUMB_WIDTH_PX: f64 = 38.0;
 
 fn map_key(key: &Key) -> SlideKeyAction {
     match key {

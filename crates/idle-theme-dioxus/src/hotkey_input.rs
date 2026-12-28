@@ -76,6 +76,29 @@ pub fn format_dioxus_hotkey(key: &Key, modifiers: Modifiers) -> Option<String> {
     Some(parts.join("+"))
 }
 
+fn split_hotkey_parts(combo: &str) -> Vec<&str> {
+    let mut parts = Vec::new();
+    let mut start = 0usize;
+    let bytes = combo.as_bytes();
+    let mut i = 0usize;
+    while i < bytes.len() {
+        if bytes[i] == b'+' {
+            if i > start {
+                parts.push(&combo[start..i]);
+                start = i + 1;
+            } else if i + 1 == bytes.len() {
+                parts.push("+");
+                start = bytes.len();
+            }
+        }
+        i += 1;
+    }
+    if start < bytes.len() {
+        parts.push(&combo[start..]);
+    }
+    parts
+}
+
 /// Click-to-record shortcut pill with `Esc` cancel and canonical `IconId::Close` clear action.
 #[component]
 pub fn ItHotkeyInput(
@@ -170,7 +193,15 @@ pub fn ItHotkeyInput(
                         }
                     }
                 },
-                span { class: "{value_cls}", "{display_text}" }
+                span { class: "{value_cls}",
+                    if !active_rec && let Some(ref bound) = normalized {
+                        for (idx, part) in split_hotkey_parts(bound).into_iter().enumerate() {
+                            kbd { key: "{idx}-{part}", class: "it-hotkey-key", "{part}" }
+                        }
+                    } else {
+                        "{display_text}"
+                    }
+                }
             }
             if has_value && !active_rec && !disabled {
                 ItIconButton {

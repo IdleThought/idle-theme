@@ -57,6 +57,26 @@ export function formatHotkeyEvent(evt: KeyboardEvent): string | null {
   return parts.join("+");
 }
 
+function splitHotkeyParts(combo: string): string[] {
+  const parts: string[] = [];
+  let start = 0;
+  for (let i = 0; i < combo.length; i++) {
+    if (combo[i] === "+") {
+      if (i > start) {
+        parts.push(combo.slice(start, i));
+        start = i + 1;
+      } else if (i + 1 === combo.length) {
+        parts.push("+");
+        start = combo.length;
+      }
+    }
+  }
+  if (start < combo.length) {
+    parts.push(combo.slice(start));
+  }
+  return parts;
+}
+
 export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotkeyInputHandle {
   const placeholder = options.placeholder ?? "Not set";
   const recordingLabel = options.recordingLabel ?? "Press a key...";
@@ -119,7 +139,13 @@ export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotke
       valueEl.textContent = recordingLabel;
       valueEl.classList.remove("is-placeholder");
     } else if (currentValue) {
-      valueEl.textContent = currentValue;
+      valueEl.textContent = "";
+      for (const part of splitHotkeyParts(currentValue)) {
+        const cap = document.createElement("kbd");
+        cap.className = "it-hotkey-key";
+        cap.textContent = part;
+        valueEl.appendChild(cap);
+      }
       valueEl.classList.remove("is-placeholder");
     } else {
       valueEl.textContent = placeholder;

@@ -131,6 +131,7 @@ fn avatar_chip_and_badge_audio_state_modifiers_render_cleanly() {
     assert!(html.contains("class=\"it-chip-status\""));
     assert!(html.contains("class=\"it-chip is-signal-active\""));
     assert!(html.contains("class=\"it-badge is-safe is-signal-active\""));
+    assert!(html.contains("class=\"it-signal-bars\""));
     assert!(html.contains("class=\"it-badge is-danger is-deafened\""));
     assert!(!html.contains(" title="));
 }
@@ -163,6 +164,7 @@ fn hotkey_input_formatting_and_states() {
             div {
                 ItHotkeyInput { aria_label: "Push to talk" }
                 ItHotkeyInput { value: "Ctrl+Shift+M", aria_label: "Mute toggle", clear_aria_label: "Clear mute key" }
+                ItHotkeyInput { value: "Ctrl++", aria_label: "Zoom in" }
                 ItHotkeyInput { recording: true, aria_label: "Deafen toggle" }
                 ItHotkeyInput { value: "F8", disabled: true, aria_label: "Disabled hotkey" }
             }
@@ -172,7 +174,12 @@ fn hotkey_input_formatting_and_states() {
     let html = render_ssr(app);
     assert!(html.contains("it-hotkey-value is-placeholder"));
     assert!(html.contains("Not set"));
-    assert!(html.contains("Ctrl+Shift+M"));
+    assert!(html.contains("aria-label=\"Mute toggle: Ctrl+Shift+M\""));
+    assert!(html.contains("class=\"it-hotkey-key\""));
+    assert!(html.contains(">Ctrl</kbd>"));
+    assert!(html.contains(">Shift</kbd>"));
+    assert!(html.contains(">M</kbd>"));
+    assert!(html.contains(">+</kbd>"));
     assert!(html.contains("aria-label=\"Clear mute key\""));
     assert!(html.contains("it-hotkey-clear"));
     assert!(html.contains("data-it-icon=\"close\""));
