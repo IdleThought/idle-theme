@@ -56,6 +56,11 @@ debug = 0
 
 [profile.release]
 opt-level = 3
-lto = "thin"
+lto = "fat"
 codegen-units = 1
-strip = "symbols"
+strip = true
+debug = false
+overflow-checks = false
+# Keep unwind: dioxus-core (component ErrorBoundary/CapturedPanic), tokio (task panic isolation),
+# and tao (Win32 event-loop FFI boundary) rely on std::panic::catch_unwind.
+panic = "unwind"

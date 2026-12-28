@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::release_exe::{
     clean_release_dir_preserving_running_exe, is_path_inside_dir, stage_binary_atomically,
-    verify_no_loose_dlls,
+    verify_clean_staging_dir, verify_no_loose_dlls, verify_no_pdb_files,
 };
 
 static COUNTER: AtomicU64 = AtomicU64::new(0);
@@ -129,4 +129,54 @@ fn clean_release_dir_preserving_running_exe_handles_debug_and_release_exe() {
     assert!(removed.removed_entire_dir);
     assert!(!release_dir.exists());
     assert!(dbg_exe.exists());
+}
+
+#[test]
+fn verify_no_pdb_files_rejects_pdbs_case_insensitively() {
+    let tmp = TempDirGuard::new("pdb");
+    let rel_dir = tmp.path.join("release");
+    fs::create_dir_all(&rel_dir).unwrap();
+    fs::write(rel_dir.join("app.exe"), b"ok").unwrap();
+    fs::write(rel_dir.join("app.pdb"), b"pdb1").unwrap();
+    fs::write(rel_dir.join("EXTRA.PDB"), b"pdb2").unwrap();
+
+    let err = verify_no_pdb_files(&rel_dir).unwrap_err();
+    assert!(err.contains("EXTRA.PDB"), "expected EXTRA.PDB in '{err}'");
+    assert!(err.contains("app.pdb"), "expected app.pdb in '{err}'");
+
+    fs::remove_file(rel_dir.join("app.pdb")).unwrap();
+    fs::remove_file(rel_dir.join("EXTRA.PDB")).unwrap();
+    assert!(verify_no_pdb_files(&rel_dir).is_ok());
+}
+
+#[test]
+fn verify_clean_staging_dir_rejects_debug_or_extra_artifacts() {
+    let tmp = TempDirGuard::new("staging");
+    let staging = tmp.path.join("runnable-executable");
+    fs::create_dir_all(&staging).unwrap();
+
+    let missing_err = verify_clean_staging_dir(&staging, "app.exe").unwrap_err();
+    assert!(
+        missing_err.contains("app.exe"),
+        "expected missing exe error, got '{missing_err}'"
+    );
+
+    fs::write(staging.join("app.exe"), b"ok").unwrap();
+    assert!(verify_clean_staging_dir(&staging, "app.exe").is_ok());
+
+    for extra in ["app.pdb", "app.d", "extra.dll"] {
+        fs::write(staging.join(extra), b"junk").unwrap();
+    }
+    let extra_err = verify_clean_staging_dir(&staging, "app.exe").unwrap_err();
+    for extra in ["app.d", "app.pdb", "extra.dll"] {
+        assert!(
+            extra_err.contains(extra),
+            "expected '{extra}' in '{extra_err}'"
+        );
+    }
+
+    for extra in ["app.pdb", "app.d", "extra.dll"] {
+        fs::remove_file(staging.join(extra)).unwrap();
+    }
+    assert!(verify_clean_staging_dir(&staging, "app.exe").is_ok());
 }

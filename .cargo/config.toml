@@ -1,2 +1,14 @@
+include = [
+  { path = "config.local.toml", optional = true },
+]
+
 [alias]
 xtask = "run --package xtask --"
+
+[target.x86_64-pc-windows-msvc]
+rustflags = [
+  "-C",
+  "link-arg=/DEBUG:NONE",
+  "--remap-path-prefix=crates=/app",
+  "--remap-path-prefix=xtask=/app/xtask",
+]

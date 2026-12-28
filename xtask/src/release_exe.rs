@@ -53,10 +53,13 @@ pub fn run_package_release(repo_root: &Path, keep_debug: bool) -> Result<(), Str
     let target_dir = repo_root.join("target");
     let release_dir = target_dir.join("release");
     verify_no_loose_dlls(&release_dir)?;
+    verify_no_pdb_files(&release_dir)?;
 
     let bin_name = app_exe_filename();
     let src_bin = release_dir.join(&bin_name);
-    let staged = stage_binary_atomically(&src_bin, &repo_root.join(RUNNABLE_DIR_NAME), &bin_name)?;
+    let staging_dir = repo_root.join(RUNNABLE_DIR_NAME);
+    let staged = stage_binary_atomically(&src_bin, &staging_dir, &bin_name)?;
+    verify_clean_staging_dir(&staging_dir, &bin_name)?;
     let staged_len = fs::metadata(&staged).map(|m| m.len()).unwrap_or(0);
     println!(
         "[package-release] staged {} ({})",
@@ -160,6 +163,83 @@ pub(crate) fn verify_no_loose_dlls(release_dir: &Path) -> Result<(), String> {
         dlls.len(),
         release_dir.display(),
         dlls.join(", ")
+    ))
+}
+
+/// Fails if any `.pdb` debug symbol file is present directly inside `release_dir`.
+pub(crate) fn verify_no_pdb_files(release_dir: &Path) -> Result<(), String> {
+    let entries = fs::read_dir(release_dir)
+        .map_err(|e| format!("failed to read release dir {}: {e}", release_dir.display()))?;
+    let mut pdbs = Vec::new();
+    for entry in entries {
+        let entry =
+            entry.map_err(|e| format!("failed to read entry in {}: {e}", release_dir.display()))?;
+        let path = entry.path();
+        let Ok(meta) = fs::symlink_metadata(&path) else {
+            continue;
+        };
+        if meta.is_dir() {
+            continue;
+        }
+        let is_pdb = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| e.eq_ignore_ascii_case("pdb"));
+        if is_pdb {
+            pdbs.push(entry.file_name().to_string_lossy().into_owned());
+        }
+    }
+    if pdbs.is_empty() {
+        return Ok(());
+    }
+    pdbs.sort();
+    Err(format!(
+        "found {} .pdb debug file(s) in {}: {}",
+        pdbs.len(),
+        release_dir.display(),
+        pdbs.join(", ")
+    ))
+}
+
+/// Verifies `staging_dir` contains only the regular file `expected_exe` and no extra artifacts.
+pub(crate) fn verify_clean_staging_dir(
+    staging_dir: &Path,
+    expected_exe: &str,
+) -> Result<(), String> {
+    let entries = fs::read_dir(staging_dir)
+        .map_err(|e| format!("failed to read staging dir {}: {e}", staging_dir.display()))?;
+    let mut found_expected = false;
+    let mut unexpected = Vec::new();
+    for entry in entries {
+        let entry =
+            entry.map_err(|e| format!("failed to read entry in {}: {e}", staging_dir.display()))?;
+        let file_name = entry.file_name().to_string_lossy().into_owned();
+        let Ok(meta) = fs::symlink_metadata(entry.path()) else {
+            unexpected.push(file_name);
+            continue;
+        };
+        let is_regular = !sweep_target::is_symlink_or_reparse_meta(&meta) && meta.is_file();
+        if file_name == expected_exe && is_regular {
+            found_expected = true;
+        } else {
+            unexpected.push(file_name);
+        }
+    }
+    if !found_expected {
+        return Err(format!(
+            "expected regular executable '{expected_exe}' missing from {}",
+            staging_dir.display()
+        ));
+    }
+    if unexpected.is_empty() {
+        return Ok(());
+    }
+    unexpected.sort();
+    Err(format!(
+        "found {} unexpected artifact(s) in {}: {}",
+        unexpected.len(),
+        staging_dir.display(),
+        unexpected.join(", ")
     ))
 }
 
