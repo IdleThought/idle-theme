@@ -86,8 +86,8 @@
 }
 
 .it-btn.is-active {
-  background: var(--it-bg-active);
-  border-color: var(--it-accent-border);
+  background: color-mix(in oklch, var(--it-accent-primary) 12%, var(--it-bg-elevated));
+  border-color: color-mix(in oklch, var(--it-accent-primary) 55%, transparent);
   color: var(--it-text-primary);
 }
 
@@ -141,8 +141,8 @@
 }
 
 .it-icon-btn.is-active {
-  background: var(--it-bg-active);
-  border-color: var(--it-accent-border);
+  background: color-mix(in oklch, var(--it-accent-primary) 12%, var(--it-bg-elevated));
+  border-color: color-mix(in oklch, var(--it-accent-primary) 55%, transparent);
   color: var(--it-text-primary);
 }
 

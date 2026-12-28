@@ -131,8 +131,8 @@
   width: var(--it-icon-btn-size-sm);
   height: var(--it-icon-btn-size-sm);
   padding: 0;
-  border: 0;
-  border-radius: var(--it-radius-pill);
+  border: 1px solid transparent;
+  border-radius: var(--it-radius-sm);
   background: transparent;
   color: var(--it-text-muted);
   cursor: pointer;
@@ -141,6 +141,7 @@
 .it-infotip-btn:hover {
   color: var(--it-text-primary);
   background: var(--it-bg-hover);
+  border-color: var(--it-border-subtle);
 }
 
 .it-infotip-popover,

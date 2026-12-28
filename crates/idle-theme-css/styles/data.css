@@ -20,7 +20,7 @@
   height: var(--it-table-head-h);
   padding: var(--it-table-cell-pad);
   border-bottom: 1px solid var(--it-border-default);
-  background: var(--it-bg-inset);
+  background: color-mix(in oklch, var(--it-text-primary) 3%, var(--it-bg-elevated));
   color: var(--it-text-muted);
   font-size: var(--it-text-xs);
   font-weight: var(--it-weight-semibold);

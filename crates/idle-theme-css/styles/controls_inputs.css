@@ -145,9 +145,10 @@
   -webkit-appearance: none;
   flex: 1 1 auto;
   min-width: 0;
-  height: 5px;
+  height: 6px;
   border-radius: var(--it-radius-pill);
-  background: linear-gradient(to right, var(--it-accent-primary) var(--it-slider-pct), var(--it-border-strong) var(--it-slider-pct));
+  background: linear-gradient(to right, var(--it-accent-primary) var(--it-slider-pct), color-mix(in oklch, var(--it-text-primary) 10%, var(--it-bg-canvas)) var(--it-slider-pct));
+  box-shadow: inset 0 1px 2px color-mix(in oklch, var(--it-bg-canvas) 45%, transparent);
   cursor: pointer;
 }
 
@@ -157,45 +158,45 @@
 .it-slider::-webkit-slider-thumb {
   appearance: none;
   -webkit-appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   border: 2px solid var(--it-bg-surface);
   border-radius: var(--it-radius-pill);
   background: var(--it-accent-primary);
-  box-shadow: 0 1px 3px color-mix(in oklch, var(--it-bg-canvas) 55%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--it-accent-primary) 45%, transparent), 0 1px 3px color-mix(in oklch, var(--it-bg-canvas) 55%, transparent);
   transition: transform var(--it-ease-fast), box-shadow var(--it-ease-fast);
 }
 
 .it-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
-  box-shadow: 0 0 0 4px var(--it-accent-soft), 0 1px 3px color-mix(in oklch, var(--it-bg-canvas) 55%, transparent);
+  transform: scale(1.1);
+  box-shadow: 0 0 0 3px var(--it-accent-soft), 0 1px 3px color-mix(in oklch, var(--it-bg-canvas) 55%, transparent);
 }
 
 .it-slider:active:not(:disabled)::-webkit-slider-thumb {
-  transform: scale(1.18);
-  box-shadow: 0 0 0 6px var(--it-accent-soft), 0 2px 6px color-mix(in oklch, var(--it-bg-canvas) 60%, transparent);
+  transform: scale(1.14);
+  box-shadow: 0 0 0 4px var(--it-accent-soft), 0 2px 5px color-mix(in oklch, var(--it-bg-canvas) 60%, transparent);
 }
 
 .it-slider:focus-visible::-webkit-slider-thumb { box-shadow: var(--it-focus-ring), 0 0 0 5px var(--it-accent-soft); }
 
 .it-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   border: 2px solid var(--it-bg-surface);
   border-radius: var(--it-radius-pill);
   background: var(--it-accent-primary);
-  box-shadow: 0 1px 3px color-mix(in oklch, var(--it-bg-canvas) 55%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--it-accent-primary) 45%, transparent), 0 1px 3px color-mix(in oklch, var(--it-bg-canvas) 55%, transparent);
   transition: transform var(--it-ease-fast), box-shadow var(--it-ease-fast);
 }
 
 .it-slider::-moz-range-thumb:hover {
-  transform: scale(1.12);
-  box-shadow: 0 0 0 4px var(--it-accent-soft), 0 1px 3px color-mix(in oklch, var(--it-bg-canvas) 55%, transparent);
+  transform: scale(1.1);
+  box-shadow: 0 0 0 3px var(--it-accent-soft), 0 1px 3px color-mix(in oklch, var(--it-bg-canvas) 55%, transparent);
 }
 
 .it-slider:active:not(:disabled)::-moz-range-thumb {
-  transform: scale(1.18);
-  box-shadow: 0 0 0 6px var(--it-accent-soft), 0 2px 6px color-mix(in oklch, var(--it-bg-canvas) 60%, transparent);
+  transform: scale(1.14);
+  box-shadow: 0 0 0 4px var(--it-accent-soft), 0 2px 5px color-mix(in oklch, var(--it-bg-canvas) 60%, transparent);
 }
 
 .it-slider:focus-visible::-moz-range-thumb { box-shadow: var(--it-focus-ring), 0 0 0 5px var(--it-accent-soft); }
@@ -246,7 +247,7 @@
 
 .it-swatch-btn[data-it-swatch] { width: var(--it-swatch-size); padding: 0; border: 0; background: transparent; overflow: hidden; }
 .it-swatch-btn[data-it-swatch]:hover { transform: scale(1.08); }
-.it-swatch-btn[data-it-swatch].is-selected { box-shadow: 0 0 0 2px var(--it-bg-surface), 0 0 0 4px var(--it-accent-primary); }
+.it-swatch-btn[data-it-swatch].is-selected:not(:focus-visible) { box-shadow: 0 0 0 2px var(--it-bg-surface), 0 0 0 4px var(--it-accent-primary); }
 .it-swatch-btn[data-it-swatch] > .it-swatch-dot { display: block; width: 100%; height: 100%; border: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--it-text-primary) 18%, transparent); }
 
 .it-swatch-dot {
@@ -317,7 +318,7 @@
 .it-checkbox:hover .it-checkbox-input:checked:not(:disabled) + .it-checkbox-box, .it-checkbox:hover .it-checkbox-input[aria-checked="mixed"]:not(:disabled) + .it-checkbox-box { background: var(--it-accent-hover); border-color: var(--it-accent-hover); }
 .it-checkbox:active .it-checkbox-input:not(:disabled) + .it-checkbox-box { transform: scale(0.92); }
 .it-radio-card { user-select: none; }
-.it-radio-card.is-selected { box-shadow: 0 0 0 1px color-mix(in oklch, var(--it-accent-primary) 26%, transparent); }
+.it-radio-card.is-selected:not(:focus-visible) { box-shadow: 0 0 0 1px color-mix(in oklch, var(--it-accent-primary) 26%, transparent), inset 0 1px 0 color-mix(in oklch, var(--it-text-primary) 8%, transparent); }
 .it-radio-card:active:not(:disabled):not(.is-locked) { transform: scale(0.99); }
 .it-radio-card .it-card-head::before { content: ""; width: 15px; height: 15px; flex: none; border-radius: var(--it-radius-pill); border: 1.5px solid var(--it-border-strong); background: var(--it-bg-canvas); transition: border-color var(--it-ease-fast), background var(--it-ease-fast), box-shadow var(--it-ease-fast); }
 .it-radio-card.is-selected .it-card-head::before { border-color: var(--it-accent-primary); background: var(--it-accent-primary); box-shadow: inset 0 0 0 3px var(--it-bg-surface); }
@@ -329,3 +330,5 @@
 .it-input:not(:focus-visible):not(.is-error), .it-textarea:not(:focus-visible):not(.is-error), .it-select:not(:focus-visible):not(:focus):not(.is-error) { box-shadow: inset 0 1px 2px color-mix(in oklch, var(--it-bg-canvas) 36%, transparent); }
 .it-checkbox-input:not(:focus-visible) + .it-checkbox-box { box-shadow: inset 0 1px 2px color-mix(in oklch, var(--it-bg-canvas) 40%, transparent); }
 .it-checkbox-input:checked:not(:focus-visible) + .it-checkbox-box, .it-checkbox-input[aria-checked="mixed"]:not(:focus-visible) + .it-checkbox-box { box-shadow: inset 0 1px 0 color-mix(in oklch, var(--it-text-primary) 16%, transparent); }
+.it-btn.is-active:not(:focus-visible), .it-icon-btn.is-active:not(:focus-visible) { box-shadow: inset 0 1px 0 color-mix(in oklch, var(--it-text-primary) 10%, transparent), 0 0 0 1px color-mix(in oklch, var(--it-accent-primary) 22%, transparent); }
+.it-btn.is-active > .it-icon, .it-icon-btn.is-active > .it-icon { color: var(--it-accent-primary); }

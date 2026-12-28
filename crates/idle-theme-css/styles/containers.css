@@ -16,7 +16,8 @@
 
 .it-card.is-elevated {
   background: var(--it-glass-surface-elevated);
-  border-color: var(--it-border-strong);
+  border-color: color-mix(in oklch, var(--it-text-secondary) 36%, var(--it-border-default));
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--it-text-primary) 8%, transparent), 0 1px 3px color-mix(in oklch, var(--it-bg-canvas) 35%, transparent);
 }
 
 .it-card.is-hero {

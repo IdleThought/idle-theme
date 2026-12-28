@@ -63,7 +63,7 @@
   left: var(--it-space-2);
   right: var(--it-space-2);
   top: 50%;
-  height: 12px;
+  height: 10px;
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -77,7 +77,7 @@
   width: 2px;
   transform: translateX(-50%);
   border-radius: var(--it-radius-pill);
-  background: var(--it-border-strong);
+  background: color-mix(in oklch, var(--it-text-primary) 34%, transparent);
   transition: background var(--it-ease-fast);
 }
 
@@ -196,12 +196,15 @@ button.it-chip:disabled,
 
 /* Active-Signal Indicators, Equalizer Bars & Audio Status Modifiers */
 .it-avatar.is-signal-active { border-color: transparent; box-shadow: 0 0 0 2px var(--it-bg-surface), 0 0 0 4px var(--it-status-safe); }
-.it-chip.is-signal-active { background: color-mix(in oklch, var(--it-status-safe) 13%, var(--it-bg-surface)); border-color: color-mix(in oklch, var(--it-status-safe) 48%, transparent); box-shadow: 0 0 12px -4px color-mix(in oklch, var(--it-status-safe) 38%, transparent); }
+.it-chip.is-signal-active { background: color-mix(in oklch, var(--it-status-safe) 13%, var(--it-bg-surface)); border-color: color-mix(in oklch, var(--it-status-safe) 48%, transparent); }
+.it-chip.is-signal-active:not(:focus-visible) { box-shadow: 0 0 12px -4px color-mix(in oklch, var(--it-status-safe) 38%, transparent); }
 .it-chip.is-signal-active .it-avatar { background: color-mix(in oklch, var(--it-status-safe) 22%, var(--it-bg-surface)); color: var(--it-status-safe); }
 .it-chip.is-signal-active .it-chip-status { color: var(--it-status-safe); }
 .it-badge.is-signal-active { border-color: color-mix(in oklch, var(--it-status-safe) 48%, transparent); background: var(--it-status-safe-soft); color: var(--it-status-safe); }
 .it-tile.is-signal-active,
-.it-icon-btn.is-signal-active { border-color: color-mix(in oklch, var(--it-status-safe) 55%, transparent); background: var(--it-status-safe-soft); box-shadow: 0 0 12px -4px color-mix(in oklch, var(--it-status-safe) 38%, transparent); }
+.it-icon-btn.is-signal-active { border-color: color-mix(in oklch, var(--it-status-safe) 55%, transparent); background: var(--it-status-safe-soft); }
+.it-tile.is-signal-active:not(:focus-visible),
+.it-icon-btn.is-signal-active:not(:focus-visible) { box-shadow: 0 0 12px -4px color-mix(in oklch, var(--it-status-safe) 38%, transparent); }
 
 .it-signal-bars { display: inline-flex; align-items: center; gap: calc(var(--it-space-1) / 2); height: 12px; flex: none; }
 .it-signal-bars > span { display: block; width: 2px; height: 100%; border-radius: var(--it-radius-pill); background: var(--it-status-safe); transform-origin: center; }
@@ -273,6 +276,7 @@ button.it-chip:disabled,
 .it-hotkey-input.is-sm { min-height: var(--it-control-h-sm); }
 .it-hotkey-input:has(.it-hotkey-value.is-placeholder) { border-style: dashed; background: var(--it-bg-inset); }
 .it-hotkey-input:hover:not(.is-disabled) { border-color: var(--it-border-strong); }
+.it-hotkey-input:not(.is-recording):not(:has(.it-hotkey-trigger:focus-visible)) { box-shadow: inset 0 1px 2px color-mix(in oklch, var(--it-bg-canvas) 36%, transparent); }
 .it-hotkey-input:has(.it-hotkey-trigger:focus-visible) { border-color: var(--it-accent-primary); box-shadow: var(--it-focus-ring); }
 .it-hotkey-input.is-recording { border-color: var(--it-accent-primary); background: var(--it-accent-soft); box-shadow: var(--it-focus-ring); }
 .it-hotkey-input.is-disabled { opacity: 0.48; cursor: not-allowed; }

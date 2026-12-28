@@ -310,6 +310,10 @@ fn cascade_layer_wrapping_flexible_heights_and_tooltip_rules() {
     assert!(BASE_BUNDLE_CSS.contains(".it-list-row.is-active::before"));
     assert!(BASE_BUNDLE_CSS.contains(".it-color-input::-webkit-color-swatch-wrapper"));
     assert!(TOKENS_CSS.contains("--it-shadow-popover: inset 0 1px 0"));
+    assert!(BASE_BUNDLE_CSS.contains(".it-btn.is-active > .it-icon"));
+    assert!(BASE_BUNDLE_CSS.contains(".it-confirm-modal.is-danger"));
+    assert!(BASE_BUNDLE_CSS.contains("radial-gradient(80% 55% at 50% 0%"));
+    assert!(BASE_BUNDLE_CSS.contains(".it-hotkey-input:not(.is-recording)"));
 }
 
 #[test]

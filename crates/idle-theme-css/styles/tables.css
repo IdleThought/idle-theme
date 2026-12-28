@@ -107,7 +107,7 @@
 }
 
 .it-table.is-sticky-head th {
-  background: color-mix(in oklch, var(--it-text-primary) 4%, var(--it-bg-surface));
+  background: color-mix(in oklch, var(--it-text-primary) 3%, var(--it-bg-elevated));
 }
 
 .it-console-list {

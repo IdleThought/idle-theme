@@ -314,7 +314,7 @@ fn responsive_shell_wrapping_and_clipping_containment_guards() {
     assert_decl(
         &sticky_th,
         ".it-table.is-sticky-head th",
-        "var(--it-bg-surface)",
+        "var(--it-bg-elevated)",
     );
 
     for sel in [".it-infotip-popover", ".it-popover"] {
