@@ -286,11 +286,10 @@
 .it-banner.is-warn > .it-icon { color: var(--it-status-warn); }
 .it-banner.is-danger > .it-icon { color: var(--it-status-danger); }
 
-.it-banner.is-info::before, .it-banner.is-safe::before, .it-banner.is-warn::before, .it-banner.is-danger::before { content: ""; position: absolute; inset-inline-start: 3px; top: var(--it-space-2); bottom: var(--it-space-2); width: 3px; border-radius: var(--it-radius-pill); }
-.it-banner.is-info::before { background: var(--it-status-info); }
-.it-banner.is-safe::before { background: var(--it-status-safe); }
-.it-banner.is-warn::before { background: var(--it-status-warn); }
-.it-banner.is-danger::before { background: var(--it-status-danger); }
+[dir="rtl"] .it-banner.is-info { box-shadow: inset -3px 0 0 var(--it-status-info); }
+[dir="rtl"] .it-banner.is-safe { box-shadow: inset -3px 0 0 var(--it-status-safe); }
+[dir="rtl"] .it-banner.is-warn { box-shadow: inset -3px 0 0 var(--it-status-warn); }
+[dir="rtl"] .it-banner.is-danger { box-shadow: inset -3px 0 0 var(--it-status-danger); }
 
 .it-empty > .it-icon,
 .it-error-state > .it-icon {

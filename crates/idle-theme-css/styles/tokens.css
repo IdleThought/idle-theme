@@ -238,7 +238,7 @@
   .it-switch-thumb, .it-progress-fill, .it-level-meter-fill, .it-dot, .it-slide-fill { background: CanvasText; }
   .it-switch[aria-checked="true"] .it-switch-track, .it-switch.is-checked .it-switch-track, .it-checkbox-input:checked + .it-checkbox-box, .it-checkbox-input[aria-checked="mixed"] + .it-checkbox-box, .it-slide-thumb { background: Highlight; border-color: Highlight; color: HighlightText; }
   .it-segmented-btn.is-active, .it-tab.is-active, .it-radio-card.is-selected, .it-nav-item.is-active, .it-list-row.is-active, .it-theme-card.is-active { border: 2px solid Highlight; background: Canvas; color: CanvasText; }
-  .it-nav-item.is-active::before, .it-list-row.is-active::before, .it-tabs.is-rail .it-tab.is-active::before, .it-toast::before, .it-banner::before, .it-tile::before, .it-kpi::before { background: Highlight; }
+  .it-nav-item.is-active, .it-list-row.is-active, .it-list-row.is-signal-active, .it-tabs.is-rail .it-tab.is-active, .it-toast.is-info, .it-toast.is-safe, .it-toast.is-warn, .it-toast.is-danger, .it-banner.is-info, .it-banner.is-safe, .it-banner.is-warn, .it-banner.is-danger, .it-tile.is-accent, .it-tile.is-safe, .it-tile.is-warn, .it-tile.is-danger, .it-tile.is-info, .it-kpi.is-safe, .it-kpi.is-warn, .it-kpi.is-danger, .it-strip.is-accent, .it-strip.is-safe, .it-strip.is-warn, .it-strip.is-danger { border-inline-start: 3px solid Highlight; }
   .it-spinner { background: none; border: 2px solid CanvasText; border-top-color: Highlight; }
   .it-btn:disabled, .it-btn[aria-disabled="true"], .it-icon-btn:disabled, .it-icon-btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
   .it-slider { border: 1px solid ButtonText; background: Canvas; }

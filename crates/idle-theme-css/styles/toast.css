@@ -34,28 +34,31 @@
 .it-toast.is-info {
   border-color: color-mix(in oklch, var(--it-status-info) 32%, var(--it-border-default));
   background: color-mix(in oklch, var(--it-status-info) 6%, var(--it-bg-elevated));
+  box-shadow: inset 3px 0 0 var(--it-status-info), var(--it-shadow-popover);
 }
 
 .it-toast.is-safe {
   border-color: color-mix(in oklch, var(--it-status-safe) 32%, var(--it-border-default));
   background: color-mix(in oklch, var(--it-status-safe) 6%, var(--it-bg-elevated));
+  box-shadow: inset 3px 0 0 var(--it-status-safe), var(--it-shadow-popover);
 }
 
 .it-toast.is-warn {
   border-color: color-mix(in oklch, var(--it-status-warn) 32%, var(--it-border-default));
   background: color-mix(in oklch, var(--it-status-warn) 6%, var(--it-bg-elevated));
+  box-shadow: inset 3px 0 0 var(--it-status-warn), var(--it-shadow-popover);
 }
 
 .it-toast.is-danger {
   border-color: color-mix(in oklch, var(--it-status-danger) 32%, var(--it-border-default));
   background: color-mix(in oklch, var(--it-status-danger) 6%, var(--it-bg-elevated));
+  box-shadow: inset 3px 0 0 var(--it-status-danger), var(--it-shadow-popover);
 }
 
-.it-toast.is-info::before, .it-toast.is-safe::before, .it-toast.is-warn::before, .it-toast.is-danger::before { content: ""; position: absolute; inset-inline-start: 4px; top: var(--it-space-2); bottom: var(--it-space-2); width: 3px; border-radius: var(--it-radius-pill); }
-.it-toast.is-info::before { background: var(--it-status-info); }
-.it-toast.is-safe::before { background: var(--it-status-safe); }
-.it-toast.is-warn::before { background: var(--it-status-warn); }
-.it-toast.is-danger::before { background: var(--it-status-danger); }
+[dir="rtl"] .it-toast.is-info { box-shadow: inset -3px 0 0 var(--it-status-info), var(--it-shadow-popover); }
+[dir="rtl"] .it-toast.is-safe { box-shadow: inset -3px 0 0 var(--it-status-safe), var(--it-shadow-popover); }
+[dir="rtl"] .it-toast.is-warn { box-shadow: inset -3px 0 0 var(--it-status-warn), var(--it-shadow-popover); }
+[dir="rtl"] .it-toast.is-danger { box-shadow: inset -3px 0 0 var(--it-status-danger), var(--it-shadow-popover); }
 
 .it-toast-thumb {
   flex: none;

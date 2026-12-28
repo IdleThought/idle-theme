@@ -302,12 +302,34 @@ fn cascade_layer_wrapping_flexible_heights_and_tooltip_rules() {
     assert!(BASE_BUNDLE_CSS.contains("[data-it-reduced-motion=\"true\"] .it-signal-bars > span"));
     assert!(BASE_BUNDLE_CSS.contains("conic-gradient("));
     assert!(BASE_BUNDLE_CSS.contains(".it-radio-card .it-card-head::before"));
-    assert!(BASE_BUNDLE_CSS.contains(".it-nav-item.is-active::before"));
-    assert!(TOAST_BUNDLE_CSS.contains(".it-toast.is-safe::before"));
+    assert!(
+        BASE_BUNDLE_CSS
+            .contains(".it-nav-item.is-active:not(:focus-visible) { box-shadow: inset 3px 0 0")
+    );
+    assert!(TOAST_BUNDLE_CSS.contains("box-shadow: inset 3px 0 0 var(--it-status-safe)"));
     assert!(BASE_BUNDLE_CSS.contains(".it-empty > .it-icon"));
     assert!(BASE_BUNDLE_CSS.contains(".it-error-state > .it-icon"));
     assert!(BASE_BUNDLE_CSS.contains(".it-strip.is-safe > .it-topbar-zone > .it-icon"));
-    assert!(BASE_BUNDLE_CSS.contains(".it-list-row.is-active::before"));
+    assert!(
+        BASE_BUNDLE_CSS
+            .contains(".it-list-row.is-active:not(:focus-visible) { box-shadow: inset 3px 0 0")
+    );
+    assert!(BASE_BUNDLE_CSS.contains(
+        ".it-list-row:first-child { border-start-start-radius: calc(var(--it-radius-md) - 1px);"
+    ));
+    for legacy_bar in [
+        ".it-nav-item.is-active::before",
+        ".it-kpi.is-safe::before",
+        ".it-banner.is-safe::before",
+        ".it-tile.is-safe::before",
+        ".it-list-row.is-active::before",
+    ] {
+        assert!(
+            !BASE_BUNDLE_CSS.contains(legacy_bar),
+            "detached straight pseudo-element bar must stay removed: {legacy_bar}"
+        );
+    }
+    assert!(!TOAST_BUNDLE_CSS.contains(".it-toast.is-safe::before"));
     assert!(BASE_BUNDLE_CSS.contains(".it-color-input::-webkit-color-swatch-wrapper"));
     assert!(TOKENS_CSS.contains("--it-shadow-popover: inset 0 1px 0"));
     assert!(BASE_BUNDLE_CSS.contains(".it-btn.is-active > .it-icon"));
