@@ -9,9 +9,9 @@ use idle_theme_icons::{
 };
 
 #[test]
-fn exhaustive_84_icons_and_37_semantic_groups() {
-    assert_eq!(IconId::ALL.len(), 84);
-    assert_eq!(ALL_ICONS.len(), 84);
+fn exhaustive_93_icons_and_37_semantic_groups() {
+    assert_eq!(IconId::ALL.len(), 93);
+    assert_eq!(ALL_ICONS.len(), 93);
     assert_eq!(IconGroup::ALL.len(), 37);
     assert_eq!(IconCategory::ALL.len(), 4);
 
@@ -112,6 +112,72 @@ fn audio_voice_icons_parse_and_group_correctly() {
 }
 
 #[test]
+fn orchestration_icons_parse_and_group_correctly() {
+    let expected = [
+        (
+            "clock",
+            IconId::Clock,
+            IconCategory::Nav,
+            IconGroup::ActivityTelemetry,
+        ),
+        (
+            "maximize",
+            IconId::Maximize,
+            IconCategory::Nav,
+            IconGroup::ExpandCollapseChevron,
+        ),
+        (
+            "paperclip",
+            IconId::Paperclip,
+            IconCategory::Actions,
+            IconGroup::SaveExportImport,
+        ),
+        (
+            "git-branch",
+            IconId::GitBranch,
+            IconCategory::Domain,
+            IconGroup::ConsoleTerminal,
+        ),
+        (
+            "git-commit",
+            IconId::GitCommit,
+            IconCategory::Domain,
+            IconGroup::ConsoleTerminal,
+        ),
+        (
+            "video",
+            IconId::Video,
+            IconCategory::Domain,
+            IconGroup::HardwareMonitors,
+        ),
+        (
+            "folder-git",
+            IconId::FolderGit,
+            IconCategory::Domain,
+            IconGroup::ConsoleTerminal,
+        ),
+        (
+            "sparkles",
+            IconId::Sparkles,
+            IconCategory::Lab,
+            IconGroup::LabExperiments,
+        ),
+        (
+            "bot",
+            IconId::Bot,
+            IconCategory::Lab,
+            IconGroup::LabExperiments,
+        ),
+    ];
+    for (slug, id, cat, group) in expected {
+        assert_eq!(IconId::from_slug(slug), Some(id));
+        assert_eq!(id.spec().category, cat);
+        assert_eq!(id.spec().group, group);
+        assert!(group.icons().contains(&id));
+    }
+}
+
+#[test]
 fn category_counts_match_plan_contract() {
     let nav = ALL_ICONS
         .iter()
@@ -129,8 +195,8 @@ fn category_counts_match_plan_contract() {
         .iter()
         .filter(|s| s.category == IconCategory::Lab)
         .count();
-    assert_eq!((nav, actions, domain, lab), (21, 22, 30, 11));
-    assert_eq!(nav + actions + domain + lab, 84);
+    assert_eq!((nav, actions, domain, lab), (23, 23, 34, 13));
+    assert_eq!(nav + actions + domain + lab, 93);
 }
 
 #[test]

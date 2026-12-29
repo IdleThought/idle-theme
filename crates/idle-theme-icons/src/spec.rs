@@ -65,9 +65,9 @@ pub struct IconSpec {
     pub primitives: &'static [SvgPrimitive],
 }
 
-/// Ordered catalog of all 84 canonical icon specifications.
+/// Ordered catalog of all 93 canonical icon specifications.
 pub const ALL_ICONS: &[IconSpec] = &[
-    // Nav (21)
+    // Nav (23)
     defs_nav::SETTINGS,
     defs_nav::SUN,
     defs_nav::MOON,
@@ -89,7 +89,9 @@ pub const ALL_ICONS: &[IconSpec] = &[
     defs_nav::CHEVRONS_UP_DOWN,
     defs_nav::MORE_HORIZONTAL,
     defs_nav::GRIP_VERTICAL,
-    // Actions (22)
+    defs_nav::CLOCK,
+    defs_nav::MAXIMIZE,
+    // Actions (23)
     defs_actions::REFRESH,
     defs_actions::PLAY,
     defs_actions::PAUSE,
@@ -112,7 +114,8 @@ pub const ALL_ICONS: &[IconSpec] = &[
     defs_actions::UPLOAD,
     defs_actions::LOADER,
     defs_actions::USER_PLUS,
-    // Domain (30)
+    defs_actions::PAPERCLIP,
+    // Domain (34)
     defs_domain::TERMINAL,
     defs_domain::ACTIVITY,
     defs_domain::THERMOMETER,
@@ -143,7 +146,11 @@ pub const ALL_ICONS: &[IconSpec] = &[
     defs_audio::PHONE_OFF,
     defs_audio::PHONE_INCOMING,
     defs_audio::PHONE_MISSED,
-    // Lab (11)
+    defs_domain::GIT_BRANCH,
+    defs_domain::GIT_COMMIT,
+    defs_domain::VIDEO,
+    defs_domain::FOLDER_GIT,
+    // Lab (13)
     defs_lab::FLASK,
     defs_lab::USERS,
     defs_lab::SWORDS,
@@ -155,6 +162,8 @@ pub const ALL_ICONS: &[IconSpec] = &[
     defs_lab::LINE_CHART,
     defs_lab::SCROLL_TEXT,
     defs_lab::REPEAT,
+    defs_lab::SPARKLES,
+    defs_lab::BOT,
 ];
 
 /// Returns the static [`IconSpec`] for the given [`IconId`].
@@ -182,6 +191,8 @@ pub const fn icon_spec(id: IconId) -> &'static IconSpec {
         IconId::ChevronsUpDown => &defs_nav::CHEVRONS_UP_DOWN,
         IconId::MoreHorizontal => &defs_nav::MORE_HORIZONTAL,
         IconId::GripVertical => &defs_nav::GRIP_VERTICAL,
+        IconId::Clock => &defs_nav::CLOCK,
+        IconId::Maximize => &defs_nav::MAXIMIZE,
         IconId::Refresh => &defs_actions::REFRESH,
         IconId::Play => &defs_actions::PLAY,
         IconId::Pause => &defs_actions::PAUSE,
@@ -204,6 +215,7 @@ pub const fn icon_spec(id: IconId) -> &'static IconSpec {
         IconId::Upload => &defs_actions::UPLOAD,
         IconId::Loader => &defs_actions::LOADER,
         IconId::UserPlus => &defs_actions::USER_PLUS,
+        IconId::Paperclip => &defs_actions::PAPERCLIP,
         IconId::Terminal => &defs_domain::TERMINAL,
         IconId::Activity => &defs_domain::ACTIVITY,
         IconId::Thermometer => &defs_domain::THERMOMETER,
@@ -234,6 +246,10 @@ pub const fn icon_spec(id: IconId) -> &'static IconSpec {
         IconId::PhoneOff => &defs_audio::PHONE_OFF,
         IconId::PhoneIncoming => &defs_audio::PHONE_INCOMING,
         IconId::PhoneMissed => &defs_audio::PHONE_MISSED,
+        IconId::GitBranch => &defs_domain::GIT_BRANCH,
+        IconId::GitCommit => &defs_domain::GIT_COMMIT,
+        IconId::Video => &defs_domain::VIDEO,
+        IconId::FolderGit => &defs_domain::FOLDER_GIT,
         IconId::Flask => &defs_lab::FLASK,
         IconId::Users => &defs_lab::USERS,
         IconId::Swords => &defs_lab::SWORDS,
@@ -245,6 +261,8 @@ pub const fn icon_spec(id: IconId) -> &'static IconSpec {
         IconId::LineChart => &defs_lab::LINE_CHART,
         IconId::ScrollText => &defs_lab::SCROLL_TEXT,
         IconId::Repeat => &defs_lab::REPEAT,
+        IconId::Sparkles => &defs_lab::SPARKLES,
+        IconId::Bot => &defs_lab::BOT,
     }
 }
 

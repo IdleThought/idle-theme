@@ -1,4 +1,4 @@
-//! Lab, strategy, analytics, and experimentation icon definitions (11 glyphs, Group 28).
+//! Lab, strategy, analytics, and experimentation icon definitions (13 glyphs, Group 28).
 
 use crate::group::{IconCategory, IconGroup};
 use crate::id::{IconId, IconSize};
@@ -193,5 +193,43 @@ pub const REPEAT: IconSpec = IconSpec {
         path("M4 12 L4 9.5 A2.5 2.5 0 0 1 6.5 7 L20 7", false),
         polyline("7.5 20.5 4 17 7.5 13.5", false),
         path("M20 12 L20 14.5 A2.5 2.5 0 0 1 17.5 17 L4 17", false),
+    ],
+};
+
+/// Paired four-point stars representing AI model/reasoning roles.
+pub const SPARKLES: IconSpec = IconSpec {
+    id: IconId::Sparkles,
+    slug: "sparkles",
+    category: IconCategory::Lab,
+    group: IconGroup::LabExperiments,
+    aria_hint: "AI model",
+    default_size: IconSize::Sm,
+    primitives: &[
+        path(
+            "M10 3 L11.6 8.4 L17 10 L11.6 11.6 L10 17 L8.4 11.6 L3 10 L8.4 8.4 Z",
+            false,
+        ),
+        path(
+            "M18 14 L18.9 16.6 L21.5 17.5 L18.9 18.4 L18 21 L17.1 18.4 L14.5 17.5 L17.1 16.6 Z",
+            false,
+        ),
+    ],
+};
+
+/// Minimal robot head representing autonomous coding agents.
+pub const BOT: IconSpec = IconSpec {
+    id: IconId::Bot,
+    slug: "bot",
+    category: IconCategory::Lab,
+    group: IconGroup::LabExperiments,
+    aria_hint: "Agent",
+    default_size: IconSize::Sm,
+    primitives: &[
+        line(12.0, 3.5, 12.0, 7.0),
+        rect(4.0, 7.0, 16.0, 12.5, 2.5, false),
+        line(2.0, 12.5, 4.0, 12.5),
+        line(20.0, 12.5, 22.0, 12.5),
+        line(9.0, 12.0, 9.0, 14.0),
+        line(15.0, 12.0, 15.0, 14.0),
     ],
 };

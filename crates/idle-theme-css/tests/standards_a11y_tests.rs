@@ -230,3 +230,22 @@ fn slider_status_hue_slide_thumb_and_active_tab_regressions() {
         }
     }
 }
+
+#[test]
+fn orchestration_and_conversation_selectors_present_in_base_bundle() {
+    for sel in [
+        ".it-turn-bar",
+        ".it-timeline",
+        ".it-msg",
+        ".it-composer",
+        ".it-pipeline",
+        ".it-blocking-notice",
+        ".it-clip-preview",
+        ".it-repo-sidebar",
+    ] {
+        assert!(
+            BASE_BUNDLE_CSS.contains(sel),
+            "BASE_BUNDLE_CSS missing orchestration selector '{sel}'"
+        );
+    }
+}

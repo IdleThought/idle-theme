@@ -411,7 +411,7 @@ fn view7_contract_inspector_renders_17_rules_generic_namespaces_proposal_and_dig
     for kpi in [
         "16",
         "11",
-        "84 / 37",
+        "93 / 37",
         vars_count.as_str(),
         classes_count.as_str(),
         "21",

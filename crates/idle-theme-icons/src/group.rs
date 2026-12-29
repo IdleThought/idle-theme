@@ -208,9 +208,12 @@ impl IconGroup {
                 IconId::ChevronLeft,
                 IconId::ChevronRight,
             ],
-            Self::ExpandCollapseChevron => {
-                &[IconId::ChevronDown, IconId::ChevronUp, IconId::ChevronRight]
-            }
+            Self::ExpandCollapseChevron => &[
+                IconId::ChevronDown,
+                IconId::ChevronUp,
+                IconId::ChevronRight,
+                IconId::Maximize,
+            ],
             Self::OverflowMore => &[IconId::MoreHorizontal],
             Self::ReorderDragArrows => &[
                 IconId::GripVertical,
@@ -232,9 +235,20 @@ impl IconGroup {
                 IconId::FolderOpen,
                 IconId::Download,
                 IconId::Upload,
+                IconId::Paperclip,
             ],
-            Self::ConsoleTerminal => &[IconId::Terminal],
-            Self::ActivityTelemetry => &[IconId::Activity, IconId::Thermometer, IconId::Zap],
+            Self::ConsoleTerminal => &[
+                IconId::Terminal,
+                IconId::GitBranch,
+                IconId::GitCommit,
+                IconId::FolderGit,
+            ],
+            Self::ActivityTelemetry => &[
+                IconId::Activity,
+                IconId::Thermometer,
+                IconId::Zap,
+                IconId::Clock,
+            ],
             Self::LabExperiments => &[
                 IconId::Flask,
                 IconId::Users,
@@ -247,6 +261,8 @@ impl IconGroup {
                 IconId::LineChart,
                 IconId::ScrollText,
                 IconId::Repeat,
+                IconId::Sparkles,
+                IconId::Bot,
             ],
             Self::SafetyShield => &[IconId::ShieldCheck, IconId::Lock, IconId::KeyRound],
             Self::SendShare => &[IconId::Send],
@@ -268,6 +284,7 @@ impl IconGroup {
                 IconId::TrendingUp,
                 IconId::Tv,
                 IconId::Layers,
+                IconId::Video,
             ],
             Self::AppBrandingTray => &[],
             Self::AudioVoice => &[

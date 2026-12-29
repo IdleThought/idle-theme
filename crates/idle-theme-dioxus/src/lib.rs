@@ -1,12 +1,6 @@
 //! Headless Dioxus `0.7.10` core UI primitives and `ItAppearanceSettingsPanel` for `idle-theme`.
-//!
-//! Zero desktop, WebView, GTK, X11, or LiveView dependencies are enabled in this crate,
-//! allowing headless Linux server builds to compile cleanly.
-
 #![forbid(unsafe_code)]
-// Dioxus 0.7 `#[component]` and `#[derive(Props)]` generate public `*Props` and `*PropsBuilder`
-// structs without `Debug`, so crate-level allowance keeps `-D warnings` clean while all
-// hand-authored public enums and structs explicitly derive `Debug`.
+// Dioxus 0.7 `#[component]`/`#[derive(Props)]` generate `*Props` without `Debug`.
 #![allow(missing_debug_implementations)]
 
 pub mod charts;
@@ -28,6 +22,7 @@ pub mod headers;
 pub mod hotkey_input;
 pub mod icon;
 mod infotip;
+pub mod orchestration;
 mod overlay_bounds;
 mod overlay_geom;
 mod overlay_portal;
@@ -85,6 +80,7 @@ pub use hotkey_input::{ItHotkeyInput, format_dioxus_hotkey};
 pub use icon::ItIcon;
 pub use idle_theme_core::ItTooltipConfig;
 pub use idle_theme_icons::{IconId, IconSize};
+pub use orchestration::*;
 pub use overlays::{
     ItContextMenu, ItContextMenuControlRow, ItContextMenuDivider, ItContextMenuItem,
     ItContextMenuSection, ItContextMenuSliderRow, ItDrawer, ItDrawerMode, ItDrawerSide, ItInfoTip,

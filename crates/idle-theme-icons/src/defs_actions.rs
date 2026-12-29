@@ -1,4 +1,4 @@
-//! Action, media playback, feedback, and file operation icon definitions (22 glyphs).
+//! Action, media playback, feedback, and file operation icon definitions (23 glyphs).
 
 use crate::group::{IconCategory, IconGroup};
 use crate::id::{IconId, IconSize};
@@ -340,4 +340,19 @@ pub const USER_PLUS: IconSpec = IconSpec {
         line(18.5, 8.0, 18.5, 14.0),
         line(15.5, 11.0, 21.5, 11.0),
     ],
+};
+
+/// Diagonal paperclip representing file attachments.
+pub const PAPERCLIP: IconSpec = IconSpec {
+    id: IconId::Paperclip,
+    slug: "paperclip",
+    category: IconCategory::Actions,
+    group: IconGroup::SaveExportImport,
+    aria_hint: "Attach file",
+    default_size: IconSize::Sm,
+    primitives: &[path(
+        "M20.5 11.2 L11.4 20.3 A5.5 5.5 0 0 1 3.6 12.5 L12.7 3.4 \
+         A3.7 3.7 0 0 1 17.9 8.6 L8.8 17.7 A1.8 1.8 0 0 1 6.3 15.2 L14.5 7",
+        false,
+    )],
 };

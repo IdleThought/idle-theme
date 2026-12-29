@@ -71,13 +71,13 @@ impl fmt::Display for ParseIconIdError {
 
 impl std::error::Error for ParseIconIdError {}
 
-/// Canonical identifier for all 84 monochrome SVG glyphs across 35 SVG semantic groups.
+/// Canonical identifier for all 93 monochrome SVG glyphs across 35 SVG semantic groups.
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "kebab-case"))]
 pub enum IconId {
-    // Nav (21)
+    // Nav (23)
     Settings,
     Sun,
     Moon,
@@ -99,7 +99,9 @@ pub enum IconId {
     ChevronsUpDown,
     MoreHorizontal,
     GripVertical,
-    // Actions (22)
+    Clock,
+    Maximize,
+    // Actions (23)
     Refresh,
     Play,
     Pause,
@@ -122,7 +124,8 @@ pub enum IconId {
     Upload,
     Loader,
     UserPlus,
-    // Domain (30)
+    Paperclip,
+    // Domain (34)
     Terminal,
     Activity,
     Thermometer,
@@ -153,7 +156,11 @@ pub enum IconId {
     PhoneOff,
     PhoneIncoming,
     PhoneMissed,
-    // Lab (11)
+    GitBranch,
+    GitCommit,
+    Video,
+    FolderGit,
+    // Lab (13)
     Flask,
     Users,
     Swords,
@@ -165,12 +172,14 @@ pub enum IconId {
     LineChart,
     ScrollText,
     Repeat,
+    Sparkles,
+    Bot,
 }
 
 impl IconId {
-    /// Complete ordered list of all 84 canonical icon identifiers.
-    pub const ALL: [Self; 84] = [
-        // Nav (21)
+    /// Complete ordered list of all 93 canonical icon identifiers.
+    pub const ALL: [Self; 93] = [
+        // Nav (23)
         Self::Settings,
         Self::Sun,
         Self::Moon,
@@ -192,7 +201,9 @@ impl IconId {
         Self::ChevronsUpDown,
         Self::MoreHorizontal,
         Self::GripVertical,
-        // Actions (22)
+        Self::Clock,
+        Self::Maximize,
+        // Actions (23)
         Self::Refresh,
         Self::Play,
         Self::Pause,
@@ -215,7 +226,8 @@ impl IconId {
         Self::Upload,
         Self::Loader,
         Self::UserPlus,
-        // Domain (30)
+        Self::Paperclip,
+        // Domain (34)
         Self::Terminal,
         Self::Activity,
         Self::Thermometer,
@@ -246,7 +258,11 @@ impl IconId {
         Self::PhoneOff,
         Self::PhoneIncoming,
         Self::PhoneMissed,
-        // Lab (11)
+        Self::GitBranch,
+        Self::GitCommit,
+        Self::Video,
+        Self::FolderGit,
+        // Lab (13)
         Self::Flask,
         Self::Users,
         Self::Swords,
@@ -258,6 +274,8 @@ impl IconId {
         Self::LineChart,
         Self::ScrollText,
         Self::Repeat,
+        Self::Sparkles,
+        Self::Bot,
     ];
 
     /// Returns the canonical kebab-case slug for this icon.

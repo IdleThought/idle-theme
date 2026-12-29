@@ -63,6 +63,10 @@ pub const CHARTS_CSS: &str = include_str!("../styles/charts.css");
 pub const SIGNAL_CSS: &str = include_str!("../styles/signal.css");
 /// Right-click context menu Plane 2 overlay and interactive menu row styles.
 pub const CONTEXT_MENU_CSS: &str = include_str!("../styles/context_menu.css");
+/// Orchestration primitives (`ItTurnStatusBar`, `ItPhasePipeline`, `ItBlockingNotice`, etc.).
+pub const ORCHESTRATION_CSS: &str = include_str!("../styles/orchestration.css");
+/// Conversation primitives (`ItConversationTimeline`, `ItAgentMessage`, `ItPromptComposer`).
+pub const CONVERSATION_CSS: &str = include_str!("../styles/conversation.css");
 
 /// Combined component stylesheet across all catalog categories plus toast styles.
 pub const COMPONENTS_CSS: &str = concat!(
@@ -87,6 +91,8 @@ pub const COMPONENTS_CSS: &str = concat!(
     include_str!("../styles/primitives_ext.css"),
     include_str!("../styles/tiles.css"),
     include_str!("../styles/forms.css"),
+    include_str!("../styles/orchestration.css"),
+    include_str!("../styles/conversation.css"),
     "\n}\n",
 );
 
@@ -115,6 +121,8 @@ pub const BASE_BUNDLE_CSS: &str = concat!(
     include_str!("../styles/primitives_ext.css"),
     include_str!("../styles/tiles.css"),
     include_str!("../styles/forms.css"),
+    include_str!("../styles/orchestration.css"),
+    include_str!("../styles/conversation.css"),
     include_str!("../styles/settings.css"),
     "\n}\n",
 );
@@ -131,7 +139,7 @@ pub const TOAST_BUNDLE_CSS: &str = concat!(
     "\n}\n",
 );
 
-/// Named list of all 24 static CSS module files for hygiene and lint checks.
+/// Named list of all 26 static CSS module files for hygiene and lint checks.
 pub const STATIC_STYLESHEETS: &[(&str, &str)] = &[
     ("tokens.css", TOKENS_BASE_CSS),
     ("modifiers.css", MODIFIERS_CSS),
@@ -157,4 +165,6 @@ pub const STATIC_STYLESHEETS: &[(&str, &str)] = &[
     ("primitives_ext.css", PRIMITIVES_EXT_CSS),
     ("tiles.css", TILES_CSS),
     ("forms.css", FORMS_CSS),
+    ("orchestration.css", ORCHESTRATION_CSS),
+    ("conversation.css", CONVERSATION_CSS),
 ];

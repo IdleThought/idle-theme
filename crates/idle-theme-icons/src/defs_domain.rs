@@ -1,4 +1,4 @@
-//! Hardware monitor, telemetry, safety, messaging, and view icon definitions (18 glyphs).
+//! Hardware monitor, telemetry, safety, messaging, and view icon definitions (22 glyphs).
 
 use crate::group::{IconCategory, IconGroup};
 use crate::id::{IconId, IconSize};
@@ -287,5 +287,71 @@ pub const LAYERS: IconSpec = IconSpec {
         polygon("12 3.5 21 8.5 12 13.5 3 8.5", false),
         polyline("3 12.5 12 17.5 21 12.5", false),
         polyline("3 16.5 12 21 21 16.5", false),
+    ],
+};
+
+/// Branching git graph with trunk line and forked node.
+pub const GIT_BRANCH: IconSpec = IconSpec {
+    id: IconId::GitBranch,
+    slug: "git-branch",
+    category: IconCategory::Domain,
+    group: IconGroup::ConsoleTerminal,
+    aria_hint: "Git branch",
+    default_size: IconSize::Sm,
+    primitives: &[
+        line(6.0, 3.5, 6.0, 15.0),
+        circle(18.0, 6.0, 2.5, false),
+        circle(6.0, 18.0, 2.5, false),
+        path("M18 8.5 A9 9 0 0 1 9 17.5", false),
+    ],
+};
+
+/// Git commit node centered on a horizontal history line.
+pub const GIT_COMMIT: IconSpec = IconSpec {
+    id: IconId::GitCommit,
+    slug: "git-commit",
+    category: IconCategory::Domain,
+    group: IconGroup::ConsoleTerminal,
+    aria_hint: "Git commit",
+    default_size: IconSize::Sm,
+    primitives: &[
+        circle(12.0, 12.0, 3.5, false),
+        line(3.0, 12.0, 8.5, 12.0),
+        line(15.5, 12.0, 21.0, 12.0),
+    ],
+};
+
+/// Video camera outline representing recorded QA clips.
+pub const VIDEO: IconSpec = IconSpec {
+    id: IconId::Video,
+    slug: "video",
+    category: IconCategory::Domain,
+    group: IconGroup::HardwareMonitors,
+    aria_hint: "Video clip",
+    default_size: IconSize::Sm,
+    primitives: &[
+        rect(2.5, 6.0, 13.0, 12.0, 2.0, false),
+        polygon("15.5 10.5 21.5 7 21.5 17 15.5 13.5", false),
+    ],
+};
+
+/// Folder outline with embedded git commit emblem.
+pub const FOLDER_GIT: IconSpec = IconSpec {
+    id: IconId::FolderGit,
+    slug: "folder-git",
+    category: IconCategory::Domain,
+    group: IconGroup::ConsoleTerminal,
+    aria_hint: "Git repository",
+    default_size: IconSize::Sm,
+    primitives: &[
+        path(
+            "M3 18.5 L3 6 A2 2 0 0 1 5 4 L9.5 4 L11.5 6.5 L19 6.5 \
+             A2 2 0 0 1 21 8.5 L21 18.5 A2 2 0 0 1 19 20.5 L5 20.5 \
+             A2 2 0 0 1 3 18.5 Z",
+            false,
+        ),
+        circle(12.0, 13.5, 2.0, false),
+        line(7.0, 13.5, 10.0, 13.5),
+        line(14.0, 13.5, 17.0, 13.5),
     ],
 };

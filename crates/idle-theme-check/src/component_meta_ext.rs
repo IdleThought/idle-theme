@@ -36,6 +36,29 @@ const SETTINGS_CLASSES: &[&str] = &[
 
 pub(crate) const EXTENDED_COMPONENTS: &[ComponentSpec] = &[
     spec(
+        "ItSlideToConfirm",
+        "Actions & Controls",
+        &[
+            ".it-slide-confirm",
+            ".it-slide-track",
+            ".it-slide-fill",
+            ".it-slide-thumb",
+            ".it-slide-label",
+            ".it-slide-assist",
+        ],
+        &["default", "danger", "floating-glass"],
+        &["default"],
+        &[
+            "default",
+            "dragging",
+            "armed",
+            "confirmed",
+            "focus-visible",
+            "disabled",
+        ],
+        "Requires >=92% drag or sustained Enter/Space hold (or 2-step assist); role=\"slider\" + live status.",
+    ),
+    spec(
         "ItColorPicker",
         "Actions & Controls",
         &[

@@ -1,7 +1,7 @@
 # idle-theme AI UI Contract
 
-- Version: `0.1.23` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`
-- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `84` icons / `37` groups, `177` vars, `286` classes).
+- Version: `0.2.0` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`
+- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `93` icons / `37` groups, `177` vars, `326` classes).
 
 ## Top 10 Non-Negotiable UI Rules
 
@@ -67,15 +67,16 @@
 - **Containers:** `ItCard`, `ItPanel`, `ItKpiTile`, `ItDisclosure`, `ItTabBar`, `ItTile`, `ItTileHeader`, `ItFormGrid`
 - **Data & Media:** `ItDataTable`, `ItList`, `ItKeyValueStrip`, `ItBadge`, `ItStatusDot`, `ItProgressBar`, `ItChartFrame`, `ItMediaFrame`, `ItLogConsole`, `ItTable`, `ItSortHeader`, `ItTableEmptyRow`, `ItChartLegend`, `ItChartYAxis`, `ItLevelMeter`, `ItAvatar`, `ItChip`
 - **Feedback & Overlays:** `ItModal`, `ItDrawer`, `ItInfoTip`, `ItTooltip`, `ItPopover`, `ItOverlayBounds`, `ItToast`, `ItBanner`, `ItEmptyState`, `ItErrorState`, `ItSpinner`, `ItSkeleton`, `ItConfirmModal`, `ItInlineConfirm`, `ItContextMenu`, `ItContextMenuSection`, `ItContextMenuItem`, `ItContextMenuDivider`, `ItContextMenuControlRow`, `ItContextMenuSliderRow`
+- **Orchestration:** `ItTurnStatusBar`, `ItConversationTimeline`, `ItAgentMessage`, `ItPromptComposer`, `ItPhasePipeline`, `ItBlockingNotice`, `ItVideoClipPreview`, `ItRepoPinSidebar`
 - **Provider & Icons:** `ItThemeProvider`, `ItDensityZone`, `ItIcon`
 - **Settings:** `ItAppearanceSettingsPanel`
 
-## Icons (84 SVG Variants across 37 Semantic Groups)
+## Icons (93 SVG Variants across 37 Semantic Groups)
 
-- **nav (21):** settings, sun, moon, panel-left, close, info, search, layout-grid, home, arrow-left, arrow-right, arrow-up, arrow-down, arrow-left-right, chevron-left, chevron-right, chevron-down, chevron-up, chevrons-up-down, more-horizontal, grip-vertical
-- **actions (22):** refresh, play, pause, stop, plus, minus, pin, check, alert-triangle, alert-circle, x-circle, external-link, star, star-filled, copy, trash, save, folder-open, download, upload, loader, user-plus
-- **domain (30):** terminal, activity, thermometer, zap, shield-check, lock, key-round, send, mail, cpu, memory, gpu, network, hard-drive, list-tree, trending-up, tv, layers, mic, mic-off, headphones, headphones-off, volume, volume-mute, volume-low, phone, phone-call, phone-off, phone-incoming, phone-missed
-- **lab (11):** flask, users, swords, crosshair, brain, trophy, dice, bar-chart, line-chart, scroll-text, repeat
+- **nav (23):** settings, sun, moon, panel-left, close, info, search, layout-grid, home, arrow-left, arrow-right, arrow-up, arrow-down, arrow-left-right, chevron-left, chevron-right, chevron-down, chevron-up, chevrons-up-down, more-horizontal, grip-vertical, clock, maximize
+- **actions (23):** refresh, play, pause, stop, plus, minus, pin, check, alert-triangle, alert-circle, x-circle, external-link, star, star-filled, copy, trash, save, folder-open, download, upload, loader, user-plus, paperclip
+- **domain (34):** terminal, activity, thermometer, zap, shield-check, lock, key-round, send, mail, cpu, memory, gpu, network, hard-drive, list-tree, trending-up, tv, layers, mic, mic-off, headphones, headphones-off, volume, volume-mute, volume-low, phone, phone-call, phone-off, phone-incoming, phone-missed, git-branch, git-commit, video, folder-git
+- **lab (13):** flask, users, swords, crosshair, brain, trophy, dice, bar-chart, line-chart, scroll-text, repeat, sparkles, bot
 - Group 33 (`status_presence_dot`): CSS `.it-dot`. Group 36 (`app_branding_tray`): app-owned brand assets.
 
 ## Optional Series Namespaces & Domain Extensions

@@ -228,6 +228,7 @@ pub fn ItTextarea(
     #[props(default)] disabled: bool,
     #[props(default)] readonly: bool,
     #[props(optional)] oninput: Option<EventHandler<FormEvent>>,
+    #[props(optional)] onkeydown: Option<EventHandler<KeyboardEvent>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
     let field_ctx = try_use_context::<ItFieldContext>();
@@ -261,6 +262,11 @@ pub fn ItTextarea(
             readonly: readonly,
             oninput: move |evt| {
                 if let Some(handler) = &oninput {
+                    handler.call(evt);
+                }
+            },
+            onkeydown: move |evt| {
+                if let Some(handler) = &onkeydown {
                     handler.call(evt);
                 }
             },

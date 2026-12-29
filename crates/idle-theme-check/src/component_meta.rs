@@ -4,6 +4,7 @@ use serde::Serialize;
 
 use crate::component_meta_ext::EXTENDED_COMPONENTS;
 use crate::component_meta_wave2::{APP_SHELL_CLASSES, SIDEBAR_CLASSES, WAVE2_COMPONENTS};
+use crate::component_meta_wave3::WAVE3_COMPONENTS;
 
 /// Machine-readable description of a canonical `idle-theme-dioxus` component.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -362,29 +363,6 @@ const CORE_COMPONENTS: &[ComponentSpec] = &[
         &["default", "hover", "focus-visible", "disabled"],
         "Native range input supporting Arrow/Home/End keys and optional detent reference tick.",
     ),
-    spec(
-        "ItSlideToConfirm",
-        "Actions & Controls",
-        &[
-            ".it-slide-confirm",
-            ".it-slide-track",
-            ".it-slide-fill",
-            ".it-slide-thumb",
-            ".it-slide-label",
-            ".it-slide-assist",
-        ],
-        &["default", "danger", "floating-glass"],
-        &["default"],
-        &[
-            "default",
-            "dragging",
-            "armed",
-            "confirmed",
-            "focus-visible",
-            "disabled",
-        ],
-        "Requires >=92% drag or sustained Enter/Space hold (or 2-step assist); role=\"slider\" + live status.",
-    ),
 ];
 
 /// Returns the complete ordered catalog of canonical `It*` components.
@@ -394,6 +372,7 @@ pub fn canonical_components() -> Vec<ComponentSpec> {
         .iter()
         .chain(EXTENDED_COMPONENTS.iter())
         .chain(WAVE2_COMPONENTS.iter())
+        .chain(WAVE3_COMPONENTS.iter())
         .cloned()
         .collect()
 }

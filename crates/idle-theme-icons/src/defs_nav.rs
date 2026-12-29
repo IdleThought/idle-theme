@@ -1,4 +1,4 @@
-//! Navigation, shell chrome, arrow, chevron, and overflow icon definitions (21 glyphs).
+//! Navigation, shell chrome, arrow, chevron, and overflow icon definitions (23 glyphs).
 
 use crate::group::{IconCategory, IconGroup};
 use crate::id::{IconId, IconSize};
@@ -305,5 +305,35 @@ pub const GRIP_VERTICAL: IconSpec = IconSpec {
         circle(15.0, 12.0, 1.3, true),
         circle(9.0, 18.0, 1.3, true),
         circle(15.0, 18.0, 1.3, true),
+    ],
+};
+
+/// Circular clock face with hour and minute hands.
+pub const CLOCK: IconSpec = IconSpec {
+    id: IconId::Clock,
+    slug: "clock",
+    category: IconCategory::Nav,
+    group: IconGroup::ActivityTelemetry,
+    aria_hint: "Elapsed time",
+    default_size: IconSize::Sm,
+    primitives: &[
+        circle(12.0, 12.0, 9.0, false),
+        polyline("12 7 12 12 15.5 14", false),
+    ],
+};
+
+/// Opposing diagonal expand arrows representing maximize/fullscreen.
+pub const MAXIMIZE: IconSpec = IconSpec {
+    id: IconId::Maximize,
+    slug: "maximize",
+    category: IconCategory::Nav,
+    group: IconGroup::ExpandCollapseChevron,
+    aria_hint: "Expand",
+    default_size: IconSize::Sm,
+    primitives: &[
+        polyline("15 3.5 20.5 3.5 20.5 9", false),
+        polyline("9 20.5 3.5 20.5 3.5 15", false),
+        line(20.5, 3.5, 14.0, 10.0),
+        line(3.5, 20.5, 10.0, 14.0),
     ],
 };

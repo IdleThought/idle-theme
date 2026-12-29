@@ -2019,6 +2019,227 @@
         "default",
         "detent"
       ]
+    },
+    {
+      "aria_requirements": "Uses role=\"status\" with aria-live=\"polite\" strictly on status_label and .it-num counters.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-turn-bar",
+        ".it-turn-bar-main",
+        ".it-turn-bar-meta",
+        ".it-turn-bar-actions"
+      ],
+      "id": "ItTurnStatusBar",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "stopping"
+      ],
+      "variants": [
+        "idle",
+        "thinking",
+        "streaming",
+        "building",
+        "testing",
+        "committing",
+        "paused",
+        "stopping",
+        "complete",
+        "faulted"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"log\", aria-label, tabindex=\"0\", overscroll-behavior: contain, and jump-to-latest button.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-timeline",
+        ".it-timeline-scroll",
+        ".it-timeline-track",
+        ".it-timeline-jump-btn"
+      ],
+      "id": "ItConversationTimeline",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "empty"
+      ],
+      "variants": [
+        "auto-follow",
+        "pinned"
+      ]
+    },
+    {
+      "aria_requirements": "Semantic <article> with aria-label, logical border-inline-start accent, and zero backdrop-filter.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-msg",
+        ".it-msg-head",
+        ".it-msg-identity",
+        ".it-msg-meta",
+        ".it-msg-body",
+        ".it-msg-attachments",
+        ".it-msg-foot"
+      ],
+      "id": "ItAgentMessage",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "complete",
+        "streaming",
+        "aborted",
+        "error"
+      ],
+      "variants": [
+        "user",
+        "cloud-gemini",
+        "antigravity",
+        "orchestrator",
+        "system",
+        "streaming",
+        "aborted",
+        "error"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"group\" with dual-ring :focus-within, Send/Stop swap, and never traps bare Tab.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-composer",
+        ".it-composer-attachments",
+        ".it-composer-input",
+        ".it-composer-bar",
+        ".it-composer-controls",
+        ".it-composer-actions"
+      ],
+      "id": "ItPromptComposer",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "ctrl-enter",
+        "enter",
+        "busy"
+      ]
+    },
+    {
+      "aria_requirements": "Semantic <ol> with aria-current=\"step\" and Arrow/Home/End roving tabindex on interactive steps.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-pipeline",
+        ".it-pipeline-step",
+        ".it-pipeline-marker",
+        ".it-pipeline-copy",
+        ".it-pipeline-connector"
+      ],
+      "id": "ItPhasePipeline",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "pending",
+        "active",
+        "passed",
+        "paused",
+        "failed",
+        "skipped"
+      ],
+      "variants": [
+        "horizontal",
+        "vertical"
+      ]
+    },
+    {
+      "aria_requirements": "Defaults to non-interrupting role=\"region\" with opt-in live role=\"alert\" and monospace .it-num rows.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-blocking-notice",
+        ".it-blocking-head",
+        ".it-blocking-details",
+        ".it-blocking-row",
+        ".it-blocking-actions"
+      ],
+      "id": "ItBlockingNotice",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "polling"
+      ],
+      "variants": [
+        "warn",
+        "danger",
+        "info"
+      ]
+    },
+    {
+      "aria_requirements": "Zero-blur ItMediaFrame card rendering native <video controls> or <img> fallback with IconButton actions.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-clip-preview",
+        ".it-clip-stage",
+        ".it-clip-meta",
+        ".it-clip-actions"
+      ],
+      "id": "ItVideoClipPreview",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "local",
+        "uploading",
+        "uploaded",
+        "upload-failed"
+      ],
+      "variants": [
+        "video",
+        "png-fallback"
+      ]
+    },
+    {
+      "aria_requirements": "Composes ItSidebar with aria-current=\"page\" on active repo, sibling Pin button, and collapsed tooltips.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-repo-sidebar",
+        ".it-repo-row",
+        ".it-repo-row-main",
+        ".it-repo-row-meta",
+        ".it-repo-pin-btn"
+      ],
+      "id": "ItRepoPinSidebar",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "expanded",
+        "collapsed"
+      ]
     }
   ],
   "css_prefix": "--it-",
@@ -2140,7 +2361,8 @@
       "icons": [
         "chevron-down",
         "chevron-up",
-        "chevron-right"
+        "chevron-right",
+        "maximize"
       ],
       "id": "expand_collapse_chevron"
     },
@@ -2235,14 +2457,18 @@
         "save",
         "folder-open",
         "download",
-        "upload"
+        "upload",
+        "paperclip"
       ],
       "id": "save_export_import"
     },
     {
       "disposition": "Svg",
       "icons": [
-        "terminal"
+        "terminal",
+        "git-branch",
+        "git-commit",
+        "folder-git"
       ],
       "id": "console_terminal"
     },
@@ -2251,7 +2477,8 @@
       "icons": [
         "activity",
         "thermometer",
-        "zap"
+        "zap",
+        "clock"
       ],
       "id": "activity_telemetry"
     },
@@ -2268,7 +2495,9 @@
         "bar-chart",
         "line-chart",
         "scroll-text",
-        "repeat"
+        "repeat",
+        "sparkles",
+        "bot"
       ],
       "id": "lab_experiments"
     },
@@ -2327,7 +2556,8 @@
         "list-tree",
         "trending-up",
         "tv",
-        "layers"
+        "layers",
+        "video"
       ],
       "id": "hardware_monitors"
     },
@@ -2525,6 +2755,22 @@
       "slug": "grip-vertical"
     },
     {
+      "aria_hint": "Elapsed time",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "activity_telemetry",
+      "id": "Clock",
+      "slug": "clock"
+    },
+    {
+      "aria_hint": "Expand",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "expand_collapse_chevron",
+      "id": "Maximize",
+      "slug": "maximize"
+    },
+    {
       "aria_hint": "Refresh",
       "category": "actions",
       "default_size_px": 16,
@@ -2699,6 +2945,14 @@
       "group": "add_pin_create",
       "id": "UserPlus",
       "slug": "user-plus"
+    },
+    {
+      "aria_hint": "Attach file",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "save_export_import",
+      "id": "Paperclip",
+      "slug": "paperclip"
     },
     {
       "aria_hint": "Console",
@@ -2941,6 +3195,38 @@
       "slug": "phone-missed"
     },
     {
+      "aria_hint": "Git branch",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "console_terminal",
+      "id": "GitBranch",
+      "slug": "git-branch"
+    },
+    {
+      "aria_hint": "Git commit",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "console_terminal",
+      "id": "GitCommit",
+      "slug": "git-commit"
+    },
+    {
+      "aria_hint": "Video clip",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "hardware_monitors",
+      "id": "Video",
+      "slug": "video"
+    },
+    {
+      "aria_hint": "Git repository",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "console_terminal",
+      "id": "FolderGit",
+      "slug": "folder-git"
+    },
+    {
       "aria_hint": "Experiments",
       "category": "lab",
       "default_size_px": 16,
@@ -3027,9 +3313,25 @@
       "group": "lab_experiments",
       "id": "Repeat",
       "slug": "repeat"
+    },
+    {
+      "aria_hint": "AI model",
+      "category": "lab",
+      "default_size_px": 16,
+      "group": "lab_experiments",
+      "id": "Sparkles",
+      "slug": "sparkles"
+    },
+    {
+      "aria_hint": "Agent",
+      "category": "lab",
+      "default_size_px": 16,
+      "group": "lab_experiments",
+      "id": "Bot",
+      "slug": "bot"
     }
   ],
-  "idle_theme_version": "0.1.23",
+  "idle_theme_version": "0.2.0",
   "lint_rules": [
     "IT001",
     "IT002",
@@ -4655,6 +4957,11 @@
       "it-banner",
       "it-banner-actions",
       "it-banner-body",
+      "it-blocking-actions",
+      "it-blocking-details",
+      "it-blocking-head",
+      "it-blocking-notice",
+      "it-blocking-row",
       "it-btn",
       "it-btn-group",
       "it-card",
@@ -4690,9 +4997,19 @@
       "it-chip",
       "it-chip-label",
       "it-chip-status",
+      "it-clip-actions",
+      "it-clip-meta",
+      "it-clip-preview",
+      "it-clip-stage",
       "it-color-hex",
       "it-color-input",
       "it-color-picker",
+      "it-composer",
+      "it-composer-actions",
+      "it-composer-attachments",
+      "it-composer-bar",
+      "it-composer-controls",
+      "it-composer-input",
       "it-confirm-actions",
       "it-confirm-modal",
       "it-console",
@@ -4788,6 +5105,13 @@
       "it-modal-head",
       "it-modal-subtitle",
       "it-modal-title-group",
+      "it-msg",
+      "it-msg-attachments",
+      "it-msg-body",
+      "it-msg-foot",
+      "it-msg-head",
+      "it-msg-identity",
+      "it-msg-meta",
       "it-nav-badge",
       "it-nav-divider",
       "it-nav-group",
@@ -4809,6 +5133,11 @@
       "it-panel-desc",
       "it-panel-head",
       "it-panel-title",
+      "it-pipeline",
+      "it-pipeline-connector",
+      "it-pipeline-copy",
+      "it-pipeline-marker",
+      "it-pipeline-step",
       "it-popover",
       "it-preview-chart",
       "it-preview-chart-area",
@@ -4823,6 +5152,11 @@
       "it-progress-seg",
       "it-radio-card",
       "it-radio-group",
+      "it-repo-pin-btn",
+      "it-repo-row",
+      "it-repo-row-main",
+      "it-repo-row-meta",
+      "it-repo-sidebar",
       "it-root",
       "it-segmented",
       "it-segmented-btn",
@@ -4909,6 +5243,10 @@
       "it-tile-icon",
       "it-tile-title",
       "it-tile-title-group",
+      "it-timeline",
+      "it-timeline-jump-btn",
+      "it-timeline-scroll",
+      "it-timeline-track",
       "it-toast",
       "it-toast-actions",
       "it-toast-body",
@@ -4926,6 +5264,10 @@
       "it-topbar",
       "it-topbar-zone",
       "it-tr-child",
+      "it-turn-bar",
+      "it-turn-bar-actions",
+      "it-turn-bar-main",
+      "it-turn-bar-meta",
       "it-vibe-grid",
       "it-wcag-meter",
       "it-wcag-pair"
