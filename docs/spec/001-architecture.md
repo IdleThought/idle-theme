@@ -10,12 +10,13 @@
 
 ## 1. Executive Overview & Toolchain Contract
 
-`idle-theme` is the single-source-of-truth design system, pure-Rust CSS/token engine, monochrome SVG icon registry, thin Dioxus `0.7.10` component library, deterministic UI guardrail linter, AI contract exporter, and interactive desktop studio shared across all four `Idle*` applications:
+`idle-theme` is the single-source-of-truth design system, pure-Rust CSS/token engine, monochrome SVG icon registry, thin Dioxus `0.7.10` component library, deterministic UI guardrail linter, AI contract exporter, and interactive desktop studio shared across all five `Idle*` applications:
 
 1. **`idle-market`** (v4.2.0) — Dioxus `0.7.10` Desktop + `tray-icon` 24/7 daemon
 2. **`idle-resource`** (v0.1.0) — Dioxus `0.7.10` Desktop + pure-Rust Win32 GDI/SDF `--tray-only` & multi-monitor layered taskbar strips
 3. **`idle-sync`** (v0.1.0) — Tauri `2.13.1` + Vanilla TypeScript `5.9.3` / Vite `6.4.6` multi-webview desktop app
 4. **`idle-sim-craft`** (v1.0.0) — Dioxus `0.7.10` Desktop + Axum `0.8.9` / `dioxus-liveview` `0.7.10` headless Docker web server
+5. **`idle-orchestration`** (v0.1.0) — Dioxus `0.7.10` Desktop orchestration workbench + SQLite WAL / ACP / MCP / QA sidecars
 
 ### 1.1 Locked Toolchain & Compiler Policy
 

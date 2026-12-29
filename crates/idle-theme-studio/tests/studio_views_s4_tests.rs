@@ -318,6 +318,7 @@ fn view6_settings_preview_renders_generic_capabilities_and_sync_modes() {
         "idle-resource",
         "idle-sync",
         "idle-sim-craft",
+        "idle-orchestration",
     ] {
         assert!(
             !default_body.contains(app_name),
@@ -445,6 +446,7 @@ fn view7_contract_inspector_renders_17_rules_generic_namespaces_proposal_and_dig
         "idle-resource",
         "idle-sync",
         "idle-sim-craft",
+        "idle-orchestration",
         "domain_nikke.css",
     ] {
         assert!(

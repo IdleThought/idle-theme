@@ -1,6 +1,6 @@
 # idle-theme
 
-Unified design system, pure-Rust token engine, monochrome SVG icon registry, headless Dioxus `0.7.10` UI primitives, zero-Node Tauri/TypeScript bridge, and mechanical AI guardrails shared across `idle-market`, `idle-resource`, `idle-sync`, and `idle-sim-craft`.
+Unified design system, pure-Rust token engine, monochrome SVG icon registry, headless Dioxus `0.7.10` UI primitives, zero-Node Tauri/TypeScript bridge, and mechanical AI guardrails shared across `idle-market`, `idle-resource`, `idle-sync`, `idle-sim-craft`, and `idle-orchestration`.
 
 - **Toolchain:** Rust Edition `2024` | Cargo Resolver `3` | MSRV `1.95` | `#![forbid(unsafe_code)]`
 - **Status:** Phase 2 complete (`6` active workspace crates, `ai/` contract, `ts/` bridge, `xtask`, `.run/` configs). Phase 3 adds the `idle-theme-studio` desktop workbench.

@@ -260,6 +260,15 @@ pub const IDLE_SIM_CRAFT_DEFAULTS: AppThemeDefaults = AppThemeDefaults {
     supports_dual_profile: false,
     default_accent_swatch_id: Some(AccentSwatchId::CyanPulse),
 };
+/// Default profile for `idle-orchestration`.
+pub const IDLE_ORCHESTRATION_DEFAULTS: AppThemeDefaults = AppThemeDefaults {
+    glass: GlassIntensity::Crisp,
+    glow: AmbientGlowLevel::Subtle,
+    corners: CornerStyle::Modern,
+    density: Density::Comfortable,
+    supports_dual_profile: false,
+    default_accent_swatch_id: None,
+};
 
 impl Default for AppThemeDefaults {
     fn default() -> Self {

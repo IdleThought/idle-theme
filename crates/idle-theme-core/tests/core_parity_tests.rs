@@ -6,8 +6,9 @@ use std::fs;
 use std::path::PathBuf;
 
 use idle_theme_core::{
-    AccentSwatchId, AppearanceMode, BUILTIN_SWATCHES, BUILTIN_THEMES, ChartColorMode, CornerStyle,
-    DARK_THEMES, Density, GlassIntensity, HexColor, IDLE_MARKET_DEFAULTS, IDLE_RESOURCE_DEFAULTS,
+    AccentSwatchId, AmbientGlowLevel, AppearanceMode, BUILTIN_SWATCHES, BUILTIN_THEMES,
+    ChartColorMode, CornerStyle, DARK_THEMES, Density, GlassIntensity, HexColor,
+    IDLE_MARKET_DEFAULTS, IDLE_ORCHESTRATION_DEFAULTS, IDLE_RESOURCE_DEFAULTS,
     IDLE_SIM_CRAFT_DEFAULTS, IDLE_SYNC_DEFAULTS, LIGHT_THEMES, ResolvedTheme, Rgb8, Rgba8,
     StatusInks, ThemeConfig, ThemeDefinition, ThemeError, ThemeId, ThemeKind, ThemePalette,
     ThemeRegistry, VibeTweaks, apply_vibe_tweaks, enforce_distinct_profile_themes,
@@ -185,6 +186,11 @@ fn legacy_theme_aliases_and_sim_craft_defaults() {
         IDLE_SIM_CRAFT_DEFAULTS.default_accent_swatch_id,
         Some(AccentSwatchId::CyanPulse)
     );
+
+    assert_eq!(IDLE_ORCHESTRATION_DEFAULTS.glass, GlassIntensity::Crisp);
+    assert_eq!(IDLE_ORCHESTRATION_DEFAULTS.glow, AmbientGlowLevel::Subtle);
+    const { assert!(!IDLE_ORCHESTRATION_DEFAULTS.supports_dual_profile) };
+    assert_eq!(IDLE_ORCHESTRATION_DEFAULTS.default_accent_swatch_id, None);
 
     let sim_cfg = ThemeConfig::default_for(IDLE_SIM_CRAFT_DEFAULTS);
     assert_eq!(sim_cfg.accent_swatch_id.as_deref(), Some("cyan-pulse"));

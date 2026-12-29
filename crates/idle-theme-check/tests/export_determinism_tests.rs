@@ -161,6 +161,7 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
         "idle-resource",
         "idle-sync",
         "idle-sim-craft",
+        "idle-orchestration",
     ] {
         assert!(
             !ns_obj.contains_key(app_name),

@@ -10,7 +10,7 @@ use crate::config::ThemeKind;
 use crate::error::ThemeError;
 use crate::registry::ThemeId;
 
-/// 20-slot semantic color palette shared across all 4 `Idle*` apps.
+/// 20-slot semantic color palette shared across all `Idle*` apps.
 ///
 /// Series slots serialize canonically as `series_1`..`series_8` while accepting
 /// both market (`series_price`..`series_signal`) and telemetry (`series_cpu`..`series_pinned`)

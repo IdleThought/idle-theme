@@ -106,12 +106,12 @@ fn HeaderAndTilesCard(controls: GalleryControls) -> Element {
                 div { class: "studio-kpi-grid",
                     ItKpiTile {
                         label: "Strict Coverage".to_string(),
-                        value: "4 / 4".to_string(),
+                        value: "5 / 5".to_string(),
                         delta: "+100%".to_string(),
                         variant: ItKpiVariant::Safe,
                         icon: IconId::ShieldCheck,
                         trend_tone: Some(ItTone::Safe),
-                        tooltip: "All 4 consumer apps run legacy_stage = strict.".to_string(),
+                        tooltip: "All 5 consumer apps run legacy_stage = strict.".to_string(),
                         info_tip: "Verified via idle-theme-check lint.".to_string(),
                         footer: rsx! { span { class: "it-settings-meta", "No regressions" } },
                     }
