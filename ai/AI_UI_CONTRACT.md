@@ -1,6 +1,6 @@
 # idle-theme AI UI Contract
 
-- Version: `0.1.22` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`
+- Version: `0.1.23` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`
 - Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `84` icons / `37` groups, `177` vars, `286` classes).
 
 ## Top 10 Non-Negotiable UI Rules
