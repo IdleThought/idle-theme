@@ -180,7 +180,7 @@
   min-width: 0;
   height: 6px;
   border-radius: var(--it-radius-pill);
-  background: color-mix(in oklch, var(--it-text-primary) 8%, var(--it-bg-canvas));
+  background: color-mix(in oklch, var(--it-text-primary) 14%, transparent);
   overflow: hidden;
 }
 

@@ -32,26 +32,26 @@
 }
 
 .it-toast.is-info {
-  border-color: color-mix(in oklch, var(--it-status-info) 32%, var(--it-border-default));
-  background: color-mix(in oklch, var(--it-status-info) 6%, var(--it-bg-elevated));
+  border-color: color-mix(in oklch, var(--it-status-info) 42%, transparent);
+  background: linear-gradient(color-mix(in oklch, var(--it-status-info) 9%, transparent), color-mix(in oklch, var(--it-status-info) 9%, transparent)), var(--it-bg-elevated);
   box-shadow: inset 3px 0 0 var(--it-status-info), var(--it-shadow-popover);
 }
 
 .it-toast.is-safe {
-  border-color: color-mix(in oklch, var(--it-status-safe) 32%, var(--it-border-default));
-  background: color-mix(in oklch, var(--it-status-safe) 6%, var(--it-bg-elevated));
+  border-color: color-mix(in oklch, var(--it-status-safe) 42%, transparent);
+  background: linear-gradient(color-mix(in oklch, var(--it-status-safe) 9%, transparent), color-mix(in oklch, var(--it-status-safe) 9%, transparent)), var(--it-bg-elevated);
   box-shadow: inset 3px 0 0 var(--it-status-safe), var(--it-shadow-popover);
 }
 
 .it-toast.is-warn {
-  border-color: color-mix(in oklch, var(--it-status-warn) 32%, var(--it-border-default));
-  background: color-mix(in oklch, var(--it-status-warn) 6%, var(--it-bg-elevated));
+  border-color: color-mix(in oklch, var(--it-status-warn) 42%, transparent);
+  background: linear-gradient(color-mix(in oklch, var(--it-status-warn) 9%, transparent), color-mix(in oklch, var(--it-status-warn) 9%, transparent)), var(--it-bg-elevated);
   box-shadow: inset 3px 0 0 var(--it-status-warn), var(--it-shadow-popover);
 }
 
 .it-toast.is-danger {
-  border-color: color-mix(in oklch, var(--it-status-danger) 32%, var(--it-border-default));
-  background: color-mix(in oklch, var(--it-status-danger) 6%, var(--it-bg-elevated));
+  border-color: color-mix(in oklch, var(--it-status-danger) 42%, transparent);
+  background: linear-gradient(color-mix(in oklch, var(--it-status-danger) 9%, transparent), color-mix(in oklch, var(--it-status-danger) 9%, transparent)), var(--it-bg-elevated);
   box-shadow: inset 3px 0 0 var(--it-status-danger), var(--it-shadow-popover);
 }
 
@@ -127,7 +127,7 @@
 }
 
 [data-it-kind="light"] .it-toast:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: var(--it-bg-surface); }
-[data-it-kind="light"] .it-toast.is-info:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: color-mix(in oklch, var(--it-status-info) 6%, var(--it-bg-surface)); }
-[data-it-kind="light"] .it-toast.is-safe:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: color-mix(in oklch, var(--it-status-safe) 6%, var(--it-bg-surface)); }
-[data-it-kind="light"] .it-toast.is-warn:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: color-mix(in oklch, var(--it-status-warn) 6%, var(--it-bg-surface)); }
-[data-it-kind="light"] .it-toast.is-danger:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: color-mix(in oklch, var(--it-status-danger) 6%, var(--it-bg-surface)); }
+[data-it-kind="light"] .it-toast.is-info:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: linear-gradient(color-mix(in oklch, var(--it-status-info) 7%, transparent), color-mix(in oklch, var(--it-status-info) 7%, transparent)), var(--it-bg-surface); }
+[data-it-kind="light"] .it-toast.is-safe:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: linear-gradient(color-mix(in oklch, var(--it-status-safe) 7%, transparent), color-mix(in oklch, var(--it-status-safe) 7%, transparent)), var(--it-bg-surface); }
+[data-it-kind="light"] .it-toast.is-warn:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: linear-gradient(color-mix(in oklch, var(--it-status-warn) 7%, transparent), color-mix(in oklch, var(--it-status-warn) 7%, transparent)), var(--it-bg-surface); }
+[data-it-kind="light"] .it-toast.is-danger:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: linear-gradient(color-mix(in oklch, var(--it-status-danger) 7%, transparent), color-mix(in oklch, var(--it-status-danger) 7%, transparent)), var(--it-bg-surface); }

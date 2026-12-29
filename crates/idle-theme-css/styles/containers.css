@@ -112,9 +112,9 @@
   background: var(--it-bg-surface);
 }
 
-.it-kpi.is-safe { background: var(--it-status-safe-soft); border-color: color-mix(in oklch, var(--it-status-safe) 36%, var(--it-border-subtle)); box-shadow: inset 3px 0 0 var(--it-status-safe); }
-.it-kpi.is-warn { background: var(--it-status-warn-soft); border-color: color-mix(in oklch, var(--it-status-warn) 36%, var(--it-border-subtle)); box-shadow: inset 3px 0 0 var(--it-status-warn); }
-.it-kpi.is-danger { background: var(--it-status-danger-soft); border-color: color-mix(in oklch, var(--it-status-danger) 36%, var(--it-border-subtle)); box-shadow: inset 3px 0 0 var(--it-status-danger); }
+.it-kpi.is-safe { background: var(--it-status-safe-soft); border-color: color-mix(in oklch, var(--it-status-safe) 40%, transparent); box-shadow: inset 3px 0 0 var(--it-status-safe); }
+.it-kpi.is-warn { background: var(--it-status-warn-soft); border-color: color-mix(in oklch, var(--it-status-warn) 40%, transparent); box-shadow: inset 3px 0 0 var(--it-status-warn); }
+.it-kpi.is-danger { background: var(--it-status-danger-soft); border-color: color-mix(in oklch, var(--it-status-danger) 40%, transparent); box-shadow: inset 3px 0 0 var(--it-status-danger); }
 [dir="rtl"] .it-kpi.is-safe { box-shadow: inset -3px 0 0 var(--it-status-safe); }
 [dir="rtl"] .it-kpi.is-warn { box-shadow: inset -3px 0 0 var(--it-status-warn); }
 [dir="rtl"] .it-kpi.is-danger { box-shadow: inset -3px 0 0 var(--it-status-danger); }
@@ -248,9 +248,9 @@
 
 .it-tabs.is-pill {
   padding: var(--it-segmented-pad);
-  border: 1px solid var(--it-border-subtle);
+  border: 1px solid var(--it-border-default);
   border-radius: var(--it-radius-md);
-  background: var(--it-bg-inset);
+  background: var(--it-bg-canvas);
 }
 
 .it-tabs.is-pill.is-sm {
@@ -302,6 +302,7 @@
 .it-tabs.is-underline .it-tab.is-active {
   color: var(--it-text-primary);
   border-bottom-color: var(--it-accent-primary);
+  font-weight: var(--it-weight-semibold);
 }
 
 .it-tabs.is-pill .it-tab {
@@ -309,11 +310,12 @@
 }
 
 .it-tabs.is-pill .it-tab.is-active {
-  background: var(--it-bg-elevated);
-  border-color: transparent;
+  background: var(--it-bg-active);
+  border-color: var(--it-accent-border);
   color: var(--it-text-primary);
+  font-weight: var(--it-weight-semibold);
 }
-.it-tabs.is-pill .it-tab.is-active:not(:focus-visible) { box-shadow: inset 0 1px 0 color-mix(in oklch, var(--it-text-primary) 10%, transparent), 0 1px 2px color-mix(in oklch, var(--it-bg-canvas) 45%, transparent); }
+.it-tabs.is-pill .it-tab.is-active:not(:focus-visible) { box-shadow: inset 0 1px 0 color-mix(in oklch, var(--it-text-primary) 12%, transparent), 0 1px 2px color-mix(in oklch, var(--it-bg-canvas) 45%, transparent); }
 
 .it-tabs.is-rail .it-tab {
   justify-content: flex-start;

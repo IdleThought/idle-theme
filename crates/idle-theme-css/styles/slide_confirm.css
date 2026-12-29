@@ -64,7 +64,7 @@
   width: 38px;
   height: 36px;
   border: 3px solid transparent;
-  border-radius: var(--it-radius-sm);
+  border-radius: calc(var(--it-radius-md) - 1px);
   background: var(--it-accent-primary);
   background-clip: padding-box;
   color: var(--it-accent-ink);
@@ -114,7 +114,7 @@
 
 .it-slide-confirm.is-danger .it-slide-track {
   border-color: color-mix(in oklch, var(--it-status-danger) 42%, transparent);
-  background: color-mix(in oklch, var(--it-status-danger) 9%, var(--it-bg-canvas));
+  background: linear-gradient(color-mix(in oklch, var(--it-status-danger) 10%, transparent), color-mix(in oklch, var(--it-status-danger) 10%, transparent)), var(--it-bg-canvas);
 }
 
 .it-slide-confirm.is-danger .it-slide-label {
@@ -187,7 +187,7 @@
 .it-slide-confirm.is-confirmed .it-slide-label { color: var(--it-text-primary); }
 
 [data-it-kind="light"] .it-slide-thumb:not(:focus-visible):not([data-it-kind="light"] [data-it-kind="dark"] *) { box-shadow: 0 1px 3px color-mix(in oklch, var(--it-text-primary) 16%, transparent); }
-[data-it-kind="light"] .it-slide-confirm.is-danger .it-slide-track:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: color-mix(in oklch, var(--it-status-danger) 7%, var(--it-bg-surface)); }
+[data-it-kind="light"] .it-slide-confirm.is-danger .it-slide-track:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: linear-gradient(color-mix(in oklch, var(--it-status-danger) 8%, transparent), color-mix(in oklch, var(--it-status-danger) 8%, transparent)), var(--it-bg-surface); }
 [data-it-kind="light"] .it-slide-confirm.is-danger .it-slide-label:not([data-it-kind="light"] [data-it-kind="dark"] *) { color: color-mix(in oklch, var(--it-status-danger) 65%, var(--it-text-primary)); }
 [data-it-kind="light"] .it-slide-confirm.is-danger .it-slide-fill:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: color-mix(in oklch, var(--it-status-danger) 16%, transparent); }
 [data-it-kind="light"] .it-slide-confirm.is-confirmed .it-slide-fill:not([data-it-kind="light"] [data-it-kind="dark"] *) { background: color-mix(in oklch, var(--it-status-safe) 16%, transparent); }

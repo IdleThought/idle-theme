@@ -112,3 +112,121 @@ fn all_static_stylesheets_avoid_physical_directional_properties_and_outline_none
         );
     }
 }
+
+#[test]
+fn slider_status_hue_slide_thumb_and_active_tab_regressions() {
+    for track_sel in [
+        "\n.it-slider::-webkit-slider-runnable-track {",
+        "\n.it-slider::-moz-range-track {",
+    ] {
+        let start = BASE_BUNDLE_CSS
+            .find(track_sel)
+            .unwrap_or_else(|| panic!("missing {track_sel}"));
+        let end = BASE_BUNDLE_CSS[start..]
+            .find('}')
+            .expect("unclosed slider track rule")
+            + start;
+        let body = &BASE_BUNDLE_CSS[start..=end];
+        for needle in [
+            "height: 6px;",
+            "border-radius: var(--it-radius-pill);",
+            "var(--it-slider-pct)",
+            "color-mix(in oklch, var(--it-text-primary) 22%, transparent)",
+        ] {
+            assert!(
+                body.contains(needle),
+                "{track_sel} missing '{needle}': {body}"
+            );
+        }
+    }
+    assert!(BASE_BUNDLE_CSS.contains("margin-top: calc(var(--it-space-1) * -1.25);"));
+    assert!(
+        !BASE_BUNDLE_CSS.contains(".it-slider { background-clip: content-box; border-radius: 0; }")
+    );
+    let coarse_start = TOKENS_BASE_CSS
+        .find("@media (pointer: coarse)")
+        .expect("missing coarse pointer query");
+    assert!(
+        TOKENS_BASE_CSS[coarse_start..].contains("margin-top: -9px;"),
+        "coarse pointer slider thumb must center vertically with margin-top: -9px"
+    );
+
+    for &(name, css) in STATIC_STYLESHEETS {
+        let mut cursor = 0;
+        while let Some(rel_idx) = css[cursor..].find("color-mix(in oklch, var(--it-status-") {
+            let start = cursor + rel_idx;
+            let mut depth = 0usize;
+            let mut end = start;
+            for (off, ch) in css[start..].char_indices() {
+                if ch == '(' {
+                    depth += 1;
+                } else if ch == ')' {
+                    depth -= 1;
+                    if depth == 0 {
+                        end = start + off;
+                        break;
+                    }
+                }
+            }
+            let call = &css[start..=end];
+            assert!(
+                !call.contains("var(--it-border-"),
+                "{name} mixes status hue with chromatic border token in '{call}'"
+            );
+            cursor = end + 1;
+        }
+    }
+
+    let thumb_start = BASE_BUNDLE_CSS
+        .find("\n.it-slide-thumb {")
+        .expect("missing .it-slide-thumb rule");
+    let thumb_end = BASE_BUNDLE_CSS[thumb_start..]
+        .find('}')
+        .expect("unclosed .it-slide-thumb rule")
+        + thumb_start;
+    assert!(
+        BASE_BUNDLE_CSS[thumb_start..=thumb_end]
+            .contains("border-radius: calc(var(--it-radius-md) - 1px);"),
+        ".it-slide-thumb must use concentric border-radius"
+    );
+
+    for sel in ["\n.it-segmented {", "\n.it-tabs.is-pill {"] {
+        let start = BASE_BUNDLE_CSS
+            .find(sel)
+            .unwrap_or_else(|| panic!("missing {sel}"));
+        let end = BASE_BUNDLE_CSS[start..]
+            .find('}')
+            .expect("unclosed track rule")
+            + start;
+        let body = &BASE_BUNDLE_CSS[start..=end];
+        assert!(
+            body.contains("background: var(--it-bg-canvas);"),
+            "{sel} missing recessed canvas background: {body}"
+        );
+        assert!(
+            body.contains("border: 1px solid var(--it-border-default);"),
+            "{sel} missing default border: {body}"
+        );
+    }
+
+    for sel in [
+        "\n.it-segmented-btn.is-active {",
+        "\n.it-tabs.is-pill .it-tab.is-active {",
+    ] {
+        let start = BASE_BUNDLE_CSS
+            .find(sel)
+            .unwrap_or_else(|| panic!("missing {sel}"));
+        let end = BASE_BUNDLE_CSS[start..]
+            .find('}')
+            .expect("unclosed active rule")
+            + start;
+        let body = &BASE_BUNDLE_CSS[start..=end];
+        for needle in [
+            "background: var(--it-bg-active);",
+            "border-color: var(--it-accent-border);",
+            "font-weight: var(--it-weight-semibold);",
+        ] {
+            assert!(body.contains(needle), "{sel} missing '{needle}': {body}");
+        }
+    }
+}

@@ -125,9 +125,8 @@ body {
 }
 
 /* RTL overrides for directional gradients, transforms, and origins */
-[dir="rtl"] .it-slider {
-  background: linear-gradient(to left, var(--it-accent-primary) var(--it-slider-pct), color-mix(in oklch, var(--it-text-primary) 10%, var(--it-bg-canvas)) var(--it-slider-pct));
-}
+[dir="rtl"] .it-slider::-webkit-slider-runnable-track { background: linear-gradient(to left, var(--it-accent-primary) var(--it-slider-pct), color-mix(in oklch, var(--it-text-primary) 22%, transparent) var(--it-slider-pct)); }
+[dir="rtl"] .it-slider::-moz-range-track { background: linear-gradient(to left, var(--it-accent-primary) var(--it-slider-pct), color-mix(in oklch, var(--it-text-primary) 22%, transparent) var(--it-slider-pct)); }
 
 [dir="rtl"] .it-switch[aria-checked="true"] .it-switch-thumb,
 [dir="rtl"] .it-switch.is-checked .it-switch-thumb {

@@ -159,9 +159,9 @@
   align-items: center;
   gap: calc(var(--it-space-1) / 2);
   padding: var(--it-segmented-pad);
-  border: 1px solid var(--it-border-subtle);
+  border: 1px solid var(--it-border-default);
   border-radius: var(--it-radius-md);
-  background: var(--it-bg-inset);
+  background: var(--it-bg-canvas);
 }
 
 .it-segmented.is-full {
@@ -194,9 +194,9 @@
 }
 
 .it-segmented-btn.is-active {
-  background: var(--it-bg-elevated);
-  border-color: transparent;
-  color: var(--it-text-primary);
+  background: var(--it-bg-active);
+  border-color: var(--it-accent-border);
+  color: var(--it-text-primary); font-weight: var(--it-weight-semibold);
 }
 
 .it-segmented-btn:disabled, .it-segmented-btn[aria-disabled="true"] {
@@ -228,7 +228,7 @@
   height: 20px;
   border: 1px solid var(--it-border-strong);
   border-radius: var(--it-radius-pill);
-  background: color-mix(in oklch, var(--it-text-primary) 10%, var(--it-bg-canvas));
+  background: color-mix(in oklch, var(--it-text-primary) 12%, transparent);
   transition: background var(--it-ease-med), border-color var(--it-ease-med);
 }
 
@@ -299,7 +299,7 @@
   height: 18px;
   border: 1px solid var(--it-border-strong);
   border-radius: var(--it-radius-xs);
-  background: color-mix(in oklch, var(--it-text-primary) 10%, var(--it-bg-canvas));
+  background: color-mix(in oklch, var(--it-text-primary) 12%, transparent);
   color: var(--it-accent-ink);
   transition: background var(--it-ease-fast), border-color var(--it-ease-fast), transform var(--it-ease-fast);
 }

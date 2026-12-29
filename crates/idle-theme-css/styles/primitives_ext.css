@@ -294,7 +294,7 @@
   gap: var(--it-space-2);
   min-width: 0;
   padding: var(--it-empty-pad);
-  border: 1px solid color-mix(in oklch, var(--it-status-danger) 28%, var(--it-border-default));
+  border: 1px solid color-mix(in oklch, var(--it-status-danger) 38%, transparent);
   border-radius: var(--it-radius-lg);
   background: radial-gradient(80% 70% at 50% 0%, color-mix(in oklch, var(--it-status-danger) 10%, transparent), transparent 70%), var(--it-bg-surface);
   text-align: center;
