@@ -51,7 +51,7 @@ const TYPE_ROLES: &[(&str, &str, &str, &str)] = &[
     (
         "--it-text-xs",
         "studio-type-xs",
-        "0.72rem/500",
+        "0.75rem/500",
         "Badges & captions",
     ),
 ];

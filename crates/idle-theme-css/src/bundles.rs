@@ -67,6 +67,8 @@ pub const CONTEXT_MENU_CSS: &str = include_str!("../styles/context_menu.css");
 pub const ORCHESTRATION_CSS: &str = include_str!("../styles/orchestration.css");
 /// Conversation primitives (`ItConversationTimeline`, `ItAgentMessage`, `ItPromptComposer`).
 pub const CONVERSATION_CSS: &str = include_str!("../styles/conversation.css");
+/// Cross-component WebView2 polish: padding-box clip, optical centering, concentric radii, squircles.
+pub const POLISH_CSS: &str = include_str!("../styles/polish.css");
 
 /// Combined component stylesheet across all catalog categories plus toast styles.
 pub const COMPONENTS_CSS: &str = concat!(
@@ -93,6 +95,7 @@ pub const COMPONENTS_CSS: &str = concat!(
     include_str!("../styles/forms.css"),
     include_str!("../styles/orchestration.css"),
     include_str!("../styles/conversation.css"),
+    include_str!("../styles/polish.css"),
     "\n}\n",
 );
 
@@ -124,6 +127,7 @@ pub const BASE_BUNDLE_CSS: &str = concat!(
     include_str!("../styles/orchestration.css"),
     include_str!("../styles/conversation.css"),
     include_str!("../styles/settings.css"),
+    include_str!("../styles/polish.css"),
     "\n}\n",
 );
 
@@ -136,10 +140,11 @@ pub const TOAST_BUNDLE_CSS: &str = concat!(
     include_str!("../styles/controls_buttons.css"),
     include_str!("../styles/controls_inputs.css"),
     include_str!("../styles/toast.css"),
+    include_str!("../styles/polish.css"),
     "\n}\n",
 );
 
-/// Named list of all 26 static CSS module files for hygiene and lint checks.
+/// Named list of all 27 static CSS module files for hygiene and lint checks.
 pub const STATIC_STYLESHEETS: &[(&str, &str)] = &[
     ("tokens.css", TOKENS_BASE_CSS),
     ("modifiers.css", MODIFIERS_CSS),
@@ -167,4 +172,5 @@ pub const STATIC_STYLESHEETS: &[(&str, &str)] = &[
     ("forms.css", FORMS_CSS),
     ("orchestration.css", ORCHESTRATION_CSS),
     ("conversation.css", CONVERSATION_CSS),
+    ("polish.css", POLISH_CSS),
 ];

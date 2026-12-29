@@ -291,14 +291,16 @@ pub fn ItErrorState(
 pub fn ItSpinner(
     #[props(default)] size: ItSpinnerSize,
     #[props(default = "Loading".to_string(), into)] aria_label: String,
+    #[props(default)] decorative: bool,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
     let classes = join_classes(&["it-spinner", size.class_name()], class.as_deref());
     rsx! {
         span {
             class: "{classes}",
-            role: "status",
-            aria_label: "{aria_label}",
+            role: (!decorative).then_some("status"),
+            aria_label: (!decorative).then_some(aria_label),
+            aria_hidden: decorative.then_some("true"),
         }
     }
 }

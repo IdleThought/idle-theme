@@ -166,7 +166,7 @@ pub fn ItPromptComposer(
                         {controls}
                     }
                     if let Some(ref text) = hint {
-                        span { class: "it-turn-bar-meta it-num", "{text}" }
+                        span { class: "it-composer-hint it-num", "{text}" }
                     }
                 }
                 div { class: "it-composer-actions",

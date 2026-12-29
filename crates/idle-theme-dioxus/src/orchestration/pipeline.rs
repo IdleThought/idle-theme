@@ -199,7 +199,7 @@ fn StepInner(step: ItPhaseStep) -> Element {
         span { class: "it-pipeline-copy",
             span { "{step.label}" }
             if let Some(ref sub) = step.subtitle {
-                span { class: "it-turn-bar-meta", "{sub}" }
+                span { class: "it-pipeline-sub", "{sub}" }
             }
         }
         if let Some(cycles) = step.cycle_count {

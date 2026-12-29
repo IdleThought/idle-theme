@@ -13,8 +13,8 @@ use crate::util::join_classes;
 pub enum ItAgentRole {
     #[default]
     User,
-    CloudGemini,
-    Antigravity,
+    Assistant,
+    Worker,
     Orchestrator,
     System,
 }
@@ -23,8 +23,8 @@ impl ItAgentRole {
     pub(crate) const fn icon(self) -> IconId {
         match self {
             Self::User => IconId::Users,
-            Self::CloudGemini => IconId::Sparkles,
-            Self::Antigravity => IconId::Bot,
+            Self::Assistant => IconId::Sparkles,
+            Self::Worker => IconId::Bot,
             Self::Orchestrator => IconId::Activity,
             Self::System => IconId::Info,
         }
@@ -33,8 +33,8 @@ impl ItAgentRole {
     pub(crate) const fn message_class(self) -> &'static str {
         match self {
             Self::User => "is-role-user",
-            Self::CloudGemini => "is-role-cloud",
-            Self::Antigravity => "is-role-antigravity",
+            Self::Assistant => "is-role-assistant",
+            Self::Worker => "is-role-worker",
             Self::Orchestrator => "is-role-orchestrator",
             Self::System => "is-role-system",
         }
@@ -43,8 +43,8 @@ impl ItAgentRole {
     pub(crate) const fn badge_tone(self) -> ItTone {
         match self {
             Self::User => ItTone::Accent,
-            Self::CloudGemini => ItTone::Info,
-            Self::Antigravity => ItTone::Safe,
+            Self::Assistant => ItTone::Info,
+            Self::Worker => ItTone::Safe,
             Self::Orchestrator => ItTone::Accent,
             Self::System => ItTone::Neutral,
         }
@@ -53,8 +53,8 @@ impl ItAgentRole {
     pub(crate) const fn label(self) -> &'static str {
         match self {
             Self::User => "User",
-            Self::CloudGemini => "Cloud Gemini",
-            Self::Antigravity => "Antigravity",
+            Self::Assistant => "Assistant",
+            Self::Worker => "Worker",
             Self::Orchestrator => "Orchestrator",
             Self::System => "System",
         }
@@ -127,6 +127,8 @@ fn format_elapsed(secs: u64) -> String {
 #[component]
 pub fn ItTurnStatusBar(
     #[props(default)] active_role: ItAgentRole,
+    #[props(optional, into)] role_label: Option<String>,
+    #[props(optional)] role_icon: Option<IconId>,
     #[props(default)] state: ItTurnPhaseState,
     #[props(into)] status_label: String,
     #[props(optional, into)] detail: Option<String>,
@@ -143,6 +145,12 @@ pub fn ItTurnStatusBar(
 ) -> Element {
     let classes = join_classes(&["it-turn-bar", state.class_name()], class.as_deref());
     let show_spinner = state.is_active_spinner() || stopping;
+    let display_role = role_label
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| active_role.label());
+    let display_icon = role_icon.unwrap_or_else(|| active_role.icon());
     let elapsed_text = elapsed_secs.map(format_elapsed);
     let cycle_text = match (cycle_current, cycle_max) {
         (Some(cur), Some(max)) => Some(format!("{cur}/{max}")),
@@ -151,15 +159,15 @@ pub fn ItTurnStatusBar(
     };
 
     rsx! {
-        div { class: "{classes}", role: "status",
+        div { class: "{classes}", role: "region", aria_label: "Turn status",
             div { class: "it-turn-bar-main",
-                ItBadge { tone: active_role.badge_tone(), leading_icon: active_role.icon(),
-                    "{active_role.label()}"
+                ItBadge { tone: active_role.badge_tone(), leading_icon: display_icon,
+                    "{display_role}"
                 }
                 if show_spinner {
-                    ItSpinner { size: ItSpinnerSize::Sm, aria_label: "Working".to_string() }
+                    ItSpinner { size: ItSpinnerSize::Sm, decorative: true }
                 }
-                span { aria_live: "polite", "{status_label}" }
+                span { role: "status", "{status_label}" }
                 if let Some(ref extra) = detail {
                     span { class: "it-turn-bar-meta", "{extra}" }
                 }

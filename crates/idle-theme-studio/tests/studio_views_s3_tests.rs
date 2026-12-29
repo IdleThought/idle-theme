@@ -260,12 +260,13 @@ fn view3_gallery_renders_all_five_categories_and_primitives() {
     );
     let body = strip_style_blocks(&html);
     for tab in [
-        "All (6)",
+        "All (7)",
         "App Shell",
         "Containers",
         "Actions &#38; Controls",
         "Data &#38; Media",
         "Feedback &#38; Overlays",
+        "Orchestration",
     ] {
         assert!(body.contains(tab), "missing tab '{tab}'");
     }

@@ -117,6 +117,7 @@ body {
 .it-nav-item:focus-visible,
 .it-tabs .it-tab:focus-visible,
 .it-th-btn:focus-visible,
+.it-timeline-scroll:focus-visible,
 .it-toast .it-btn:focus-visible,
 .it-toast .it-icon-btn:focus-visible {
   outline: 2px solid transparent;

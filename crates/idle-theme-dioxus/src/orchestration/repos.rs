@@ -71,7 +71,7 @@ pub fn ItRepoPinSidebar(
 ) -> Element {
     let classes = join_classes(&["it-repo-sidebar"], class.as_deref());
     let header_el = Some(rsx! {
-        div { class: "it-msg-identity",
+        div { class: "it-repo-sidebar-head",
             if !collapsed {
                 strong { "Repositories" }
             }
@@ -105,9 +105,21 @@ pub fn ItRepoPinSidebar(
                         let active = active_repo_id.as_deref() == Some(repo.id.as_str());
                         let select_id = repo.id.clone();
                         let pin_id = repo.id.clone();
-                        let tip_text = match repo.branch {
+                        let path_hint = repo.path_hint.trim();
+                        let base_tip = match repo.branch {
                             Some(ref br) => format!("{} ({br})", repo.name),
                             None => repo.name.clone(),
+                        };
+                        let tooltip_text = if collapsed {
+                            if path_hint.is_empty() {
+                                Some(base_tip.clone())
+                            } else {
+                                Some(format!("{base_tip} — {path_hint}"))
+                            }
+                        } else if !path_hint.is_empty() {
+                            Some(path_hint.to_string())
+                        } else {
+                            None
                         };
                         let main_cls = it_nav_item_class(active, false, Some("it-repo-row-main"));
                         let pin_label = if repo.pinned {
@@ -121,7 +133,7 @@ pub fn ItRepoPinSidebar(
                                 r#type: "button",
                                 class: "{main_cls}",
                                 aria_current: active.then_some("page"),
-                                aria_label: collapsed.then_some(tip_text.clone()),
+                                aria_label: if collapsed { tooltip_text.clone() } else { None },
                                 onclick: move |_| {
                                     if let Some(handler) = &on_select_repo {
                                         handler.call(select_id.clone());
@@ -133,8 +145,8 @@ pub fn ItRepoPinSidebar(
                                 }
                                 ItIcon { id: IconId::FolderGit, size: IconSize::Sm }
                                 if !collapsed {
-                                    span { class: "it-nav-label",
-                                        span { "{repo.name}" }
+                                    span { class: "it-repo-row-copy",
+                                        span { class: "it-repo-row-name", "{repo.name}" }
                                         if repo.branch.is_some() || repo.active_phase_label.is_some() {
                                             span { class: "it-repo-row-meta",
                                                 if let Some(ref br) = repo.branch {
@@ -158,7 +170,7 @@ pub fn ItRepoPinSidebar(
                                 ItNavLinkFrame {
                                     label: repo.name.clone(),
                                     collapsed: collapsed,
-                                    tooltip: collapsed.then_some(tip_text),
+                                    tooltip: tooltip_text,
                                     {btn}
                                 }
                                 if !collapsed && on_toggle_pin.is_some() {

@@ -1,8 +1,8 @@
 //! Regression tests for sidebar/nav containment and cross-library flex/grid overflow guards.
 
 use idle_theme_css::{
-    BASE_BUNDLE_CSS, COMPONENTS_CSS, DEFINED_IT_CLASSES, MODIFIERS_CSS, SETTINGS_PANEL_CSS,
-    SHELL_CSS, SHELL_EXT_CSS,
+    BASE_BUNDLE_CSS, COMPONENTS_CSS, DEFINED_IT_CLASSES, MODIFIERS_CSS, POLISH_CSS,
+    SETTINGS_PANEL_CSS, SHELL_CSS, SHELL_EXT_CSS,
 };
 
 #[test]
@@ -439,6 +439,77 @@ fn overlay_tooltip_signal_and_title_floor_guards() {
     assert!(
         reduced_slice[..reduced_end].contains(".it-tooltip-layer"),
         "prefers-reduced-motion block must cover .it-tooltip-layer portal elements"
+    );
+}
+
+#[test]
+fn polish_layer_clip_squircle_concentric_radii_and_optical_centering() {
+    let root = collect_rule_body(POLISH_CSS, ".it-root");
+    assert_decl(&root, ".it-root", "-webkit-font-smoothing: antialiased;");
+    assert_decl(&root, ".it-root", "text-rendering: optimizeLegibility;");
+
+    for sel in [".it-btn", ".it-badge", ".it-chip", ".it-card"] {
+        let body = collect_rule_body(POLISH_CSS, sel);
+        assert_decl(&body, sel, "background-clip: padding-box;");
+    }
+
+    let badge_single = collect_rule_body(POLISH_CSS, ".it-badge:not(.is-wrap)");
+    assert_decl(
+        &badge_single,
+        ".it-badge:not(.is-wrap)",
+        "min-height: 20px;",
+    );
+    assert_decl(&badge_single, ".it-badge:not(.is-wrap)", "line-height: 1;");
+    assert_decl(
+        &badge_single,
+        ".it-badge:not(.is-wrap)",
+        "text-box-trim: trim-both;",
+    );
+    assert_decl(
+        &badge_single,
+        ".it-badge:not(.is-wrap)",
+        "text-box-edge: cap alphabetic;",
+    );
+
+    let badge_wrap = collect_rule_body(POLISH_CSS, ".it-badge.is-wrap");
+    assert_decl(&badge_wrap, ".it-badge.is-wrap", "text-box-trim: normal;");
+    assert_decl(&badge_wrap, ".it-badge.is-wrap", "line-height: 1.3;");
+
+    let nav_badge = collect_rule_body(POLISH_CSS, ".it-nav-badge");
+    assert_decl(&nav_badge, ".it-nav-badge", "display: inline-flex;");
+    assert_decl(&nav_badge, ".it-nav-badge", "align-items: center;");
+
+    for sel in [
+        ".it-segmented > .it-segmented-btn",
+        ".it-tabs.is-pill > .it-tab",
+    ] {
+        let body = collect_rule_body(POLISH_CSS, sel);
+        assert_decl(
+            &body,
+            sel,
+            "border-radius: max(0px, calc(var(--it-radius-md) - var(--it-segmented-pad)));",
+        );
+    }
+
+    assert!(POLISH_CSS.contains("@supports (corner-shape: squircle)"));
+    assert!(POLISH_CSS.contains("calc(var(--it-radius-lg) * 1.65)"));
+    assert!(POLISH_CSS.contains("calc(var(--it-radius-md) * 1.65)"));
+    assert!(POLISH_CSS.contains("calc(var(--it-radius-sm) * 1.65)"));
+    let round_body = collect_rule_body(POLISH_CSS, ".it-badge");
+    assert_decl(&round_body, ".it-badge", "corner-shape: round;");
+    for pill_sel in [
+        ".it-chip",
+        ".it-dot",
+        ".it-switch-track",
+        ".it-switch-thumb",
+        ".it-avatar",
+    ] {
+        let body = collect_rule_body(POLISH_CSS, pill_sel);
+        assert_decl(&body, pill_sel, "corner-shape: round;");
+    }
+    assert!(
+        BASE_BUNDLE_CSS.contains("text-box-trim: trim-both;")
+            && BASE_BUNDLE_CSS.contains("background-clip: padding-box;")
     );
 }
 

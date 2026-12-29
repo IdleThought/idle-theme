@@ -2021,7 +2021,7 @@
       ]
     },
     {
-      "aria_requirements": "Uses role=\"status\" with aria-live=\"polite\" strictly on status_label and .it-num counters.",
+      "aria_requirements": "Uses role=\"region\" outer container with a single role=\"status\" on status_label and decorative spinner.",
       "category": "Orchestration",
       "css_classes": [
         ".it-turn-bar",
@@ -2099,8 +2099,8 @@
       ],
       "variants": [
         "user",
-        "cloud-gemini",
-        "antigravity",
+        "assistant",
+        "worker",
         "orchestrator",
         "system",
         "streaming",
@@ -2117,7 +2117,8 @@
         ".it-composer-input",
         ".it-composer-bar",
         ".it-composer-controls",
-        ".it-composer-actions"
+        ".it-composer-actions",
+        ".it-composer-hint"
       ],
       "id": "ItPromptComposer",
       "sizes": [
@@ -2145,7 +2146,8 @@
         ".it-pipeline-step",
         ".it-pipeline-marker",
         ".it-pipeline-copy",
-        ".it-pipeline-connector"
+        ".it-pipeline-connector",
+        ".it-pipeline-sub"
       ],
       "id": "ItPhasePipeline",
       "sizes": [
@@ -2171,8 +2173,11 @@
       "css_classes": [
         ".it-blocking-notice",
         ".it-blocking-head",
+        ".it-blocking-identity",
+        ".it-blocking-body",
         ".it-blocking-details",
         ".it-blocking-row",
+        ".it-blocking-secondary",
         ".it-blocking-actions"
       ],
       "id": "ItBlockingNotice",
@@ -2219,8 +2224,11 @@
       "category": "Orchestration",
       "css_classes": [
         ".it-repo-sidebar",
+        ".it-repo-sidebar-head",
         ".it-repo-row",
         ".it-repo-row-main",
+        ".it-repo-row-copy",
+        ".it-repo-row-name",
         ".it-repo-row-meta",
         ".it-repo-pin-btn"
       ],
@@ -4958,10 +4966,13 @@
       "it-banner-actions",
       "it-banner-body",
       "it-blocking-actions",
+      "it-blocking-body",
       "it-blocking-details",
       "it-blocking-head",
+      "it-blocking-identity",
       "it-blocking-notice",
       "it-blocking-row",
+      "it-blocking-secondary",
       "it-btn",
       "it-btn-group",
       "it-card",
@@ -5009,6 +5020,7 @@
       "it-composer-attachments",
       "it-composer-bar",
       "it-composer-controls",
+      "it-composer-hint",
       "it-composer-input",
       "it-confirm-actions",
       "it-confirm-modal",
@@ -5138,6 +5150,7 @@
       "it-pipeline-copy",
       "it-pipeline-marker",
       "it-pipeline-step",
+      "it-pipeline-sub",
       "it-popover",
       "it-preview-chart",
       "it-preview-chart-area",
@@ -5154,9 +5167,12 @@
       "it-radio-group",
       "it-repo-pin-btn",
       "it-repo-row",
+      "it-repo-row-copy",
       "it-repo-row-main",
       "it-repo-row-meta",
+      "it-repo-row-name",
       "it-repo-sidebar",
+      "it-repo-sidebar-head",
       "it-root",
       "it-segmented",
       "it-segmented-btn",

@@ -168,7 +168,7 @@ pub fn ItButton(
                 }
             },
             if loading {
-                ItSpinner { size: ItSpinnerSize::Sm }
+                ItSpinner { size: ItSpinnerSize::Sm, decorative: true }
             } else if let Some(icon_id) = leading_icon {
                 ItIcon { id: icon_id, size: icon_size }
             }

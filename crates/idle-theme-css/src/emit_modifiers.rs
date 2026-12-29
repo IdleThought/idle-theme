@@ -4,11 +4,11 @@ use core::fmt::Write as _;
 
 use idle_theme_core::{AmbientGlowLevel, GlassIntensity, ThemeKind};
 
-const DARK_GLASS_SHADOWS: &str = "  --it-shadow-card: inset 0 1px 0 var(--it-glass-rim-highlight), inset 0 0 0 1px color-mix(in oklch, var(--it-text-primary) 7%, transparent), 0 10px 28px -10px color-mix(in oklch, var(--it-bg-canvas) 50%, transparent);\n\
+const DARK_GLASS_SHADOWS: &str = "  --it-shadow-card: inset 0 1px 0 var(--it-glass-rim-highlight), 0 10px 28px -10px color-mix(in oklch, var(--it-bg-canvas) 50%, transparent);\n\
      \x20 --it-shadow-popover: inset 0 1px 0 var(--it-glass-rim-highlight), 0 14px 36px -8px color-mix(in oklch, var(--it-bg-canvas) 72%, transparent);\n\
      \x20 --it-shadow-modal: inset 0 1px 0 var(--it-glass-rim-highlight), 0 20px 56px -12px color-mix(in oklch, var(--it-bg-canvas) 82%, transparent);\n";
 
-const LIGHT_GLASS_SHADOWS: &str = "  --it-shadow-card: inset 0 1px 0 var(--it-glass-rim-highlight), inset 0 0 0 1px color-mix(in oklch, var(--it-text-primary) 5%, transparent), 0 8px 24px -8px color-mix(in oklch, var(--it-text-primary) 10%, transparent);\n\
+const LIGHT_GLASS_SHADOWS: &str = "  --it-shadow-card: inset 0 1px 0 var(--it-glass-rim-highlight), 0 8px 24px -8px color-mix(in oklch, var(--it-text-primary) 10%, transparent);\n\
      \x20 --it-shadow-popover: inset 0 1px 0 var(--it-glass-rim-highlight), 0 12px 32px -6px color-mix(in oklch, var(--it-text-primary) 16%, transparent);\n\
      \x20 --it-shadow-modal: inset 0 1px 0 var(--it-glass-rim-highlight), 0 18px 48px -8px color-mix(in oklch, var(--it-text-primary) 22%, transparent);\n";
 

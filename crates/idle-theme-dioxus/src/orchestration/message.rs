@@ -58,7 +58,7 @@ pub struct ItMessageAttachment {
 /// Compact parsed routing footer badge replacing raw machine markers in chat views.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ItRoutingBadge {
-    /// Next-step target identifier (e.g. `"ANTIGRAVITY"`, `"VERIFY_ONLY"`).
+    /// Next-step target identifier (e.g. `"WORKER"`, `"VERIFY_ONLY"`).
     pub target: String,
     /// One-sentence human summary of the transition.
     pub summary: String,

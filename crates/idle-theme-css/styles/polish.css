@@ -1,0 +1,286 @@
+/* Cross-component WebView2 polish: padding-box clip, optical centering, concentric radii, squircles. */
+
+.it-root {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Prevent semi-transparent fills from bleeding beneath anti-aliased curved borders */
+.it-btn,
+.it-icon-btn,
+.it-badge,
+.it-chip,
+.it-avatar,
+.it-segmented,
+.it-segmented-btn,
+.it-tabs.is-pill,
+.it-tab,
+.it-input,
+.it-select,
+.it-textarea,
+.it-hotkey-input,
+.it-hotkey-key,
+.it-switch-track,
+.it-checkbox-box,
+.it-swatch-btn,
+.it-card,
+.it-tile,
+.it-kpi,
+.it-radio-card,
+.it-theme-card,
+.it-disclosure,
+.it-list,
+.it-table-wrap,
+.it-console,
+.it-media-frame,
+.it-modal,
+.it-drawer,
+.it-context-menu,
+.it-popover,
+.it-infotip-popover,
+.it-tooltip,
+.it-toast,
+.it-banner,
+.it-strip,
+.it-inline-confirm.is-armed,
+.it-turn-bar,
+.it-msg,
+.it-composer,
+.it-pipeline-step,
+.it-blocking-notice,
+.it-blocking-details {
+  background-clip: padding-box;
+}
+
+/* Optical vertical centering & even integer heights on inline controls, badges, and pills */
+.it-nav-badge,
+.it-badge,
+.it-chip,
+.it-btn,
+.it-icon-btn,
+.it-segmented-btn,
+.it-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.it-tabs.is-rail .it-tab {
+  justify-content: flex-start;
+}
+
+.it-badge:not(.is-wrap) {
+  min-height: 20px;
+  padding-block: 0;
+  line-height: 1;
+}
+
+.it-chip {
+  min-height: var(--it-control-h-sm);
+  padding-block: 0;
+  line-height: 1;
+}
+
+.it-btn:not(.is-wrap),
+.it-icon-btn,
+.it-segmented-btn,
+.it-tab {
+  line-height: 1;
+}
+
+.it-btn.is-lg {
+  min-height: max(36px, 2.25rem);
+}
+
+/* Progressive-enhancement optical cap-height trimming for single-line labels and numbers */
+.it-badge:not(.is-wrap),
+.it-chip,
+.it-btn:not(.is-wrap),
+.it-segmented-btn,
+.it-tab {
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.it-badge.is-wrap,
+.it-btn.is-wrap {
+  text-box-trim: normal;
+  line-height: 1.3;
+}
+
+.it-badge.is-wrap {
+  min-height: 22px;
+  padding-block: var(--it-space-1);
+}
+
+.it-badge > .it-icon,
+.it-btn > .it-icon,
+.it-tab > .it-icon,
+.it-nav-item > .it-icon,
+.it-chip > .it-icon,
+.it-segmented-btn > .it-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Soften resting curved border contrast so 1px flat-to-AA curve transitions stay seamless */
+.it-btn:not(.is-primary):not(.is-danger):not(.is-warn):not(.is-safe):not(.is-ghost):not(.is-active),
+.it-icon-btn:not(.is-ghost):not(.is-active):not(.is-danger):not(.is-muted):not(.is-deafened):not(.is-signal-active),
+.it-chip:not(.is-signal-active):not(.is-muted):not(.is-deafened),
+.it-input:not(.is-error):not(:focus-visible),
+.it-select:not(.is-error):not(:focus-visible):not(:focus),
+.it-textarea:not(.is-error):not(:focus-visible) {
+  border-color: color-mix(in srgb, var(--it-border-strong) 82%, transparent);
+}
+
+.it-btn:not(.is-primary):not(.is-danger):not(.is-warn):not(.is-safe):not(.is-ghost):not(.is-active):hover,
+.it-icon-btn:not(.is-ghost):not(.is-active):not(.is-danger):not(.is-muted):not(.is-deafened):not(.is-signal-active):hover,
+button.it-chip:not(.is-signal-active):not(.is-muted):not(.is-deafened):hover:not(:disabled),
+.it-chip.is-interactive:not(.is-signal-active):not(.is-muted):not(.is-deafened):hover:not(.is-disabled),
+.it-input:not(.is-error):not(:focus-visible):hover,
+.it-select:not(.is-error):not(:focus-visible):not(:focus):hover,
+.it-textarea:not(.is-error):not(:focus-visible):hover {
+  border-color: var(--it-border-strong);
+}
+
+.it-segmented,
+.it-tabs.is-pill,
+.it-card:not(.is-accent):not(.is-hero):not(.is-elevated),
+.it-tile:not(.is-accent):not(.is-safe):not(.is-warn):not(.is-danger):not(.is-info):not(.is-selected):not(.is-signal-active) {
+  border-color: color-mix(in srgb, var(--it-border-default) 84%, transparent);
+}
+
+.it-badge.is-neutral,
+.it-badge.is-muted {
+  border-color: color-mix(in srgb, var(--it-border-subtle) 84%, transparent);
+}
+
+@media (prefers-contrast: more) {
+  .it-btn:not(.is-primary):not(.is-danger):not(.is-warn):not(.is-safe):not(.is-ghost):not(.is-active),
+  .it-icon-btn:not(.is-ghost):not(.is-active):not(.is-danger):not(.is-muted):not(.is-deafened):not(.is-signal-active),
+  .it-chip:not(.is-signal-active):not(.is-muted):not(.is-deafened),
+  .it-input:not(.is-error):not(:focus-visible),
+  .it-select:not(.is-error):not(:focus-visible):not(:focus),
+  .it-textarea:not(.is-error):not(:focus-visible) {
+    border-color: var(--it-border-strong);
+  }
+}
+
+/* Remove double-stroked 0 0 0 1px shadows on resting/active curved borders (:focus-visible untouched) */
+.it-btn.is-active:not(:focus-visible),
+.it-icon-btn.is-active:not(:focus-visible) {
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--it-text-primary) 10%, transparent);
+}
+
+.it-radio-card.is-selected:not(:focus-visible),
+.it-tile.is-selected:not(:focus-visible),
+.it-theme-card.is-active:not(:focus-visible) {
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--it-text-primary) 8%, transparent);
+}
+
+[data-it-kind="light"] .it-btn.is-active:not(:focus-visible):not([data-it-kind="light"] [data-it-kind="dark"] *),
+[data-it-kind="light"] .it-icon-btn.is-active:not(:focus-visible):not([data-it-kind="light"] [data-it-kind="dark"] *),
+[data-it-kind="light"] .it-radio-card.is-selected:not(:focus-visible):not([data-it-kind="light"] [data-it-kind="dark"] *),
+[data-it-kind="light"] .it-tile.is-selected:not(:focus-visible):not([data-it-kind="light"] [data-it-kind="dark"] *),
+[data-it-kind="light"] .it-theme-card.is-active:not(:focus-visible):not([data-it-kind="light"] [data-it-kind="dark"] *) {
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--it-bg-surface) 75%, transparent);
+}
+
+/* Concentric nested radii: inner = max(0px, outer - track padding) */
+.it-segmented > .it-segmented-btn,
+.it-tabs.is-pill > .it-tab {
+  border-radius: max(0px, calc(var(--it-radius-md) - var(--it-segmented-pad)));
+}
+
+.it-segmented.is-sm > .it-segmented-btn,
+.it-tabs.is-pill.is-sm > .it-tab {
+  border-radius: max(0px, calc(var(--it-radius-sm) - var(--it-segmented-pad)));
+}
+
+/* Native continuous-curvature squircles on Chromium 139+ / WebView2; keep pills/circles round */
+@supports (corner-shape: squircle) {
+  .it-card,
+  .it-modal,
+  .it-empty,
+  .it-error-state,
+  .it-preview-scope {
+    corner-shape: squircle;
+    border-radius: calc(var(--it-radius-lg) * 1.65);
+  }
+
+  .it-tile,
+  .it-kpi,
+  .it-context-menu,
+  .it-popover,
+  .it-infotip-popover,
+  .it-toast,
+  .it-banner,
+  .it-segmented,
+  .it-tabs.is-pill,
+  .it-radio-card,
+  .it-theme-card,
+  .it-disclosure,
+  .it-list,
+  .it-table-wrap,
+  .it-console,
+  .it-media-frame,
+  .it-turn-bar,
+  .it-msg,
+  .it-composer,
+  .it-blocking-notice {
+    corner-shape: squircle;
+    border-radius: calc(var(--it-radius-md) * 1.65);
+  }
+
+  .it-tooltip,
+  .it-input,
+  .it-select,
+  .it-textarea,
+  .it-icon-btn,
+  .it-btn:not(.is-pill),
+  .it-tab,
+  .it-segmented.is-sm,
+  .it-tabs.is-pill.is-sm,
+  .it-hotkey-input,
+  .it-swatch-btn,
+  .it-strip,
+  .it-pipeline-step,
+  .it-blocking-details {
+    corner-shape: squircle;
+    border-radius: calc(var(--it-radius-sm) * 1.65);
+  }
+
+  .it-drawer {
+    corner-shape: squircle;
+  }
+
+  .it-segmented > .it-segmented-btn,
+  .it-tabs.is-pill > .it-tab {
+    corner-shape: squircle;
+    border-radius: max(0px, calc(var(--it-radius-md) * 1.65 - var(--it-segmented-pad)));
+  }
+
+  .it-segmented.is-sm > .it-segmented-btn,
+  .it-tabs.is-pill.is-sm > .it-tab {
+    corner-shape: squircle;
+    border-radius: max(0px, calc(var(--it-radius-sm) * 1.65 - var(--it-segmented-pad)));
+  }
+
+  .is-pill:not(.it-tabs),
+  .it-btn.is-pill,
+  .it-badge,
+  .it-chip,
+  .it-dot,
+  .it-switch-track,
+  .it-switch-thumb,
+  .it-avatar,
+  .it-progress,
+  .it-level-meter,
+  .it-spinner,
+  .it-skeleton.is-circle,
+  .it-swatch-dot {
+    corner-shape: round;
+  }
+}

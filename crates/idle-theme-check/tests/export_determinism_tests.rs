@@ -277,6 +277,7 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
         "IT_TOOLTIP_HOST_STAGING_WIDTH",
         "ItTooltipMeasuredSize",
         "measureItTooltipBubble",
+        "t === window || t === document || (t instanceof Node && t.contains(activeState.target))",
         "it-tooltip-layer",
     ] {
         assert!(tooltip_ts.contains(marker), "tooltip.ts missing {marker}");

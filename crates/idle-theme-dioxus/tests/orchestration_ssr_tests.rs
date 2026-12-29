@@ -198,10 +198,11 @@ fn orchestration_showcase_app() -> Element {
                 on_toggle_collapse: move |_| {},
             }
             ItTurnStatusBar {
-                active_role: ItAgentRole::Antigravity,
+                active_role: ItAgentRole::Worker,
+                role_label: "Builder".to_string(),
                 state: ItTurnPhaseState::Building,
                 status_label: "Building workspace".to_string(),
-                detail: "via IntelliJ MCP".to_string(),
+                detail: "via local MCP".to_string(),
                 elapsed_secs: 75,
                 cycle_current: 2,
                 cycle_max: 8,
@@ -231,13 +232,13 @@ fn orchestration_showcase_app() -> Element {
                 unseen_count: 3,
                 on_jump_to_latest: move |_| {},
                 ItAgentMessage {
-                    role: ItAgentRole::CloudGemini,
-                    author_label: "Cloud Gemini".to_string(),
+                    role: ItAgentRole::Assistant,
+                    author_label: "Planner".to_string(),
                     model_label: "Thinking High".to_string(),
                     timestamp: "12:04".to_string(),
                     status: ItMessageStatus::Streaming,
                     routing: ItRoutingBadge {
-                        target: "ANTIGRAVITY".to_string(),
+                        target: "WORKER".to_string(),
                         summary: "Proceed with Phase 1".to_string(),
                         tone: ItTone::Safe,
                     },
@@ -278,35 +279,60 @@ fn ssr_all_eight_orchestration_components_render_and_pass_contract() {
     let body = strip_style_blocks(&html);
     for marker in [
         "it-repo-sidebar",
+        "it-repo-sidebar-head",
         "it-repo-row",
         "it-repo-row-main",
+        "it-repo-row-copy",
+        "it-repo-row-name",
+        "it-tooltip-wrap",
         "data-it-icon=\"folder-git\"",
         "data-it-icon=\"git-branch\"",
         "it-turn-bar is-building",
+        "role=\"region\" aria-label=\"Turn status\"",
+        "Builder",
+        "<span role=\"status\">Building workspace</span>",
         "01:15",
         "Cycle 2/8",
         "it-pipeline",
         "it-pipeline-step",
+        "it-pipeline-sub",
         "aria-current=\"step\"",
         "it-pipeline-connector",
         "it-blocking-notice is-warn",
+        "it-blocking-identity",
+        "it-blocking-body",
+        "it-blocking-secondary",
         "role=\"region\" aria-label=\"Target app running\"",
         "RestartManagerLock",
         "it-timeline",
         "role=\"log\"",
         "it-timeline-jump-btn",
-        "it-msg is-role-cloud is-streaming",
-        "ANTIGRAVITY",
+        "it-msg is-role-assistant is-streaming",
+        "WORKER",
         "it-clip-preview",
         "<video",
         "data-it-icon=\"video\"",
         "data-it-icon=\"maximize\"",
         "it-composer",
+        "it-composer-hint",
         "data-it-icon=\"paperclip\"",
         "it-composer-attachments",
     ] {
         assert!(body.contains(marker), "missing marker: {marker}");
     }
+    let bar_start = body
+        .find("class=\"it-turn-bar is-building\"")
+        .expect("missing ItTurnStatusBar root");
+    let bar_end = body[bar_start..]
+        .find("<ol class=\"it-pipeline\"")
+        .map(|rel| bar_start + rel)
+        .expect("missing ItPhasePipeline after ItTurnStatusBar");
+    let bar_slice = &body[bar_start..bar_end];
+    assert_eq!(
+        bar_slice.matches("role=\"status\"").count(),
+        1,
+        "ItTurnStatusBar must not nest spinner role=status inside outer live region"
+    );
     assert_orchestration_html_contract("orchestration-showcase", &html);
 }
 
@@ -345,6 +371,7 @@ fn ssr_fallback_states_collapsed_sidebar_busy_composer_and_light_compact() {
                     severity: ItBlockingSeverity::Danger,
                     heading: "Auth lost".to_string(),
                     message: "Sign in again.".to_string(),
+                    polling: true,
                     live: true,
                 }
                 ItPromptComposer {
@@ -364,7 +391,7 @@ fn ssr_fallback_states_collapsed_sidebar_busy_composer_and_light_compact() {
         "data-it-density=\"compact\"",
         "it-sidebar is-collapsed",
         "it-tooltip",
-        "idle-theme (main)",
+        "aria-label=\"idle-theme (main) — projects/idle-theme\"",
         "data-it-auto-scroll=\"false\"",
         "No messages",
         "<img",
@@ -376,6 +403,14 @@ fn ssr_fallback_states_collapsed_sidebar_busy_composer_and_light_compact() {
     ] {
         assert!(body.contains(marker), "missing fallback marker: {marker}");
     }
+    assert!(
+        !body.contains("aria-live=\"assertive\""),
+        "role=alert must not carry redundant aria-live=assertive"
+    );
+    assert!(
+        !body.contains("role=\"status\""),
+        "polling spinner inside live role=alert must be decorative"
+    );
     assert_orchestration_html_contract("orchestration-fallback", &html);
 }
 

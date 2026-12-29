@@ -161,10 +161,40 @@ fn wave2_showcase_renders_all_v020_primitives_dark_and_light() {
     assert_wave2_html_contract("wave2-light-compact", &light_html);
 
     let all_html = render_wave2(GalleryCategory::All, ThemeConfig::default());
-    assert!(all_html.contains("All (6)"));
+    assert!(all_html.contains("All (7)"));
     assert!(all_html.contains("Wave 2 (v0.2.0)"));
     assert!(all_html.contains("Wave 2 Composable Suite (v0.2.0)"));
+    assert!(all_html.contains("Orchestration &#38; Conversation (v0.2.0)"));
     assert_wave2_html_contract("wave2-all", &all_html);
+}
+
+#[test]
+fn orchestration_gallery_renders_all_eight_primitives_app_agnostically() {
+    let html = render_wave2(GalleryCategory::Orchestration, ThemeConfig::default());
+    let body = strip_style_blocks(&html);
+    for marker in [
+        "it-turn-bar",
+        "it-pipeline",
+        "it-blocking-notice",
+        "it-repo-sidebar",
+        "it-clip-preview",
+        "it-timeline",
+        "it-msg is-role-assistant",
+        "it-msg is-role-worker",
+        "it-composer",
+    ] {
+        assert!(
+            body.contains(marker),
+            "missing orchestration marker: {marker}"
+        );
+    }
+    for banned in ["CloudGemini", "Antigravity", "idle-orchestration"] {
+        assert!(
+            !body.contains(banned),
+            "gallery must stay app-agnostic: {banned}"
+        );
+    }
+    assert_wave2_html_contract("gallery-orchestration", &html);
 }
 
 #[test]

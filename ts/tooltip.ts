@@ -610,7 +610,7 @@ function handleGlobalKeydown(evt: KeyboardEvent): void { if (evt.key === "Escape
 function handleGlobalScroll(evt: Event): void {
   if (!activeState) return;
   const t = evt.target;
-  if (t instanceof Node && (t.contains(activeState.target) || t === document || t === window)) dismissItTooltip();
+  if (t === window || t === document || (t instanceof Node && t.contains(activeState.target))) dismissItTooltip();
 }
 function handleGlobalPointerdown(evt: PointerEvent): void {
   if (activeState?.bubble && evt.target instanceof Node && activeState.bubble.contains(evt.target)) return;
@@ -704,7 +704,7 @@ function renderDomTooltip(
   addDescribedBy(target, tipId);
   const state: ActiveTooltipState = { owner, seq, tipId, target, bubble, hovered: false, viaHost: false, getText, placement, multiline, bounds, avoid };
   bubble.addEventListener("pointerenter", () => { state.hovered = true; clearHideTimer(); });
-  bubble.addEventListener("pointerleave", () => { state.hovered = false; pendingHideTimer = setTimeout(() => { if (activeState === state && !state.hovered) dismissItTooltip(); }, Math.max(120, tooltipConfig.hideDelayMs)); });
+  bubble.addEventListener("pointerleave", () => { state.hovered = false; const delay = clampDelayMs(undefined, tooltipConfig.hideDelayMs); if (delay <= 0) { if (activeState === state && !state.hovered) dismissItTooltip(); return; } pendingHideTimer = setTimeout(() => { if (activeState === state && !state.hovered) dismissItTooltip(); }, delay); });
   activeState = state;
   bindGlobalListeners();
   scheduleAutoHide(seq, autoHideMs);
@@ -791,7 +791,7 @@ export function attachItTooltip(
   let suppressed = false;
 
   const resolveShowDelay = (): number => clampDelayMs(options?.showDelayMs, tooltipConfig.showDelayMs);
-  const resolveHideDelay = (): number => Math.max(120, clampDelayMs(options?.hideDelayMs, tooltipConfig.hideDelayMs));
+  const resolveHideDelay = (): number => clampDelayMs(options?.hideDelayMs, tooltipConfig.hideDelayMs);
   const resolveAutoHide = (): number | null => clampOptionalDurationMs(options?.autoHideMs, tooltipConfig.autoHideMs);
   const closeIfOwner = (): void => {
     clearShowTimer(); clearHideTimer();
@@ -801,6 +801,7 @@ export function attachItTooltip(
     clearShowTimer();
     const delay = resolveHideDelay();
     clearHideTimer();
+    if (delay <= 0) { if (activeState && activeState.owner === owner && !activeState.hovered) dismissItTooltip(); return; }
     pendingHideTimer = setTimeout(() => {
       pendingHideTimer = null;
       if (activeState && activeState.owner === owner && !activeState.hovered) dismissItTooltip();

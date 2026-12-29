@@ -77,17 +77,20 @@ pub fn ItBlockingNotice(
             class: "{classes}",
             role: if live { "alert" } else { "region" },
             aria_label: (!live).then_some(heading.clone()),
-            aria_live: live.then_some("assertive"),
             div { class: "it-blocking-head",
-                div { class: "it-msg-identity",
+                div { class: "it-blocking-identity",
                     ItIcon { id: icon_id, size: IconSize::Sm }
                     strong { "{heading}" }
                 }
                 if polling {
-                    ItSpinner { size: ItSpinnerSize::Sm, aria_label: "Checking guard status".to_string() }
+                    ItSpinner {
+                        size: ItSpinnerSize::Sm,
+                        decorative: live,
+                        aria_label: "Checking guard status".to_string(),
+                    }
                 }
             }
-            p { class: "it-msg-body", "{message}" }
+            p { class: "it-blocking-body", "{message}" }
             if !details.is_empty() {
                 dl { class: "it-blocking-details",
                     for (idx, item) in details.into_iter().enumerate() {
@@ -96,7 +99,7 @@ pub fn ItBlockingNotice(
                             dd { class: "it-num",
                                 "{item.value}"
                                 if let Some(ref sec) = item.secondary {
-                                    span { class: "it-turn-bar-meta", " ({sec})" }
+                                    span { class: "it-blocking-secondary", " ({sec})" }
                                 }
                             }
                         }
