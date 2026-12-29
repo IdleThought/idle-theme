@@ -1,4 +1,4 @@
-//! Deterministic UI guardrail linter (`IT001`-`IT017`), AI contract exporter, and TS bridge.
+//! Deterministic UI guardrail linter (`IT001`-`IT021`), AI contract exporter, and TS bridge.
 
 #![forbid(unsafe_code)]
 

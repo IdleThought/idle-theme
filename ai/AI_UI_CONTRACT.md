@@ -110,7 +110,7 @@ App-specific domain variables belong in each consuming repository's `.idle-theme
 - `IT019`: `logical-css-properties`
 - `IT020`: `interactive-keyboard-parity`
 - `IT021`: `focus-visible-shadow-guard`
-- Tier 3 advisory rules `IT013`-`IT017` default to `warn`, support `[rules]` overrides (`"off" | "warn" | "error"`), and support targeted single-line `// idle-theme-allow: IT01X` comments.
+- Tier 3 advisory rules `IT013`-`IT017` and M3/WCAG/APG/HIG standards rules `IT018`-`IT021` default to `warn` for non-breaking consumer upgrades (enforced as `error` in `idle-theme`'s `.idle-theme-check.toml`), support `[rules]` overrides (`"off" | "warn" | "error"`), and support targeted single-line `idle-theme-allow: IT0XX` comments.
 
 ## Google M3 / WCAG 2.2 / WAI-ARIA APG / Apple HIG Standards (`IT018`-`IT021`)
 

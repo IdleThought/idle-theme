@@ -139,7 +139,7 @@ fn check_it018(
         ctx.emit(
             out,
             LintRuleId::It018,
-            Severity::Error,
+            Severity::Warning,
             rel,
             decl.line,
             decl.col,
@@ -166,7 +166,7 @@ fn check_it019(
         ctx.emit(
             out,
             LintRuleId::It019,
-            Severity::Error,
+            Severity::Warning,
             rel,
             decl.line,
             decl.col,
@@ -207,7 +207,7 @@ fn check_it021(
             ctx.emit(
                 out,
                 LintRuleId::It021,
-                Severity::Error,
+                Severity::Warning,
                 rel,
                 decl.line,
                 decl.col,
@@ -261,7 +261,7 @@ pub(crate) fn check_rust_standards(
             ctx.emit(
                 out,
                 LintRuleId::It020,
-                Severity::Error,
+                Severity::Warning,
                 rel,
                 tab.line,
                 tab.col,
@@ -279,7 +279,7 @@ pub(crate) fn check_rust_standards(
             ctx.emit(
                 out,
                 LintRuleId::It020,
-                Severity::Error,
+                Severity::Warning,
                 rel,
                 ad.line,
                 ad.col,
@@ -302,7 +302,7 @@ pub(crate) fn check_rust_standards(
                 ctx.emit(
                     out,
                     LintRuleId::It020,
-                    Severity::Error,
+                    Severity::Warning,
                     rel,
                     line,
                     elem.col,
@@ -336,7 +336,7 @@ pub(crate) fn check_html_standards(
             ctx.emit(
                 out,
                 LintRuleId::It020,
-                Severity::Error,
+                Severity::Warning,
                 rel,
                 tag.line,
                 tag.col,
@@ -352,7 +352,7 @@ pub(crate) fn check_html_standards(
             ctx.emit(
                 out,
                 LintRuleId::It020,
-                Severity::Error,
+                Severity::Warning,
                 rel,
                 tag.line,
                 tag.col,
@@ -372,7 +372,7 @@ pub(crate) fn check_html_standards(
             ctx.emit(
                 out,
                 LintRuleId::It020,
-                Severity::Error,
+                Severity::Warning,
                 rel,
                 tag.line,
                 tag.col,

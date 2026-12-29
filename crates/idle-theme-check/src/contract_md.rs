@@ -136,7 +136,7 @@ pub(crate) fn build_contract_markdown() -> String {
     for rule in LintRuleId::ALL {
         let _ = writeln!(out, "- `{}`: `{}`", rule.as_str(), rule.slug());
     }
-    out.push_str("- Tier 3 advisory rules `IT013`-`IT017` default to `warn`, support `[rules]` overrides (`\"off\" | \"warn\" | \"error\"`), and support targeted single-line `// idle-theme-allow: IT01X` comments.\n");
+    out.push_str("- Tier 3 advisory rules `IT013`-`IT017` and M3/WCAG/APG/HIG standards rules `IT018`-`IT021` default to `warn` for non-breaking consumer upgrades (enforced as `error` in `idle-theme`'s `.idle-theme-check.toml`), support `[rules]` overrides (`\"off\" | \"warn\" | \"error\"`), and support targeted single-line `idle-theme-allow: IT0XX` comments.\n");
     out.push_str(
         "\n## Google M3 / WCAG 2.2 / WAI-ARIA APG / Apple HIG Standards (`IT018`-`IT021`)\n\n",
     );

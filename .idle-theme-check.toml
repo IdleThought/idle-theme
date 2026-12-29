@@ -38,3 +38,9 @@ rs_main = 120
 rs_mod = 120
 rs = 400
 rs_test = 600
+
+[rules]
+IT018 = "error"
+IT019 = "error"
+IT020 = "error"
+IT021 = "error"

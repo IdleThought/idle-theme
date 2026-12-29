@@ -417,8 +417,8 @@ fn view7_contract_inspector_renders_17_rules_generic_namespaces_proposal_and_dig
         "21",
         "WCAG 16x11 PASS",
         "All (21)",
-        "Error (15)",
-        "Warn (6)",
+        "Error (11)",
+        "Warn (10)",
     ] {
         assert!(body.contains(kpi), "view7 missing KPI '{kpi}'");
     }
@@ -508,7 +508,9 @@ fn view7_contract_inspector_filters_determinism_and_raw_previews() {
     assert!(wbody.contains("IT009"));
     assert!(wbody.contains("IT013"));
     assert!(wbody.contains("IT017"));
-    assert!(wbody.contains("6 / 21 rules"));
+    assert!(wbody.contains("IT018"));
+    assert!(wbody.contains("IT021"));
+    assert!(wbody.contains("10 / 21 rules"));
 
     let empty = render_contract(ContractInspectorInit {
         active_tab: ContractTab::Rules,

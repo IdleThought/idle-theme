@@ -10,7 +10,7 @@ Operating rules and workspace conventions for AI agents and automated tooling wo
 
 ### 1.1 Google Material Design 3, WCAG 2.2, WAI-ARIA APG & Apple HIG Mandatory Standards
 
-All new and updated components, stylesheets, and TS bridge helpers MUST satisfy these rules (enforced automatically by `idle-theme-check` `IT018`–`IT021` and the crate test suites):
+All new and updated components, stylesheets, and TS bridge helpers MUST satisfy these rules (`IT018`–`IT021` default to `warn` in consumer repos for non-breaking upgrades—opt-in `error` via `[rules]`—and are strictly enforced as `error` in `idle-theme`'s `.idle-theme-check.toml`, alongside the crate test suites):
 
 - **Focus Rings (`IT018`, `IT021`):** Never use `outline: none`/`0` on `:focus`/`:focus-visible` (use `outline: 2px solid transparent` so `forced-colors: active` renders system focus outlines). Any interactive-state `box-shadow` rule (`:hover`, `:active`, `.is-active`, `.is-selected`, `.is-checked`, `.is-armed`, `.is-dragging`) must include `:not(:focus-visible)` or preserve `var(--it-focus-ring)`.
 - **Non-Text Contrast & Typography (WCAG 1.4.11, 1.4.4):** Interactive control borders must achieve `>= 3.0:1` (`--it-border-strong`), `--it-focus-ring` uses dual-ring contrast (`--it-bg-surface` + `--it-accent-primary`), `--it-text-xs >= 0.75rem`, and text-bearing controls use `min-height` (never fixed `height`).
