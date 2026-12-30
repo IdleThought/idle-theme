@@ -1,3 +1,4 @@
+//! Core crate for the `idle-theme` design system.
 //! Pure-Rust color math, canonical themes, accent swatches, config, and WCAG 2.1 engine.
 
 #![forbid(unsafe_code)]
