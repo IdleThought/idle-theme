@@ -198,6 +198,16 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
         "ItBlockingNotice",
         "ItVideoClipPreview",
         "ItRepoPinSidebar",
+        "ItRepoNavItem",
+        "ItDualAgentWorkspace",
+        "ItAgentPaneHeader",
+        "ItComposerTargetBar",
+        "ItAgentActivityStream",
+        "ItThinkingBlock",
+        "ItPlanChecklist",
+        "ItToolActivityRow",
+        "ItLiveHeartbeatStrip",
+        "ItAutoScrollPane",
     ] {
         assert!(
             components.iter().any(|c| c["id"] == id),

@@ -168,6 +168,11 @@
   min-width: 0;
 }
 
+.it-nav-group .it-tooltip-wrap:has(> .it-icon-btn) {
+  width: auto;
+  flex: 0 0 auto;
+}
+
 .it-nav-group .it-tooltip-wrap > .it-nav-item {
   width: 100%;
   max-width: 100%;
@@ -194,3 +199,9 @@
 .it-strip.is-safe > .it-icon, .it-strip.is-safe > .it-topbar-zone > .it-icon { color: var(--it-status-safe); }
 .it-strip.is-warn > .it-icon, .it-strip.is-warn > .it-topbar-zone > .it-icon { color: var(--it-status-warn); }
 .it-strip.is-danger > .it-icon, .it-strip.is-danger > .it-topbar-zone > .it-icon { color: var(--it-status-danger); }
+
+.it-sidebar.is-wide:not(.is-collapsed) {
+  flex-basis: var(--it-sidebar-w-wide);
+  width: var(--it-sidebar-w-wide);
+  max-width: var(--it-sidebar-w-wide);
+}

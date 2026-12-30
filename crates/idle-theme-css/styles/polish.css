@@ -48,7 +48,16 @@
 .it-composer,
 .it-pipeline-step,
 .it-blocking-notice,
-.it-blocking-details {
+.it-blocking-details,
+.it-repo-nav-item,
+.it-dual-pane,
+.it-composer-target-bar,
+.it-target-pill,
+.it-thinking,
+.it-plan-checklist,
+.it-tool-row,
+.it-tool-diff,
+.it-heartbeat-strip {
   background-clip: padding-box;
 }
 
@@ -202,6 +211,7 @@ button.it-chip:not(.is-signal-active):not(.is-muted):not(.is-deafened):hover:not
 /* Native continuous-curvature squircles on Chromium 139+ / WebView2; keep pills/circles round */
 @supports (corner-shape: squircle) {
   .it-card,
+  .it-dual-pane,
   .it-modal,
   .it-empty,
   .it-error-state,
@@ -229,7 +239,13 @@ button.it-chip:not(.is-signal-active):not(.is-muted):not(.is-deafened):hover:not
   .it-turn-bar,
   .it-msg,
   .it-composer,
-  .it-blocking-notice {
+  .it-blocking-notice,
+  .it-repo-nav-item,
+  .it-composer-target-bar,
+  .it-thinking,
+  .it-plan-checklist,
+  .it-tool-row,
+  .it-heartbeat-strip {
     corner-shape: squircle;
     border-radius: calc(var(--it-radius-md) * 1.65);
   }
@@ -247,7 +263,8 @@ button.it-chip:not(.is-signal-active):not(.is-muted):not(.is-deafened):hover:not
   .it-swatch-btn,
   .it-strip,
   .it-pipeline-step,
-  .it-blocking-details {
+  .it-blocking-details,
+  .it-tool-diff {
     corner-shape: squircle;
     border-radius: calc(var(--it-radius-sm) * 1.65);
   }
@@ -280,7 +297,9 @@ button.it-chip:not(.is-signal-active):not(.is-muted):not(.is-deafened):hover:not
   .it-level-meter,
   .it-spinner,
   .it-skeleton.is-circle,
-  .it-swatch-dot {
+  .it-swatch-dot,
+  .it-target-pill,
+  .it-auto-scroll-jump-btn {
     corner-shape: round;
   }
 }

@@ -21,7 +21,7 @@ pub enum ItRepoHealthTone {
 }
 
 impl ItRepoHealthTone {
-    const fn to_it_tone(self) -> ItTone {
+    pub(crate) const fn to_it_tone(self) -> ItTone {
         match self {
             Self::Idle => ItTone::Muted,
             Self::Ready => ItTone::Safe,
@@ -31,7 +31,7 @@ impl ItRepoHealthTone {
         }
     }
 
-    const fn is_pulsing(self) -> bool {
+    pub(crate) const fn is_pulsing(self) -> bool {
         matches!(self, Self::Busy)
     }
 }
@@ -61,6 +61,7 @@ pub fn ItRepoPinSidebar(
     repos: Vec<ItPinnedRepoItem>,
     #[props(optional, into)] active_repo_id: Option<String>,
     #[props(default)] collapsed: bool,
+    #[props(default)] wide: bool,
     #[props(default = "Pinned repositories".to_string(), into)] aria_label: String,
     #[props(optional)] on_select_repo: Option<EventHandler<String>>,
     #[props(optional)] on_toggle_pin: Option<EventHandler<String>>,
@@ -94,6 +95,7 @@ pub fn ItRepoPinSidebar(
     rsx! {
         ItSidebar {
             collapsed: collapsed,
+            wide: wide,
             aria_label: aria_label,
             on_toggle_collapse: on_toggle_collapse,
             header: header_el,
@@ -122,6 +124,12 @@ pub fn ItRepoPinSidebar(
                             None
                         };
                         let main_cls = it_nav_item_class(active, false, Some("it-repo-row-main"));
+                        let has_pin = !collapsed && on_toggle_pin.is_some();
+                        let row_cls = if has_pin {
+                            "it-repo-row has-pin"
+                        } else {
+                            "it-repo-row"
+                        };
                         let pin_label = if repo.pinned {
                             format!("Unpin {}", repo.name)
                         } else {
@@ -139,24 +147,30 @@ pub fn ItRepoPinSidebar(
                                         handler.call(select_id.clone());
                                     }
                                 },
-                                ItStatusDot {
-                                    tone: repo.health.to_it_tone(),
-                                    pulse: repo.health.is_pulsing(),
-                                }
-                                ItIcon { id: IconId::FolderGit, size: IconSize::Sm }
-                                if !collapsed {
+                                if collapsed {
+                                    ItStatusDot {
+                                        tone: repo.health.to_it_tone(),
+                                        pulse: repo.health.is_pulsing(),
+                                    }
+                                    ItIcon { id: IconId::FolderGit, size: IconSize::Sm }
+                                } else {
                                     span { class: "it-repo-row-copy",
+                                        ItStatusDot {
+                                            tone: repo.health.to_it_tone(),
+                                            pulse: repo.health.is_pulsing(),
+                                        }
+                                        ItIcon { id: IconId::FolderGit, size: IconSize::Xs }
                                         span { class: "it-repo-row-name", "{repo.name}" }
-                                        if repo.branch.is_some() || repo.active_phase_label.is_some() {
-                                            span { class: "it-repo-row-meta",
-                                                if let Some(ref br) = repo.branch {
-                                                    ItIcon { id: IconId::GitBranch, size: IconSize::Xs }
-                                                    span { "{br}" }
-                                                }
-                                                if let Some(ref phase) = repo.active_phase_label {
-                                                    ItBadge { tone: repo.health.to_it_tone(),
-                                                        "{phase}"
-                                                    }
+                                    }
+                                    if repo.branch.is_some() || repo.active_phase_label.is_some() {
+                                        span { class: "it-repo-row-meta",
+                                            if let Some(ref br) = repo.branch {
+                                                ItIcon { id: IconId::GitBranch, size: IconSize::Xs }
+                                                span { "{br}" }
+                                            }
+                                            if let Some(ref phase) = repo.active_phase_label {
+                                                ItBadge { tone: repo.health.to_it_tone(),
+                                                    "{phase}"
                                                 }
                                             }
                                         }
@@ -166,14 +180,14 @@ pub fn ItRepoPinSidebar(
                         };
 
                         rsx! {
-                            div { key: "{repo.id}", class: "it-repo-row",
+                            div { key: "{repo.id}", class: "{row_cls}",
                                 ItNavLinkFrame {
                                     label: repo.name.clone(),
                                     collapsed: collapsed,
                                     tooltip: tooltip_text,
                                     {btn}
                                 }
-                                if !collapsed && on_toggle_pin.is_some() {
+                                if has_pin {
                                     ItIconButton {
                                         icon: IconId::Pin,
                                         aria_label: pin_label,

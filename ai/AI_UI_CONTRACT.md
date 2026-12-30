@@ -1,7 +1,7 @@
 # idle-theme AI UI Contract
 
 - Version: `0.2.1` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`
-- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `93` icons / `37` groups, `177` vars, `334` classes).
+- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `93` icons / `37` groups, `179` vars, `395` classes).
 
 ## Top 10 Non-Negotiable UI Rules
 
@@ -18,10 +18,10 @@
 
 ## Density Tokens
 
-| Density | Control H | Control Sm H | TopBar H | Card Pad | Page Gap | Table Row H |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `comfortable` | `34px` | `28px` | `52px` | `16px` | `16px` | `38px` |
-| `compact` | `28px` | `24px` | `44px` | `12px` | `12px` | `30px` |
+| Density | Control H | Control Sm H | TopBar H | Sidebar W | Card Pad | Page Gap | Table Row H |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `comfortable` | `34px` | `28px` | `52px` | `256px` | `16px` | `16px` | `38px` |
+| `compact` | `28px` | `24px` | `44px` | `224px` | `12px` | `12px` | `30px` |
 
 ## Built-In Themes (16, Programmatic WCAG 2.1 Ratios)
 
@@ -67,7 +67,7 @@
 - **Containers:** `ItCard`, `ItPanel`, `ItKpiTile`, `ItDisclosure`, `ItTabBar`, `ItTile`, `ItTileHeader`, `ItFormGrid`
 - **Data & Media:** `ItDataTable`, `ItList`, `ItKeyValueStrip`, `ItBadge`, `ItStatusDot`, `ItProgressBar`, `ItChartFrame`, `ItMediaFrame`, `ItLogConsole`, `ItTable`, `ItSortHeader`, `ItTableEmptyRow`, `ItChartLegend`, `ItChartYAxis`, `ItLevelMeter`, `ItAvatar`, `ItChip`
 - **Feedback & Overlays:** `ItModal`, `ItDrawer`, `ItInfoTip`, `ItTooltip`, `ItPopover`, `ItOverlayBounds`, `ItToast`, `ItBanner`, `ItEmptyState`, `ItErrorState`, `ItSpinner`, `ItSkeleton`, `ItConfirmModal`, `ItInlineConfirm`, `ItContextMenu`, `ItContextMenuSection`, `ItContextMenuItem`, `ItContextMenuDivider`, `ItContextMenuControlRow`, `ItContextMenuSliderRow`
-- **Orchestration:** `ItTurnStatusBar`, `ItConversationTimeline`, `ItAgentMessage`, `ItPromptComposer`, `ItPhasePipeline`, `ItBlockingNotice`, `ItVideoClipPreview`, `ItRepoPinSidebar`
+- **Orchestration:** `ItTurnStatusBar`, `ItConversationTimeline`, `ItAgentMessage`, `ItPromptComposer`, `ItPhasePipeline`, `ItBlockingNotice`, `ItVideoClipPreview`, `ItRepoPinSidebar`, `ItRepoNavItem`, `ItDualAgentWorkspace`, `ItAgentPaneHeader`, `ItComposerTargetBar`, `ItAgentActivityStream`, `ItThinkingBlock`, `ItPlanChecklist`, `ItToolActivityRow`, `ItLiveHeartbeatStrip`, `ItAutoScrollPane`
 - **Provider & Icons:** `ItThemeProvider`, `ItDensityZone`, `ItIcon`
 - **Settings:** `ItAppearanceSettingsPanel`
 

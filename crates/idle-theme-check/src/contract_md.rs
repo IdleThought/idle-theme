@@ -50,11 +50,13 @@ pub(crate) fn build_contract_markdown() -> String {
 
     out.push_str("\n## Density Tokens\n\n");
     out.push_str(
-        "| Density | Control H | Control Sm H | TopBar H | Card Pad | Page Gap | Table Row H |\n",
+        "| Density | Control H | Control Sm H | TopBar H | Sidebar W | Card Pad | Page Gap | Table Row H |\n",
     );
-    out.push_str("| :--- | :---: | :---: | :---: | :---: | :---: | :---: |\n");
-    out.push_str("| `comfortable` | `34px` | `28px` | `52px` | `16px` | `16px` | `38px` |\n");
-    out.push_str("| `compact` | `28px` | `24px` | `44px` | `12px` | `12px` | `30px` |\n");
+    out.push_str("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n");
+    out.push_str(
+        "| `comfortable` | `34px` | `28px` | `52px` | `256px` | `16px` | `16px` | `38px` |\n",
+    );
+    out.push_str("| `compact` | `28px` | `24px` | `44px` | `224px` | `12px` | `12px` | `30px` |\n");
 
     out.push_str("\n## Built-In Themes (16, Programmatic WCAG 2.1 Ratios)\n\n");
     out.push_str("| ID | Name | Kind | `text_primary`/surface | `text_muted`/surface | Alias |\n");

@@ -12,6 +12,7 @@ use idle_theme_dioxus::{
 use idle_theme_icons::IconId;
 
 use crate::views::gallery::GalleryControls;
+use crate::views::gallery_orchestration_workspace::OrchestrationWorkspaceShowcase;
 
 /// Interactive specimen section covering all 8 orchestration/conversation components.
 #[component]
@@ -89,7 +90,7 @@ pub fn OrchestrationSection(controls: GalleryControls) -> Element {
             heading: "Orchestration & Conversation (v0.2.0)".to_string(),
             description: "App-agnostic turn status bar, milestone pipeline, blocking notices, repo sidebar, transcript cards, clip preview, and composer.".to_string(),
             actions: rsx! {
-                ItBadge { tone: ItTone::Accent, "8 primitives" }
+                ItBadge { tone: ItTone::Accent, "18 primitives" }
             },
             ItCard { heading: "ItTurnStatusBar, ItPhasePipeline & ItBlockingNotice".to_string(),
                 div { class: "studio-stack-md",
@@ -133,26 +134,36 @@ pub fn OrchestrationSection(controls: GalleryControls) -> Element {
                 }
             }
             ItSplitPane {
-                layout: ItSplitLayout::MasterDetail,
+                layout: ItSplitLayout::Equal,
                 primary: rsx! {
                     ItCard { heading: "ItRepoPinSidebar & ItVideoClipPreview".to_string(),
                         div { class: "studio-stack-md",
-                            ItRepoPinSidebar {
-                                repos,
-                                active_repo_id: active_repo.read().clone(),
-                                collapsed: *sidebar_collapsed.read(),
-                                on_select_repo: move |id: String| active_repo.set(id),
-                                on_toggle_pin: move |_| {},
-                                on_add_repo: move |_| {},
-                                on_toggle_collapse: move |_| {
-                                    let next = !*sidebar_collapsed.read();
-                                    sidebar_collapsed.set(next);
-                                },
+                            div { class: "studio-shell-preview",
+                                div { class: "studio-shell-preview-body",
+                                    ItRepoPinSidebar {
+                                        repos,
+                                        active_repo_id: active_repo.read().clone(),
+                                        collapsed: *sidebar_collapsed.read(),
+                                        on_select_repo: move |id: String| active_repo.set(id),
+                                        on_toggle_pin: move |_| {},
+                                        on_add_repo: move |_| {},
+                                        on_toggle_collapse: move |_| {
+                                            let next = !*sidebar_collapsed.read();
+                                            sidebar_collapsed.set(next);
+                                        },
+                                    }
+                                    div { class: "studio-shell-preview-main",
+                                        ItBadge { tone: ItTone::Accent, "Selected: {active_repo}" }
+                                        p { class: "it-settings-meta",
+                                            "Two-row layout with full readable names and top-end pin action."
+                                        }
+                                    }
+                                }
                             }
                             ItVideoClipPreview {
                                 heading: "Capture Storyboard".to_string(),
-                                media_src: "storyboard.png".to_string(),
-                                is_image_fallback: true,
+                                media_src: "capture-demo.mp4".to_string(),
+                                is_image_fallback: false,
                                 duration_label: "00:12".to_string(),
                                 resolution_label: "1280x720".to_string(),
                                 file_size_label: "480 KiB".to_string(),
@@ -218,6 +229,7 @@ pub fn OrchestrationSection(controls: GalleryControls) -> Element {
                     }
                 },
             }
+            OrchestrationWorkspaceShowcase { controls }
         }
     }
 }

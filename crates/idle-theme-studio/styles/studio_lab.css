@@ -239,3 +239,11 @@
 .studio-workspace[data-it-inspect="spacing"] .studio-sim-controls {
   outline: 1px dashed color-mix(in oklch, var(--it-accent-secondary) 75%, transparent);
 }
+
+.studio-autoscroll-stage {
+  display: flex;
+  flex-direction: column;
+  height: 22rem;
+  min-height: 0;
+  min-width: 0;
+}

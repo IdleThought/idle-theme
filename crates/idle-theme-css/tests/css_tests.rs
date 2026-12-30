@@ -15,7 +15,7 @@ use idle_theme_css::{
 
 #[test]
 fn static_css_line_caps_coep_and_no_important() {
-    assert_eq!(STATIC_STYLESHEETS.len(), 27);
+    assert_eq!(STATIC_STYLESHEETS.len(), 29);
     for &(name, css) in STATIC_STYLESHEETS {
         assert!(!css.is_empty(), "{name} must not be empty");
         assert!(!css.contains('\r'), "{name} must use LF-only line endings");
@@ -162,8 +162,8 @@ fn glass_leaf_rule_density_and_vibe_overrides() {
         "--it-card-pad: 12px;",
         "--it-table-row-h: 38px;",
         "--it-table-row-h: 30px;",
-        "--it-sidebar-w: 216px;",
-        "--it-sidebar-w: 188px;",
+        "--it-sidebar-w: 256px;",
+        "--it-sidebar-w: 224px;",
     ] {
         assert!(
             TOKENS_CSS.contains(token),

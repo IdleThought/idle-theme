@@ -130,6 +130,7 @@ fn build_manifest_value() -> Result<Value, CheckError> {
                 "control_h_px": 34,
                 "control_h_sm_px": 28,
                 "topbar_h_px": 52,
+                "sidebar_w_px": 256,
                 "card_pad_px": 16,
                 "page_gap_px": 16,
                 "table_row_h_px": 38
@@ -138,6 +139,7 @@ fn build_manifest_value() -> Result<Value, CheckError> {
                 "control_h_px": 28,
                 "control_h_sm_px": 24,
                 "topbar_h_px": 44,
+                "sidebar_w_px": 224,
                 "card_pad_px": 12,
                 "page_gap_px": 12,
                 "table_row_h_px": 30

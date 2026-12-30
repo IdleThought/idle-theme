@@ -2248,6 +2248,278 @@
         "expanded",
         "collapsed"
       ]
+    },
+    {
+      "aria_requirements": "Two-row repo card with aria-current=\"page\", sibling trailing slot, and ItTooltip only when collapsed or long.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-repo-nav-item",
+        ".it-repo-nav-trigger",
+        ".it-repo-nav-top",
+        ".it-repo-nav-name",
+        ".it-repo-nav-meta",
+        ".it-repo-nav-pill",
+        ".it-repo-nav-trailing"
+      ],
+      "id": "ItRepoNavItem",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "expanded",
+        "collapsed",
+        "active",
+        "disabled"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"region\" panes with responsive single-column stack and data-it-spotlight marker.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-dual-workspace",
+        ".it-dual-workspace-panes",
+        ".it-dual-pane",
+        ".it-dual-pane-body",
+        ".it-dual-workspace-dock"
+      ],
+      "id": "ItDualAgentWorkspace",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "spotlight",
+        "calm"
+      ],
+      "variants": [
+        "none",
+        "left",
+        "right",
+        "both"
+      ]
+    },
+    {
+      "aria_requirements": "Sticky <header> with animated status dot, model badge, live status pill, and tabular readout.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-agent-pane-head",
+        ".it-agent-pane-identity",
+        ".it-agent-pane-title",
+        ".it-agent-pane-meta",
+        ".it-agent-pane-readout"
+      ],
+      "id": "ItAgentPaneHeader",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "active",
+        "calm"
+      ],
+      "variants": [
+        "idle",
+        "working",
+        "waiting",
+        "error"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"group\" target pill plus role=\"radiogroup\" switcher with Arrow/Home/End roving tabindex.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-composer-target-bar",
+        ".it-target-pill",
+        ".it-target-pill-label",
+        ".it-target-pill-detail",
+        ".it-target-switcher"
+      ],
+      "id": "ItComposerTargetBar",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "primary",
+        "secondary",
+        "safe"
+      ]
+    },
+    {
+      "aria_requirements": "Semantic <section aria-label> wrapping live thinking, plan, tool rows, and heartbeat strip.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-activity-stream",
+        ".it-activity-stream-list"
+      ],
+      "id": "ItAgentActivityStream",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default",
+        "empty"
+      ]
+    },
+    {
+      "aria_requirements": "Native <details>/<summary> reasoning disclosure with pulsing dot while streaming and RTL chevron.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-thinking",
+        ".it-thinking-summary",
+        ".it-thinking-lead",
+        ".it-thinking-title",
+        ".it-thinking-meta",
+        ".it-thinking-chevron",
+        ".it-thinking-body"
+      ],
+      "id": "ItThinkingBlock",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "idle",
+        "streaming",
+        "open"
+      ],
+      "variants": [
+        "collapsed",
+        "expanded",
+        "streaming"
+      ]
+    },
+    {
+      "aria_requirements": "Semantic <ol> checklist with aria-current=\"step\" on active item and tabular completion badge.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-plan-checklist",
+        ".it-plan-head",
+        ".it-plan-list",
+        ".it-plan-item",
+        ".it-plan-marker",
+        ".it-plan-copy",
+        ".it-plan-title",
+        ".it-plan-detail"
+      ],
+      "id": "ItPlanChecklist",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "pending",
+        "in-progress",
+        "completed",
+        "failed"
+      ]
+    },
+    {
+      "aria_requirements": "Uses native <details>/<summary> when expandable with zero nested controls and tabular diff stat.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-tool-row",
+        ".it-tool-row-head",
+        ".it-tool-row-main",
+        ".it-tool-row-name",
+        ".it-tool-row-summary",
+        ".it-tool-row-meta",
+        ".it-tool-diff",
+        ".it-tool-diff-add",
+        ".it-tool-diff-del",
+        ".it-tool-row-chevron",
+        ".it-tool-row-details"
+      ],
+      "id": "ItToolActivityRow",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "static",
+        "expandable",
+        "open"
+      ],
+      "variants": [
+        "running",
+        "done",
+        "denied",
+        "failed"
+      ]
+    },
+    {
+      "aria_requirements": "Defaults to non-interrupting role=\"region\" with opt-in live role=\"status\" and tabular timers.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-heartbeat-strip",
+        ".it-heartbeat-main",
+        ".it-heartbeat-status",
+        ".it-heartbeat-sep",
+        ".it-heartbeat-meta",
+        ".it-heartbeat-actions"
+      ],
+      "id": "ItLiveHeartbeatStrip",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "active",
+        "idle"
+      ],
+      "variants": [
+        "accent",
+        "safe",
+        "warn",
+        "danger",
+        "neutral"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"log\", tabindex=\"0\", overscroll-behavior: contain, and floating Jump to latest pill.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-auto-scroll",
+        ".it-auto-scroll-viewport",
+        ".it-auto-scroll-content",
+        ".it-auto-scroll-jump-wrap",
+        ".it-auto-scroll-jump-btn"
+      ],
+      "id": "ItAutoScrollPane",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "paused"
+      ],
+      "variants": [
+        "auto-follow",
+        "paused"
+      ]
     }
   ],
   "css_prefix": "--it-",
@@ -2257,6 +2529,7 @@
       "control_h_px": 34,
       "control_h_sm_px": 28,
       "page_gap_px": 16,
+      "sidebar_w_px": 256,
       "table_row_h_px": 38,
       "topbar_h_px": 52
     },
@@ -2265,6 +2538,7 @@
       "control_h_px": 28,
       "control_h_sm_px": 24,
       "page_gap_px": 12,
+      "sidebar_w_px": 224,
       "table_row_h_px": 30,
       "topbar_h_px": 44
     }
@@ -4831,6 +5105,7 @@
       "--it-shadow-popover",
       "--it-sidebar-w",
       "--it-sidebar-w-collapsed",
+      "--it-sidebar-w-wide",
       "--it-slider-detent-pct",
       "--it-slider-pct",
       "--it-space-0",
@@ -4882,6 +5157,7 @@
       "--it-weight-medium",
       "--it-weight-regular",
       "--it-weight-semibold",
+      "--it-workspace-split",
       "--it-z-banner",
       "--it-z-base",
       "--it-z-drawer",
@@ -4953,6 +5229,13 @@
       "--it-text-xs"
     ],
     "defined_classes": [
+      "it-activity-stream",
+      "it-activity-stream-list",
+      "it-agent-pane-head",
+      "it-agent-pane-identity",
+      "it-agent-pane-meta",
+      "it-agent-pane-readout",
+      "it-agent-pane-title",
       "it-app-shell",
       "it-app-shell-body",
       "it-app-shell-content",
@@ -4960,6 +5243,11 @@
       "it-app-shell-overlays",
       "it-app-shell-pre-main",
       "it-app-shell-strips",
+      "it-auto-scroll",
+      "it-auto-scroll-content",
+      "it-auto-scroll-jump-btn",
+      "it-auto-scroll-jump-wrap",
+      "it-auto-scroll-viewport",
       "it-avatar",
       "it-badge",
       "it-banner",
@@ -5022,6 +5310,7 @@
       "it-composer-controls",
       "it-composer-hint",
       "it-composer-input",
+      "it-composer-target-bar",
       "it-confirm-actions",
       "it-confirm-modal",
       "it-console",
@@ -5049,6 +5338,11 @@
       "it-drawer-backdrop",
       "it-drawer-body",
       "it-drawer-head",
+      "it-dual-pane",
+      "it-dual-pane-body",
+      "it-dual-workspace",
+      "it-dual-workspace-dock",
+      "it-dual-workspace-panes",
       "it-empty",
       "it-empty-desc",
       "it-empty-title",
@@ -5065,6 +5359,12 @@
       "it-footer",
       "it-footer-item",
       "it-form-grid",
+      "it-heartbeat-actions",
+      "it-heartbeat-main",
+      "it-heartbeat-meta",
+      "it-heartbeat-sep",
+      "it-heartbeat-status",
+      "it-heartbeat-strip",
       "it-hotkey-clear",
       "it-hotkey-input",
       "it-hotkey-key",
@@ -5151,6 +5451,14 @@
       "it-pipeline-marker",
       "it-pipeline-step",
       "it-pipeline-sub",
+      "it-plan-checklist",
+      "it-plan-copy",
+      "it-plan-detail",
+      "it-plan-head",
+      "it-plan-item",
+      "it-plan-list",
+      "it-plan-marker",
+      "it-plan-title",
       "it-popover",
       "it-preview-chart",
       "it-preview-chart-area",
@@ -5165,6 +5473,13 @@
       "it-progress-seg",
       "it-radio-card",
       "it-radio-group",
+      "it-repo-nav-item",
+      "it-repo-nav-meta",
+      "it-repo-nav-name",
+      "it-repo-nav-pill",
+      "it-repo-nav-top",
+      "it-repo-nav-trailing",
+      "it-repo-nav-trigger",
       "it-repo-pin-btn",
       "it-repo-row",
       "it-repo-row-copy",
@@ -5241,6 +5556,10 @@
       "it-table-empty-row",
       "it-table-wrap",
       "it-tabs",
+      "it-target-pill",
+      "it-target-pill-detail",
+      "it-target-pill-label",
+      "it-target-switcher",
       "it-textarea",
       "it-th-btn",
       "it-th-sort-icon",
@@ -5250,6 +5569,13 @@
       "it-theme-card-name",
       "it-theme-card-strip",
       "it-theme-grid",
+      "it-thinking",
+      "it-thinking-body",
+      "it-thinking-chevron",
+      "it-thinking-lead",
+      "it-thinking-meta",
+      "it-thinking-summary",
+      "it-thinking-title",
       "it-tile",
       "it-tile-actions",
       "it-tile-body",
@@ -5271,6 +5597,17 @@
       "it-toast-stack",
       "it-toast-thumb",
       "it-toast-title",
+      "it-tool-diff",
+      "it-tool-diff-add",
+      "it-tool-diff-del",
+      "it-tool-row",
+      "it-tool-row-chevron",
+      "it-tool-row-details",
+      "it-tool-row-head",
+      "it-tool-row-main",
+      "it-tool-row-meta",
+      "it-tool-row-name",
+      "it-tool-row-summary",
       "it-toolbar",
       "it-toolbar-group",
       "it-tooltip",
@@ -5314,6 +5651,7 @@
       "--it-page-gap",
       "--it-sidebar-w",
       "--it-sidebar-w-collapsed",
+      "--it-sidebar-w-wide",
       "--it-strip-h",
       "--it-strip-pad",
       "--it-table-cell-pad",

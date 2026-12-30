@@ -99,7 +99,7 @@ pub fn ComfortableDashboardPane(
                     }
                 }
                 ItStatusFooter {
-                    start: rsx! { span { "216px rail / 28px footer" } },
+                    start: rsx! { span { "256px rail / 28px footer" } },
                     end: rsx! { span { class: "it-num", "glass: {pane_label}" } },
                 }
             }

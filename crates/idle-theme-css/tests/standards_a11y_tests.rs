@@ -242,6 +242,16 @@ fn orchestration_and_conversation_selectors_present_in_base_bundle() {
         ".it-blocking-notice",
         ".it-clip-preview",
         ".it-repo-sidebar",
+        ".it-repo-nav-item",
+        ".it-dual-workspace",
+        ".it-agent-pane-head",
+        ".it-composer-target-bar",
+        ".it-activity-stream",
+        ".it-thinking",
+        ".it-plan-checklist",
+        ".it-tool-row",
+        ".it-heartbeat-strip",
+        ".it-auto-scroll",
     ] {
         assert!(
             BASE_BUNDLE_CSS.contains(sel),

@@ -157,8 +157,8 @@ const SPEC_ROWS: &[(&str, &str, &str, &str, &str)] = &[
     (
         "Sidebar W",
         "--it-sidebar-w",
-        "216px (col 60)",
-        "188px (col 52)",
+        "256px (col 60)",
+        "224px (col 52)",
         "Square rail",
     ),
     (

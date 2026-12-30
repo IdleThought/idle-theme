@@ -100,8 +100,9 @@
   --it-select-pad: 0 30px 0 12px;
   --it-topbar-h: 52px;
   --it-topbar-pad: 4px 16px;
-  --it-sidebar-w: 216px;
+  --it-sidebar-w: 256px;
   --it-sidebar-w-collapsed: 60px;
+  --it-sidebar-w-wide: 280px;
   --it-nav-item-h: 36px;
   --it-nav-item-pad: 0 10px;
   --it-nav-item-gap: 10px;
@@ -147,8 +148,9 @@
   --it-select-pad: 0 26px 0 10px;
   --it-topbar-h: 44px;
   --it-topbar-pad: 4px 12px;
-  --it-sidebar-w: 188px;
+  --it-sidebar-w: 224px;
   --it-sidebar-w-collapsed: 52px;
+  --it-sidebar-w-wide: 248px;
   --it-nav-item-h: 30px;
   --it-nav-item-pad: 0 8px;
   --it-nav-item-gap: 8px;

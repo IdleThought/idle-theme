@@ -38,6 +38,7 @@ pub fn nav_item_tooltip_text(
 #[component]
 pub fn ItSidebar(
     #[props(default)] collapsed: bool,
+    #[props(default)] wide: bool,
     #[props(default = true)] show_collapse_toggle: bool,
     #[props(default = "Primary".to_string(), into)] aria_label: String,
     #[props(optional)] on_toggle_collapse: Option<EventHandler<()>>,
@@ -47,7 +48,8 @@ pub fn ItSidebar(
     children: Element,
 ) -> Element {
     let collapsed_cls = if collapsed { "is-collapsed" } else { "" };
-    let classes = join_classes(&["it-sidebar", collapsed_cls], class.as_deref());
+    let wide_cls = if wide && !collapsed { "is-wide" } else { "" };
+    let classes = join_classes(&["it-sidebar", collapsed_cls, wide_cls], class.as_deref());
     let toggle_btn = show_collapse_toggle.then_some(on_toggle_collapse).flatten();
 
     rsx! {

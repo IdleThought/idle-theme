@@ -152,8 +152,10 @@
   --it-textarea-pad: 10px 12px;
   --it-topbar-h: 52px;
   --it-topbar-pad: 4px 16px;
-  --it-sidebar-w: 216px;
+  --it-sidebar-w: 256px;
   --it-sidebar-w-collapsed: 60px;
+  --it-sidebar-w-wide: 280px;
+  --it-workspace-split: 1fr;
   --it-nav-item-h: 36px;
   --it-nav-item-pad: 0 10px;
   --it-nav-item-gap: 10px;
@@ -236,10 +238,10 @@
   :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
   .it-swatch-dot, .it-swatch-btn, .it-theme-card-strip, .it-theme-card-dots, .it-chart-swatch { forced-color-adjust: none; }
   .it-topbar::before, .it-sidebar::before, .it-popover, .it-infotip-popover, .it-context-menu { backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .it-switch-track, .it-checkbox-box, .it-progress, .it-level-meter, .it-slide-track, .it-modal, .it-popover, .it-infotip-popover, .it-context-menu, .it-toast, .it-tooltip, .it-turn-bar, .it-msg, .it-blocking-notice, .it-composer, .it-clip-preview { border: 1px solid CanvasText; background: Canvas; }
+  .it-switch-track, .it-checkbox-box, .it-progress, .it-level-meter, .it-slide-track, .it-modal, .it-popover, .it-infotip-popover, .it-context-menu, .it-toast, .it-tooltip, .it-turn-bar, .it-msg, .it-blocking-notice, .it-composer, .it-clip-preview, .it-repo-nav-item, .it-dual-pane, .it-thinking, .it-plan-checklist, .it-tool-row, .it-heartbeat-strip, .it-composer-target-bar, .it-auto-scroll-jump-btn { border: 1px solid CanvasText; background: Canvas; }
   .it-switch-thumb, .it-progress-fill, .it-level-meter-fill, .it-dot, .it-slide-fill { background: CanvasText; }
   .it-switch[aria-checked="true"] .it-switch-track, .it-switch.is-checked .it-switch-track, .it-checkbox-input:checked + .it-checkbox-box, .it-checkbox-input[aria-checked="mixed"] + .it-checkbox-box, .it-slide-thumb { background: Highlight; border-color: Highlight; color: HighlightText; }
-  .it-segmented-btn.is-active, .it-tab.is-active, .it-radio-card.is-selected, .it-nav-item.is-active, .it-list-row.is-active, .it-theme-card.is-active, .it-pipeline-step.is-active, .it-pipeline-step.is-selected { border: 2px solid Highlight; background: Canvas; color: CanvasText; }
+  .it-segmented-btn.is-active, .it-tab.is-active, .it-radio-card.is-selected, .it-nav-item.is-active, .it-list-row.is-active, .it-theme-card.is-active, .it-pipeline-step.is-active, .it-pipeline-step.is-selected, .it-repo-nav-item.is-active, .it-dual-pane.is-spotlight, .it-target-pill { border: 2px solid Highlight; background: Canvas; color: CanvasText; }
   .it-nav-item.is-active, .it-list-row.is-active, .it-list-row.is-signal-active, .it-tabs.is-rail .it-tab.is-active, .it-toast.is-info, .it-toast.is-safe, .it-toast.is-warn, .it-toast.is-danger, .it-banner.is-info, .it-banner.is-safe, .it-banner.is-warn, .it-banner.is-danger, .it-tile.is-accent, .it-tile.is-safe, .it-tile.is-warn, .it-tile.is-danger, .it-tile.is-info, .it-kpi.is-safe, .it-kpi.is-warn, .it-kpi.is-danger, .it-strip.is-accent, .it-strip.is-safe, .it-strip.is-warn, .it-strip.is-danger, .it-turn-bar, .it-msg, .it-blocking-notice { border-inline-start: 3px solid Highlight; }
   .it-spinner { background: none; border: 2px solid CanvasText; border-top-color: Highlight; }
   .it-btn:disabled, .it-btn[aria-disabled="true"], .it-icon-btn:disabled, .it-icon-btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
@@ -349,8 +351,9 @@
   --it-select-pad: 0 30px 0 12px;
   --it-topbar-h: 52px;
   --it-topbar-pad: 4px 16px;
-  --it-sidebar-w: 216px;
+  --it-sidebar-w: 256px;
   --it-sidebar-w-collapsed: 60px;
+  --it-sidebar-w-wide: 280px;
   --it-nav-item-h: 36px;
   --it-nav-item-pad: 0 10px;
   --it-nav-item-gap: 10px;
@@ -396,8 +399,9 @@
   --it-select-pad: 0 26px 0 10px;
   --it-topbar-h: 44px;
   --it-topbar-pad: 4px 12px;
-  --it-sidebar-w: 188px;
+  --it-sidebar-w: 224px;
   --it-sidebar-w-collapsed: 52px;
+  --it-sidebar-w-wide: 248px;
   --it-nav-item-h: 30px;
   --it-nav-item-pad: 0 8px;
   --it-nav-item-gap: 8px;
@@ -699,6 +703,9 @@ body {
 .it-tabs .it-tab:focus-visible,
 .it-th-btn:focus-visible,
 .it-timeline-scroll:focus-visible,
+.it-auto-scroll-viewport:focus-visible,
+.it-thinking-summary:focus-visible,
+.it-tool-row-head:focus-visible,
 .it-toast .it-btn:focus-visible,
 .it-toast .it-icon-btn:focus-visible {
   outline: 2px solid transparent;
@@ -725,11 +732,15 @@ body {
   transform-origin: right center;
 }
 
-[dir="rtl"] .it-disclosure .it-disclosure-chevron {
+[dir="rtl"] .it-disclosure .it-disclosure-chevron,
+[dir="rtl"] .it-thinking .it-thinking-chevron,
+[dir="rtl"] .it-tool-row .it-tool-row-chevron {
   transform: scaleX(-1);
 }
 
-[dir="rtl"] .it-disclosure[open] > .it-disclosure-summary .it-disclosure-chevron {
+[dir="rtl"] .it-disclosure[open] > .it-disclosure-summary .it-disclosure-chevron,
+[dir="rtl"] .it-thinking[open] > .it-thinking-summary .it-thinking-chevron,
+[dir="rtl"] .it-tool-row[open] > .it-tool-row-head .it-tool-row-chevron {
   transform: rotate(-90deg);
 }
 
@@ -1714,7 +1725,16 @@ body {
 .it-composer,
 .it-pipeline-step,
 .it-blocking-notice,
-.it-blocking-details {
+.it-blocking-details,
+.it-repo-nav-item,
+.it-dual-pane,
+.it-composer-target-bar,
+.it-target-pill,
+.it-thinking,
+.it-plan-checklist,
+.it-tool-row,
+.it-tool-diff,
+.it-heartbeat-strip {
   background-clip: padding-box;
 }
 
@@ -1868,6 +1888,7 @@ button.it-chip:not(.is-signal-active):not(.is-muted):not(.is-deafened):hover:not
 /* Native continuous-curvature squircles on Chromium 139+ / WebView2; keep pills/circles round */
 @supports (corner-shape: squircle) {
   .it-card,
+  .it-dual-pane,
   .it-modal,
   .it-empty,
   .it-error-state,
@@ -1895,7 +1916,13 @@ button.it-chip:not(.is-signal-active):not(.is-muted):not(.is-deafened):hover:not
   .it-turn-bar,
   .it-msg,
   .it-composer,
-  .it-blocking-notice {
+  .it-blocking-notice,
+  .it-repo-nav-item,
+  .it-composer-target-bar,
+  .it-thinking,
+  .it-plan-checklist,
+  .it-tool-row,
+  .it-heartbeat-strip {
     corner-shape: squircle;
     border-radius: calc(var(--it-radius-md) * 1.65);
   }
@@ -1913,7 +1940,8 @@ button.it-chip:not(.is-signal-active):not(.is-muted):not(.is-deafened):hover:not
   .it-swatch-btn,
   .it-strip,
   .it-pipeline-step,
-  .it-blocking-details {
+  .it-blocking-details,
+  .it-tool-diff {
     corner-shape: squircle;
     border-radius: calc(var(--it-radius-sm) * 1.65);
   }
@@ -1946,7 +1974,9 @@ button.it-chip:not(.is-signal-active):not(.is-muted):not(.is-deafened):hover:not
   .it-level-meter,
   .it-spinner,
   .it-skeleton.is-circle,
-  .it-swatch-dot {
+  .it-swatch-dot,
+  .it-target-pill,
+  .it-auto-scroll-jump-btn {
     corner-shape: round;
   }
 }

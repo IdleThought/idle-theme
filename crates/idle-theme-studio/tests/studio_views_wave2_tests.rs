@@ -198,6 +198,43 @@ fn orchestration_gallery_renders_all_eight_primitives_app_agnostically() {
 }
 
 #[test]
+fn orchestration_workspace_showcase_renders_dark_and_light() {
+    let dark_html = render_wave2(GalleryCategory::Orchestration, ThemeConfig::default());
+    let dark_body = strip_style_blocks(&dark_html);
+    for marker in [
+        "it-repo-nav-item",
+        "it-repo-nav-meta",
+        "autonomous-orchestrator",
+        "design-system-primitives-workspace",
+        "it-dual-workspace",
+        "it-agent-pane-head",
+        "it-composer-target-bar",
+        "it-target-pill",
+        "it-auto-scroll",
+        "it-activity-stream",
+        "it-thinking",
+        "it-plan-checklist",
+        "it-tool-row",
+        "it-heartbeat-strip",
+        "11m 42s",
+        "Last activity 3s ago",
+    ] {
+        assert!(dark_body.contains(marker), "missing dark marker: {marker}");
+    }
+    assert_wave2_html_contract("gallery-orchestration-workspace-dark", &dark_html);
+
+    let light_cfg = ThemeConfig {
+        appearance: AppearanceMode::Light,
+        density: Density::Compact,
+        ..ThemeConfig::default()
+    };
+    let light_html = render_wave2(GalleryCategory::Orchestration, light_cfg);
+    assert!(light_html.contains("data-it-kind=\"light\""));
+    assert!(light_html.contains("data-it-density=\"compact\""));
+    assert_wave2_html_contract("gallery-orchestration-workspace-light", &light_html);
+}
+
+#[test]
 fn contract_inspector_lists_all_11_artifacts_including_ts_context_menu() {
     let snapshot = build_live_contract_snapshot();
     assert_eq!(snapshot.artifacts.len(), 11);
