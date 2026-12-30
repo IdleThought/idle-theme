@@ -22,6 +22,7 @@ pub(crate) const CLASSES_A: &[&str] = &[
     "it-auto-scroll-viewport",
     "it-avatar",
     "it-badge",
+    "it-badge-text",
     "it-banner",
     "it-banner-actions",
     "it-banner-body",

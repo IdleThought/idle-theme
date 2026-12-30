@@ -300,6 +300,7 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
         "createItButton",
         "createItIconButton",
         "createItBadge",
+        "it-badge-text",
         "createItTile",
         "createItSettingRow",
         "createItPageHeader",

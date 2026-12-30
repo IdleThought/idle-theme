@@ -938,6 +938,7 @@
       "category": "Data & Media",
       "css_classes": [
         ".it-badge",
+        ".it-badge-text",
         ".it-signal-bars"
       ],
       "id": "ItBadge",
@@ -5250,6 +5251,7 @@
       "it-auto-scroll-viewport",
       "it-avatar",
       "it-badge",
+      "it-badge-text",
       "it-banner",
       "it-banner-actions",
       "it-banner-body",

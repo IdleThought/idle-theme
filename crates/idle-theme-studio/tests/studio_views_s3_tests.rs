@@ -311,6 +311,8 @@ fn view3_gallery_renders_all_five_categories_and_primitives() {
         "it-list",
         "it-dot",
         "it-badge",
+        "it-badge-text",
+        "AA 5.36:1",
         "it-progress",
         "it-kv-strip",
         "it-chart-frame",

@@ -7247,21 +7247,35 @@ button.it-chip:disabled,
   box-sizing: border-box;
 }
 
-.it-tabs.is-rail .it-tab {
-  justify-content: flex-start;
-}
+.it-tabs.is-rail .it-tab { justify-content: flex-start; }
 
-.it-badge:not(.is-wrap) {
+.it-badge:not(.is-wrap) { min-height: 20px; padding-block: 0; line-height: 1; }
+
+.it-badge:not(.is-wrap):not(:has(*)) {
+  display: inline-block;
+  align-content: center;
+  text-align: center;
+  vertical-align: middle;
+  box-sizing: border-box;
+  height: 20px;
   min-height: 20px;
+  min-width: 20px;
   padding-block: 0;
   line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
 }
 
-.it-chip {
-  min-height: var(--it-control-h-sm);
-  padding-block: 0;
-  line-height: 1;
-}
+.it-badge-text { display: inline-block; line-height: 1; text-box-trim: trim-both; text-box-edge: cap alphabetic; }
+
+.it-badge.it-num { font-family: inherit; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+.it-btn.is-pill,
+.it-badge.is-pill { border-radius: var(--it-radius-pill); }
+
+.it-badge.is-pill:not(.is-wrap):not(:has(*)) { padding-inline: var(--it-space-1); }
+
+.it-chip { min-height: var(--it-control-h-sm); padding-block: 0; line-height: 1; }
 
 .it-btn:not(.is-wrap),
 .it-icon-btn,
@@ -7270,21 +7284,38 @@ button.it-chip:disabled,
   line-height: 1;
 }
 
-.it-btn.is-lg {
-  min-height: max(36px, 2.25rem);
+.it-btn.is-lg { min-height: max(36px, 2.25rem); }
+
+/* Optical cap-height trim on block containers & flex label spans (flex containers ignore trim) */
+.it-btn:not(.is-wrap):not(:has(*)),
+.it-segmented-btn:not(:has(*)),
+.it-tab:not(:has(*)),
+.it-chip:not(:has(*)) {
+  display: inline-block;
+  align-content: center;
+  text-align: center;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
 }
 
-/* Progressive-enhancement optical cap-height trimming for single-line labels and numbers */
-.it-badge:not(.is-wrap),
-.it-chip,
-.it-btn:not(.is-wrap),
-.it-segmented-btn,
-.it-tab {
+.it-tabs.is-rail .it-tab:not(:has(*)) { text-align: start; }
+
+.it-btn:not(.is-wrap) > span:not([class]),
+.it-btn:not(.is-wrap) > span[class=""],
+.it-segmented-btn > span:not([class]),
+.it-segmented-btn > span[class=""],
+.it-tab > span:not([class]),
+.it-tab > span[class=""],
+.it-chip-label {
+  display: inline-block;
+  padding-block: var(--it-space-1);
+  line-height: 1;
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
 
 .it-badge.is-wrap,
+.it-badge.is-wrap .it-badge-text,
 .it-btn.is-wrap {
   text-box-trim: normal;
   line-height: 1.3;

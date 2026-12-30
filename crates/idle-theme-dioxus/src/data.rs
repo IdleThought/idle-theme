@@ -226,6 +226,7 @@ pub fn ItBadge(
         ],
         class.as_deref(),
     );
+    let has_leading = leading_dot || leading_icon.is_some() || signal_active;
     let badge = rsx! {
         span {
             class: "{classes}",
@@ -243,7 +244,13 @@ pub fn ItBadge(
                 }
                 span { class: "it-sr-only", "Speaking" }
             }
-            {children}
+            if has_leading {
+                span { class: "it-badge-text",
+                    {children}
+                }
+            } else {
+                {children}
+            }
         }
     };
     wrap_optional_tooltip(tooltip, tooltip_placement, tooltip_multiline, false, badge)

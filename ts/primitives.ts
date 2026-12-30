@@ -330,7 +330,15 @@ export function createItBadge(options: ItBadgeOptions): HTMLSpanElement {
     badge.appendChild(bars);
     const sr = document.createElement("span"); sr.className = "it-sr-only"; sr.textContent = "Speaking"; badge.appendChild(sr);
   }
-  badge.appendChild(document.createTextNode(options.text));
+  const hasLeading = Boolean(options.leadingDot || options.leadingIcon || options.signalActive);
+  if (hasLeading) {
+    const textEl = document.createElement("span");
+    textEl.className = "it-badge-text";
+    textEl.textContent = options.text;
+    badge.appendChild(textEl);
+  } else {
+    badge.appendChild(document.createTextNode(options.text));
+  }
   attachOptionalItTooltip(badge, options);
   return badge;
 }

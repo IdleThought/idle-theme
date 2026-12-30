@@ -25,6 +25,7 @@ pub fn ControlsSection(
                 heading: "Actions & Controls".to_string(),
                 description: "All 6 ItButton variants, ItIconButton tooltips, ItThemeToggle, segmented/switch/checkbox/radio controls, form inputs, slider, slide-to-confirm, and color picker.".to_string(),
                 ButtonsAndChoicesCard { controls }
+                BadgeOpticalStripCard { controls }
                 div { class: "studio-gallery-grid-wide",
                     InputsAndRangeCard { controls }
                     SpecialControlsCard { controls }
@@ -168,6 +169,40 @@ fn ButtonsAndChoicesCard(controls: GalleryControls) -> Element {
                         badge: rsx! { ItBadge { tone: ItTone::Neutral, "28px" } },
                         disabled: controls.disabled,
                         onclick: move |_| radio_choice.set("dense".to_string()),
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn BadgeOpticalStripCard(controls: GalleryControls) -> Element {
+    let counts = [
+        ("Friends", "1", ItTone::Neutral),
+        ("Activity", "3", ItTone::Accent),
+        ("Inbox", "12", ItTone::Info),
+        ("Alerts", "99+", ItTone::Warn),
+    ];
+    rsx! {
+        ItCard { heading: "Badge & Count Pill Optical Centering".to_string(),
+            div { class: "studio-stack-sm",
+                div { class: "studio-gallery-row",
+                    for (_, count, tone) in counts {
+                        ItBadge { key: "s-{count}", tone, numeric: true, class: "is-pill", "{count}" }
+                    }
+                    ItBadge { tone: ItTone::Safe, leading_icon: IconId::ShieldCheck, numeric: true, "AA 5.36:1" }
+                }
+                div { class: "studio-gallery-row",
+                    for (label, count, tone) in counts {
+                        ItButton { key: "b-{label}", size: ItButtonSize::Sm, disabled: controls.disabled, class: "is-pill",
+                            span { "{label}" }
+                            ItBadge { tone, numeric: true, class: "is-pill", "{count}" }
+                        }
+                    }
+                    ItButton { size: ItButtonSize::Sm, disabled: controls.disabled, class: "is-pill",
+                        span { "Contrast" }
+                        ItBadge { tone: ItTone::Safe, leading_icon: IconId::ShieldCheck, numeric: true, "AA 5.36:1" }
                     }
                 }
             }

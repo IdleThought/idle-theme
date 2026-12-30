@@ -453,27 +453,38 @@ fn polish_layer_clip_squircle_concentric_radii_and_optical_centering() {
         assert_decl(&body, sel, "background-clip: padding-box;");
     }
 
-    let badge_single = collect_rule_body(POLISH_CSS, ".it-badge:not(.is-wrap)");
-    assert_decl(
-        &badge_single,
-        ".it-badge:not(.is-wrap)",
-        "min-height: 20px;",
-    );
-    assert_decl(&badge_single, ".it-badge:not(.is-wrap)", "line-height: 1;");
-    assert_decl(
-        &badge_single,
-        ".it-badge:not(.is-wrap)",
-        "text-box-trim: trim-both;",
-    );
-    assert_decl(
-        &badge_single,
-        ".it-badge:not(.is-wrap)",
-        "text-box-edge: cap alphabetic;",
-    );
-
-    let badge_wrap = collect_rule_body(POLISH_CSS, ".it-badge.is-wrap");
-    assert_decl(&badge_wrap, ".it-badge.is-wrap", "text-box-trim: normal;");
-    assert_decl(&badge_wrap, ".it-badge.is-wrap", "line-height: 1.3;");
+    assert!(DEFINED_IT_CLASSES.contains(&"it-badge-text"));
+    for (sel, exp) in [
+        (
+            ".it-badge:not(.is-wrap)",
+            "min-height: 20px;|line-height: 1;",
+        ),
+        (
+            ".it-badge:not(.is-wrap):not(:has(*))",
+            "display: inline-block;|align-content: center;|text-align: center;|height: 20px;|min-width: 20px;|padding-block: 0;|text-box-trim: trim-both;|text-box-edge: cap alphabetic;",
+        ),
+        (
+            ".it-badge-text",
+            "display: inline-block;|line-height: 1;|text-box-trim: trim-both;|text-box-edge: cap alphabetic;",
+        ),
+        (
+            ".it-badge.it-num",
+            "font-family: inherit;|font-variant-numeric: tabular-nums;",
+        ),
+        (
+            ".it-badge.is-wrap",
+            "text-box-trim: normal;|line-height: 1.3;",
+        ),
+        (
+            ".it-badge.is-wrap .it-badge-text",
+            "text-box-trim: normal;|line-height: 1.3;",
+        ),
+    ] {
+        let body = collect_rule_body(POLISH_CSS, sel);
+        for d in exp.split('|') {
+            assert_decl(&body, sel, d);
+        }
+    }
 
     let nav_badge = collect_rule_body(POLISH_CSS, ".it-nav-badge");
     assert_decl(&nav_badge, ".it-nav-badge", "display: inline-flex;");
