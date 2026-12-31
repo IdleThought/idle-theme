@@ -5,14 +5,13 @@ use std::collections::BTreeSet;
 use dioxus::prelude::*;
 use idle_theme_dioxus::{
     ItBadge, ItButtonSize, ItCard, ItChartFrame, ItChartLegendItem, ItDataTable, ItIconButton,
-    ItIconButtonVariant, ItKeyValueItem, ItKeyValueStrip, ItList, ItListRow, ItLogConsole,
-    ItLogEntry, ItMediaFrame, ItPanel, ItProgressBar, ItProgressSegment, ItProgressSize,
-    ItSegmented, ItSegmentedOption, ItSortDirection, ItStatusDot, ItSwitch, ItTableColumn,
-    ItTableRow, ItTone,
+    ItIconButtonVariant, ItList, ItListRow, ItLogConsole, ItLogEntry, ItMediaFrame, ItPanel,
+    ItSegmented, ItSegmentedOption, ItSortDirection, ItSwitch, ItTableColumn, ItTableRow, ItTone,
 };
 use idle_theme_icons::IconId;
 
 use crate::views::gallery::GalleryControls;
+use crate::views::gallery_data_composable::{BadgesAndProgressCard, ComposableDataCards};
 
 const SAMPLE_ROWS: &[(&str, &str, &str, u32, u32, &str)] = &[
     (
@@ -133,6 +132,7 @@ pub fn DataMediaSection(
                 TableAndListCard { init_sort_key, init_sort_dir, init_expanded }
                 BadgesAndProgressCard {}
                 ChartMediaConsoleCard { controls }
+                ComposableDataCards { controls }
             }
         }
     }
@@ -214,71 +214,6 @@ fn TableAndListCard(
                             onclick: move |_| active_list_row.set(idx),
                         }
                     }
-                }
-            }
-        }
-    }
-}
-
-#[component]
-fn BadgesAndProgressCard() -> Element {
-    let tones = [
-        (ItTone::Neutral, "Neutral", false, false, false),
-        (ItTone::Accent, "Accent", false, false, false),
-        (ItTone::Safe, "Safe Live", true, true, true),
-        (ItTone::Warn, "Warn", true, false, false),
-        (ItTone::Danger, "Danger", true, true, false),
-        (ItTone::Info, "Info", false, false, false),
-        (ItTone::Muted, "Muted", false, false, false),
-    ];
-    let kv_items = vec![
-        kv("Region", "us-east-1", false),
-        kv("RTT", "12.40 ms", true),
-        kv("Uptime", "99.98%", true),
-        kv("Peers", "42", true),
-    ];
-
-    rsx! {
-        div { class: "studio-gallery-grid-wide",
-            ItCard { heading: "ItStatusDot & ItBadge (7 Tones)".to_string(),
-                div { class: "studio-stack-sm",
-                    div { class: "studio-gallery-row",
-                        ItStatusDot { tone: ItTone::Safe, pulse: true, aria_label: "Online".to_string() }
-                        ItStatusDot { tone: ItTone::Warn, aria_label: "Warning".to_string() }
-                        ItStatusDot { tone: ItTone::Danger, aria_label: "Error".to_string() }
-                        ItStatusDot { tone: ItTone::Info, aria_label: "Syncing".to_string() }
-                        ItStatusDot { tone: ItTone::Muted, aria_label: "Offline".to_string() }
-                    }
-                    div { class: "studio-gallery-row",
-                        for (tone, label, dot, pulse, live) in tones {
-                            ItBadge {
-                                key: "{label}",
-                                tone,
-                                leading_dot: dot,
-                                pulse,
-                                live,
-                                uppercase: live,
-                                "{label}"
-                            }
-                        }
-                    }
-                }
-            }
-            ItCard { heading: "ItProgressBar & ItKeyValueStrip".to_string(),
-                div { class: "studio-stack-sm",
-                    ItProgressBar { value_pct: 68.0, size: ItProgressSize::Sm, tone: ItTone::Accent, aria_label: "Small progress".to_string() }
-                    ItProgressBar { value_pct: 82.0, size: ItProgressSize::Md, tone: ItTone::Safe, aria_label: "Medium progress".to_string() }
-                    ItProgressBar {
-                        size: ItProgressSize::Lg,
-                        aria_label: "Multi-segment capacity".to_string(),
-                        segments: vec![
-                            ItProgressSegment { pct: 45.0, tone: ItTone::Safe },
-                            ItProgressSegment { pct: 25.0, tone: ItTone::Accent },
-                            ItProgressSegment { pct: 15.0, tone: ItTone::Warn },
-                            ItProgressSegment { pct: 10.0, tone: ItTone::Danger },
-                        ],
-                    }
-                    ItKeyValueStrip { items: kv_items }
                 }
             }
         }
@@ -378,14 +313,6 @@ fn col(key: &str, label: &str, sortable: bool, numeric: bool) -> ItTableColumn {
         key: key.to_string(),
         label: label.to_string(),
         sortable,
-        numeric,
-    }
-}
-
-fn kv(key: &str, value: &str, numeric: bool) -> ItKeyValueItem {
-    ItKeyValueItem {
-        key: key.into(),
-        value: value.into(),
         numeric,
     }
 }

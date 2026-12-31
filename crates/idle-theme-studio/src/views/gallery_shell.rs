@@ -6,11 +6,14 @@ use idle_theme_dioxus::{
     ItBadge, ItButton, ItButtonSize, ItButtonVariant, ItCard, ItCardVariant, ItContextualStrip,
     ItDisclosure, ItDisclosureVariant, ItKpiTile, ItKpiVariant, ItNavGroup, ItNavItem, ItPanel,
     ItSettingsLayout, ItSettingsShell, ItSidebar, ItSplitLayout, ItSplitPane, ItStatusFooter,
-    ItStripVariant, ItTabBar, ItTabItem, ItTabVariant, ItTone, ItTopBar,
+    ItStripVariant, ItTone, ItTopBar,
 };
 use idle_theme_icons::IconId;
 
 use crate::views::gallery::GalleryControls;
+use crate::views::gallery_composable::{
+    ComposableTilesCard, PageHeaderToolbarCard, TabBarVariantsCard,
+};
 
 /// Category A — App Shell mini-previews (topbars, sidebar, footer, strips, split, settings shell).
 #[component]
@@ -22,6 +25,7 @@ pub fn AppShellSection(controls: GalleryControls) -> Element {
                 description: "Topbar sticky/compact modes, collapsible sidebar navigation, status footer, contextual strips, split pane, and settings shell.".to_string(),
                 MiniShellPreviewCard { controls }
                 StripsAndSettingsCard { controls }
+                PageHeaderToolbarCard { controls }
             }
         }
     }
@@ -271,6 +275,7 @@ pub fn ContainersSection(controls: GalleryControls) -> Element {
                         }
                     }
                 }
+                ComposableTilesCard {}
                 KpiAndDisclosureGrid {}
                 TabBarVariantsCard { controls }
             }
@@ -323,72 +328,6 @@ fn KpiAndDisclosureGrid() -> Element {
                     summary: "Inline Row Disclosure".to_string(),
                     variant: ItDisclosureVariant::InlineRow,
                     span { class: "it-settings-meta", "Bottom-bordered compact disclosure row." }
-                }
-            }
-        }
-    }
-}
-
-#[component]
-fn TabBarVariantsCard(controls: GalleryControls) -> Element {
-    let mut active_tab = use_signal(|| "overview".to_string());
-    let tab_now = active_tab.read().clone();
-    let items = vec![
-        ItTabItem {
-            id: "overview".to_string(),
-            label: "Overview".to_string(),
-            icon: Some(IconId::LayoutGrid),
-            count: None,
-            disabled: controls.disabled,
-        },
-        ItTabItem {
-            id: "metrics".to_string(),
-            label: "Metrics".to_string(),
-            icon: Some(IconId::BarChart),
-            count: Some(12),
-            disabled: controls.disabled,
-        },
-        ItTabItem {
-            id: "logs".to_string(),
-            label: "Logs".to_string(),
-            icon: Some(IconId::ScrollText),
-            count: Some(4),
-            disabled: controls.disabled,
-        },
-    ];
-
-    rsx! {
-        ItCard { heading: "ItTabBar (Underline, Pill & Rail)".to_string(),
-            div { class: "studio-gallery-grid",
-                div { class: "studio-stack-sm",
-                    span { class: "studio-popover-title", "Underline" }
-                    ItTabBar {
-                        items: items.clone(),
-                        active_id: tab_now.clone(),
-                        variant: ItTabVariant::Underline,
-                        aria_label: "Underline tabs demo".to_string(),
-                        on_select: move |id| active_tab.set(id),
-                    }
-                }
-                div { class: "studio-stack-sm",
-                    span { class: "studio-popover-title", "Pill" }
-                    ItTabBar {
-                        items: items.clone(),
-                        active_id: tab_now.clone(),
-                        variant: ItTabVariant::Pill,
-                        aria_label: "Pill tabs demo".to_string(),
-                        on_select: move |id| active_tab.set(id),
-                    }
-                }
-                div { class: "studio-stack-sm",
-                    span { class: "studio-popover-title", "Rail" }
-                    ItTabBar {
-                        items,
-                        active_id: tab_now,
-                        variant: ItTabVariant::Rail,
-                        aria_label: "Rail tabs demo".to_string(),
-                        on_select: move |id| active_tab.set(id),
-                    }
                 }
             }
         }

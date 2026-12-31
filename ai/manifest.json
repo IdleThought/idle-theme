@@ -2023,7 +2023,7 @@
     },
     {
       "aria_requirements": "Uses role=\"region\" outer container with a single role=\"status\" on status_label and decorative spinner.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-turn-bar",
         ".it-turn-bar-main",
@@ -2054,7 +2054,7 @@
     },
     {
       "aria_requirements": "Uses role=\"log\", aria-label, tabindex=\"0\", overscroll-behavior: contain, and jump-to-latest button.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-timeline",
         ".it-timeline-scroll",
@@ -2077,7 +2077,7 @@
     },
     {
       "aria_requirements": "Semantic <article> with aria-label, logical border-inline-start accent, and zero backdrop-filter.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-msg",
         ".it-msg-head",
@@ -2111,7 +2111,7 @@
     },
     {
       "aria_requirements": "Uses role=\"group\" with dual-ring :focus-within, Send/Stop swap, and never traps bare Tab.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-composer",
         ".it-composer-attachments",
@@ -2141,7 +2141,7 @@
     },
     {
       "aria_requirements": "Semantic <ol> with aria-current=\"step\" and Arrow/Home/End roving tabindex on interactive steps.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-pipeline",
         ".it-pipeline-step",
@@ -2170,7 +2170,7 @@
     },
     {
       "aria_requirements": "Defaults to non-interrupting role=\"region\" with opt-in live role=\"alert\" and monospace .it-num rows.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-blocking-notice",
         ".it-blocking-head",
@@ -2198,7 +2198,7 @@
     },
     {
       "aria_requirements": "Zero-blur ItMediaFrame card rendering native <video controls> or <img> fallback with IconButton actions.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-clip-preview",
         ".it-clip-stage",
@@ -2222,7 +2222,7 @@
     },
     {
       "aria_requirements": "Composes ItSidebar with aria-current=\"page\" on active repo, sibling Pin button, and collapsed tooltips.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-repo-sidebar",
         ".it-repo-sidebar-head",
@@ -2252,7 +2252,7 @@
     },
     {
       "aria_requirements": "Two-row repo card with aria-current=\"page\", sibling trailing slot, and ItTooltip only when collapsed or long.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-repo-nav-item",
         ".it-repo-nav-trigger",
@@ -2283,7 +2283,7 @@
     },
     {
       "aria_requirements": "Uses role=\"region\" panes with responsive single-column stack and data-it-spotlight marker.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-dual-workspace",
         ".it-dual-workspace-panes",
@@ -2309,7 +2309,7 @@
     },
     {
       "aria_requirements": "Sticky <header> with animated status dot, model badge, live status pill, and tabular readout.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-agent-pane-head",
         ".it-agent-pane-identity",
@@ -2335,7 +2335,7 @@
     },
     {
       "aria_requirements": "Uses role=\"group\" target pill plus role=\"radiogroup\" switcher with Arrow/Home/End roving tabindex.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-composer-target-bar",
         ".it-target-pill",
@@ -2363,7 +2363,7 @@
     },
     {
       "aria_requirements": "Semantic <section aria-label> wrapping live thinking, plan, tool rows, and heartbeat strip.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-activity-stream",
         ".it-activity-stream-list"
@@ -2383,7 +2383,7 @@
     },
     {
       "aria_requirements": "Native <details>/<summary> reasoning disclosure with pulsing dot while streaming and RTL chevron.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-thinking",
         ".it-thinking-summary",
@@ -2411,7 +2411,7 @@
     },
     {
       "aria_requirements": "Semantic <ol> checklist with aria-current=\"step\" on active item and tabular completion badge.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-plan-checklist",
         ".it-plan-head",
@@ -2439,7 +2439,7 @@
     },
     {
       "aria_requirements": "Uses native <details>/<summary> when expandable with zero nested controls and tabular diff stat.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-tool-row",
         ".it-tool-row-head",
@@ -2472,7 +2472,7 @@
     },
     {
       "aria_requirements": "Defaults to non-interrupting role=\"region\" with opt-in live role=\"status\" and tabular timers.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-heartbeat-strip",
         ".it-heartbeat-main",
@@ -2500,7 +2500,7 @@
     },
     {
       "aria_requirements": "Uses role=\"log\", tabindex=\"0\", overscroll-behavior: contain, and floating Jump to latest pill.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-auto-scroll",
         ".it-auto-scroll-viewport",
@@ -2524,7 +2524,7 @@
     },
     {
       "aria_requirements": "Uses native <button class=\"it-btn is-ghost it-tool-group-head\" aria-expanded aria-controls> with reduced-motion-safe shimmer.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-tool-group",
         ".it-tool-group-head",
@@ -2625,7 +2625,7 @@
     },
     {
       "aria_requirements": "Wraps composer surfaces with role=\"status\" polite dashed overlay when drag-over is active.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-dropzone",
         ".it-dropzone-overlay",
@@ -2649,7 +2649,7 @@
     },
     {
       "aria_requirements": "Uses role=\"group\" with filename/kind aria-label, sanitized thumbnail src, tabular size, and labeled Remove ItIconButton.",
-      "category": "Orchestration",
+      "category": "Agent & Workflows",
       "css_classes": [
         ".it-attachment-strip",
         ".it-attachment-chip",

@@ -63,11 +63,11 @@
 ## Canonical Components (by Category)
 
 - **Actions & Controls:** `ItButton`, `ItButtonGroup`, `ItIconButton`, `ItThemeToggle`, `ItSegmented`, `ItSwitch`, `ItCheckbox`, `ItRadioGroup`, `ItRadioCard`, `ItInput`, `ItSearchInput`, `ItTextarea`, `ItSelect`, `ItSlider`, `ItSlideToConfirm`, `ItColorPicker`, `ItField`, `ItSettingRow`, `ItHotkeyInput`
+- **Agent & Workflows:** `ItTurnStatusBar`, `ItConversationTimeline`, `ItAgentMessage`, `ItPromptComposer`, `ItPhasePipeline`, `ItBlockingNotice`, `ItVideoClipPreview`, `ItRepoPinSidebar`, `ItRepoNavItem`, `ItDualAgentWorkspace`, `ItAgentPaneHeader`, `ItComposerTargetBar`, `ItAgentActivityStream`, `ItThinkingBlock`, `ItPlanChecklist`, `ItToolActivityRow`, `ItLiveHeartbeatStrip`, `ItAutoScrollPane`, `ItToolActivityGroup`, `ItAttachmentDropZone`, `ItAttachmentChip`
 - **App Shell:** `ItAppShell`, `ItTopBar`, `ItSidebar`, `ItStatusFooter`, `ItContextualStrip`, `ItSplitPane`, `ItSettingsShell`, `ItPageHeader`, `ItToolbar`, `ItNavLinkFrame`, `ItNavItemContent`, `ItSmartContextMenuGuard`
 - **Containers:** `ItCard`, `ItPanel`, `ItKpiTile`, `ItDisclosure`, `ItTabBar`, `ItTile`, `ItTileHeader`, `ItFormGrid`, `ItExpandablePreview`
 - **Data & Media:** `ItDataTable`, `ItList`, `ItKeyValueStrip`, `ItBadge`, `ItStatusDot`, `ItProgressBar`, `ItChartFrame`, `ItMediaFrame`, `ItLogConsole`, `ItTable`, `ItSortHeader`, `ItTableEmptyRow`, `ItChartLegend`, `ItChartYAxis`, `ItLevelMeter`, `ItAvatar`, `ItChip`, `ItMarkdownView`
 - **Feedback & Overlays:** `ItModal`, `ItDrawer`, `ItInfoTip`, `ItTooltip`, `ItPopover`, `ItOverlayBounds`, `ItToast`, `ItBanner`, `ItEmptyState`, `ItErrorState`, `ItSpinner`, `ItSkeleton`, `ItConfirmModal`, `ItInlineConfirm`, `ItContextMenu`, `ItContextMenuSection`, `ItContextMenuItem`, `ItContextMenuDivider`, `ItContextMenuControlRow`, `ItContextMenuSliderRow`
-- **Orchestration:** `ItTurnStatusBar`, `ItConversationTimeline`, `ItAgentMessage`, `ItPromptComposer`, `ItPhasePipeline`, `ItBlockingNotice`, `ItVideoClipPreview`, `ItRepoPinSidebar`, `ItRepoNavItem`, `ItDualAgentWorkspace`, `ItAgentPaneHeader`, `ItComposerTargetBar`, `ItAgentActivityStream`, `ItThinkingBlock`, `ItPlanChecklist`, `ItToolActivityRow`, `ItLiveHeartbeatStrip`, `ItAutoScrollPane`, `ItToolActivityGroup`, `ItAttachmentDropZone`, `ItAttachmentChip`
 - **Provider & Icons:** `ItThemeProvider`, `ItDensityZone`, `ItIcon`
 - **Settings:** `ItAppearanceSettingsPanel`
 

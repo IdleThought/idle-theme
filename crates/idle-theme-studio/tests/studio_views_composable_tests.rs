@@ -1,4 +1,4 @@
-//! Headless `dioxus-ssr` tests for Wave 5B-3 (`idle-theme-studio` Wave 2 showcase & TS bridge).
+//! Headless `dioxus-ssr` tests for composable Gallery specimens, Agent & Workflows, and TS bridge.
 
 use std::collections::BTreeSet;
 
@@ -14,13 +14,13 @@ use idle_theme_studio::{
 };
 
 #[derive(Props, Clone, PartialEq)]
-struct Wave2HarnessProps {
+struct GalleryHarnessProps {
     category: GalleryCategory,
     config: ThemeConfig,
 }
 
 #[component]
-fn Wave2Harness(props: Wave2HarnessProps) -> Element {
+fn GalleryHarness(props: GalleryHarnessProps) -> Element {
     let state = use_signal(|| StudioState::from_boot(StudioBootContext::default()));
     rsx! {
         ItThemeProvider { config: props.config,
@@ -35,8 +35,9 @@ fn Wave2Harness(props: Wave2HarnessProps) -> Element {
     }
 }
 
-fn render_wave2(category: GalleryCategory, config: ThemeConfig) -> String {
-    let mut dom = VirtualDom::new_with_props(Wave2Harness, Wave2HarnessProps { category, config });
+fn render_gallery_cat(category: GalleryCategory, config: ThemeConfig) -> String {
+    let mut dom =
+        VirtualDom::new_with_props(GalleryHarness, GalleryHarnessProps { category, config });
     dom.rebuild_in_place();
     dioxus_ssr::render(&dom)
 }
@@ -56,8 +57,40 @@ fn strip_style_blocks(html: &str) -> String {
     out
 }
 
-fn assert_wave2_html_contract(label: &str, html: &str) {
+fn strip_color_input_values(html: &str) -> String {
+    let mut out = String::with_capacity(html.len());
+    let mut rest = html;
+    while let Some(start) = rest.find("<input") {
+        out.push_str(&rest[..start]);
+        let after = &rest[start..];
+        let Some(gt) = after.find('>') else {
+            out.push_str(after);
+            return out;
+        };
+        let tag = &after[..=gt];
+        if tag.contains("type=\"color\"")
+            && let Some(vp) = tag.find("value=\"")
+        {
+            out.push_str(&tag[..vp]);
+            let vtail = &tag[vp + "value=\"".len()..];
+            if let Some(ve) = vtail.find('"') {
+                out.push_str("value=\"\"");
+                out.push_str(&vtail[ve + 1..]);
+            } else {
+                out.push_str(vtail);
+            }
+        } else {
+            out.push_str(tag);
+        }
+        rest = &after[gt + 1..];
+    }
+    out.push_str(rest);
+    out
+}
+
+fn assert_gallery_html_contract(label: &str, html: &str) {
     let body = strip_style_blocks(html);
+    let body_no_color = strip_color_input_values(&body);
     assert!(!body.contains(" title="), "{label}: native title= found");
     assert!(!body.contains("<title"), "{label}: native <title> found");
 
@@ -93,15 +126,19 @@ fn assert_wave2_html_contract(label: &str, html: &str) {
         srest = &after[end + 1..];
     }
 
-    let bytes = body.as_bytes();
+    let bytes = body_no_color.as_bytes();
     for (i, &b) in bytes.iter().enumerate() {
         if b == b'#' {
             let hex_len = bytes[i + 1..]
                 .iter()
                 .take_while(|c| c.is_ascii_hexdigit())
                 .count();
+            let after_ok = i + 1 + hex_len == bytes.len()
+                || (!bytes[i + 1 + hex_len].is_ascii_alphanumeric()
+                    && bytes[i + 1 + hex_len] != b'-'
+                    && bytes[i + 1 + hex_len] != b'_');
             assert!(
-                !matches!(hex_len, 3 | 4 | 6 | 8),
+                !(after_ok && matches!(hex_len, 3 | 4 | 6 | 8)),
                 "{label}: raw #hex color literal found"
             );
         }
@@ -109,69 +146,98 @@ fn assert_wave2_html_contract(label: &str, html: &str) {
 }
 
 #[test]
-fn wave2_showcase_renders_all_v020_primitives_dark_and_light() {
+fn composable_specimens_render_under_semantic_categories_dark_and_light() {
     let dark_cfg = ThemeConfig {
         appearance: AppearanceMode::Dark,
         density: Density::Comfortable,
         ..ThemeConfig::default()
     };
-    let dark_html = render_wave2(GalleryCategory::Wave2, dark_cfg);
-    let body = strip_style_blocks(&dark_html);
-
-    for marker in [
-        "Wave 2 Composable Suite (v0.2.0)",
-        "it-page-header",
-        "it-toolbar",
-        "it-tile",
-        "it-tile-head",
-        "it-kpi",
-        "it-form-grid",
-        "it-field",
-        "it-setting-row",
-        "it-infotip-trigger",
-        "it-slide-confirm",
-        "it-inline-confirm",
-        "it-table is-sticky-head is-compact is-striped",
-        "it-th-btn",
-        "it-th-sort-icon",
-        "it-chart-frame",
-        "it-chart-legend",
-        "it-chart-yaxis is-column",
-        "it-chart-svg",
-        "it-chart-gridline",
-        "it-chart-line",
-        "it-chart-area",
-        "it-chart-crosshair",
-        "it-chart-hover-card",
-        "data-it-auto-scroll=\"true\"",
-        "Wave 2 showcase mounted.",
-    ] {
-        assert!(body.contains(marker), "missing Wave 2 marker: {marker}");
-    }
-    assert_wave2_html_contract("wave2-dark-comfortable", &dark_html);
-
     let light_cfg = ThemeConfig {
         appearance: AppearanceMode::Light,
         density: Density::Compact,
         ..ThemeConfig::default()
     };
-    let light_html = render_wave2(GalleryCategory::Wave2, light_cfg);
-    assert!(light_html.contains("data-it-kind=\"light\""));
-    assert!(light_html.contains("data-it-density=\"compact\""));
-    assert_wave2_html_contract("wave2-light-compact", &light_html);
 
-    let all_html = render_wave2(GalleryCategory::All, ThemeConfig::default());
-    assert!(all_html.contains("All (7)"));
-    assert!(all_html.contains("Wave 2 (v0.2.0)"));
-    assert!(all_html.contains("Wave 2 Composable Suite (v0.2.0)"));
-    assert!(all_html.contains("Orchestration &#38; Conversation (v0.2.0)"));
-    assert_wave2_html_contract("wave2-all", &all_html);
+    let cases: &[(GalleryCategory, &[&str])] = &[
+        (GalleryCategory::AppShell, &["it-page-header", "it-toolbar"]),
+        (
+            GalleryCategory::Containers,
+            &["it-tile", "it-tile-head", "it-kpi"],
+        ),
+        (
+            GalleryCategory::Controls,
+            &[
+                "it-form-grid",
+                "it-field",
+                "it-setting-row",
+                "it-slide-confirm",
+            ],
+        ),
+        (
+            GalleryCategory::Feedback,
+            &["it-infotip-trigger", "it-inline-confirm"],
+        ),
+        (
+            GalleryCategory::DataMedia,
+            &[
+                "it-table is-sticky-head is-compact is-striped",
+                "it-th-btn",
+                "it-th-sort-icon",
+                "it-chart-frame",
+                "it-chart-legend",
+                "it-chart-yaxis is-column",
+                "it-chart-svg",
+                "it-chart-gridline",
+                "it-chart-line",
+                "it-chart-area",
+                "it-chart-crosshair",
+                "it-chart-hover-card",
+                "data-it-auto-scroll=\"true\"",
+                "Composable console mounted.",
+            ],
+        ),
+    ];
+
+    for (cat, markers) in cases {
+        let html = render_gallery_cat(*cat, dark_cfg.clone());
+        let body = strip_style_blocks(&html);
+        for marker in *markers {
+            assert!(body.contains(marker), "{cat:?}: missing marker: {marker}");
+        }
+        assert_gallery_html_contract(&format!("{cat:?}-dark"), &html);
+    }
+
+    let all_dark = render_gallery_cat(GalleryCategory::All, dark_cfg);
+    let all_dark_body = strip_style_blocks(&all_dark);
+    assert!(all_dark_body.contains("All (6)"));
+    assert!(all_dark_body.contains("Agent &#38; Workflows"));
+    for banned in [
+        "Wave 2",
+        "Wave 2 (v0.2.0)",
+        "Wave 2 Composable Suite",
+        "Orchestration &#38; Conversation",
+    ] {
+        assert!(
+            !all_dark_body.contains(banned),
+            "gallery all-dark must not contain '{banned}'"
+        );
+    }
+    assert_gallery_html_contract("gallery-all-dark", &all_dark);
+
+    let all_light = render_gallery_cat(GalleryCategory::All, light_cfg);
+    assert!(all_light.contains("data-it-kind=\"light\""));
+    assert!(all_light.contains("data-it-density=\"compact\""));
+    assert!(all_light.contains("All (6)"));
+    assert!(all_light.contains("Agent &#38; Workflows"));
+    assert_gallery_html_contract("gallery-all-light", &all_light);
 }
 
 #[test]
-fn orchestration_gallery_renders_all_eight_primitives_app_agnostically() {
-    let html = render_wave2(GalleryCategory::Orchestration, ThemeConfig::default());
+fn agent_workflows_gallery_renders_all_eight_primitives_app_agnostically() {
+    let html = render_gallery_cat(GalleryCategory::AgentWorkflows, ThemeConfig::default());
     let body = strip_style_blocks(&html);
+    assert!(body.contains("Agent &#38; Workflows"));
+    assert!(!body.contains("Orchestration &#38; Conversation"));
     for marker in [
         "it-turn-bar",
         "it-pipeline",
@@ -185,7 +251,7 @@ fn orchestration_gallery_renders_all_eight_primitives_app_agnostically() {
     ] {
         assert!(
             body.contains(marker),
-            "missing orchestration marker: {marker}"
+            "missing agent/workflow marker: {marker}"
         );
     }
     for banned in ["CloudGemini", "Antigravity", "idle-orchestration"] {
@@ -194,13 +260,15 @@ fn orchestration_gallery_renders_all_eight_primitives_app_agnostically() {
             "gallery must stay app-agnostic: {banned}"
         );
     }
-    assert_wave2_html_contract("gallery-orchestration", &html);
+    assert_gallery_html_contract("gallery-agent-workflows", &html);
 }
 
 #[test]
-fn orchestration_workspace_showcase_renders_dark_and_light() {
-    let dark_html = render_wave2(GalleryCategory::Orchestration, ThemeConfig::default());
+fn agent_workflows_workspace_showcase_renders_dark_and_light() {
+    let dark_html = render_gallery_cat(GalleryCategory::AgentWorkflows, ThemeConfig::default());
     let dark_body = strip_style_blocks(&dark_html);
+    assert!(dark_body.contains("Agent &#38; Workflows"));
+    assert!(!dark_body.contains("Orchestration &#38; Conversation"));
     for marker in [
         "it-repo-nav-item",
         "it-repo-nav-meta",
@@ -221,17 +289,17 @@ fn orchestration_workspace_showcase_renders_dark_and_light() {
     ] {
         assert!(dark_body.contains(marker), "missing dark marker: {marker}");
     }
-    assert_wave2_html_contract("gallery-orchestration-workspace-dark", &dark_html);
+    assert_gallery_html_contract("gallery-agent-workflows-workspace-dark", &dark_html);
 
     let light_cfg = ThemeConfig {
         appearance: AppearanceMode::Light,
         density: Density::Compact,
         ..ThemeConfig::default()
     };
-    let light_html = render_wave2(GalleryCategory::Orchestration, light_cfg);
+    let light_html = render_gallery_cat(GalleryCategory::AgentWorkflows, light_cfg);
     assert!(light_html.contains("data-it-kind=\"light\""));
     assert!(light_html.contains("data-it-density=\"compact\""));
-    assert_wave2_html_contract("gallery-orchestration-workspace-light", &light_html);
+    assert_gallery_html_contract("gallery-agent-workflows-workspace-light", &light_html);
 }
 
 #[test]
@@ -260,7 +328,7 @@ fn contract_inspector_lists_all_11_artifacts_including_ts_context_menu() {
     assert!(body.contains("ts/tooltip.ts"));
     assert!(body.contains("ts/primitives.ts"));
     assert!(body.contains("ts/context_menu.ts"));
-    assert_wave2_html_contract("contract-inspector-11", &html);
+    assert_gallery_html_contract("contract-inspector-11", &html);
 }
 
 #[derive(Props, Clone, PartialEq)]
@@ -317,13 +385,15 @@ fn gallery_context_menu_specimen_renders_slider_detent_and_voice_items() {
             "missing context menu marker: {marker}"
         );
     }
-    assert_wave2_html_contract("gallery-context-menu", &html);
+    assert_gallery_html_contract("gallery-context-menu", &html);
 }
 
 #[test]
-fn orchestration_rich_showcase_renders_dark_and_light() {
-    let dark_html = render_wave2(GalleryCategory::Orchestration, ThemeConfig::default());
+fn agent_workflows_rich_showcase_renders_dark_and_light() {
+    let dark_html = render_gallery_cat(GalleryCategory::AgentWorkflows, ThemeConfig::default());
     let dark_body = strip_style_blocks(&dark_html);
+    assert!(dark_body.contains("Agent &#38; Workflows"));
+    assert!(!dark_body.contains("Orchestration &#38; Conversation"));
     for marker in [
         "it-tool-group is-running",
         "Explored 15 files",
@@ -349,15 +419,15 @@ fn orchestration_rich_showcase_renders_dark_and_light() {
     let lower_dark = dark_body.to_ascii_lowercase();
     assert!(!lower_dark.contains("http://"));
     assert!(!lower_dark.contains("https://"));
-    assert_wave2_html_contract("gallery-orchestration-rich-dark", &dark_html);
+    assert_gallery_html_contract("gallery-agent-workflows-rich-dark", &dark_html);
 
     let light_cfg = ThemeConfig {
         appearance: AppearanceMode::Light,
         density: Density::Compact,
         ..ThemeConfig::default()
     };
-    let light_html = render_wave2(GalleryCategory::Orchestration, light_cfg);
+    let light_html = render_gallery_cat(GalleryCategory::AgentWorkflows, light_cfg);
     assert!(light_html.contains("data-it-kind=\"light\""));
     assert!(light_html.contains("data-it-density=\"compact\""));
-    assert_wave2_html_contract("gallery-orchestration-rich-light", &light_html);
+    assert_gallery_html_contract("gallery-agent-workflows-rich-light", &light_html);
 }

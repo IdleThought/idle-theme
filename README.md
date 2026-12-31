@@ -12,7 +12,7 @@ Unified design system, pure-Rust token engine, monochrome SVG icon registry, hea
 - **11 Polarity-Aware Accent Swatches** (including `mint-frost` and `lime-spark`), automatic WCAG 2.1 ink selection, and programmatic AA/AAA matrix verification across all 16 x 11 combinations.
 - **37-Group / 93-Icon Monochrome SVG Registry** (`24x24` `viewBox`, `[2, 22]` safe grid, `stroke-width="1.75"`, round cap/join) with typed Rust primitives (`SvgPrimitive`) and Trusted-Types-safe `createElementNS` TS output.
 - **Zero-Bundler Modular CSS (`--it-*` / `.it-*`)** compiled with `include_str!` + `concat!`, `color-mix(in oklch, ...)` derived tints, strict 3-plane blur budget, `comfortable`/`compact` density modifiers, and `prefers-reduced-motion` / `prefers-reduced-transparency` support.
-- **100% Headless Dioxus `0.7.10` Primitives** across shell, container, control, data, feedback, and orchestration categories plus the 9-section `ItAppearanceSettingsPanel` with zero desktop/WebView/GTK/Tokio dependencies.
+- **100% Headless Dioxus `0.7.10` Primitives** across shell, container, control, data, feedback, and agent & workflows categories plus the 9-section `ItAppearanceSettingsPanel` with zero desktop/WebView/GTK/Tokio dependencies.
 - **Deterministic Exports & AI Guardrails** (`IT001`-`IT021`) enforced by `idle-theme-check` and `cargo xtask check`.
 
 ## Workspace Crate Map

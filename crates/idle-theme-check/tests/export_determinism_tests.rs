@@ -106,6 +106,9 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
     assert!(contract_md.contains("createItThemeToggle"));
     assert!(contract_md.contains("with_disable_context_menu(false)"));
     assert!(contract_md.contains("ItSmartContextMenuGuard"));
+    assert!(contract_md.contains("- **Agent & Workflows:**"));
+    assert!(!contract_md.contains("- **Orchestration:**"));
+    assert!(!contract_md.contains("Wave 2"));
     assert!(contract_md.contains("14.81"));
     for code in [
         "IT013",
@@ -177,8 +180,21 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
     assert!(lint_rules.iter().any(|v| v == "IT018"));
     assert!(lint_rules.iter().any(|v| v == "IT021"));
 
-    let defined_classes: BTreeSet<&str> = DEFINED_IT_CLASSES.iter().copied().collect();
     let components = manifest["components"].as_array().expect("components array");
+    assert_component_categories_and_classes(contract_md, components);
+
+    let wcag_summary = verify_all_builtin_wcag();
+    assert_eq!(wcag_summary.themes_checked, 16);
+    assert_eq!(wcag_summary.swatches_checked, 11);
+    assert!(
+        wcag_summary.failures.is_empty(),
+        "WCAG failures: {:?}",
+        wcag_summary.failures
+    );
+}
+
+fn assert_component_categories_and_classes(contract_md: &str, components: &[Value]) {
+    let defined_classes: BTreeSet<&str> = DEFINED_IT_CLASSES.iter().copied().collect();
     assert!(
         components.iter().any(|c| c["id"] == "ItThemeToggle"),
         "manifest.json missing ItThemeToggle component"
@@ -222,8 +238,20 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
             "manifest.json missing {id} component"
         );
     }
+    assert!(contract_md.contains("- **Agent & Workflows:**"));
+    assert!(!contract_md.contains("- **Orchestration:**"));
+    assert!(!contract_md.contains("Wave 2"));
     for comp in components {
         let comp_id = comp["id"].as_str().unwrap_or("?");
+        let category = comp["category"].as_str().unwrap_or("");
+        assert_ne!(
+            category, "Orchestration",
+            "{comp_id} must use renamed 'Agent & Workflows' category"
+        );
+        assert!(
+            !category.contains("Wave"),
+            "{comp_id} category must not contain rollout label: {category}"
+        );
         for cls in comp["css_classes"].as_array().expect("css_classes") {
             let raw = cls.as_str().expect("class str");
             let trimmed = raw.strip_prefix('.').unwrap_or(raw);
@@ -233,14 +261,12 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
             );
         }
     }
-
-    let wcag_summary = verify_all_builtin_wcag();
-    assert_eq!(wcag_summary.themes_checked, 16);
-    assert_eq!(wcag_summary.swatches_checked, 11);
-    assert!(
-        wcag_summary.failures.is_empty(),
-        "WCAG failures: {:?}",
-        wcag_summary.failures
+    assert_eq!(
+        components
+            .iter()
+            .filter(|c| c["category"] == "Agent & Workflows")
+            .count(),
+        21
     );
 }
 

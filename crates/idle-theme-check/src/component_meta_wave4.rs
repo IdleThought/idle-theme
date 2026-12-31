@@ -1,11 +1,11 @@
-//! Canonical `It*` component metadata catalog (part 5: Wave 4 rich orchestration & editor helpers).
+//! Canonical `It*` component metadata catalog (part 5: rich agent workflow & editor helpers).
 
 use crate::component_meta::{ComponentSpec, DEFAULT_STATES, spec};
 
 pub(crate) const WAVE4_COMPONENTS: &[ComponentSpec] = &[
     spec(
         "ItToolActivityGroup",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-tool-group",
             ".it-tool-group-head",
@@ -73,7 +73,7 @@ pub(crate) const WAVE4_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItAttachmentDropZone",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-dropzone",
             ".it-dropzone-overlay",
@@ -88,7 +88,7 @@ pub(crate) const WAVE4_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItAttachmentChip",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-attachment-strip",
             ".it-attachment-chip",

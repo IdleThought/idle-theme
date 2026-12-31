@@ -1,16 +1,17 @@
-//! View 3 specimens for Wave 2C composable table, chart chrome v2, and log console v2.
+//! View 3 specimens for badges, progress, composable table, chart chrome v2, and log console v2.
 
 use dioxus::prelude::*;
 use idle_theme_dioxus::{
     ItBadge, ItButton, ItButtonSize, ItButtonVariant, ItCard, ItChartFrame, ItChartLegend,
-    ItChartLegendEntry, ItChartYAxis, ItEmptyState, ItLogConsole, ItLogEntry, ItSegmented,
-    ItSegmentedOption, ItSortHeader, ItSwitch, ItTable, ItTableAlign, ItTableEmptyRow, ItTone,
+    ItChartLegendEntry, ItChartYAxis, ItEmptyState, ItKeyValueItem, ItKeyValueStrip, ItLogConsole,
+    ItLogEntry, ItProgressBar, ItProgressSegment, ItProgressSize, ItSegmented, ItSegmentedOption,
+    ItSortHeader, ItStatusDot, ItSwitch, ItTable, ItTableAlign, ItTableEmptyRow, ItTone,
 };
 use idle_theme_icons::IconId;
 
 use crate::views::gallery::GalleryControls;
 
-const WAVE2_ROWS: &[(&str, &str, u32, &str)] = &[
+const SERVICE_ROWS: &[(&str, &str, u32, &str)] = &[
     ("alpha", "Alpha Relay", 14, "Healthy"),
     ("beta", "Beta Worker", 42, "Degraded"),
     ("gamma", "Gamma Store", 9, "Healthy"),
@@ -22,9 +23,75 @@ const SERIES_POINTS: [&str; 3] = [
     "0,50 50,52 100,46 150,40 200,44 250,36 300,32",
 ];
 
+/// Status dots, 7 badge tones, progress bars, and key-value strip showcase (`Data & Media`).
+#[component]
+pub fn BadgesAndProgressCard() -> Element {
+    let tones = [
+        (ItTone::Neutral, "Neutral", false, false, false),
+        (ItTone::Accent, "Accent", false, false, false),
+        (ItTone::Safe, "Safe Live", true, true, true),
+        (ItTone::Warn, "Warn", true, false, false),
+        (ItTone::Danger, "Danger", true, true, false),
+        (ItTone::Info, "Info", false, false, false),
+        (ItTone::Muted, "Muted", false, false, false),
+    ];
+    let kv_items = vec![
+        kv("Region", "us-east-1", false),
+        kv("RTT", "12.40 ms", true),
+        kv("Uptime", "99.98%", true),
+        kv("Peers", "42", true),
+    ];
+
+    rsx! {
+        div { class: "studio-gallery-grid-wide",
+            ItCard { heading: "ItStatusDot & ItBadge (7 Tones)".to_string(),
+                div { class: "studio-stack-sm",
+                    div { class: "studio-gallery-row",
+                        ItStatusDot { tone: ItTone::Safe, pulse: true, aria_label: "Online".to_string() }
+                        ItStatusDot { tone: ItTone::Warn, aria_label: "Warning".to_string() }
+                        ItStatusDot { tone: ItTone::Danger, aria_label: "Error".to_string() }
+                        ItStatusDot { tone: ItTone::Info, aria_label: "Syncing".to_string() }
+                        ItStatusDot { tone: ItTone::Muted, aria_label: "Offline".to_string() }
+                    }
+                    div { class: "studio-gallery-row",
+                        for (tone, label, dot, pulse, live) in tones {
+                            ItBadge {
+                                key: "{label}",
+                                tone,
+                                leading_dot: dot,
+                                pulse,
+                                live,
+                                uppercase: live,
+                                "{label}"
+                            }
+                        }
+                    }
+                }
+            }
+            ItCard { heading: "ItProgressBar & ItKeyValueStrip".to_string(),
+                div { class: "studio-stack-sm",
+                    ItProgressBar { value_pct: 68.0, size: ItProgressSize::Sm, tone: ItTone::Accent, aria_label: "Small progress".to_string() }
+                    ItProgressBar { value_pct: 82.0, size: ItProgressSize::Md, tone: ItTone::Safe, aria_label: "Medium progress".to_string() }
+                    ItProgressBar {
+                        size: ItProgressSize::Lg,
+                        aria_label: "Multi-segment capacity".to_string(),
+                        segments: vec![
+                            ItProgressSegment { pct: 45.0, tone: ItTone::Safe },
+                            ItProgressSegment { pct: 25.0, tone: ItTone::Accent },
+                            ItProgressSegment { pct: 15.0, tone: ItTone::Warn },
+                            ItProgressSegment { pct: 10.0, tone: ItTone::Danger },
+                        ],
+                    }
+                    ItKeyValueStrip { items: kv_items }
+                }
+            }
+        }
+    }
+}
+
 /// Composable `ItTable`, `ItChartFrame` v2, and `ItLogConsole` v2 specimens.
 #[component]
-pub fn Wave2DataShowcaseCard(controls: GalleryControls) -> Element {
+pub fn ComposableDataCards(controls: GalleryControls) -> Element {
     rsx! {
         div { class: "studio-stack-md",
             ComposableTableCard { controls }
@@ -42,7 +109,7 @@ fn ComposableTableCard(controls: GalleryControls) -> Element {
 
     let active_col = sort_col.read().clone();
     let desc = *sort_desc.read();
-    let mut rows: Vec<_> = WAVE2_ROWS.to_vec();
+    let mut rows: Vec<_> = SERVICE_ROWS.to_vec();
     rows.sort_by(|a, b| {
         let ord = if active_col == "latency" {
             a.2.cmp(&b.2)
@@ -76,7 +143,7 @@ fn ComposableTableCard(controls: GalleryControls) -> Element {
                 sticky_header: true,
                 compact: true,
                 striped: true,
-                aria_label: "Wave 2 composable services table".to_string(),
+                aria_label: "Composable services table".to_string(),
                 thead {
                     tr {
                         ItSortHeader {
@@ -208,7 +275,7 @@ fn ChartV2Card() -> Element {
                     class: "it-chart-svg",
                     "data-it-chart": "true",
                     role: "img",
-                    "aria-label": "Wave 2 composable chart",
+                    "aria-label": "Composable latency chart",
                     view_box: "0 0 300 72",
                     line { class: "it-chart-gridline is-major", x1: "0", y1: "16", x2: "300", y2: "16" }
                     line { class: "it-chart-gridline is-dashed", x1: "0", y1: "40", x2: "300", y2: "40" }
@@ -223,7 +290,7 @@ fn ChartV2Card() -> Element {
                     for (idx, pts) in SERIES_POINTS.iter().enumerate() {
                         if vis_snap.get(idx).copied().unwrap_or(true) {
                             polyline {
-                                key: "w2-s-{idx}",
+                                key: "composable-s-{idx}",
                                 class: if idx == 1 { "it-chart-line is-dashed" } else { "it-chart-line" },
                                 "data-it-series": "{idx + 1}",
                                 points: *pts,
@@ -254,7 +321,7 @@ fn LogConsoleV2Card() -> Element {
                 timestamp: "14:20:04".to_string(),
                 severity: ItTone::Info,
                 source: "studio".to_string(),
-                message: "Wave 2 showcase mounted.".to_string(),
+                message: "Composable console mounted.".to_string(),
             },
         ]
     };
@@ -288,5 +355,13 @@ fn LogConsoleV2Card() -> Element {
                 },
             }
         }
+    }
+}
+
+fn kv(key: &str, value: &str, numeric: bool) -> ItKeyValueItem {
+    ItKeyValueItem {
+        key: key.into(),
+        value: value.into(),
+        numeric,
     }
 }

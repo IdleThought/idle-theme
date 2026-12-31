@@ -260,16 +260,21 @@ fn view3_gallery_renders_all_five_categories_and_primitives() {
     );
     let body = strip_style_blocks(&html);
     for tab in [
-        "All (7)",
+        "All (6)",
         "App Shell",
         "Containers",
         "Actions &#38; Controls",
         "Data &#38; Media",
         "Feedback &#38; Overlays",
-        "Orchestration",
+        "Agent &#38; Workflows",
     ] {
         assert!(body.contains(tab), "missing tab '{tab}'");
     }
+    assert!(!body.contains("Wave 2"), "removed Wave 2 label still found");
+    assert!(
+        !body.contains(">Orchestration<"),
+        "renamed Orchestration tab label still found"
+    );
     for marker in [
         "it-topbar",
         "it-sidebar",
@@ -360,6 +365,11 @@ fn view3_gallery_category_filtering_isolates_sections() {
             "Live Overlay Triggers &#38; Global Toasts",
             "it-color-picker",
         ),
+        (
+            GalleryCategory::AgentWorkflows,
+            "Agent &#38; Workflows",
+            "it-color-picker",
+        ),
     ];
     for (cat, must_have, must_not_have) in cases {
         let html = render_gallery(
@@ -377,6 +387,15 @@ fn view3_gallery_category_filtering_isolates_sections() {
         );
         assert_html_contract("view3-filtered", &html);
     }
+    assert_eq!(
+        GalleryCategory::from_str_id("agent-workflows"),
+        GalleryCategory::AgentWorkflows
+    );
+    assert_eq!(GalleryCategory::from_str_id("wave2"), GalleryCategory::All);
+    assert_eq!(
+        GalleryCategory::from_str_id("orchestration"),
+        GalleryCategory::All
+    );
 }
 
 #[test]

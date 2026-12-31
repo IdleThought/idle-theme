@@ -1,4 +1,4 @@
-//! Interactive gallery showcase for the 8 orchestration and conversation primitives.
+//! Interactive gallery showcase for agent and workflow primitives.
 
 use dioxus::prelude::*;
 use idle_theme_dioxus::{
@@ -15,9 +15,9 @@ use crate::views::gallery::GalleryControls;
 use crate::views::gallery_orchestration_rich::OrchestrationRichShowcase;
 use crate::views::gallery_orchestration_workspace::OrchestrationWorkspaceShowcase;
 
-/// Interactive specimen section covering all 8 orchestration/conversation components.
+/// Interactive specimen section covering all agent and workflow components.
 #[component]
-pub fn OrchestrationSection(controls: GalleryControls) -> Element {
+pub fn AgentWorkflowsSection(controls: GalleryControls) -> Element {
     let mut active_step = use_signal(|| "implement".to_string());
     let mut active_repo = use_signal(|| "repo-a".to_string());
     let mut prompt_text = use_signal(|| "Summarize the verification pass.".to_string());
@@ -88,7 +88,7 @@ pub fn OrchestrationSection(controls: GalleryControls) -> Element {
 
     rsx! {
         ItPanel {
-            heading: "Orchestration & Conversation (v0.2.0)".to_string(),
+            heading: "Agent & Workflows".to_string(),
             description: "App-agnostic turn status bar, milestone pipeline, blocking notices, repo sidebar, transcript cards, clip preview, and composer.".to_string(),
             actions: rsx! {
                 ItBadge { tone: ItTone::Accent, "23 primitives" }

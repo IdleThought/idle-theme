@@ -108,7 +108,7 @@ impl StudioView {
                 "Live 20-slot palette editor, polarity-aware swatch tester, 13-pair WCAG 2.1 matrix, JSON import/export, and Rust snippet promoter."
             }
             Self::ComponentGallery => {
-                "Interactive showcase for canonical It* primitives across all 5 categories with live state toggles and real overlay triggers."
+                "Interactive showcase for canonical It* primitives across all 6 categories with live state toggles and real overlay triggers."
             }
             Self::IconBrowser => {
                 "Searchable catalog spanning all 84 IconId variants and 37 semantic groups with optical size switching and ARIA inspector."

@@ -11,6 +11,7 @@ use idle_theme_icons::IconId;
 
 use crate::state::StudioState;
 use crate::views::gallery::{GalleryControls, GalleryInit};
+use crate::views::gallery_composable::ConfirmAndRichInfoTipCard;
 
 /// Category E — Interactive modal, drawer, tooltip, InfoTip, popover, toasts, banners, states, loaders.
 #[component]
@@ -27,6 +28,7 @@ pub fn FeedbackOverlaysSection(
                 OverlayTriggersCard { state, controls, init }
                 BannersAndStatesCard { state, controls }
                 LoadingIndicatorsCard {}
+                ConfirmAndRichInfoTipCard { controls }
             }
         }
     }

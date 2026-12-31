@@ -11,11 +11,10 @@ use crate::state::StudioState;
 use crate::views::gallery_controls::ControlsSection;
 use crate::views::gallery_data::DataMediaSection;
 use crate::views::gallery_feedback::FeedbackOverlaysSection;
-use crate::views::gallery_orchestration::OrchestrationSection;
+use crate::views::gallery_orchestration::AgentWorkflowsSection;
 use crate::views::gallery_shell::{AppShellSection, ContainersSection};
-use crate::views::gallery_wave2::Wave2ShowcaseSection;
 
-/// Category filter tabs across the 5 canonical `idle-theme-dioxus` primitive groups plus Wave 2.
+/// Category filter tabs across the 6 canonical `idle-theme-dioxus` primitive groups.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum GalleryCategory {
     #[default]
@@ -25,8 +24,7 @@ pub enum GalleryCategory {
     Controls,
     DataMedia,
     Feedback,
-    Wave2,
-    Orchestration,
+    AgentWorkflows,
 }
 
 impl GalleryCategory {
@@ -40,8 +38,7 @@ impl GalleryCategory {
             Self::Controls => "controls",
             Self::DataMedia => "data-media",
             Self::Feedback => "feedback",
-            Self::Wave2 => "wave2",
-            Self::Orchestration => "orchestration",
+            Self::AgentWorkflows => "agent-workflows",
         }
     }
 
@@ -54,8 +51,7 @@ impl GalleryCategory {
             "controls" => Self::Controls,
             "data-media" => Self::DataMedia,
             "feedback" => Self::Feedback,
-            "wave2" => Self::Wave2,
-            "orchestration" => Self::Orchestration,
+            "agent-workflows" => Self::AgentWorkflows,
             _ => Self::All,
         }
     }
@@ -64,14 +60,13 @@ impl GalleryCategory {
     #[must_use]
     pub const fn label(self) -> &'static str {
         match self {
-            Self::All => "All (7)",
+            Self::All => "All (6)",
             Self::AppShell => "App Shell",
             Self::Containers => "Containers",
             Self::Controls => "Actions & Controls",
             Self::DataMedia => "Data & Media",
             Self::Feedback => "Feedback & Overlays",
-            Self::Wave2 => "Wave 2 (v0.2.0)",
-            Self::Orchestration => "Orchestration",
+            Self::AgentWorkflows => "Agent & Workflows",
         }
     }
 
@@ -123,7 +118,7 @@ impl GalleryIconSlot {
     }
 }
 
-/// Live specimen toggle state passed from the Gallery controls bar to all 5 sections.
+/// Live specimen toggle state passed from the Gallery controls bar to all 6 sections.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct GalleryControls {
     pub disabled: bool,
@@ -187,7 +182,7 @@ pub fn ComponentGalleryView(state: Signal<StudioState>) -> Element {
     rsx! { ComponentGalleryPanel { state, init: GalleryInit::default() } }
 }
 
-/// Parameterized interactive gallery spanning all 5 canonical primitive categories.
+/// Parameterized interactive gallery spanning all 6 canonical primitive categories.
 #[component]
 pub fn ComponentGalleryPanel(state: Signal<StudioState>, init: GalleryInit) -> Element {
     let mut category = use_signal(|| init.category);
@@ -215,15 +210,14 @@ pub fn ComponentGalleryPanel(state: Signal<StudioState>, init: GalleryInit) -> E
         gallery_tab(GalleryCategory::Controls),
         gallery_tab(GalleryCategory::DataMedia),
         gallery_tab(GalleryCategory::Feedback),
-        gallery_tab(GalleryCategory::Wave2),
-        gallery_tab(GalleryCategory::Orchestration),
+        gallery_tab(GalleryCategory::AgentWorkflows),
     ];
 
     rsx! {
         div { class: "studio-view-stack",
             ItPanel {
                 heading: "Component Gallery".to_string(),
-                description: "Live interactive catalog of canonical It* primitives across all 5 categories with real state toggles and overlay triggers.".to_string(),
+                description: "Live interactive catalog of canonical It* primitives across all 6 categories with real state toggles and overlay triggers.".to_string(),
                 actions: rsx! {
                     ItBadge { tone: ItTone::Accent, "{active_cat.label()}" }
                     ItBadge { tone: ItTone::Neutral, "{resolved.density:?} / {resolved.glass:?}" }
@@ -264,11 +258,8 @@ pub fn ComponentGalleryPanel(state: Signal<StudioState>, init: GalleryInit) -> E
             if active_cat.shows(GalleryCategory::Feedback) {
                 FeedbackOverlaysSection { state, controls, init }
             }
-            if active_cat.shows(GalleryCategory::Wave2) {
-                Wave2ShowcaseSection { controls }
-            }
-            if active_cat.shows(GalleryCategory::Orchestration) {
-                OrchestrationSection { controls }
+            if active_cat.shows(GalleryCategory::AgentWorkflows) {
+                AgentWorkflowsSection { controls }
             }
         }
     }

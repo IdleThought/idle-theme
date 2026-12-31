@@ -11,6 +11,7 @@ use idle_theme_dioxus::{
 use idle_theme_icons::IconId;
 
 use crate::views::gallery::GalleryControls;
+use crate::views::gallery_composable::FormLayoutCard;
 use crate::views::gallery_signal::SignalAudioCard;
 
 /// Category C — Interactive controls honoring live disabled, loading, error, size, and icon toggles.
@@ -31,6 +32,7 @@ pub fn ControlsSection(
                     SpecialControlsCard { controls }
                 }
                 SignalAudioCard { controls, init_context_menu_open }
+                FormLayoutCard { controls }
             }
         }
     }

@@ -1,11 +1,11 @@
-//! Canonical `It*` component metadata catalog (part 4: Wave 3 orchestration primitives).
+//! Canonical `It*` component metadata catalog (part 4: agent & workflow primitives).
 
 use crate::component_meta::{ComponentSpec, DEFAULT_STATES, spec};
 
 pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     spec(
         "ItTurnStatusBar",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-turn-bar",
             ".it-turn-bar-main",
@@ -30,7 +30,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItConversationTimeline",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-timeline",
             ".it-timeline-scroll",
@@ -44,7 +44,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItAgentMessage",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-msg",
             ".it-msg-head",
@@ -70,7 +70,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItPromptComposer",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-composer",
             ".it-composer-attachments",
@@ -87,7 +87,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItPhasePipeline",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-pipeline",
             ".it-pipeline-step",
@@ -103,7 +103,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItBlockingNotice",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-blocking-notice",
             ".it-blocking-head",
@@ -121,7 +121,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItVideoClipPreview",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-clip-preview",
             ".it-clip-stage",
@@ -135,7 +135,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItRepoPinSidebar",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-repo-sidebar",
             ".it-repo-sidebar-head",
@@ -153,7 +153,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItRepoNavItem",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-repo-nav-item",
             ".it-repo-nav-trigger",
@@ -170,7 +170,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItDualAgentWorkspace",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-dual-workspace",
             ".it-dual-workspace-panes",
@@ -185,7 +185,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItAgentPaneHeader",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-agent-pane-head",
             ".it-agent-pane-identity",
@@ -200,7 +200,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItComposerTargetBar",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-composer-target-bar",
             ".it-target-pill",
@@ -215,7 +215,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItAgentActivityStream",
-        "Orchestration",
+        "Agent & Workflows",
         &[".it-activity-stream", ".it-activity-stream-list"],
         &["default", "empty"],
         &["comfortable", "compact"],
@@ -224,7 +224,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItThinkingBlock",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-thinking",
             ".it-thinking-summary",
@@ -241,7 +241,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItPlanChecklist",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-plan-checklist",
             ".it-plan-head",
@@ -259,7 +259,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItToolActivityRow",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-tool-row",
             ".it-tool-row-head",
@@ -280,7 +280,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItLiveHeartbeatStrip",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-heartbeat-strip",
             ".it-heartbeat-main",
@@ -296,7 +296,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
     ),
     spec(
         "ItAutoScrollPane",
-        "Orchestration",
+        "Agent & Workflows",
         &[
             ".it-auto-scroll",
             ".it-auto-scroll-viewport",
