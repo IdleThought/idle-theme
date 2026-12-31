@@ -9,6 +9,7 @@ use crate::tooltip::wrap_optional_tooltip;
 use crate::util::{bool_attr, fmt_pct, is_activate_key, join_classes};
 
 pub use crate::data_table::{ItDataTable, ItSortDirection, ItTableColumn, ItTableRow};
+pub use crate::status_row::{ItStatusRow, ItStatusRowState};
 
 /// Semantic tones shared across badges, status dots, progress bars, and logs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -51,7 +52,8 @@ impl ItTone {
             Self::Safe => "is-safe",
             Self::Warn => "is-warn",
             Self::Danger => "is-danger",
-            Self::Neutral | Self::Accent | Self::Info | Self::Muted => "is-accent",
+            Self::Info => "is-info",
+            Self::Neutral | Self::Accent | Self::Muted => "is-accent",
         }
     }
 }
@@ -258,37 +260,73 @@ pub fn ItBadge(
     wrap_optional_tooltip(tooltip, tooltip_placement, tooltip_multiline, false, badge)
 }
 
-/// Single-value or multi-segment progress bar using bounded percentage width styles.
+/// Single-value, multi-segment, or indeterminate progress bar using bounded percentage widths.
 #[component]
 pub fn ItProgressBar(
     #[props(default = 0.0)] value_pct: f64,
+    #[props(default)] indeterminate: bool,
     #[props(default)] segments: Vec<ItProgressSegment>,
     #[props(default)] size: ItProgressSize,
     #[props(default)] tone: ItTone,
     #[props(optional, into)] aria_label: Option<String>,
+    #[props(optional, into)] aria_valuetext: Option<String>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
-    let classes = join_classes(&["it-progress", size.class_name()], class.as_deref());
+    let classes = join_classes(
+        &[
+            "it-progress",
+            size.class_name(),
+            if indeterminate {
+                "is-indeterminate"
+            } else {
+                ""
+            },
+        ],
+        class.as_deref(),
+    );
+    let label = aria_label
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("Progress")
+        .to_string();
+    let custom_valuetext = aria_valuetext
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string);
     let computed_now = if segments.is_empty() {
         value_pct
     } else {
         segments.iter().map(|s| s.pct.max(0.0)).sum()
     };
-    let now_str = fmt_pct(computed_now);
+    let now_str = (!indeterminate).then(|| fmt_pct(computed_now));
+    let valuetext = if indeterminate {
+        custom_valuetext
+    } else {
+        Some(custom_valuetext.unwrap_or_else(|| format!("{}%", now_str.as_deref().unwrap_or("0"))))
+    };
 
     rsx! {
         div {
             class: "{classes}",
             role: "progressbar",
-            aria_label: aria_label.unwrap_or_else(|| "Progress".to_string()),
+            aria_label: "{label}",
             aria_valuemin: "0",
             aria_valuemax: "100",
-            aria_valuenow: "{now_str}",
-            aria_valuetext: "{now_str}%",
-            if segments.is_empty() {
-                div {
-                    class: "it-progress-fill {tone.progress_class()}",
-                    style: "width: {now_str}%;",
+            aria_valuenow: now_str.clone(),
+            aria_valuetext: valuetext,
+            if indeterminate {
+                div { class: "it-progress-fill {tone.progress_class()}" }
+            } else if segments.is_empty() {
+                {
+                    let width_style = format!("width: {}%;", now_str.as_deref().unwrap_or("0"));
+                    rsx! {
+                        div {
+                            class: "it-progress-fill {tone.progress_class()}",
+                            style: "{width_style}",
+                        }
+                    }
                 }
             } else {
                 for (idx, seg) in segments.into_iter().enumerate() {

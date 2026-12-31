@@ -15,6 +15,7 @@ fn tokens_and_modifiers_provide_a11y_media_queries_and_floors() {
         "@media (prefers-contrast: more)",
         "@media (forced-colors: active)",
         "forced-color-adjust: none;",
+        ".it-status-row",
     ] {
         assert!(
             TOKENS_BASE_CSS.contains(needle),
@@ -28,6 +29,8 @@ fn tokens_and_modifiers_provide_a11y_media_queries_and_floors() {
         ".it-tooltip-layer",
         ".it-toast-stack",
         ".it-spinner { animation-duration: 3s; animation-iteration-count: infinite; }",
+        ".it-progress.is-indeterminate .it-progress-fill",
+        "@keyframes it-progress-reduced",
         "--it-segmented-btn-h: 24px;",
         "--it-swatch-size: 24px;",
     ] {

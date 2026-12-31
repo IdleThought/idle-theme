@@ -150,31 +150,18 @@
   background: var(--it-text-muted);
 }
 
-.it-dot.is-safe {
-  background: var(--it-status-safe);
-}
-
-.it-dot.is-warn {
-  background: var(--it-status-warn);
-}
-
-.it-dot.is-danger {
-  background: var(--it-status-danger);
-}
-
-.it-dot.is-info {
-  background: var(--it-status-info);
-}
-
-.it-dot.is-muted {
-  background: var(--it-text-muted);
-}
+.it-dot.is-safe { background: var(--it-status-safe); }
+.it-dot.is-warn { background: var(--it-status-warn); }
+.it-dot.is-danger { background: var(--it-status-danger); }
+.it-dot.is-info { background: var(--it-status-info); }
+.it-dot.is-muted { background: var(--it-text-muted); }
 
 .it-dot.is-pulse::after, .it-badge.is-pulse .it-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: it-pulse 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
 @keyframes it-pulse { 0% { transform: scale(1); opacity: 0.65; } 100% { transform: scale(2); opacity: 0; } }
 
 /* Progress Bar */
 .it-progress {
+  position: relative;
   display: flex;
   width: 100%;
   min-width: 0;
@@ -184,17 +171,9 @@
   overflow: hidden;
 }
 
-.it-progress.is-sm {
-  height: 4px;
-}
-
-.it-progress.is-md {
-  height: 6px;
-}
-
-.it-progress.is-lg {
-  height: 10px;
-}
+.it-progress.is-sm { height: 4px; }
+.it-progress.is-md { height: 6px; }
+.it-progress.is-lg { height: 10px; }
 
 .it-progress-fill,
 .it-progress-seg {
@@ -208,19 +187,31 @@
   background: linear-gradient(90deg, color-mix(in oklch, var(--it-status-safe) 72%, var(--it-accent-primary)), var(--it-status-safe));
 }
 
-.it-progress-fill.is-warn,
-.it-progress-seg.is-warn {
-  background: var(--it-status-warn);
-}
+.it-progress-fill.is-warn, .it-progress-seg.is-warn { background: var(--it-status-warn); }
+.it-progress-fill.is-danger, .it-progress-seg.is-danger { background: var(--it-status-danger); }
+.it-progress-fill.is-info, .it-progress-seg.is-info { background: var(--it-status-info); }
+.it-progress-fill.is-accent, .it-progress-seg.is-accent { background: var(--it-accent-primary); }
 
-.it-progress-fill.is-danger,
-.it-progress-seg.is-danger {
-  background: var(--it-status-danger);
+.it-progress.is-indeterminate .it-progress-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 40%;
+  border-radius: var(--it-radius-pill);
+  will-change: transform;
+  transition: none;
+  animation: it-progress-indeterminate 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
-
-.it-progress-fill.is-accent,
-.it-progress-seg.is-accent {
-  background: var(--it-accent-primary);
+@keyframes it-progress-indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
+[dir="rtl"] .it-progress.is-indeterminate .it-progress-fill {
+  animation-name: it-progress-indeterminate-rtl;
+}
+@keyframes it-progress-indeterminate-rtl {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-260%); }
 }
 
 /* Chart Frame */

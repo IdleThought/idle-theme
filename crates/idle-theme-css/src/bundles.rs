@@ -77,6 +77,8 @@ pub const TOOL_GROUP_CSS: &str = include_str!("../styles/tool_group.css");
 pub const MARKDOWN_CSS: &str = include_str!("../styles/markdown.css");
 /// Composer attachment dropzone (`ItAttachmentDropZone`) and staged chip strip (`ItAttachmentChip`).
 pub const ATTACHMENTS_CSS: &str = include_str!("../styles/attachments.css");
+/// Compact status and readiness checklist row (`ItStatusRow`).
+pub const STATUS_ROW_CSS: &str = include_str!("../styles/status_row.css");
 /// Cross-component WebView2 polish: padding-box clip, optical centering, concentric radii, squircles.
 pub const POLISH_CSS: &str = include_str!("../styles/polish.css");
 
@@ -110,6 +112,7 @@ pub const COMPONENTS_CSS: &str = concat!(
     include_str!("../styles/tool_group.css"),
     include_str!("../styles/markdown.css"),
     include_str!("../styles/attachments.css"),
+    include_str!("../styles/status_row.css"),
     include_str!("../styles/polish.css"),
     "\n}\n",
 );
@@ -146,6 +149,7 @@ pub const BASE_BUNDLE_CSS: &str = concat!(
     include_str!("../styles/tool_group.css"),
     include_str!("../styles/markdown.css"),
     include_str!("../styles/attachments.css"),
+    include_str!("../styles/status_row.css"),
     include_str!("../styles/settings.css"),
     include_str!("../styles/polish.css"),
     "\n}\n",
@@ -164,7 +168,7 @@ pub const TOAST_BUNDLE_CSS: &str = concat!(
     "\n}\n",
 );
 
-/// Named list of all 32 static CSS module files for hygiene and lint checks.
+/// Named list of all 33 static CSS module files for hygiene and lint checks.
 pub const STATIC_STYLESHEETS: &[(&str, &str)] = &[
     ("tokens.css", TOKENS_BASE_CSS),
     ("modifiers.css", MODIFIERS_CSS),
@@ -197,5 +201,6 @@ pub const STATIC_STYLESHEETS: &[(&str, &str)] = &[
     ("tool_group.css", TOOL_GROUP_CSS),
     ("markdown.css", MARKDOWN_CSS),
     ("attachments.css", ATTACHMENTS_CSS),
+    ("status_row.css", STATUS_ROW_CSS),
     ("polish.css", POLISH_CSS),
 ];

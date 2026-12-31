@@ -201,6 +201,7 @@
     scroll-behavior: auto;
   }
   .it-spinner { animation-duration: 3s; animation-iteration-count: infinite; }
+  .it-progress.is-indeterminate .it-progress-fill { width: 100%; transform: none; animation-name: it-progress-reduced; animation-duration: 2.4s; animation-iteration-count: infinite; }
 }
 
 [data-it-reduced-motion="true"] {
@@ -216,6 +217,8 @@
   scroll-behavior: auto;
 }
 [data-it-reduced-motion="true"] .it-spinner { animation-duration: 3s; animation-iteration-count: infinite; }
+[data-it-reduced-motion="true"] .it-progress.is-indeterminate .it-progress-fill { width: 100%; transform: none; animation-name: it-progress-reduced; animation-duration: 2.4s; animation-iteration-count: infinite; }
+@keyframes it-progress-reduced { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.9; } }
 
 @media (prefers-reduced-transparency: reduce) {
   :root:root,

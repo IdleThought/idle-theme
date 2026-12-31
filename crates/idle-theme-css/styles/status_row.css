@@ -1,0 +1,164 @@
+/* Compact status and readiness checklist row (ItStatusRow). */
+
+.it-status-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-2);
+  min-width: 0;
+  padding: var(--it-space-2) var(--it-space-3);
+  border: 1px solid var(--it-border-default);
+  border-radius: var(--it-radius-md);
+  background: var(--it-bg-surface);
+  background-clip: padding-box;
+  color: var(--it-text-primary);
+  transition: border-color var(--it-ease-fast), background var(--it-ease-fast);
+}
+
+.it-status-row.is-compact,
+[data-it-density="compact"] .it-status-row {
+  gap: var(--it-space-1);
+  padding: var(--it-space-1) var(--it-space-2);
+}
+
+.it-status-row.is-running {
+  border-color: var(--it-accent-border);
+  background: var(--it-accent-soft);
+  box-shadow: inset 3px 0 0 var(--it-accent-primary);
+}
+
+.it-status-row.is-warn {
+  border-color: color-mix(in oklch, var(--it-status-warn) 42%, transparent);
+  background: var(--it-status-warn-soft);
+  box-shadow: inset 3px 0 0 var(--it-status-warn);
+}
+
+.it-status-row.is-error {
+  border-color: color-mix(in oklch, var(--it-status-danger) 42%, transparent);
+  background: var(--it-status-danger-soft);
+  box-shadow: inset 3px 0 0 var(--it-status-danger);
+}
+
+.it-status-row.is-skipped {
+  background: var(--it-bg-inset);
+  color: var(--it-text-muted);
+}
+
+[dir="rtl"] .it-status-row.is-running { box-shadow: inset -3px 0 0 var(--it-accent-primary); }
+[dir="rtl"] .it-status-row.is-warn { box-shadow: inset -3px 0 0 var(--it-status-warn); }
+[dir="rtl"] .it-status-row.is-error { box-shadow: inset -3px 0 0 var(--it-status-danger); }
+
+.it-status-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--it-space-2);
+  min-width: 0;
+}
+
+.it-status-row-main {
+  display: flex;
+  align-items: flex-start;
+  flex: 1 1 180px;
+  gap: var(--it-space-2);
+  min-width: 0;
+}
+
+.it-status-row-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-block-start: calc(var(--it-space-1) / 2);
+  color: var(--it-text-muted);
+}
+
+.it-status-row.is-running .it-status-row-marker { color: var(--it-accent-primary); }
+.it-status-row.is-ready .it-status-row-marker { color: var(--it-status-safe); }
+.it-status-row.is-warn .it-status-row-marker { color: var(--it-status-warn); }
+.it-status-row.is-error .it-status-row-marker { color: var(--it-status-danger); }
+
+.it-status-row-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-0);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.it-status-row-label {
+  font-size: var(--it-text-sm);
+  font-weight: var(--it-weight-medium);
+  line-height: var(--it-leading-snug);
+  color: var(--it-text-primary);
+  overflow-wrap: break-word;
+}
+
+.it-status-row.is-running .it-status-row-label {
+  font-weight: var(--it-weight-semibold);
+}
+
+.it-status-row.is-skipped .it-status-row-label {
+  color: var(--it-text-muted);
+}
+
+.it-status-row-detail {
+  font-size: var(--it-text-xs);
+  line-height: var(--it-leading-snug);
+  color: var(--it-text-muted);
+  overflow-wrap: break-word;
+}
+
+.it-status-row-trailing {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--it-space-2);
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  max-width: 100%;
+}
+
+.it-status-row-meta {
+  font-size: var(--it-text-xs);
+  color: var(--it-text-secondary);
+  white-space: nowrap;
+}
+
+.it-status-row-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--it-space-1);
+  flex-shrink: 0;
+}
+
+.it-status-row-progress {
+  width: 100%;
+  min-width: 0;
+  padding-inline-start: calc(var(--it-icon-xs) + var(--it-space-2));
+}
+
+.it-status-row-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--it-space-1);
+  margin: 0;
+  padding-inline-start: calc(var(--it-icon-xs) + var(--it-space-2));
+  font-size: var(--it-text-xs);
+  line-height: var(--it-leading-snug);
+  color: var(--it-status-danger);
+  overflow-wrap: anywhere;
+}
+
+.it-status-row-error > .it-icon {
+  flex: none;
+  margin-block-start: calc(var(--it-space-1) / 2);
+}
+
+@supports (corner-shape: squircle) {
+  .it-status-row {
+    corner-shape: squircle;
+    border-radius: calc(var(--it-radius-md) * 1.65);
+  }
+}

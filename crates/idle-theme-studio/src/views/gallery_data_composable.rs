@@ -72,6 +72,7 @@ pub fn BadgesAndProgressCard() -> Element {
                 div { class: "studio-stack-sm",
                     ItProgressBar { value_pct: 68.0, size: ItProgressSize::Sm, tone: ItTone::Accent, aria_label: "Small progress".to_string() }
                     ItProgressBar { value_pct: 82.0, size: ItProgressSize::Md, tone: ItTone::Safe, aria_label: "Medium progress".to_string() }
+                    ItProgressBar { indeterminate: true, size: ItProgressSize::Sm, tone: ItTone::Info, aria_label: "Indeterminate progress".to_string() }
                     ItProgressBar {
                         size: ItProgressSize::Lg,
                         aria_label: "Multi-segment capacity".to_string(),

@@ -121,7 +121,21 @@ fn showcase_secondary() -> Element {
             ItDataTable { columns: cols, rows: rows, sticky_header: true }
             ItList { ItListRow { primary: "Item", secondary: "Sub", meta: rsx! { ItStatusDot { tone: ItTone::Safe, pulse: true } } } }
             ItProgressBar { value_pct: 40.0 }
+            ItProgressBar { indeterminate: true, tone: ItTone::Info, aria_label: "Installing" }
             ItProgressBar { segments: p_segs }
+            ItStatusRow {
+                label: "Python runtime",
+                state: ItStatusRowState::Running,
+                detail: "Extracting archive",
+                meta: "142 MB",
+                progress_pct: 64.0,
+            }
+            ItStatusRow {
+                label: "Model weights",
+                state: ItStatusRowState::Error,
+                error: "Checksum mismatch",
+                actions: rsx! { ItButton { size: ItButtonSize::Sm, "Retry" } },
+            }
             ItKeyValueStrip { items: kv }
             ItChartFrame { heading: "Chart", legend: legend, yaxis_label: "100", hover_readout: "50", div { "svg-area" } }
             ItMediaFrame { heading: "Media", status: rsx! { ItBadge { tone: ItTone::Safe, leading_dot: true, "ON" } }, actions: rsx! { span { "Act" } }, div { "vp" } }

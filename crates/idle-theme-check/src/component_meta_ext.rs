@@ -143,10 +143,10 @@ pub(crate) const EXTENDED_COMPONENTS: &[ComponentSpec] = &[
         "ItProgressBar",
         "Data & Media",
         &[".it-progress", ".it-progress-fill", ".it-progress-seg"],
-        &["single", "segmented"],
+        &["single", "segmented", "indeterminate"],
         &["sm", "md", "lg"],
-        &["default"],
-        "Uses role=\"progressbar\" with aria-valuemin/max/valuenow.",
+        &["default", "indeterminate"],
+        "Uses role=\"progressbar\" with aria-valuemin/max; determinate sets aria-valuenow/valuetext, indeterminate omits aria-valuenow and supports optional aria-valuetext.",
     ),
     spec(
         "ItChartFrame",

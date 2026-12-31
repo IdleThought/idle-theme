@@ -37,6 +37,7 @@ pub mod signal;
 pub mod slide_confirm;
 mod slide_confirm_state;
 mod slider;
+pub mod status_row;
 pub mod tables;
 mod theme_toggle;
 pub mod tiles;
@@ -64,8 +65,8 @@ pub use controls_inputs::{
 pub use controls_special::ItColorPicker;
 pub use data::{
     ItBadge, ItDataTable, ItKeyValueItem, ItKeyValueStrip, ItList, ItListRow, ItProgressBar,
-    ItProgressSegment, ItProgressSize, ItSortDirection, ItStatusDot, ItTableColumn, ItTableRow,
-    ItTone,
+    ItProgressSegment, ItProgressSize, ItSortDirection, ItStatusDot, ItStatusRow, ItStatusRowState,
+    ItTableColumn, ItTableRow, ItTone,
 };
 pub use data_media::{ItLogConsole, ItLogEntry, ItMediaFrame};
 pub use dialogs::{

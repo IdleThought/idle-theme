@@ -987,7 +987,7 @@
       ]
     },
     {
-      "aria_requirements": "Uses role=\"progressbar\" with aria-valuemin/max/valuenow.",
+      "aria_requirements": "Uses role=\"progressbar\" with aria-valuemin/max; determinate sets aria-valuenow/valuetext, indeterminate omits aria-valuenow and supports optional aria-valuetext.",
       "category": "Data & Media",
       "css_classes": [
         ".it-progress",
@@ -1001,11 +1001,13 @@
         "lg"
       ],
       "states": [
-        "default"
+        "default",
+        "indeterminate"
       ],
       "variants": [
         "single",
-        "segmented"
+        "segmented",
+        "indeterminate"
       ]
     },
     {
@@ -2708,6 +2710,46 @@
         "danger",
         "info",
         "muted"
+      ]
+    },
+    {
+      "aria_requirements": "Readiness/step row with aria-current=\"step\" when running, decorative spinner/icon marker, tabular meta, optional inline ItProgressBar, non-nested live status/alert, and trailing actions.",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-status-row",
+        ".it-status-row-head",
+        ".it-status-row-main",
+        ".it-status-row-marker",
+        ".it-status-row-copy",
+        ".it-status-row-label",
+        ".it-status-row-detail",
+        ".it-status-row-trailing",
+        ".it-status-row-meta",
+        ".it-status-row-actions",
+        ".it-status-row-progress",
+        ".it-status-row-error"
+      ],
+      "id": "ItStatusRow",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "pending",
+        "running",
+        "ready",
+        "warn",
+        "error",
+        "skipped"
+      ],
+      "variants": [
+        "pending",
+        "running",
+        "ready",
+        "warn",
+        "error",
+        "skipped",
+        "compact"
       ]
     },
     {
@@ -5807,6 +5849,18 @@
       "it-spinner",
       "it-split-pane",
       "it-sr-only",
+      "it-status-row",
+      "it-status-row-actions",
+      "it-status-row-copy",
+      "it-status-row-detail",
+      "it-status-row-error",
+      "it-status-row-head",
+      "it-status-row-label",
+      "it-status-row-main",
+      "it-status-row-marker",
+      "it-status-row-meta",
+      "it-status-row-progress",
+      "it-status-row-trailing",
       "it-strip",
       "it-strip-actions",
       "it-studio-editor",

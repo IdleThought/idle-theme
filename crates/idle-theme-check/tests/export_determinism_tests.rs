@@ -232,6 +232,7 @@ fn assert_component_categories_and_classes(contract_md: &str, components: &[Valu
         "ItAttachmentDropZone",
         "ItAttachmentChip",
         "ItDeliveryReceipt",
+        "ItStatusRow",
         "ItSmartContextMenuGuard",
     ] {
         assert!(
@@ -239,6 +240,18 @@ fn assert_component_categories_and_classes(contract_md: &str, components: &[Valu
             "manifest.json missing {id} component"
         );
     }
+    let progress_bar = components
+        .iter()
+        .find(|c| c["id"] == "ItProgressBar")
+        .expect("manifest.json missing ItProgressBar");
+    assert!(
+        progress_bar["variants"]
+            .as_array()
+            .expect("ItProgressBar variants")
+            .iter()
+            .any(|v| v == "indeterminate"),
+        "ItProgressBar manifest entry missing 'indeterminate' variant"
+    );
     assert!(contract_md.contains("- **Agent & Workflows:**"));
     assert!(!contract_md.contains("- **Orchestration:**"));
     assert!(!contract_md.contains("Wave 2"));

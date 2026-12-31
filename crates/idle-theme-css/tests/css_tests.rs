@@ -15,7 +15,7 @@ use idle_theme_css::{
 
 #[test]
 fn static_css_line_caps_coep_and_no_important() {
-    assert_eq!(STATIC_STYLESHEETS.len(), 32);
+    assert_eq!(STATIC_STYLESHEETS.len(), 33);
     for &(name, css) in STATIC_STYLESHEETS {
         assert!(!css.is_empty(), "{name} must not be empty");
         assert!(!css.contains('\r'), "{name} must use LF-only line endings");
@@ -361,6 +361,11 @@ fn cascade_layer_wrapping_flexible_heights_and_tooltip_rules() {
     ));
     assert!(!BASE_BUNDLE_CSS.contains(".it-chip.is-deafened { opacity: 0.85; }"));
     assert!(BASE_BUNDLE_CSS.contains(".it-slide-confirm.is-confirmed .it-slide-label"));
+    assert!(BASE_BUNDLE_CSS.contains(".it-progress.is-indeterminate .it-progress-fill"));
+    assert!(BASE_BUNDLE_CSS.contains("@keyframes it-progress-indeterminate"));
+    assert!(BASE_BUNDLE_CSS.contains("@keyframes it-progress-indeterminate-rtl"));
+    assert!(BASE_BUNDLE_CSS.contains(".it-status-row"));
+    assert!(DEFINED_IT_CLASSES.contains(&"it-status-row"));
     assert!(BASE_BUNDLE_CSS.contains(":not([data-it-kind=\"light\"] [data-it-kind=\"dark\"] *)"));
     assert!(TOAST_BUNDLE_CSS.contains(":not([data-it-kind=\"light\"] [data-it-kind=\"dark\"] *)"));
 }
