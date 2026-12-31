@@ -56,6 +56,7 @@ fn is_submit_key(evt: &KeyboardEvent, mode: ItComposerSubmitMode) -> bool {
 #[component]
 pub fn ItPromptComposer(
     #[props(default, into)] value: String,
+    #[props(optional)] reset_gen: Option<u64>,
     #[props(default = "Describe the next milestone or feedback...".to_string(), into)]
     placeholder: String,
     #[props(default)] attachments: Vec<ItComposerAttachment>,
@@ -127,6 +128,7 @@ pub fn ItPromptComposer(
             div { class: "it-composer-input",
                 ItTextarea {
                     value: value,
+                    reset_gen: reset_gen,
                     placeholder: placeholder,
                     aria_label: "Prompt input".to_string(),
                     rows: 3,

@@ -257,10 +257,87 @@ fn orchestration_and_conversation_selectors_present_in_base_bundle() {
         ".it-expandable-preview",
         ".it-dropzone",
         ".it-attachment-chip",
+        ".it-workspace-status-bar",
+        ".it-delivery-receipt",
     ] {
         assert!(
             BASE_BUNDLE_CSS.contains(sel),
             "BASE_BUNDLE_CSS missing orchestration selector '{sel}'"
+        );
+    }
+}
+
+#[test]
+fn thinking_block_surfaces_are_calm_neutral_and_compact_bar_classes_exist() {
+    let think_start = BASE_BUNDLE_CSS
+        .find("\n.it-thinking {")
+        .expect("missing .it-thinking rule");
+    let think_end = BASE_BUNDLE_CSS[think_start..]
+        .find('}')
+        .expect("unclosed .it-thinking rule")
+        + think_start;
+    let think_body = &BASE_BUNDLE_CSS[think_start..=think_end];
+    assert!(think_body.contains("background: var(--it-bg-surface);"));
+    assert!(think_body.contains("border: 1px solid var(--it-border-subtle);"));
+    for banned in [
+        "--it-bg-inset",
+        "--it-status-danger",
+        "--it-status-warn",
+        "--it-accent-primary",
+    ] {
+        assert!(
+            !think_body.contains(banned),
+            ".it-thinking must not use tinted/inset token '{banned}': {think_body}"
+        );
+    }
+
+    let stream_start = BASE_BUNDLE_CSS
+        .find("\n.it-thinking.is-streaming {")
+        .expect("missing .it-thinking.is-streaming rule");
+    let stream_end = BASE_BUNDLE_CSS[stream_start..]
+        .find('}')
+        .expect("unclosed .it-thinking.is-streaming rule")
+        + stream_start;
+    let stream_body = &BASE_BUNDLE_CSS[stream_start..=stream_end];
+    assert!(stream_body.contains("background: var(--it-bg-elevated);"));
+    assert!(stream_body.contains("border-color: var(--it-border-default);"));
+    for banned in [
+        "--it-bg-inset",
+        "--it-status-danger",
+        "--it-status-warn",
+        "--it-accent-primary",
+        "color-mix",
+    ] {
+        assert!(
+            !stream_body.contains(banned),
+            ".it-thinking.is-streaming must stay calm neutral (found '{banned}'): {stream_body}"
+        );
+    }
+
+    for sel in [
+        ".it-workspace-status-bar",
+        ".it-turn-bar.is-compact",
+        ".it-agent-pane-head.is-compact",
+        ".it-delivery-receipt",
+    ] {
+        assert!(
+            BASE_BUNDLE_CSS.contains(sel),
+            "BASE_BUNDLE_CSS missing compact workspace selector '{sel}'"
+        );
+    }
+    for cls in [
+        "it-workspace-status-bar",
+        "it-workspace-status-group",
+        "it-workspace-status-text",
+        "it-delivery-receipt",
+        "it-delivery-receipt-label",
+        "it-delivery-receipt-sep",
+        "it-delivery-receipt-detail",
+        "it-delivery-receipt-count",
+    ] {
+        assert!(
+            DEFINED_IT_CLASSES.contains(&cls),
+            "DEFINED_IT_CLASSES missing '{cls}'"
         );
     }
 }

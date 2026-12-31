@@ -300,6 +300,27 @@ fn agent_workflows_workspace_showcase_renders_dark_and_light() {
     assert!(light_html.contains("data-it-kind=\"light\""));
     assert!(light_html.contains("data-it-density=\"compact\""));
     assert_gallery_html_contract("gallery-agent-workflows-workspace-light", &light_html);
+
+    let mut oled_cfg = ThemeConfig {
+        appearance: AppearanceMode::Dark,
+        active_dark_theme_id: "oled-stealth".to_string(),
+        glass: idle_theme_core::GlassIntensity::Liquid,
+        ..ThemeConfig::default()
+    };
+    oled_cfg.vibe.oled_pure_black = true;
+    let oled_html = render_gallery_cat(GalleryCategory::AgentWorkflows, oled_cfg);
+    let oled_body = strip_style_blocks(&oled_html);
+    assert!(oled_body.contains("data-it-theme=\"oled-stealth\""));
+    assert!(oled_body.contains("data-it-glass=\"liquid\""));
+    assert!(oled_body.contains("it-workspace-status-bar"));
+    assert!(oled_body.contains("it-delivery-receipt"));
+    assert!(oled_body.contains("Sent to Reasoning Model"));
+    assert!(oled_body.contains("data-it-icon=\"sparkles\""));
+    assert!(!oled_body.contains("data-it-icon=\"brain\""));
+    assert_gallery_html_contract("gallery-agent-workflows-liquid-oled", &oled_html);
+    assert!(light_html.contains("it-workspace-status-bar"));
+    assert!(light_html.contains("it-delivery-receipt"));
+    assert!(!strip_style_blocks(&light_html).contains("data-it-icon=\"brain\""));
 }
 
 #[test]

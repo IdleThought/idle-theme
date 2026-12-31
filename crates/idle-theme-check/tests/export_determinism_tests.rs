@@ -231,6 +231,7 @@ fn assert_component_categories_and_classes(contract_md: &str, components: &[Valu
         "ItExpandablePreview",
         "ItAttachmentDropZone",
         "ItAttachmentChip",
+        "ItDeliveryReceipt",
         "ItSmartContextMenuGuard",
     ] {
         assert!(
@@ -266,7 +267,7 @@ fn assert_component_categories_and_classes(contract_md: &str, components: &[Valu
             .iter()
             .filter(|c| c["category"] == "Agent & Workflows")
             .count(),
-        21
+        22
     );
 }
 

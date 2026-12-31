@@ -138,12 +138,20 @@ pub fn ItTurnStatusBar(
     #[props(default)] can_stop: bool,
     #[props(default)] stopping: bool,
     #[props(default)] can_resume: bool,
+    #[props(default)] compact: bool,
     #[props(optional)] on_stop: Option<EventHandler<()>>,
     #[props(optional)] on_resume: Option<EventHandler<()>>,
     #[props(optional)] actions: Option<Element>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
-    let classes = join_classes(&["it-turn-bar", state.class_name()], class.as_deref());
+    let classes = join_classes(
+        &[
+            "it-turn-bar",
+            state.class_name(),
+            if compact { "is-compact" } else { "" },
+        ],
+        class.as_deref(),
+    );
     let show_spinner = state.is_active_spinner() || stopping;
     let display_role = role_label
         .as_deref()
@@ -159,7 +167,11 @@ pub fn ItTurnStatusBar(
     };
 
     rsx! {
-        div { class: "{classes}", role: "region", aria_label: "Turn status",
+        div {
+            class: "{classes}",
+            role: "region",
+            aria_label: "Turn status",
+            "data-it-density": compact.then_some("compact"),
             div { class: "it-turn-bar-main",
                 ItBadge { tone: active_role.badge_tone(), leading_icon: display_icon,
                     "{display_role}"

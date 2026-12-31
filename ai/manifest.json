@@ -2022,7 +2022,7 @@
       ]
     },
     {
-      "aria_requirements": "Uses role=\"region\" outer container with a single role=\"status\" on status_label and decorative spinner.",
+      "aria_requirements": "Uses role=\"region\" outer container with a single role=\"status\" on status_label, decorative spinner, and compact single-line mode.",
       "category": "Agent & Workflows",
       "css_classes": [
         ".it-turn-bar",
@@ -2286,6 +2286,9 @@
       "category": "Agent & Workflows",
       "css_classes": [
         ".it-dual-workspace",
+        ".it-workspace-status-bar",
+        ".it-workspace-status-group",
+        ".it-workspace-status-text",
         ".it-dual-workspace-panes",
         ".it-dual-pane",
         ".it-dual-pane-body",
@@ -2308,7 +2311,7 @@
       ]
     },
     {
-      "aria_requirements": "Sticky <header> with animated status dot, model badge, live status pill, and tabular readout.",
+      "aria_requirements": "Sticky <header> with animated status dot, model badge, live status pill, tabular readout, and compact single-line mode.",
       "category": "Agent & Workflows",
       "css_classes": [
         ".it-agent-pane-head",
@@ -2382,7 +2385,7 @@
       ]
     },
     {
-      "aria_requirements": "Native <details>/<summary> reasoning disclosure with pulsing dot while streaming and RTL chevron.",
+      "aria_requirements": "Native <details>/<summary> reasoning disclosure on calm neutral surfaces with Sparkles icon, pulsing dot only while streaming, and RTL chevron.",
       "category": "Agent & Workflows",
       "css_classes": [
         ".it-thinking",
@@ -2676,6 +2679,35 @@
         "video",
         "file",
         "uploading"
+      ]
+    },
+    {
+      "aria_requirements": "Compact status pill/receipt with optional icon, tabular detail/count, tooltip, and opt-in role=\"status\".",
+      "category": "Agent & Workflows",
+      "css_classes": [
+        ".it-delivery-receipt",
+        ".it-delivery-receipt-label",
+        ".it-delivery-receipt-sep",
+        ".it-delivery-receipt-detail",
+        ".it-delivery-receipt-count"
+      ],
+      "id": "ItDeliveryReceipt",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "live"
+      ],
+      "variants": [
+        "pill",
+        "neutral",
+        "accent",
+        "safe",
+        "warn",
+        "danger",
+        "info",
+        "muted"
       ]
     },
     {
@@ -5527,6 +5559,11 @@
       "it-context-menu-section",
       "it-context-menu-section-sub",
       "it-context-menu-section-title",
+      "it-delivery-receipt",
+      "it-delivery-receipt-count",
+      "it-delivery-receipt-detail",
+      "it-delivery-receipt-label",
+      "it-delivery-receipt-sep",
       "it-density-zone",
       "it-disclosure",
       "it-disclosure-body",
@@ -5866,7 +5903,10 @@
       "it-turn-bar-meta",
       "it-vibe-grid",
       "it-wcag-meter",
-      "it-wcag-pair"
+      "it-wcag-pair",
+      "it-workspace-status-bar",
+      "it-workspace-status-group",
+      "it-workspace-status-text"
     ],
     "density_vars": [
       "--it-btn-gap",

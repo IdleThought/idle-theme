@@ -13,6 +13,7 @@ pub mod controls_choices;
 pub mod controls_inputs;
 pub mod controls_segmented;
 pub mod controls_special;
+mod controls_textarea;
 pub mod data;
 pub mod data_media;
 pub mod data_table;

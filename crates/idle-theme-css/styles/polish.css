@@ -57,7 +57,9 @@
 .it-plan-checklist,
 .it-tool-row,
 .it-tool-diff,
-.it-heartbeat-strip {
+.it-heartbeat-strip,
+.it-workspace-status-bar,
+.it-delivery-receipt {
   background-clip: padding-box;
 }
 
@@ -276,7 +278,8 @@ button.it-chip:not(.is-signal-active):not(.is-muted):not(.is-deafened):hover:not
   .it-thinking,
   .it-plan-checklist,
   .it-tool-row,
-  .it-heartbeat-strip {
+  .it-heartbeat-strip,
+  .it-workspace-status-bar {
     corner-shape: squircle;
     border-radius: calc(var(--it-radius-md) * 1.65);
   }
@@ -330,6 +333,7 @@ button.it-chip:not(.is-signal-active):not(.is-muted):not(.is-deafened):hover:not
   .it-skeleton.is-circle,
   .it-swatch-dot,
   .it-target-pill,
+  .it-delivery-receipt,
   .it-auto-scroll-jump-btn {
     corner-shape: round;
   }

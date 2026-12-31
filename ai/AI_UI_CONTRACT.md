@@ -1,7 +1,7 @@
 # idle-theme AI UI Contract
 
 - Version: `0.2.5` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`
-- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `95` icons / `37` groups, `180` vars, `447` classes).
+- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `95` icons / `37` groups, `180` vars, `455` classes).
 
 ## Top 10 Non-Negotiable UI Rules
 
@@ -63,7 +63,7 @@
 ## Canonical Components (by Category)
 
 - **Actions & Controls:** `ItButton`, `ItButtonGroup`, `ItIconButton`, `ItThemeToggle`, `ItSegmented`, `ItSwitch`, `ItCheckbox`, `ItRadioGroup`, `ItRadioCard`, `ItInput`, `ItSearchInput`, `ItTextarea`, `ItSelect`, `ItSlider`, `ItSlideToConfirm`, `ItColorPicker`, `ItField`, `ItSettingRow`, `ItHotkeyInput`
-- **Agent & Workflows:** `ItTurnStatusBar`, `ItConversationTimeline`, `ItAgentMessage`, `ItPromptComposer`, `ItPhasePipeline`, `ItBlockingNotice`, `ItVideoClipPreview`, `ItRepoPinSidebar`, `ItRepoNavItem`, `ItDualAgentWorkspace`, `ItAgentPaneHeader`, `ItComposerTargetBar`, `ItAgentActivityStream`, `ItThinkingBlock`, `ItPlanChecklist`, `ItToolActivityRow`, `ItLiveHeartbeatStrip`, `ItAutoScrollPane`, `ItToolActivityGroup`, `ItAttachmentDropZone`, `ItAttachmentChip`
+- **Agent & Workflows:** `ItTurnStatusBar`, `ItConversationTimeline`, `ItAgentMessage`, `ItPromptComposer`, `ItPhasePipeline`, `ItBlockingNotice`, `ItVideoClipPreview`, `ItRepoPinSidebar`, `ItRepoNavItem`, `ItDualAgentWorkspace`, `ItAgentPaneHeader`, `ItComposerTargetBar`, `ItAgentActivityStream`, `ItThinkingBlock`, `ItPlanChecklist`, `ItToolActivityRow`, `ItLiveHeartbeatStrip`, `ItAutoScrollPane`, `ItToolActivityGroup`, `ItAttachmentDropZone`, `ItAttachmentChip`, `ItDeliveryReceipt`
 - **App Shell:** `ItAppShell`, `ItTopBar`, `ItSidebar`, `ItStatusFooter`, `ItContextualStrip`, `ItSplitPane`, `ItSettingsShell`, `ItPageHeader`, `ItToolbar`, `ItNavLinkFrame`, `ItNavItemContent`, `ItSmartContextMenuGuard`
 - **Containers:** `ItCard`, `ItPanel`, `ItKpiTile`, `ItDisclosure`, `ItTabBar`, `ItTile`, `ItTileHeader`, `ItFormGrid`, `ItExpandablePreview`
 - **Data & Media:** `ItDataTable`, `ItList`, `ItKeyValueStrip`, `ItBadge`, `ItStatusDot`, `ItProgressBar`, `ItChartFrame`, `ItMediaFrame`, `ItLogConsole`, `ItTable`, `ItSortHeader`, `ItTableEmptyRow`, `ItChartLegend`, `ItChartYAxis`, `ItLevelMeter`, `ItAvatar`, `ItChip`, `ItMarkdownView`

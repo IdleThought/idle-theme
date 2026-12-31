@@ -6,10 +6,12 @@ use dioxus::prelude::*;
 use idle_theme_icons::{IconId, IconSize};
 
 use crate::controls_buttons::{ItButtonSize, ItIconButton, ItIconButtonVariant};
+use crate::controls_textarea::{on_synced_focus, on_synced_mount, use_generation_sync};
 use crate::forms::ItFieldContext;
 use crate::icon::ItIcon;
 use crate::util::{bool_attr, focus_mounted, join_classes};
 
+pub use crate::controls_textarea::ItTextarea;
 pub use crate::slider::{ItSlider, slider_fill_pct};
 
 /// Supported HTML input types for [`ItInput`].
@@ -66,10 +68,15 @@ impl ItSelectOption {
 }
 
 /// Canonical text/search/number/password/email input with height parity to `.it-btn`.
+///
+/// Pass `reset_gen: Some(gen)` to enable uncontrolled, generation-synced mode so WebView2
+/// keeps ownership of the live DOM text and cursor across sibling re-renders, only pushing
+/// `value` back into the DOM when `reset_gen` changes. Omit `reset_gen` for controlled mode.
 #[component]
 pub fn ItInput(
     #[props(default)] input_type: ItInputType,
     #[props(default, into)] value: String,
+    #[props(optional)] reset_gen: Option<u64>,
     #[props(optional, into)] placeholder: Option<String>,
     #[props(optional, into)] id: Option<String>,
     #[props(optional, into)] aria_label: Option<String>,
@@ -110,14 +117,48 @@ pub fn ItInput(
         .or_else(|| err_id.clone())
         .or_else(|| field_ctx.as_ref().and_then(|c| c.described_by.clone()));
     let aria_invalid = is_invalid.then_some("true");
+    let (sync_state, synced) = use_generation_sync(reset_gen, &value);
 
-    let wrap = rsx! {
-        div { class: "{wrap_cls}",
-            if let Some(icon_id) = leading_icon {
-                span { class: "it-input-icon",
-                    ItIcon { id: icon_id, size: IconSize::Sm }
+    let input_el = if let Some((sync_gen, synced_value)) = synced {
+        rsx! {
+            for gen_key in [sync_gen] {
+                {
+                    let sync_mount = Rc::clone(&sync_state);
+                    let sync_focus = Rc::clone(&sync_state);
+                    let sync_blur = Rc::clone(&sync_state);
+                    rsx! {
+                        input {
+                            key: "it-input-{gen_key}",
+                            r#type: input_type.as_str(),
+                            id: resolved_id.clone(),
+                            class: "{input_cls}",
+                            "data-it-reset-gen": "{gen_key}",
+                            initial_value: "{synced_value}",
+                            placeholder: placeholder.clone(),
+                            autocomplete: autocomplete.clone(),
+                            spellcheck: spellcheck.map(bool_attr),
+                            required: is_required,
+                            aria_label: aria_label.clone(),
+                            aria_required: is_required.then_some("true"),
+                            aria_invalid: aria_invalid,
+                            aria_describedby: described_by.clone(),
+                            disabled: disabled,
+                            readonly: readonly,
+                            onmounted: move |evt| on_synced_mount(&sync_mount, evt, &on_mount),
+                            onfocus: move |_| on_synced_focus(&sync_focus, true),
+                            onblur: move |_| on_synced_focus(&sync_blur, false),
+                            oninput: move |evt| {
+                                if let Some(handler) = &oninput {
+                                    handler.call(evt);
+                                }
+                            },
+                        }
+                    }
                 }
             }
+        }
+    } else {
+        rsx! {
             input {
                 r#type: input_type.as_str(),
                 id: resolved_id,
@@ -144,6 +185,17 @@ pub fn ItInput(
                     }
                 },
             }
+        }
+    };
+
+    let wrap = rsx! {
+        div { class: "{wrap_cls}",
+            if let Some(icon_id) = leading_icon {
+                span { class: "it-input-icon",
+                    ItIcon { id: icon_id, size: IconSize::Sm }
+                }
+            }
+            {input_el}
             if let Some(trailing_el) = trailing {
                 span { class: "it-input-trailing",
                     {trailing_el}
@@ -212,81 +264,6 @@ pub fn ItSearchInput(
             on_mount: move |evt: MountedEvent| input_el.set(Some(evt.data())),
             oninput: oninput,
             class: class,
-        }
-    }
-}
-
-/// Canonical multiline textarea control matching `.it-input` borders and error states.
-#[component]
-pub fn ItTextarea(
-    #[props(default, into)] value: String,
-    #[props(optional, into)] placeholder: Option<String>,
-    #[props(optional, into)] id: Option<String>,
-    #[props(optional, into)] aria_label: Option<String>,
-    #[props(optional, into)] aria_describedby: Option<String>,
-    #[props(default)] required: bool,
-    #[props(optional, into)] error: Option<String>,
-    #[props(optional)] rows: Option<usize>,
-    #[props(default = Some(true), into)] spellcheck: Option<bool>,
-    #[props(default)] disabled: bool,
-    #[props(default)] readonly: bool,
-    #[props(optional)] oninput: Option<EventHandler<FormEvent>>,
-    #[props(optional)] onkeydown: Option<EventHandler<KeyboardEvent>>,
-    #[props(optional, into)] class: Option<String>,
-) -> Element {
-    let field_ctx = try_use_context::<ItFieldContext>();
-    let resolved_id = id.or_else(|| field_ctx.as_ref().map(|c| c.control_id.clone()));
-    let is_invalid = error.is_some() || field_ctx.as_ref().is_some_and(|c| c.invalid);
-    let is_required = required || field_ctx.as_ref().is_some_and(|c| c.required);
-    let err_cls = if is_invalid { "is-error" } else { "" };
-    let classes = join_classes(&["it-textarea", err_cls], class.as_deref());
-    let err_id = resolved_id
-        .as_deref()
-        .filter(|_| error.is_some())
-        .map(|s| format!("{s}-error"));
-    let described_by = aria_describedby
-        .or_else(|| err_id.clone())
-        .or_else(|| field_ctx.as_ref().and_then(|c| c.described_by.clone()));
-    let aria_invalid = is_invalid.then_some("true");
-
-    let field = rsx! {
-        textarea {
-            id: resolved_id,
-            class: "{classes}",
-            value: "{value}",
-            placeholder: placeholder,
-            required: is_required,
-            aria_label: aria_label,
-            aria_required: is_required.then_some("true"),
-            aria_invalid: aria_invalid,
-            aria_describedby: described_by,
-            rows: rows,
-            spellcheck: spellcheck.map(bool_attr),
-            disabled: disabled,
-            readonly: readonly,
-            oninput: move |evt| {
-                if let Some(handler) = &oninput {
-                    handler.call(evt);
-                }
-            },
-            onkeydown: move |evt| {
-                if let Some(handler) = &onkeydown {
-                    handler.call(evt);
-                }
-            },
-        }
-    };
-
-    if error.is_none() {
-        return field;
-    }
-
-    rsx! {
-        div {
-            {field}
-            if let Some(err_msg) = error {
-                p { id: err_id, class: "it-input-error", "{err_msg}" }
-            }
         }
     }
 }

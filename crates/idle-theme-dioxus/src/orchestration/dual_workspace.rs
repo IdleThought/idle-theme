@@ -104,6 +104,7 @@ pub fn ItAgentPaneHeader(
     #[props(optional, into)] model_label: Option<String>,
     #[props(default)] status: ItAgentPaneStatus,
     #[props(default)] active: bool,
+    #[props(default)] compact: bool,
     #[props(default)] accent: ItPaneAccent,
     #[props(optional, into)] activity_readout: Option<String>,
     #[props(optional)] actions: Option<Element>,
@@ -114,6 +115,7 @@ pub fn ItAgentPaneHeader(
             "it-agent-pane-head",
             accent.class_name(),
             if active { "is-active" } else { "" },
+            if compact { "is-compact" } else { "" },
         ],
         class.as_deref(),
     );
@@ -132,7 +134,9 @@ pub fn ItAgentPaneHeader(
     };
 
     rsx! {
-        header { class: "{classes}",
+        header {
+            class: "{classes}",
+            "data-it-density": compact.then_some("compact"),
             div { class: "it-agent-pane-identity",
                 ItStatusDot { tone: dot_tone, pulse: dot_pulse }
                 ItIcon { id: icon, size: IconSize::Sm }
@@ -167,6 +171,7 @@ pub fn ItDualAgentWorkspace(
     #[props(default = ItPaneAccent::Secondary)] right_accent: ItPaneAccent,
     #[props(default = "Left agent pane".to_string(), into)] left_label: String,
     #[props(default = "Right agent pane".to_string(), into)] right_label: String,
+    #[props(optional)] status_bar: Option<Element>,
     #[props(optional)] left_header: Option<Element>,
     left_pane: Element,
     #[props(optional)] right_header: Option<Element>,
@@ -212,6 +217,11 @@ pub fn ItDualAgentWorkspace(
 
     rsx! {
         div { class: "{classes}", role: "region", aria_label: "{aria_label}",
+            if let Some(bar) = status_bar {
+                div { class: "it-workspace-status-bar", "data-it-density": "compact",
+                    {bar}
+                }
+            }
             div { class: "it-dual-workspace-panes",
                 section {
                     class: "{left_cls}",

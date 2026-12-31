@@ -26,7 +26,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
         ],
         &["comfortable", "compact"],
         &["default", "stopping"],
-        "Uses role=\"region\" outer container with a single role=\"status\" on status_label and decorative spinner.",
+        "Uses role=\"region\" outer container with a single role=\"status\" on status_label, decorative spinner, and compact single-line mode.",
     ),
     spec(
         "ItConversationTimeline",
@@ -173,6 +173,9 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
         "Agent & Workflows",
         &[
             ".it-dual-workspace",
+            ".it-workspace-status-bar",
+            ".it-workspace-status-group",
+            ".it-workspace-status-text",
             ".it-dual-workspace-panes",
             ".it-dual-pane",
             ".it-dual-pane-body",
@@ -196,7 +199,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
         &["idle", "working", "waiting", "error"],
         &["comfortable", "compact"],
         &["active", "calm"],
-        "Sticky <header> with animated status dot, model badge, live status pill, and tabular readout.",
+        "Sticky <header> with animated status dot, model badge, live status pill, tabular readout, and compact single-line mode.",
     ),
     spec(
         "ItComposerTargetBar",
@@ -237,7 +240,7 @@ pub(crate) const WAVE3_COMPONENTS: &[ComponentSpec] = &[
         &["collapsed", "expanded", "streaming"],
         &["comfortable", "compact"],
         &["idle", "streaming", "open"],
-        "Native <details>/<summary> reasoning disclosure with pulsing dot while streaming and RTL chevron.",
+        "Native <details>/<summary> reasoning disclosure on calm neutral surfaces with Sparkles icon, pulsing dot only while streaming, and RTL chevron.",
     ),
     spec(
         "ItPlanChecklist",

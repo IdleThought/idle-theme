@@ -42,6 +42,7 @@ pub fn ItAgentActivityStream(
 #[component]
 pub fn ItThinkingBlock(
     #[props(optional, into)] heading: Option<String>,
+    #[props(default = IconId::Sparkles)] icon: IconId,
     #[props(default)] streaming: bool,
     #[props(default)] open: bool,
     #[props(optional, into)] elapsed_label: Option<String>,
@@ -70,7 +71,7 @@ pub fn ItThinkingBlock(
                     if streaming {
                         ItStatusDot { tone: ItTone::Accent, pulse: true }
                     }
-                    ItIcon { id: IconId::Brain, size: IconSize::Xs }
+                    ItIcon { id: icon, size: IconSize::Xs }
                     span { class: "it-thinking-title", "{title}" }
                 }
                 span { class: "it-thinking-meta",
@@ -80,7 +81,7 @@ pub fn ItThinkingBlock(
                         }
                     }
                     if let Some(ref tokens) = token_label {
-                        ItBadge { tone: if streaming { ItTone::Accent } else { ItTone::Muted }, numeric: true,
+                        ItBadge { tone: ItTone::Muted, numeric: true,
                             "{tokens}"
                         }
                     }

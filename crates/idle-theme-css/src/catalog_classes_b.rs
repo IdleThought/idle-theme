@@ -226,4 +226,7 @@ pub(crate) const CLASSES_B: &[&str] = &[
     "it-vibe-grid",
     "it-wcag-meter",
     "it-wcag-pair",
+    "it-workspace-status-bar",
+    "it-workspace-status-group",
+    "it-workspace-status-text",
 ];

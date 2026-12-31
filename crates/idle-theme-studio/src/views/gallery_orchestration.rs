@@ -91,7 +91,7 @@ pub fn AgentWorkflowsSection(controls: GalleryControls) -> Element {
             heading: "Agent & Workflows".to_string(),
             description: "App-agnostic turn status bar, milestone pipeline, blocking notices, repo sidebar, transcript cards, clip preview, and composer.".to_string(),
             actions: rsx! {
-                ItBadge { tone: ItTone::Accent, "23 primitives" }
+                ItBadge { tone: ItTone::Accent, "24 primitives" }
             },
             ItCard { heading: "ItTurnStatusBar, ItPhasePipeline & ItBlockingNotice".to_string(),
                 div { class: "studio-stack-md",

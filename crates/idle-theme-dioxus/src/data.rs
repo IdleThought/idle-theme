@@ -198,6 +198,7 @@ pub fn ItBadge(
     #[props(optional)] leading_icon: Option<IconId>,
     #[props(default)] uppercase: bool,
     #[props(default)] numeric: bool,
+    #[props(default)] pill: bool,
     #[props(default)] wrap: bool,
     #[props(default)] pulse: bool,
     #[props(default)] live: bool,
@@ -215,6 +216,7 @@ pub fn ItBadge(
             tone.badge_class(),
             if uppercase { "is-uppercase" } else { "" },
             if numeric { "it-num" } else { "" },
+            if pill { "is-pill" } else { "" },
             if wrap { "is-wrap" } else { "" },
             if pulse { "is-pulse" } else { "" },
             if signal_active {

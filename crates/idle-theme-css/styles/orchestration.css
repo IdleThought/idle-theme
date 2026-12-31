@@ -56,6 +56,12 @@
   gap: var(--it-space-2);
   flex-shrink: 0;
 }
+.it-turn-bar.is-compact { flex-wrap: nowrap; min-height: var(--it-control-h-sm); padding: var(--it-space-1) var(--it-space-3); font-size: var(--it-text-xs); }
+.it-turn-bar.is-compact .it-turn-bar-main { flex-wrap: nowrap; overflow: hidden; }
+.it-turn-bar.is-compact .it-turn-bar-main > [role="status"],
+.it-turn-bar.is-compact .it-turn-bar-main > .it-turn-bar-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.it-turn-bar.is-compact .it-turn-bar-meta,
+.it-turn-bar.is-compact .it-turn-bar-actions { flex-wrap: nowrap; flex-shrink: 0; }
 
 /* ItPhasePipeline */
 .it-pipeline {

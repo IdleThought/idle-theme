@@ -5,11 +5,11 @@ use dioxus::prelude::*;
 use idle_theme_dioxus::{
     ItAgentActivityStream, ItAgentMessage, ItAgentPaneHeader, ItAgentPaneStatus, ItAgentRole,
     ItAutoScrollPane, ItBadge, ItButton, ItButtonSize, ItButtonVariant, ItCard,
-    ItComposerTargetBar, ItComposerTargetOption, ItDualAgentWorkspace, ItFileDiffStat,
-    ItIconButton, ItIconButtonVariant, ItLiveHeartbeatStrip, ItNavGroup, ItPaneAccent,
-    ItPlanChecklist, ItPlanStep, ItPlanStepStatus, ItPromptComposer, ItRepoHealthTone,
-    ItRepoNavItem, ItSegmented, ItSegmentedOption, ItSidebar, ItSwitch, ItThinkingBlock, ItTone,
-    ItToolActivityRow, ItToolStatus, ItWorkspaceActivePane,
+    ItComposerTargetBar, ItComposerTargetOption, ItDeliveryReceipt, ItDualAgentWorkspace,
+    ItFileDiffStat, ItIconButton, ItIconButtonVariant, ItLiveHeartbeatStrip, ItNavGroup,
+    ItPaneAccent, ItPlanChecklist, ItPlanStep, ItPlanStepStatus, ItPromptComposer,
+    ItRepoHealthTone, ItRepoNavItem, ItSegmented, ItSegmentedOption, ItSidebar, ItSwitch,
+    ItThinkingBlock, ItTone, ItToolActivityRow, ItToolStatus, ItWorkspaceActivePane,
 };
 use idle_theme_icons::IconId;
 
@@ -129,6 +129,7 @@ fn DualWorkspaceShowcaseCard(controls: GalleryControls) -> Element {
     let mut active_pane_key = use_signal(|| "right".to_string());
     let mut target_id = use_signal(|| "worker".to_string());
     let mut prompt_text = use_signal(|| "Inspect the latest diff and verify contrast.".to_string());
+    let mut prompt_reset_gen = use_signal(|| 0u64);
     let mut event_count = use_signal(|| 2usize);
     let mut preview_paused = use_signal(|| false);
 
@@ -217,6 +218,22 @@ fn DualWorkspaceShowcaseCard(controls: GalleryControls) -> Element {
                     active_pane: spotlight,
                     left_label: "Planner Chat".to_string(),
                     right_label: "Worker Live Stream".to_string(),
+                    status_bar: rsx! {
+                        div { class: "it-workspace-status-group",
+                            ItDeliveryReceipt {
+                                label: "Sent to Reasoning Model".to_string(),
+                                detail: "5/10 media".to_string(),
+                                icon: IconId::Send,
+                                tone: ItTone::Safe,
+                            }
+                            ItDeliveryReceipt {
+                                label: "Fast Mode".to_string(),
+                                icon: IconId::Zap,
+                                tone: ItTone::Accent,
+                            }
+                        }
+                        span { class: "it-workspace-status-text it-num", "Active session" }
+                    },
                     left_header: rsx! {
                         ItAgentPaneHeader {
                             icon: IconId::Sparkles,
@@ -349,10 +366,16 @@ fn DualWorkspaceShowcaseCard(controls: GalleryControls) -> Element {
                     composer: rsx! {
                         ItPromptComposer {
                             value: prompt_text.read().clone(),
+                            reset_gen: *prompt_reset_gen.read(),
                             busy: controls.loading,
                             disabled: controls.disabled,
                             hint: "Ctrl+Enter to send".to_string(),
                             oninput: move |evt: FormEvent| prompt_text.set(evt.value()),
+                            on_submit: move |_| {
+                                prompt_text.set(String::new());
+                                let next_gen = prompt_reset_gen.read().wrapping_add(1);
+                                prompt_reset_gen.set(next_gen);
+                            },
                         }
                     },
                 }
