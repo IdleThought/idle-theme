@@ -15,6 +15,7 @@ pub mod gallery_controls;
 pub mod gallery_data;
 pub mod gallery_feedback;
 pub mod gallery_orchestration;
+mod gallery_orchestration_rich;
 mod gallery_orchestration_workspace;
 pub mod gallery_shell;
 mod gallery_signal;

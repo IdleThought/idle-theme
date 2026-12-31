@@ -6,6 +6,7 @@
 pub mod charts;
 pub mod containers;
 pub mod context_menu;
+mod context_menu_guard;
 mod context_menu_rows;
 pub mod controls_buttons;
 pub mod controls_choices;
@@ -99,8 +100,9 @@ pub use settings::{
 };
 pub use shell::{
     ItAppShell, ItContextualStrip, ItNavGroup, ItNavItem, ItNavItemContent, ItNavLinkFrame,
-    ItSettingsLayout, ItSettingsShell, ItSidebar, ItSplitLayout, ItSplitPane, ItStatusFooter,
-    ItStripVariant, ItTopBar, ItTopBarLayout, it_nav_item_class, nav_item_tooltip_text,
+    ItSettingsLayout, ItSettingsShell, ItSidebar, ItSmartContextMenuGuard, ItSplitLayout,
+    ItSplitPane, ItStatusFooter, ItStripVariant, ItTopBar, ItTopBarLayout,
+    SMART_CONTEXT_MENU_GUARD_JS, it_nav_item_class, nav_item_tooltip_text,
 };
 pub use signal::{
     ItAvatar, ItAvatarSize, ItChip, ItLevelMeter, ItLevelMeterSize, ItLevelMeterState,

@@ -1,7 +1,7 @@
 # idle-theme AI UI Contract
 
 - Version: `0.2.3` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`
-- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `93` icons / `37` groups, `179` vars, `396` classes).
+- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `95` icons / `37` groups, `180` vars, `447` classes).
 
 ## Top 10 Non-Negotiable UI Rules
 
@@ -63,19 +63,19 @@
 ## Canonical Components (by Category)
 
 - **Actions & Controls:** `ItButton`, `ItButtonGroup`, `ItIconButton`, `ItThemeToggle`, `ItSegmented`, `ItSwitch`, `ItCheckbox`, `ItRadioGroup`, `ItRadioCard`, `ItInput`, `ItSearchInput`, `ItTextarea`, `ItSelect`, `ItSlider`, `ItSlideToConfirm`, `ItColorPicker`, `ItField`, `ItSettingRow`, `ItHotkeyInput`
-- **App Shell:** `ItAppShell`, `ItTopBar`, `ItSidebar`, `ItStatusFooter`, `ItContextualStrip`, `ItSplitPane`, `ItSettingsShell`, `ItPageHeader`, `ItToolbar`, `ItNavLinkFrame`, `ItNavItemContent`
-- **Containers:** `ItCard`, `ItPanel`, `ItKpiTile`, `ItDisclosure`, `ItTabBar`, `ItTile`, `ItTileHeader`, `ItFormGrid`
-- **Data & Media:** `ItDataTable`, `ItList`, `ItKeyValueStrip`, `ItBadge`, `ItStatusDot`, `ItProgressBar`, `ItChartFrame`, `ItMediaFrame`, `ItLogConsole`, `ItTable`, `ItSortHeader`, `ItTableEmptyRow`, `ItChartLegend`, `ItChartYAxis`, `ItLevelMeter`, `ItAvatar`, `ItChip`
+- **App Shell:** `ItAppShell`, `ItTopBar`, `ItSidebar`, `ItStatusFooter`, `ItContextualStrip`, `ItSplitPane`, `ItSettingsShell`, `ItPageHeader`, `ItToolbar`, `ItNavLinkFrame`, `ItNavItemContent`, `ItSmartContextMenuGuard`
+- **Containers:** `ItCard`, `ItPanel`, `ItKpiTile`, `ItDisclosure`, `ItTabBar`, `ItTile`, `ItTileHeader`, `ItFormGrid`, `ItExpandablePreview`
+- **Data & Media:** `ItDataTable`, `ItList`, `ItKeyValueStrip`, `ItBadge`, `ItStatusDot`, `ItProgressBar`, `ItChartFrame`, `ItMediaFrame`, `ItLogConsole`, `ItTable`, `ItSortHeader`, `ItTableEmptyRow`, `ItChartLegend`, `ItChartYAxis`, `ItLevelMeter`, `ItAvatar`, `ItChip`, `ItMarkdownView`
 - **Feedback & Overlays:** `ItModal`, `ItDrawer`, `ItInfoTip`, `ItTooltip`, `ItPopover`, `ItOverlayBounds`, `ItToast`, `ItBanner`, `ItEmptyState`, `ItErrorState`, `ItSpinner`, `ItSkeleton`, `ItConfirmModal`, `ItInlineConfirm`, `ItContextMenu`, `ItContextMenuSection`, `ItContextMenuItem`, `ItContextMenuDivider`, `ItContextMenuControlRow`, `ItContextMenuSliderRow`
-- **Orchestration:** `ItTurnStatusBar`, `ItConversationTimeline`, `ItAgentMessage`, `ItPromptComposer`, `ItPhasePipeline`, `ItBlockingNotice`, `ItVideoClipPreview`, `ItRepoPinSidebar`, `ItRepoNavItem`, `ItDualAgentWorkspace`, `ItAgentPaneHeader`, `ItComposerTargetBar`, `ItAgentActivityStream`, `ItThinkingBlock`, `ItPlanChecklist`, `ItToolActivityRow`, `ItLiveHeartbeatStrip`, `ItAutoScrollPane`
+- **Orchestration:** `ItTurnStatusBar`, `ItConversationTimeline`, `ItAgentMessage`, `ItPromptComposer`, `ItPhasePipeline`, `ItBlockingNotice`, `ItVideoClipPreview`, `ItRepoPinSidebar`, `ItRepoNavItem`, `ItDualAgentWorkspace`, `ItAgentPaneHeader`, `ItComposerTargetBar`, `ItAgentActivityStream`, `ItThinkingBlock`, `ItPlanChecklist`, `ItToolActivityRow`, `ItLiveHeartbeatStrip`, `ItAutoScrollPane`, `ItToolActivityGroup`, `ItAttachmentDropZone`, `ItAttachmentChip`
 - **Provider & Icons:** `ItThemeProvider`, `ItDensityZone`, `ItIcon`
 - **Settings:** `ItAppearanceSettingsPanel`
 
-## Icons (93 SVG Variants across 37 Semantic Groups)
+## Icons (95 SVG Variants across 37 Semantic Groups)
 
 - **nav (23):** settings, sun, moon, panel-left, close, info, search, layout-grid, home, arrow-left, arrow-right, arrow-up, arrow-down, arrow-left-right, chevron-left, chevron-right, chevron-down, chevron-up, chevrons-up-down, more-horizontal, grip-vertical, clock, maximize
-- **actions (23):** refresh, play, pause, stop, plus, minus, pin, check, alert-triangle, alert-circle, x-circle, external-link, star, star-filled, copy, trash, save, folder-open, download, upload, loader, user-plus, paperclip
-- **domain (34):** terminal, activity, thermometer, zap, shield-check, lock, key-round, send, mail, cpu, memory, gpu, network, hard-drive, list-tree, trending-up, tv, layers, mic, mic-off, headphones, headphones-off, volume, volume-mute, volume-low, phone, phone-call, phone-off, phone-incoming, phone-missed, git-branch, git-commit, video, folder-git
+- **actions (24):** refresh, play, pause, stop, plus, minus, pin, check, alert-triangle, alert-circle, x-circle, external-link, star, star-filled, copy, trash, save, folder-open, download, upload, loader, user-plus, paperclip, file
+- **domain (35):** terminal, activity, thermometer, zap, shield-check, lock, key-round, send, mail, cpu, memory, gpu, network, hard-drive, list-tree, trending-up, tv, layers, mic, mic-off, headphones, headphones-off, volume, volume-mute, volume-low, phone, phone-call, phone-off, phone-incoming, phone-missed, git-branch, git-commit, video, folder-git, image
 - **lab (13):** flask, users, swords, crosshair, brain, trophy, dice, bar-chart, line-chart, scroll-text, repeat, sparkles, bot
 - Group 33 (`status_presence_dot`): CSS `.it-dot`. Group 36 (`app_branding_tray`): app-owned brand assets.
 
@@ -118,6 +118,11 @@ App-specific domain variables belong in each consuming repository's `.idle-theme
 - **Contrast & Targets:** WCAG 1.4.11 `>= 3.0:1` non-text borders (`--it-border-strong`) and dual-ring `--it-focus-ring` across all 16 themes; `>= 24x24px` desktop (`44px` on `pointer: coarse`); `--it-text-xs >= 0.75rem`.
 - **Media & Polarity:** Unlayered `prefers-reduced-motion: reduce` (keeps `.it-spinner` rotating), `prefers-contrast: more`, `forced-colors: active` system keywords, static `color-scheme`, and `overscroll-behavior: contain` on scrollable overlays.
 - **Keyboard & ARIA:** `IT018` bans stripping `:focus-visible` outlines; `IT019` enforces CSS logical properties for RTL; `IT020` bans positive `tabindex`, roleless `aria-disabled`, and mouse-only non-interactive handlers; `IT021` protects `:focus-visible` rings from `box-shadow` clobbering.
+
+## Native Spellcheck & Context-Menu Host Contract
+
+- Desktop WebView2 hosts MUST configure `with_disable_context_menu(false)` so native spellcheck suggestions (`Add to dictionary`, `Cut`/`Copy`/`Paste`) appear inside `ItTextarea` (`spellcheck: Some(true)` default) and `ItInput` (`spellcheck: Option<bool>`).
+- `ItAppShell` mounts `ItSmartContextMenuGuard` by default to suppress browser chrome on non-editable UI while preserving native menus inside `textarea`, `input`, `[contenteditable="true"]`, active non-empty text selections, and `[data-it-context-menu]` surfaces.
 
 ## Stop-and-Propose Protocol
 

@@ -1,0 +1,179 @@
+/* Collapsible grouped tool activity accordion (ItToolActivityGroup). */
+
+.it-tool-group {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--it-border-default);
+  border-radius: var(--it-radius-md);
+  background: var(--it-bg-surface);
+  background-clip: padding-box;
+  transition: border-color var(--it-ease-fast);
+}
+
+.it-tool-group.is-running {
+  border-color: var(--it-accent-border);
+  box-shadow: inset 3px 0 0 var(--it-accent-primary);
+}
+
+[dir="rtl"] .it-tool-group.is-running {
+  box-shadow: inset -3px 0 0 var(--it-accent-primary);
+}
+
+.it-btn.is-ghost.it-tool-group-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--it-control-h-sm);
+  gap: var(--it-space-2);
+  padding: var(--it-space-1) var(--it-space-3);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--it-text-primary);
+  font-size: var(--it-text-xs);
+  font-weight: var(--it-weight-medium);
+  text-align: start;
+  overflow: hidden;
+  cursor: pointer;
+  transition: background var(--it-ease-fast), color var(--it-ease-fast);
+}
+
+.it-btn.is-ghost.it-tool-group-head:hover:not(:disabled) {
+  background: var(--it-bg-hover);
+  border-color: transparent;
+}
+
+.it-btn.is-ghost.it-tool-group-head:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 2px var(--it-accent-primary);
+}
+
+.it-tool-group.is-running > .it-btn.is-ghost.it-tool-group-head::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklch, var(--it-accent-primary) 12%, transparent),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: it-tool-group-shimmer 2.2s ease-in-out infinite;
+}
+
+@keyframes it-tool-group-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .it-tool-group.is-running > .it-btn.is-ghost.it-tool-group-head::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+[data-it-reduced-motion="true"] .it-tool-group.is-running > .it-btn.is-ghost.it-tool-group-head::after {
+  animation: none;
+  opacity: 0;
+}
+
+.it-tool-group-main {
+  position: relative;
+  z-index: var(--it-z-base);
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: var(--it-space-2);
+}
+
+.it-tool-group-chevron {
+  flex-shrink: 0;
+  color: var(--it-text-muted);
+  transition: transform var(--it-ease-fast), color var(--it-ease-fast);
+}
+
+.it-tool-group.is-expanded > .it-tool-group-head .it-tool-group-chevron {
+  transform: rotate(90deg);
+  color: var(--it-accent-primary);
+}
+
+[dir="rtl"] .it-tool-group .it-tool-group-chevron {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .it-tool-group.is-expanded > .it-tool-group-head .it-tool-group-chevron {
+  transform: rotate(-90deg);
+}
+
+.it-tool-group-summary {
+  flex-shrink: 0;
+  font-weight: var(--it-weight-semibold);
+  color: var(--it-text-primary);
+  white-space: nowrap;
+}
+
+.it-tool-group-sep {
+  flex-shrink: 0;
+  color: var(--it-text-muted);
+}
+
+.it-tool-group-subtitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--it-font-mono);
+  font-weight: var(--it-weight-regular);
+  color: var(--it-text-muted);
+}
+
+.it-tool-group-meta {
+  position: relative;
+  z-index: var(--it-z-base);
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--it-space-2);
+}
+
+.it-tool-group-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows var(--it-ease-med), visibility var(--it-ease-med);
+}
+
+.it-tool-group.is-expanded > .it-tool-group-collapse {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.it-tool-group-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  gap: var(--it-space-1);
+}
+
+.it-tool-group.is-expanded > .it-tool-group-collapse > .it-tool-group-body {
+  padding: var(--it-space-2);
+  border-top: 1px solid var(--it-border-subtle);
+  background: var(--it-bg-inset);
+}
+
+@supports (corner-shape: squircle) {
+  .it-tool-group {
+    corner-shape: squircle;
+    border-radius: calc(var(--it-radius-md) * 1.65);
+  }
+}

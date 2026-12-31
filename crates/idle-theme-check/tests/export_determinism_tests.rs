@@ -104,6 +104,8 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
     assert!(contract_md.contains("Workaround Blocked"));
     assert!(contract_md.contains("ItThemeToggle"));
     assert!(contract_md.contains("createItThemeToggle"));
+    assert!(contract_md.contains("with_disable_context_menu(false)"));
+    assert!(contract_md.contains("ItSmartContextMenuGuard"));
     assert!(contract_md.contains("14.81"));
     for code in [
         "IT013",
@@ -125,7 +127,7 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
         manifest["accent_swatches"].as_array().map(Vec::len),
         Some(11)
     );
-    assert_eq!(manifest["icons"].as_array().map(Vec::len), Some(93));
+    assert_eq!(manifest["icons"].as_array().map(Vec::len), Some(95));
     assert_eq!(manifest["icon_groups"].as_array().map(Vec::len), Some(37));
 
     let midnight = manifest["themes"]
@@ -208,6 +210,12 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
         "ItToolActivityRow",
         "ItLiveHeartbeatStrip",
         "ItAutoScrollPane",
+        "ItToolActivityGroup",
+        "ItMarkdownView",
+        "ItExpandablePreview",
+        "ItAttachmentDropZone",
+        "ItAttachmentChip",
+        "ItSmartContextMenuGuard",
     ] {
         assert!(
             components.iter().any(|c| c["id"] == id),

@@ -5,6 +5,7 @@ use serde::Serialize;
 use crate::component_meta_ext::EXTENDED_COMPONENTS;
 use crate::component_meta_wave2::{APP_SHELL_CLASSES, SIDEBAR_CLASSES, WAVE2_COMPONENTS};
 use crate::component_meta_wave3::WAVE3_COMPONENTS;
+use crate::component_meta_wave4::WAVE4_COMPONENTS;
 
 /// Machine-readable description of a canonical `idle-theme-dioxus` component.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -373,6 +374,7 @@ pub fn canonical_components() -> Vec<ComponentSpec> {
         .chain(EXTENDED_COMPONENTS.iter())
         .chain(WAVE2_COMPONENTS.iter())
         .chain(WAVE3_COMPONENTS.iter())
+        .chain(WAVE4_COMPONENTS.iter())
         .cloned()
         .collect()
 }

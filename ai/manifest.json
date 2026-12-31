@@ -2521,6 +2521,177 @@
         "auto-follow",
         "paused"
       ]
+    },
+    {
+      "aria_requirements": "Uses native <button class=\"it-btn is-ghost it-tool-group-head\" aria-expanded aria-controls> with reduced-motion-safe shimmer.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-tool-group",
+        ".it-tool-group-head",
+        ".it-tool-group-main",
+        ".it-tool-group-chevron",
+        ".it-tool-group-summary",
+        ".it-tool-group-sep",
+        ".it-tool-group-subtitle",
+        ".it-tool-group-meta",
+        ".it-tool-group-collapse",
+        ".it-tool-group-body"
+      ],
+      "id": "ItToolActivityGroup",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible",
+        "running",
+        "expanded"
+      ],
+      "variants": [
+        "collapsed",
+        "expanded",
+        "running"
+      ]
+    },
+    {
+      "aria_requirements": "Pure Dioxus RSX renderer (zero dangerous_inner_html), sanitized link hrefs, logical table alignment, and accessible code-copy button.",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-md",
+        ".it-md-h1",
+        ".it-md-h2",
+        ".it-md-h3",
+        ".it-md-h4",
+        ".it-md-p",
+        ".it-md-inline-code",
+        ".it-md-code-block",
+        ".it-md-code-head",
+        ".it-md-code-lang",
+        ".it-md-pre",
+        ".it-md-code",
+        ".it-md-list",
+        ".it-md-quote",
+        ".it-md-hr",
+        ".it-md-link",
+        ".it-md-table-wrap",
+        ".it-md-table",
+        ".it-md-cell"
+      ],
+      "id": "ItMarkdownView",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Clips overflowing content via unitless --it-preview-limit with gradient fade and aria-expanded/aria-controls pill toggle.",
+      "category": "Containers",
+      "css_classes": [
+        ".it-expandable-preview",
+        ".it-expandable-head",
+        ".it-expandable-title",
+        ".it-expandable-badge",
+        ".it-expandable-viewport",
+        ".it-expandable-content",
+        ".it-expandable-fade",
+        ".it-expandable-foot",
+        ".it-expandable-toggle"
+      ],
+      "id": "ItExpandablePreview",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible",
+        "expanded"
+      ],
+      "variants": [
+        "collapsed",
+        "expanded",
+        "short"
+      ]
+    },
+    {
+      "aria_requirements": "Wraps composer surfaces with role=\"status\" polite dashed overlay when drag-over is active.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-dropzone",
+        ".it-dropzone-overlay",
+        ".it-dropzone-pill",
+        ".it-dropzone-label",
+        ".it-dropzone-hint"
+      ],
+      "id": "ItAttachmentDropZone",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "disabled"
+      ],
+      "variants": [
+        "idle",
+        "drag-over",
+        "disabled"
+      ]
+    },
+    {
+      "aria_requirements": "Uses role=\"group\" with filename/kind aria-label, sanitized thumbnail src, tabular size, and labeled Remove ItIconButton.",
+      "category": "Orchestration",
+      "css_classes": [
+        ".it-attachment-strip",
+        ".it-attachment-chip",
+        ".it-attachment-chip-media",
+        ".it-attachment-chip-thumb",
+        ".it-attachment-chip-copy",
+        ".it-attachment-chip-name",
+        ".it-attachment-chip-size",
+        ".it-attachment-chip-remove"
+      ],
+      "id": "ItAttachmentChip",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "image",
+        "video",
+        "file",
+        "uploading"
+      ]
+    },
+    {
+      "aria_requirements": "Idempotent document contextmenu listener suppressing non-editable chrome menus while preserving editable/selection/[data-it-context-menu] menus.",
+      "category": "App Shell",
+      "css_classes": [],
+      "id": "ItSmartContextMenuGuard",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
     }
   ],
   "css_prefix": "--it-",
@@ -2741,7 +2912,8 @@
         "folder-open",
         "download",
         "upload",
-        "paperclip"
+        "paperclip",
+        "file"
       ],
       "id": "save_export_import"
     },
@@ -2840,7 +3012,8 @@
         "trending-up",
         "tv",
         "layers",
-        "video"
+        "video",
+        "image"
       ],
       "id": "hardware_monitors"
     },
@@ -3238,6 +3411,14 @@
       "slug": "paperclip"
     },
     {
+      "aria_hint": "File",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "save_export_import",
+      "id": "File",
+      "slug": "file"
+    },
+    {
       "aria_hint": "Console",
       "category": "domain",
       "default_size_px": 16,
@@ -3508,6 +3689,14 @@
       "group": "console_terminal",
       "id": "FolderGit",
       "slug": "folder-git"
+    },
+    {
+      "aria_hint": "Image",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "hardware_monitors",
+      "id": "Image",
+      "slug": "image"
     },
     {
       "aria_hint": "Experiments",
@@ -5072,6 +5261,7 @@
       "--it-overlay-max-w",
       "--it-page-gap",
       "--it-popover-pad",
+      "--it-preview-limit",
       "--it-radio-card-pad",
       "--it-radius-lg",
       "--it-radius-md",
@@ -5244,6 +5434,14 @@
       "it-app-shell-overlays",
       "it-app-shell-pre-main",
       "it-app-shell-strips",
+      "it-attachment-chip",
+      "it-attachment-chip-copy",
+      "it-attachment-chip-media",
+      "it-attachment-chip-name",
+      "it-attachment-chip-remove",
+      "it-attachment-chip-size",
+      "it-attachment-chip-thumb",
+      "it-attachment-strip",
       "it-auto-scroll",
       "it-auto-scroll-content",
       "it-auto-scroll-jump-btn",
@@ -5340,6 +5538,11 @@
       "it-drawer-backdrop",
       "it-drawer-body",
       "it-drawer-head",
+      "it-dropzone",
+      "it-dropzone-hint",
+      "it-dropzone-label",
+      "it-dropzone-overlay",
+      "it-dropzone-pill",
       "it-dual-pane",
       "it-dual-pane-body",
       "it-dual-workspace",
@@ -5351,6 +5554,15 @@
       "it-error-desc",
       "it-error-state",
       "it-error-title",
+      "it-expandable-badge",
+      "it-expandable-content",
+      "it-expandable-fade",
+      "it-expandable-foot",
+      "it-expandable-head",
+      "it-expandable-preview",
+      "it-expandable-title",
+      "it-expandable-toggle",
+      "it-expandable-viewport",
       "it-field",
       "it-field-error",
       "it-field-hint",
@@ -5405,6 +5617,25 @@
       "it-list-row-main",
       "it-list-row-meta",
       "it-list-row-sub",
+      "it-md",
+      "it-md-cell",
+      "it-md-code",
+      "it-md-code-block",
+      "it-md-code-head",
+      "it-md-code-lang",
+      "it-md-h1",
+      "it-md-h2",
+      "it-md-h3",
+      "it-md-h4",
+      "it-md-hr",
+      "it-md-inline-code",
+      "it-md-link",
+      "it-md-list",
+      "it-md-p",
+      "it-md-pre",
+      "it-md-quote",
+      "it-md-table",
+      "it-md-table-wrap",
       "it-media-frame",
       "it-media-frame-head",
       "it-media-frame-viewport",
@@ -5602,6 +5833,16 @@
       "it-tool-diff",
       "it-tool-diff-add",
       "it-tool-diff-del",
+      "it-tool-group",
+      "it-tool-group-body",
+      "it-tool-group-chevron",
+      "it-tool-group-collapse",
+      "it-tool-group-head",
+      "it-tool-group-main",
+      "it-tool-group-meta",
+      "it-tool-group-sep",
+      "it-tool-group-subtitle",
+      "it-tool-group-summary",
       "it-tool-row",
       "it-tool-row-chevron",
       "it-tool-row-details",

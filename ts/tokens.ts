@@ -605,6 +605,7 @@ export const IT_VARS = {
   OVERLAY_MAX_W: "--it-overlay-max-w",
   PAGE_GAP: "--it-page-gap",
   POPOVER_PAD: "--it-popover-pad",
+  PREVIEW_LIMIT: "--it-preview-limit",
   RADIO_CARD_PAD: "--it-radio-card-pad",
   RADIUS_LG: "--it-radius-lg",
   RADIUS_MD: "--it-radius-md",

@@ -10,8 +10,8 @@ use idle_theme_icons::{
 
 #[test]
 fn exhaustive_93_icons_and_37_semantic_groups() {
-    assert_eq!(IconId::ALL.len(), 93);
-    assert_eq!(ALL_ICONS.len(), 93);
+    assert_eq!(IconId::ALL.len(), 95);
+    assert_eq!(ALL_ICONS.len(), 95);
     assert_eq!(IconGroup::ALL.len(), 37);
     assert_eq!(IconCategory::ALL.len(), 4);
 
@@ -168,6 +168,18 @@ fn orchestration_icons_parse_and_group_correctly() {
             IconCategory::Lab,
             IconGroup::LabExperiments,
         ),
+        (
+            "file",
+            IconId::File,
+            IconCategory::Actions,
+            IconGroup::SaveExportImport,
+        ),
+        (
+            "image",
+            IconId::Image,
+            IconCategory::Domain,
+            IconGroup::HardwareMonitors,
+        ),
     ];
     for (slug, id, cat, group) in expected {
         assert_eq!(IconId::from_slug(slug), Some(id));
@@ -195,8 +207,8 @@ fn category_counts_match_plan_contract() {
         .iter()
         .filter(|s| s.category == IconCategory::Lab)
         .count();
-    assert_eq!((nav, actions, domain, lab), (23, 23, 34, 13));
-    assert_eq!(nav + actions + domain + lab, 93);
+    assert_eq!((nav, actions, domain, lab), (23, 24, 35, 13));
+    assert_eq!(nav + actions + domain + lab, 95);
 }
 
 #[test]

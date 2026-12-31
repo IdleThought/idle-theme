@@ -65,7 +65,7 @@ pub struct IconSpec {
     pub primitives: &'static [SvgPrimitive],
 }
 
-/// Ordered catalog of all 93 canonical icon specifications.
+/// Ordered catalog of all 95 canonical icon specifications.
 pub const ALL_ICONS: &[IconSpec] = &[
     // Nav (23)
     defs_nav::SETTINGS,
@@ -91,7 +91,7 @@ pub const ALL_ICONS: &[IconSpec] = &[
     defs_nav::GRIP_VERTICAL,
     defs_nav::CLOCK,
     defs_nav::MAXIMIZE,
-    // Actions (23)
+    // Actions (24)
     defs_actions::REFRESH,
     defs_actions::PLAY,
     defs_actions::PAUSE,
@@ -115,7 +115,8 @@ pub const ALL_ICONS: &[IconSpec] = &[
     defs_actions::LOADER,
     defs_actions::USER_PLUS,
     defs_actions::PAPERCLIP,
-    // Domain (34)
+    defs_actions::FILE,
+    // Domain (35)
     defs_domain::TERMINAL,
     defs_domain::ACTIVITY,
     defs_domain::THERMOMETER,
@@ -150,6 +151,7 @@ pub const ALL_ICONS: &[IconSpec] = &[
     defs_domain::GIT_COMMIT,
     defs_domain::VIDEO,
     defs_domain::FOLDER_GIT,
+    defs_domain::IMAGE,
     // Lab (13)
     defs_lab::FLASK,
     defs_lab::USERS,
@@ -216,6 +218,7 @@ pub const fn icon_spec(id: IconId) -> &'static IconSpec {
         IconId::Loader => &defs_actions::LOADER,
         IconId::UserPlus => &defs_actions::USER_PLUS,
         IconId::Paperclip => &defs_actions::PAPERCLIP,
+        IconId::File => &defs_actions::FILE,
         IconId::Terminal => &defs_domain::TERMINAL,
         IconId::Activity => &defs_domain::ACTIVITY,
         IconId::Thermometer => &defs_domain::THERMOMETER,
@@ -250,6 +253,7 @@ pub const fn icon_spec(id: IconId) -> &'static IconSpec {
         IconId::GitCommit => &defs_domain::GIT_COMMIT,
         IconId::Video => &defs_domain::VIDEO,
         IconId::FolderGit => &defs_domain::FOLDER_GIT,
+        IconId::Image => &defs_domain::IMAGE,
         IconId::Flask => &defs_lab::FLASK,
         IconId::Users => &defs_lab::USERS,
         IconId::Swords => &defs_lab::SWORDS,

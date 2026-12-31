@@ -247,6 +247,7 @@ fn InputsAndRangeCard(controls: GalleryControls) -> Element {
                     value: note_val.read().clone(),
                     aria_label: "Gallery notes textarea".to_string(),
                     rows: 3,
+                    spellcheck: true,
                     error: err_msg.clone(),
                     disabled: controls.disabled,
                     oninput: move |evt: FormEvent| note_val.set(evt.value()),

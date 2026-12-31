@@ -146,6 +146,10 @@ pub(crate) fn build_contract_markdown() -> String {
     out.push_str("- **Media & Polarity:** Unlayered `prefers-reduced-motion: reduce` (keeps `.it-spinner` rotating), `prefers-contrast: more`, `forced-colors: active` system keywords, static `color-scheme`, and `overscroll-behavior: contain` on scrollable overlays.\n");
     out.push_str("- **Keyboard & ARIA:** `IT018` bans stripping `:focus-visible` outlines; `IT019` enforces CSS logical properties for RTL; `IT020` bans positive `tabindex`, roleless `aria-disabled`, and mouse-only non-interactive handlers; `IT021` protects `:focus-visible` rings from `box-shadow` clobbering.\n");
 
+    out.push_str("\n## Native Spellcheck & Context-Menu Host Contract\n\n");
+    out.push_str("- Desktop WebView2 hosts MUST configure `with_disable_context_menu(false)` so native spellcheck suggestions (`Add to dictionary`, `Cut`/`Copy`/`Paste`) appear inside `ItTextarea` (`spellcheck: Some(true)` default) and `ItInput` (`spellcheck: Option<bool>`).\n");
+    out.push_str("- `ItAppShell` mounts `ItSmartContextMenuGuard` by default to suppress browser chrome on non-editable UI while preserving native menus inside `textarea`, `input`, `[contenteditable=\"true\"]`, active non-empty text selections, and `[data-it-context-menu]` surfaces.\n");
+
     out.push_str("\n## Stop-and-Propose Protocol\n\n");
     out.push_str("If a required component, variant, token, or icon does not exist in `ai/manifest.json`, STOP before inventing bespoke CSS, raw colors, raw dimensions, inline SVGs, or emoji icons, and emit:\n\n");
     out.push_str("```markdown\n[IDLE-THEME PROPOSAL]\n");

@@ -8,7 +8,7 @@ use idle_theme_icons::{IconId, IconSize};
 use crate::controls_buttons::{ItButtonSize, ItIconButton, ItIconButtonVariant};
 use crate::forms::ItFieldContext;
 use crate::icon::ItIcon;
-use crate::util::{focus_mounted, join_classes};
+use crate::util::{bool_attr, focus_mounted, join_classes};
 
 pub use crate::slider::{ItSlider, slider_fill_pct};
 
@@ -75,6 +75,7 @@ pub fn ItInput(
     #[props(optional, into)] aria_label: Option<String>,
     #[props(optional, into)] aria_describedby: Option<String>,
     #[props(optional, into)] autocomplete: Option<String>,
+    #[props(default, into)] spellcheck: Option<bool>,
     #[props(default)] required: bool,
     #[props(optional)] leading_icon: Option<IconId>,
     #[props(optional)] trailing: Option<Element>,
@@ -124,6 +125,7 @@ pub fn ItInput(
                 value: "{value}",
                 placeholder: placeholder,
                 autocomplete: autocomplete,
+                spellcheck: spellcheck.map(bool_attr),
                 required: is_required,
                 aria_label: aria_label,
                 aria_required: is_required.then_some("true"),
@@ -225,6 +227,7 @@ pub fn ItTextarea(
     #[props(default)] required: bool,
     #[props(optional, into)] error: Option<String>,
     #[props(optional)] rows: Option<usize>,
+    #[props(default = Some(true), into)] spellcheck: Option<bool>,
     #[props(default)] disabled: bool,
     #[props(default)] readonly: bool,
     #[props(optional)] oninput: Option<EventHandler<FormEvent>>,
@@ -258,6 +261,7 @@ pub fn ItTextarea(
             aria_invalid: aria_invalid,
             aria_describedby: described_by,
             rows: rows,
+            spellcheck: spellcheck.map(bool_attr),
             disabled: disabled,
             readonly: readonly,
             oninput: move |evt| {

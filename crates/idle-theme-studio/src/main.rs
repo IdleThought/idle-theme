@@ -37,6 +37,7 @@ fn main() {
     let cfg = Config::new()
         .with_window(window)
         .with_menu(None)
+        .with_disable_context_menu(false)
         .with_background_color(resolved.canvas_rgba_tuple())
         .with_custom_head(frame0_head);
 

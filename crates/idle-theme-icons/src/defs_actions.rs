@@ -356,3 +356,20 @@ pub const PAPERCLIP: IconSpec = IconSpec {
         false,
     )],
 };
+
+/// Generic folded-corner document representing a file attachment.
+pub const FILE: IconSpec = IconSpec {
+    id: IconId::File,
+    slug: "file",
+    category: IconCategory::Actions,
+    group: IconGroup::SaveExportImport,
+    aria_hint: "File",
+    default_size: IconSize::Sm,
+    primitives: &[
+        path(
+            "M14 3 L6 3 A2 2 0 0 0 4 5 L4 19 A2 2 0 0 0 6 21 L18 21 A2 2 0 0 0 20 19 L20 9 Z",
+            false,
+        ),
+        polyline("14 3 14 9 20 9", false),
+    ],
+};

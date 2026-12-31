@@ -15,7 +15,7 @@ use idle_theme_css::{
 
 #[test]
 fn static_css_line_caps_coep_and_no_important() {
-    assert_eq!(STATIC_STYLESHEETS.len(), 29);
+    assert_eq!(STATIC_STYLESHEETS.len(), 32);
     for &(name, css) in STATIC_STYLESHEETS {
         assert!(!css.is_empty(), "{name} must not be empty");
         assert!(!css.contains('\r'), "{name} must use LF-only line endings");

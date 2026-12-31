@@ -189,6 +189,7 @@
   --it-slider-pct: 0%;
   --it-level-scale: 0;
   --it-level-threshold-pct: 0%;
+  --it-preview-limit: 280;
   --it-toast-pad: 12px;
   --it-swatch-size: 28px;
   --it-dot-size: 8px;
@@ -238,7 +239,7 @@
   :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
   .it-swatch-dot, .it-swatch-btn, .it-theme-card-strip, .it-theme-card-dots, .it-chart-swatch { forced-color-adjust: none; }
   .it-topbar::before, .it-sidebar::before, .it-popover, .it-infotip-popover, .it-context-menu { backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .it-switch-track, .it-checkbox-box, .it-progress, .it-level-meter, .it-slide-track, .it-modal, .it-popover, .it-infotip-popover, .it-context-menu, .it-toast, .it-tooltip, .it-turn-bar, .it-msg, .it-blocking-notice, .it-composer, .it-clip-preview, .it-repo-nav-item, .it-dual-pane, .it-thinking, .it-plan-checklist, .it-tool-row, .it-heartbeat-strip, .it-composer-target-bar, .it-auto-scroll-jump-btn { border: 1px solid CanvasText; background: Canvas; }
+  .it-switch-track, .it-checkbox-box, .it-progress, .it-level-meter, .it-slide-track, .it-modal, .it-popover, .it-infotip-popover, .it-context-menu, .it-toast, .it-tooltip, .it-turn-bar, .it-msg, .it-blocking-notice, .it-composer, .it-clip-preview, .it-repo-nav-item, .it-dual-pane, .it-thinking, .it-plan-checklist, .it-tool-row, .it-heartbeat-strip, .it-composer-target-bar, .it-auto-scroll-jump-btn, .it-tool-group, .it-expandable-preview, .it-md-code-block, .it-attachment-chip, .it-dropzone-pill { border: 1px solid CanvasText; background: Canvas; }
   .it-switch-thumb, .it-progress-fill, .it-level-meter-fill, .it-dot, .it-slide-fill { background: CanvasText; }
   .it-switch[aria-checked="true"] .it-switch-track, .it-switch.is-checked .it-switch-track, .it-checkbox-input:checked + .it-checkbox-box, .it-checkbox-input[aria-checked="mixed"] + .it-checkbox-box, .it-slide-thumb { background: Highlight; border-color: Highlight; color: HighlightText; }
   .it-segmented-btn.is-active, .it-tab.is-active, .it-radio-card.is-selected, .it-nav-item.is-active, .it-list-row.is-active, .it-theme-card.is-active, .it-pipeline-step.is-active, .it-pipeline-step.is-selected, .it-repo-nav-item.is-active, .it-dual-pane.is-spotlight, .it-target-pill { border: 2px solid Highlight; background: Canvas; color: CanvasText; }

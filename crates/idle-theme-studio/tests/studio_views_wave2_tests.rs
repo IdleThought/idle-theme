@@ -319,3 +319,45 @@ fn gallery_context_menu_specimen_renders_slider_detent_and_voice_items() {
     }
     assert_wave2_html_contract("gallery-context-menu", &html);
 }
+
+#[test]
+fn orchestration_rich_showcase_renders_dark_and_light() {
+    let dark_html = render_wave2(GalleryCategory::Orchestration, ThemeConfig::default());
+    let dark_body = strip_style_blocks(&dark_html);
+    for marker in [
+        "it-tool-group is-running",
+        "Explored 15 files",
+        "Reading lint_advisory_suppress.rs",
+        "Verified 4 checks",
+        "it-expandable-preview",
+        "Implementation Plan",
+        "Short Response",
+        "it-md",
+        "it-md-code-block",
+        "it-md-table",
+        "it-dropzone",
+        "it-attachment-strip",
+        "it-attachment-chip",
+        "it-attachment-chip-thumb",
+        "capture-dark.png",
+        "smoke-walkthrough.mp4",
+        "release-notes-long-filename.md",
+        "spellcheck=\"true\"",
+    ] {
+        assert!(dark_body.contains(marker), "missing rich marker: {marker}");
+    }
+    let lower_dark = dark_body.to_ascii_lowercase();
+    assert!(!lower_dark.contains("http://"));
+    assert!(!lower_dark.contains("https://"));
+    assert_wave2_html_contract("gallery-orchestration-rich-dark", &dark_html);
+
+    let light_cfg = ThemeConfig {
+        appearance: AppearanceMode::Light,
+        density: Density::Compact,
+        ..ThemeConfig::default()
+    };
+    let light_html = render_wave2(GalleryCategory::Orchestration, light_cfg);
+    assert!(light_html.contains("data-it-kind=\"light\""));
+    assert!(light_html.contains("data-it-density=\"compact\""));
+    assert_wave2_html_contract("gallery-orchestration-rich-light", &light_html);
+}

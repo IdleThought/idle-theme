@@ -12,6 +12,7 @@ use idle_theme_dioxus::{
 use idle_theme_icons::IconId;
 
 use crate::views::gallery::GalleryControls;
+use crate::views::gallery_orchestration_rich::OrchestrationRichShowcase;
 use crate::views::gallery_orchestration_workspace::OrchestrationWorkspaceShowcase;
 
 /// Interactive specimen section covering all 8 orchestration/conversation components.
@@ -90,7 +91,7 @@ pub fn OrchestrationSection(controls: GalleryControls) -> Element {
             heading: "Orchestration & Conversation (v0.2.0)".to_string(),
             description: "App-agnostic turn status bar, milestone pipeline, blocking notices, repo sidebar, transcript cards, clip preview, and composer.".to_string(),
             actions: rsx! {
-                ItBadge { tone: ItTone::Accent, "18 primitives" }
+                ItBadge { tone: ItTone::Accent, "23 primitives" }
             },
             ItCard { heading: "ItTurnStatusBar, ItPhasePipeline & ItBlockingNotice".to_string(),
                 div { class: "studio-stack-md",
@@ -230,6 +231,7 @@ pub fn OrchestrationSection(controls: GalleryControls) -> Element {
                 },
             }
             OrchestrationWorkspaceShowcase { controls }
+            OrchestrationRichShowcase { controls }
         }
     }
 }

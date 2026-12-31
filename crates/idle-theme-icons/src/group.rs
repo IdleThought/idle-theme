@@ -236,6 +236,7 @@ impl IconGroup {
                 IconId::Download,
                 IconId::Upload,
                 IconId::Paperclip,
+                IconId::File,
             ],
             Self::ConsoleTerminal => &[
                 IconId::Terminal,
@@ -285,6 +286,7 @@ impl IconGroup {
                 IconId::Tv,
                 IconId::Layers,
                 IconId::Video,
+                IconId::Image,
             ],
             Self::AppBrandingTray => &[],
             Self::AudioVoice => &[

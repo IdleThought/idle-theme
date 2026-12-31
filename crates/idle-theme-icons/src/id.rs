@@ -71,7 +71,7 @@ impl fmt::Display for ParseIconIdError {
 
 impl std::error::Error for ParseIconIdError {}
 
-/// Canonical identifier for all 93 monochrome SVG glyphs across 35 SVG semantic groups.
+/// Canonical identifier for all 95 monochrome SVG glyphs across 35 SVG semantic groups.
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -125,7 +125,8 @@ pub enum IconId {
     Loader,
     UserPlus,
     Paperclip,
-    // Domain (34)
+    File,
+    // Domain (35)
     Terminal,
     Activity,
     Thermometer,
@@ -160,6 +161,7 @@ pub enum IconId {
     GitCommit,
     Video,
     FolderGit,
+    Image,
     // Lab (13)
     Flask,
     Users,
@@ -177,8 +179,8 @@ pub enum IconId {
 }
 
 impl IconId {
-    /// Complete ordered list of all 93 canonical icon identifiers.
-    pub const ALL: [Self; 93] = [
+    /// Complete ordered list of all 95 canonical icon identifiers.
+    pub const ALL: [Self; 95] = [
         // Nav (23)
         Self::Settings,
         Self::Sun,
@@ -203,7 +205,7 @@ impl IconId {
         Self::GripVertical,
         Self::Clock,
         Self::Maximize,
-        // Actions (23)
+        // Actions (24)
         Self::Refresh,
         Self::Play,
         Self::Pause,
@@ -227,7 +229,8 @@ impl IconId {
         Self::Loader,
         Self::UserPlus,
         Self::Paperclip,
-        // Domain (34)
+        Self::File,
+        // Domain (35)
         Self::Terminal,
         Self::Activity,
         Self::Thermometer,
@@ -262,6 +265,7 @@ impl IconId {
         Self::GitCommit,
         Self::Video,
         Self::FolderGit,
+        Self::Image,
         // Lab (13)
         Self::Flask,
         Self::Users,

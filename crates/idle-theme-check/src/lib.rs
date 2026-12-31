@@ -6,6 +6,7 @@ pub mod component_meta;
 mod component_meta_ext;
 mod component_meta_wave2;
 mod component_meta_wave3;
+mod component_meta_wave4;
 pub mod config;
 pub mod contract;
 mod contract_md;

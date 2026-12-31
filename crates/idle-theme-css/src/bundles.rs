@@ -71,6 +71,12 @@ pub const CONVERSATION_CSS: &str = include_str!("../styles/conversation.css");
 pub const WORKSPACE_CSS: &str = include_str!("../styles/workspace.css");
 /// Live agent activity primitives (`ItAgentActivityStream`, `ItThinkingBlock`, `ItPlanChecklist`, `ItToolActivityRow`, `ItLiveHeartbeatStrip`).
 pub const AGENT_ACTIVITY_CSS: &str = include_str!("../styles/agent_activity.css");
+/// Collapsible grouped tool activity accordion (`ItToolActivityGroup`).
+pub const TOOL_GROUP_CSS: &str = include_str!("../styles/tool_group.css");
+/// XSS-safe Markdown renderer (`ItMarkdownView`) and max-height expandable preview (`ItExpandablePreview`).
+pub const MARKDOWN_CSS: &str = include_str!("../styles/markdown.css");
+/// Composer attachment dropzone (`ItAttachmentDropZone`) and staged chip strip (`ItAttachmentChip`).
+pub const ATTACHMENTS_CSS: &str = include_str!("../styles/attachments.css");
 /// Cross-component WebView2 polish: padding-box clip, optical centering, concentric radii, squircles.
 pub const POLISH_CSS: &str = include_str!("../styles/polish.css");
 
@@ -101,6 +107,9 @@ pub const COMPONENTS_CSS: &str = concat!(
     include_str!("../styles/conversation.css"),
     include_str!("../styles/workspace.css"),
     include_str!("../styles/agent_activity.css"),
+    include_str!("../styles/tool_group.css"),
+    include_str!("../styles/markdown.css"),
+    include_str!("../styles/attachments.css"),
     include_str!("../styles/polish.css"),
     "\n}\n",
 );
@@ -134,6 +143,9 @@ pub const BASE_BUNDLE_CSS: &str = concat!(
     include_str!("../styles/conversation.css"),
     include_str!("../styles/workspace.css"),
     include_str!("../styles/agent_activity.css"),
+    include_str!("../styles/tool_group.css"),
+    include_str!("../styles/markdown.css"),
+    include_str!("../styles/attachments.css"),
     include_str!("../styles/settings.css"),
     include_str!("../styles/polish.css"),
     "\n}\n",
@@ -152,7 +164,7 @@ pub const TOAST_BUNDLE_CSS: &str = concat!(
     "\n}\n",
 );
 
-/// Named list of all 29 static CSS module files for hygiene and lint checks.
+/// Named list of all 32 static CSS module files for hygiene and lint checks.
 pub const STATIC_STYLESHEETS: &[(&str, &str)] = &[
     ("tokens.css", TOKENS_BASE_CSS),
     ("modifiers.css", MODIFIERS_CSS),
@@ -182,5 +194,8 @@ pub const STATIC_STYLESHEETS: &[(&str, &str)] = &[
     ("conversation.css", CONVERSATION_CSS),
     ("workspace.css", WORKSPACE_CSS),
     ("agent_activity.css", AGENT_ACTIVITY_CSS),
+    ("tool_group.css", TOOL_GROUP_CSS),
+    ("markdown.css", MARKDOWN_CSS),
+    ("attachments.css", ATTACHMENTS_CSS),
     ("polish.css", POLISH_CSS),
 ];

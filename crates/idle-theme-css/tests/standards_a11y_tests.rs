@@ -252,6 +252,11 @@ fn orchestration_and_conversation_selectors_present_in_base_bundle() {
         ".it-tool-row",
         ".it-heartbeat-strip",
         ".it-auto-scroll",
+        ".it-tool-group",
+        ".it-md",
+        ".it-expandable-preview",
+        ".it-dropzone",
+        ".it-attachment-chip",
     ] {
         assert!(
             BASE_BUNDLE_CSS.contains(sel),

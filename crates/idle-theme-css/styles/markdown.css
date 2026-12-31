@@ -1,0 +1,279 @@
+/* Markdown renderer (ItMarkdownView) and max-height expandable preview (ItExpandablePreview). */
+
+.it-md {
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-2);
+  min-width: 0;
+  color: var(--it-text-primary);
+  font-family: var(--it-font-sans);
+  font-size: var(--it-text-sm);
+  line-height: var(--it-leading-normal);
+  overflow-wrap: break-word;
+}
+
+.it-md-h1,
+.it-md-h2,
+.it-md-h3,
+.it-md-h4 {
+  margin: 0;
+  margin-block-start: var(--it-space-2);
+  color: var(--it-text-primary);
+  line-height: var(--it-leading-tight);
+  letter-spacing: -0.01em;
+}
+
+.it-md > .it-md-h1:first-child,
+.it-md > .it-md-h2:first-child,
+.it-md > .it-md-h3:first-child,
+.it-md > .it-md-h4:first-child {
+  margin-block-start: 0;
+}
+
+.it-md-h1 {
+  font-size: var(--it-text-lg);
+  font-weight: var(--it-weight-bold);
+  padding-block-end: var(--it-space-1);
+  border-bottom: 1px solid var(--it-border-subtle);
+}
+
+.it-md-h2 {
+  font-size: var(--it-text-md);
+  font-weight: var(--it-weight-semibold);
+}
+
+.it-md-h3 {
+  font-size: var(--it-text-base);
+  font-weight: var(--it-weight-semibold);
+}
+
+.it-md-h4 {
+  font-size: var(--it-text-sm);
+  font-weight: var(--it-weight-semibold);
+  color: var(--it-text-secondary);
+}
+
+.it-md-p {
+  margin: 0;
+  color: var(--it-text-primary);
+}
+
+.it-md-inline-code {
+  padding: 0 var(--it-space-1);
+  border: 1px solid var(--it-border-subtle);
+  border-radius: var(--it-radius-xs);
+  background: var(--it-bg-inset);
+  color: var(--it-text-primary);
+  font-family: var(--it-font-mono);
+  font-size: var(--it-text-xs);
+}
+
+.it-md-code-block {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--it-border-default);
+  border-radius: var(--it-radius-md);
+  background: var(--it-bg-canvas);
+  background-clip: padding-box;
+}
+
+.it-md-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--it-space-2);
+  padding-block: var(--it-space-1);
+  padding-inline: var(--it-space-3) var(--it-space-2);
+  border-bottom: 1px solid var(--it-border-subtle);
+  background: var(--it-bg-inset);
+}
+
+.it-md-code-lang {
+  font-family: var(--it-font-mono);
+  font-size: var(--it-text-xs);
+  font-weight: var(--it-weight-medium);
+  color: var(--it-text-muted);
+  text-transform: lowercase;
+}
+
+.it-md-pre {
+  margin: 0;
+  padding: var(--it-space-3);
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  font-family: var(--it-font-mono);
+  font-size: var(--it-text-xs);
+  line-height: var(--it-leading-normal);
+  color: var(--it-text-primary);
+}
+
+.it-md-code {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.it-md-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-1);
+  margin: 0;
+  padding-inline-start: var(--it-space-5);
+  color: var(--it-text-primary);
+}
+
+.it-md-quote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--it-space-1);
+  margin: 0;
+  padding: var(--it-space-2) var(--it-space-3);
+  border-inline-start: 3px solid var(--it-accent-border);
+  border-radius: var(--it-radius-sm);
+  background: var(--it-bg-inset);
+  color: var(--it-text-secondary);
+}
+
+.it-md-hr {
+  width: 100%;
+  margin-block: var(--it-space-2);
+  border: 0;
+  border-top: 1px solid var(--it-border-subtle);
+}
+
+.it-md-link {
+  border-radius: var(--it-radius-xs);
+  color: var(--it-accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color var(--it-ease-fast);
+}
+
+.it-md-link:hover {
+  color: var(--it-accent-hover);
+}
+
+.it-md-table-wrap {
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+}
+
+.it-md-table {
+  font-size: var(--it-text-xs);
+}
+
+.it-md-cell.is-align-start {
+  text-align: start;
+}
+
+.it-md-cell.is-align-center {
+  text-align: center;
+}
+
+.it-md-cell.is-align-end {
+  text-align: end;
+}
+
+/* ItExpandablePreview */
+.it-expandable-preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--it-border-default);
+  border-radius: var(--it-radius-md);
+  background: var(--it-bg-surface);
+  background-clip: padding-box;
+}
+
+.it-expandable-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--it-space-2);
+  padding: var(--it-space-2) var(--it-space-3);
+  border-bottom: 1px solid var(--it-border-subtle);
+  background: var(--it-bg-inset);
+}
+
+.it-expandable-title {
+  margin: 0;
+  font-size: var(--it-text-xs);
+  font-weight: var(--it-weight-semibold);
+  color: var(--it-text-primary);
+}
+
+.it-expandable-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--it-space-1);
+}
+
+.it-expandable-viewport {
+  position: relative;
+  min-width: 0;
+  padding: var(--it-space-3);
+}
+
+.it-expandable-preview:not(.is-expanded) > .it-expandable-viewport {
+  max-height: calc(var(--it-preview-limit) * 1px);
+  overflow: hidden;
+}
+
+.it-expandable-content {
+  min-width: 0;
+}
+
+.it-expandable-fade {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: var(--it-z-raised);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-block-start: var(--it-space-8);
+  padding-block-end: var(--it-space-2);
+  padding-inline: var(--it-space-3);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklch, var(--it-bg-surface) 0%, transparent),
+    color-mix(in oklch, var(--it-bg-surface) 88%, transparent) 55%,
+    var(--it-bg-surface)
+  );
+  pointer-events: none;
+}
+
+.it-expandable-foot {
+  display: flex;
+  justify-content: center;
+  padding: var(--it-space-2) var(--it-space-3);
+  border-top: 1px solid var(--it-border-subtle);
+  background: var(--it-bg-surface);
+}
+
+.it-expandable-toggle {
+  pointer-events: auto;
+  border-radius: var(--it-radius-pill);
+  box-shadow: var(--it-shadow-popover);
+}
+
+.it-expandable-toggle:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: var(--it-shadow-popover), var(--it-focus-ring);
+}
+
+@supports (corner-shape: squircle) {
+  .it-md-code-block,
+  .it-expandable-preview {
+    corner-shape: squircle;
+    border-radius: calc(var(--it-radius-md) * 1.65);
+  }
+
+  .it-expandable-toggle {
+    corner-shape: round;
+  }
+}

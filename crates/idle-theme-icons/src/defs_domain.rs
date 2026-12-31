@@ -355,3 +355,18 @@ pub const FOLDER_GIT: IconSpec = IconSpec {
         line(14.0, 13.5, 17.0, 13.5),
     ],
 };
+
+/// Framed mountain landscape representing image attachments and previews.
+pub const IMAGE: IconSpec = IconSpec {
+    id: IconId::Image,
+    slug: "image",
+    category: IconCategory::Domain,
+    group: IconGroup::HardwareMonitors,
+    aria_hint: "Image",
+    default_size: IconSize::Sm,
+    primitives: &[
+        rect(3.0, 4.0, 18.0, 16.0, 2.0, false),
+        circle(8.5, 9.5, 1.5, false),
+        polyline("21 15 16 10 6 20", false),
+    ],
+};

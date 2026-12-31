@@ -6,6 +6,7 @@ use idle_theme_icons::{IconId, IconSize};
 use crate::icon::ItIcon;
 use crate::util::join_classes;
 
+pub use crate::context_menu_guard::{ItSmartContextMenuGuard, SMART_CONTEXT_MENU_GUARD_JS};
 pub use crate::shell_nav::{
     ItNavGroup, ItNavItem, ItNavItemContent, ItNavLinkFrame, ItSidebar, it_nav_item_class,
     nav_item_tooltip_text,
@@ -95,6 +96,7 @@ pub fn ItAppShell(
     #[props(optional)] overlays: Option<Element>,
     #[props(default = "it-main-content".to_string(), into)] main_id: String,
     #[props(default = true)] show_skip_link: bool,
+    #[props(default = true)] smart_context_menu_guard: bool,
     #[props(optional, into)] class: Option<String>,
     children: Element,
 ) -> Element {
@@ -102,6 +104,9 @@ pub fn ItAppShell(
     let skip_href = format!("#{main_id}");
     rsx! {
         div { class: "{classes}",
+            if smart_context_menu_guard {
+                ItSmartContextMenuGuard {}
+            }
             if show_skip_link {
                 a { class: "it-skip-link", href: "{skip_href}", "Skip to main content" }
             }
