@@ -4,6 +4,7 @@ pub mod activity;
 pub mod activity_tools;
 pub mod attachments;
 pub mod auto_scroll;
+mod auto_scroll_runtime;
 pub mod bar;
 pub mod composer;
 pub mod dual_workspace;
@@ -32,7 +33,9 @@ pub use attachments::{
     ItAttachmentChip, ItAttachmentDropZone, ItAttachmentKind, is_safe_thumbnail_src,
 };
 pub use auto_scroll::{
-    DEFAULT_STICKY_THRESHOLD_PX, ItAutoScrollPane, is_near_scroll_bottom, next_scroll_paused_state,
+    AUTO_SCROLL_RUNTIME_JS, DEFAULT_REATTACH_THRESHOLD_PX, DEFAULT_STICKY_THRESHOLD_PX,
+    ItAutoScrollPane, effective_reattach_threshold_px, is_near_scroll_bottom,
+    next_scroll_paused_state, scroll_pane_overflows, should_show_jump_to_latest,
 };
 pub use bar::{ItAgentRole, ItTurnPhaseState, ItTurnStatusBar};
 pub use composer::{ItComposerAttachment, ItComposerSubmitMode, ItPromptComposer};

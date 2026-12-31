@@ -270,7 +270,12 @@ fn ssr_dual_workspace_activity_repo_nav_and_autoscroll_contract() {
         "it-target-pill is-accent-safe",
         "it-target-switcher",
         "it-auto-scroll",
+        "data-it-auto-scroll-viewport=\"true\"",
         "data-it-scroll-paused=\"true\"",
+        "data-it-scroll-jump-visible=\"true\"",
+        "data-it-scroll-detach-px=\"64\"",
+        "data-it-scroll-reattach-px=\"48\"",
+        "data-it-auto-scroll-runtime=\"true\"",
         "it-auto-scroll-jump-btn",
         "Jump to latest",
         "it-activity-stream",
@@ -421,4 +426,152 @@ fn target_bar_roving_keyboard_navigation_skips_disabled() {
         next_enabled_target_id(&options, "a", &Key::End),
         Some("c".to_string())
     );
+}
+
+#[test]
+fn autoscroll_tall_card_growth_hysteresis_and_jump_visibility() {
+    // Tall card (+400px) appended while scroll_top stays unchanged must never detach.
+    assert_eq!(
+        next_scroll_paused_state(1000.0, 1000.0, 400.0, 1800.0, 64.0, false),
+        None
+    );
+    // Detach threshold (> 64px) only fires when scroll_top actually decreased.
+    assert_eq!(
+        next_scroll_paused_state(945.0, 1000.0, 400.0, 1400.0, 64.0, false),
+        None
+    );
+    assert_eq!(
+        next_scroll_paused_state(935.0, 1000.0, 400.0, 1400.0, 64.0, false),
+        Some(true)
+    );
+    // Re-attach threshold (<= 48px) requires non-decreasing scroll_top.
+    assert_eq!(
+        next_scroll_paused_state(945.0, 900.0, 400.0, 1400.0, 64.0, false),
+        None
+    );
+    assert_eq!(
+        next_scroll_paused_state(952.0, 900.0, 400.0, 1400.0, 64.0, false),
+        Some(false)
+    );
+    assert_eq!(
+        next_scroll_paused_state(980.0, 1000.0, 400.0, 1400.0, 64.0, false),
+        None
+    );
+    // Non-finite inputs are ignored; non-overflowing panes stay attached.
+    assert_eq!(
+        next_scroll_paused_state(f64::NAN, 0.0, 400.0, 1000.0, 64.0, false),
+        None
+    );
+    assert_eq!(
+        next_scroll_paused_state(0.0, 50.0, 400.0, 400.0, 64.0, false),
+        Some(false)
+    );
+    assert_eq!(effective_reattach_threshold_px(64.0), 48.0);
+    assert_eq!(effective_reattach_threshold_px(32.0), 32.0);
+    assert_eq!(effective_reattach_threshold_px(f64::NAN), 48.0);
+
+    // Overflow & Jump-to-latest pill visibility contract.
+    assert!(!scroll_pane_overflows(400.0, 400.0));
+    assert!(!scroll_pane_overflows(400.0, 401.0));
+    assert!(scroll_pane_overflows(400.0, 401.5));
+    assert!(!should_show_jump_to_latest(true, false, 400.0, 400.0));
+    assert!(!should_show_jump_to_latest(true, true, 400.0, 900.0));
+    assert!(!should_show_jump_to_latest(false, false, 400.0, 900.0));
+    assert!(should_show_jump_to_latest(true, false, 400.0, 900.0));
+}
+
+#[test]
+fn autoscroll_ssr_dom_and_runtime_script_contract() {
+    fn panes_app() -> Element {
+        rsx! {
+            ItThemeProvider {
+                ItAutoScrollPane {
+                    scroll_key: "default-1".to_string(),
+                    aria_label: "Default stream".to_string(),
+                    p { "Entry" }
+                }
+                ItAutoScrollPane {
+                    scroll_key: "disabled-1".to_string(),
+                    enabled: false,
+                    initial_paused: true,
+                    aria_label: "Disabled stream".to_string(),
+                    p { "Frozen" }
+                }
+            }
+        }
+    }
+
+    let html = render_ssr(panes_app);
+    let body = strip_style_blocks(&html);
+    assert_workspace_html_contract("autoscroll-runtime", &html);
+    assert!(body.contains("data-it-auto-scroll=\"true\""));
+    assert!(body.contains("data-it-scroll-paused=\"false\""));
+    assert!(body.contains("data-it-scroll-jump-visible=\"false\""));
+    assert!(body.contains("id=\"it-auto-scroll-vp-"));
+    assert!(
+        body.contains("class=\"it-auto-scroll-jump-wrap\" hidden"),
+        "hidden jump pill wrapper expected in default and disabled panes"
+    );
+
+    let marker = "<script data-it-auto-scroll-runtime=\"true\">";
+    let start = body.find(marker).expect("runtime script tag") + marker.len();
+    let end = body[start..].find("</script>").expect("script close") + start;
+    assert_eq!(&body[start..end], AUTO_SCROLL_RUNTIME_JS);
+
+    let js = AUTO_SCROLL_RUNTIME_JS;
+    for forbidden in ['<', '>', '&', '#'] {
+        assert!(
+            !js.contains(forbidden),
+            "forbidden char '{forbidden}' in JS"
+        );
+    }
+    for forbidden in [
+        "title=",
+        "backdrop-filter",
+        "style=",
+        "class=\"",
+        "http://",
+        "https://",
+    ] {
+        assert!(
+            !js.contains(forbidden),
+            "forbidden token '{forbidden}' in JS"
+        );
+    }
+    let (mut parens, mut braces, mut brackets) = (0i32, 0i32, 0i32);
+    for ch in js.chars() {
+        match ch {
+            '(' => parens += 1,
+            ')' => parens -= 1,
+            '{' => braces += 1,
+            '}' => braces -= 1,
+            '[' => brackets += 1,
+            ']' => brackets -= 1,
+            _ => {}
+        }
+        assert!(parens >= 0 && braces >= 0 && brackets >= 0, "unbalanced JS");
+    }
+    assert_eq!(
+        (parens, braces, brackets),
+        (0, 0, 0),
+        "unclosed JS delimiter"
+    );
+    for required in [
+        "__itStickToBottom",
+        "__itAutoScrollCtl",
+        "MutationObserver",
+        "ResizeObserver",
+        "requestAnimationFrame",
+        "cancelAnimationFrame",
+        "disconnect",
+        "scrollTop",
+        "scrollHeight",
+        "wheel",
+        "pointerdown",
+        "it-auto-scroll-jump-btn",
+        "data-it-scroll-jump-visible",
+        "data-it-scroll-key",
+    ] {
+        assert!(js.contains(required), "missing JS token '{required}'");
+    }
 }
