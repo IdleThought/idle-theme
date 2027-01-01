@@ -6,6 +6,8 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use thiserror::Error;
 
+use crate::fix::types::{FixSafety, FixSummary};
+
 /// Errors returned by configuration loading, scanning, linting, and artifact export.
 #[derive(Debug, Error)]
 pub enum CheckError {
@@ -188,19 +190,28 @@ pub struct Violation {
     pub line: usize,
     pub col: usize,
     pub rule: LintRuleId,
+    pub rule_slug: String,
     pub severity: Severity,
+    pub fix_safety: FixSafety,
     pub message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub snippet: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub suggested_replacement: Option<String>,
+    pub rationale: String,
 }
 
-/// Complete sorted lint report with summary counts.
+/// Complete sorted lint report with summary counts and optional auto-fix summary.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LintReport {
+    pub schema_version: u32,
     pub scanned_files: usize,
     pub error_count: usize,
     pub warning_count: usize,
     pub counts_by_rule: BTreeMap<String, usize>,
+    pub counts_by_fix_safety: BTreeMap<String, usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fix_summary: Option<FixSummary>,
     pub violations: Vec<Violation>,
 }
 
@@ -212,6 +223,11 @@ impl LintReport {
         let mut error_count = 0usize;
         let mut warning_count = 0usize;
         let mut counts_by_rule = BTreeMap::new();
+        let mut counts_by_fix_safety = BTreeMap::from([
+            ("safe".to_string(), 0usize),
+            ("unsafe".to_string(), 0usize),
+            ("manual".to_string(), 0usize),
+        ]);
         for v in &violations {
             match v.severity {
                 Severity::Error => error_count += 1,
@@ -220,12 +236,18 @@ impl LintReport {
             *counts_by_rule
                 .entry(v.rule.as_str().to_string())
                 .or_insert(0) += 1;
+            *counts_by_fix_safety
+                .entry(v.fix_safety.as_str().to_string())
+                .or_insert(0) += 1;
         }
         Self {
+            schema_version: 2,
             scanned_files,
             error_count,
             warning_count,
             counts_by_rule,
+            counts_by_fix_safety,
+            fix_summary: None,
             violations,
         }
     }
@@ -236,18 +258,21 @@ impl LintReport {
         self.error_count > 0
     }
 
-    /// Formats deterministic human-readable diagnostics with rule-count summary.
+    /// Formats deterministic human-readable diagnostics with rule and fix-safety summaries.
     #[must_use]
     pub fn format_text(&self) -> String {
         let mut out = String::new();
         for v in &self.violations {
             let _ = writeln!(
                 out,
-                "{}:{}:{}: {} [{}] {}",
-                v.file, v.line, v.col, v.severity, v.rule, v.message
+                "{}:{}:{}: {} [{}] ({}) {}",
+                v.file, v.line, v.col, v.severity, v.rule, v.fix_safety, v.message
             );
             if let Some(snip) = &v.snippet {
                 let _ = writeln!(out, "  | {}", snip.trim());
+            }
+            if let Some(repl) = &v.suggested_replacement {
+                let _ = writeln!(out, "  = suggest: {repl}");
             }
         }
         let _ = writeln!(
@@ -261,6 +286,26 @@ impl LintReport {
                 let _ = write!(out, " {rule}={count}");
             }
             out.push('\n');
+        }
+        if !self.violations.is_empty() {
+            out.push_str("By fix_safety:");
+            for key in ["safe", "unsafe", "manual"] {
+                let count = self.counts_by_fix_safety.get(key).copied().unwrap_or(0);
+                let _ = write!(out, " {key}={count}");
+            }
+            out.push('\n');
+        }
+        if let Some(fx) = &self.fix_summary {
+            let verb = if fx.dry_run {
+                "Dry-run: would apply"
+            } else {
+                "Applied"
+            };
+            let _ = writeln!(
+                out,
+                "{verb} {} fixes (safe={}, unsafe={}) across {} files.",
+                fx.fixes_count, fx.safe_fixes_count, fx.unsafe_fixes_count, fx.files_changed
+            );
         }
         out
     }

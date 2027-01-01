@@ -90,28 +90,35 @@ App-specific domain variables belong in each consuming repository's `.idle-theme
 
 ## Guardrail Rules (`IT001`-`IT021`)
 
-- `IT001`: `no-raw-colors`
-- `IT002`: `no-raw-dimensions`
-- `IT003`: `no-raw-inline-svg`
-- `IT004`: `no-banned-unicode-icons`
-- `IT005`: `single-tooltip`
-- `IT006`: `button-parity`
-- `IT007`: `approved-classes-and-vars`
-- `IT008`: `no-nested-backdrop-filter`
-- `IT009`: `no-legacy-unprefixed-vars`
-- `IT010`: `no-external-urls-or-local-paths`
-- `IT011`: `safety-and-hygiene`
-- `IT012`: `file-line-caps`
-- `IT013`: `no-stacked-legacy-btn-classes`
-- `IT014`: `no-app-local-overlay-reimplementation`
-- `IT015`: `no-unwrapped-select`
-- `IT016`: `no-legacy-data-theme-attrs`
-- `IT017`: `canonical-theme-toggle`
-- `IT018`: `no-focus-outline-suppression`
-- `IT019`: `logical-css-properties`
-- `IT020`: `interactive-keyboard-parity`
-- `IT021`: `focus-visible-shadow-guard`
+- `IT001`: `no-raw-colors` (fix: `manual`)
+- `IT002`: `no-raw-dimensions` (fix: `unsafe`)
+- `IT003`: `no-raw-inline-svg` (fix: `manual`)
+- `IT004`: `no-banned-unicode-icons` (fix: `manual`)
+- `IT005`: `single-tooltip` (fix: `manual`)
+- `IT006`: `button-parity` (fix: `manual`)
+- `IT007`: `approved-classes-and-vars` (fix: `manual`)
+- `IT008`: `no-nested-backdrop-filter` (fix: `manual`)
+- `IT009`: `no-legacy-unprefixed-vars` (fix: `safe`)
+- `IT010`: `no-external-urls-or-local-paths` (fix: `manual`)
+- `IT011`: `safety-and-hygiene` (fix: `safe`)
+- `IT012`: `file-line-caps` (fix: `manual`)
+- `IT013`: `no-stacked-legacy-btn-classes` (fix: `manual`)
+- `IT014`: `no-app-local-overlay-reimplementation` (fix: `manual`)
+- `IT015`: `no-unwrapped-select` (fix: `manual`)
+- `IT016`: `no-legacy-data-theme-attrs` (fix: `safe`)
+- `IT017`: `canonical-theme-toggle` (fix: `manual`)
+- `IT018`: `no-focus-outline-suppression` (fix: `safe`)
+- `IT019`: `logical-css-properties` (fix: `safe`)
+- `IT020`: `interactive-keyboard-parity` (fix: `manual`)
+- `IT021`: `focus-visible-shadow-guard` (fix: `unsafe`)
 - Tier 3 advisory rules `IT013`-`IT017` and M3/WCAG/APG/HIG standards rules `IT018`-`IT021` default to `warn` for non-breaking consumer upgrades (enforced as `error` in `idle-theme`'s `.idle-theme-check.toml`), support `[rules]` overrides (`"off" | "warn" | "error"`), and support targeted single-line `idle-theme-allow: IT0XX` comments.
+
+## Auto-Fix & AI JSON Report
+
+- **JSON Report (`--format json`):** Schema v2 emits `counts_by_fix_safety`, per-violation `rule_slug`, `fix_safety` (`safe | unsafe | manual`), `suggested_replacement`, `rationale`, and optional `fix_summary`.
+- **Safe `--fix`:** Lossless repairs only (`IT009` var refs, `IT011` BOM/LF, `IT016` `data-it-*` attrs, `IT018` focus outline, `IT019` logical CSS); add `--dry-run` to preview.
+- **Gated `--unsafe-fixes`:** Opt-in heuristic repairs (`IT002` dimension token mapping, `IT021` `:not(:focus-visible)` selector guards). Always inspect with `--dry-run` first.
+- **Wrappers & Fleet Audit:** `scripts/check-theme.ps1` / `scripts/check-theme.sh` delegate directly to `idle-theme-check` / `xtask`; `cargo xtask audit-consumers` runs read-only or `--fix` audits across consumer repos without Cargo builds.
 
 ## Google M3 / WCAG 2.2 / WAI-ARIA APG / Apple HIG Standards (`IT018`-`IT021`)
 

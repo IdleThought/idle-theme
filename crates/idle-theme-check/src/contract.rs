@@ -115,6 +115,19 @@ fn build_manifest_value() -> Result<Value, CheckError> {
         .into_iter()
         .map(LintRuleId::as_str)
         .collect();
+    let lint_rule_catalog: Vec<Value> = LintRuleId::ALL
+        .into_iter()
+        .map(|rule| {
+            let meta = crate::advice::rule_metadata(rule);
+            json!({
+                "id": meta.id.as_str(),
+                "slug": meta.slug,
+                "default_severity": meta.default_severity,
+                "fix_safety": meta.fix_safety.as_str(),
+                "summary": meta.summary
+            })
+        })
+        .collect();
     Ok(json!({
         "$schema": "urn:idle-theme:schema:manifest-v1",
         "schema_version": "1.0.0",
@@ -150,7 +163,15 @@ fn build_manifest_value() -> Result<Value, CheckError> {
         "icons": build_icons_json(),
         "components": components,
         "allowlisted_domain_namespaces": allowlisted_namespaces_json(),
-        "lint_rules": lint_rules
+        "lint_rules": lint_rules,
+        "lint_rule_catalog": lint_rule_catalog,
+        "cli_contract": {
+            "report_schema_version": 2,
+            "formats": ["text", "json"],
+            "flags": ["--root", "--config", "--format", "--fix", "--dry-run", "--unsafe-fixes"],
+            "safe_fix_rules": ["IT009", "IT011", "IT016", "IT018", "IT019"],
+            "unsafe_fix_rules": ["IT002", "IT021"]
+        }
     }))
 }
 

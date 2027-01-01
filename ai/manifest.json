@@ -135,6 +135,32 @@
     ]
   },
   "class_prefix": "it-",
+  "cli_contract": {
+    "flags": [
+      "--root",
+      "--config",
+      "--format",
+      "--fix",
+      "--dry-run",
+      "--unsafe-fixes"
+    ],
+    "formats": [
+      "text",
+      "json"
+    ],
+    "report_schema_version": 2,
+    "safe_fix_rules": [
+      "IT009",
+      "IT011",
+      "IT016",
+      "IT018",
+      "IT019"
+    ],
+    "unsafe_fix_rules": [
+      "IT002",
+      "IT021"
+    ]
+  },
   "components": [
     {
       "aria_requirements": "Sets data-it-* root attributes and injects stylesheets.",
@@ -3878,6 +3904,155 @@
     }
   ],
   "idle_theme_version": "0.2.6",
+  "lint_rule_catalog": [
+    {
+      "default_severity": "error",
+      "fix_safety": "manual",
+      "id": "IT001",
+      "slug": "no-raw-colors",
+      "summary": "Ban raw hex/rgb/hsl/oklch color literals; use semantic --it-* tokens."
+    },
+    {
+      "default_severity": "error",
+      "fix_safety": "unsafe",
+      "id": "IT002",
+      "slug": "no-raw-dimensions",
+      "summary": "Replace raw px/rem dimensions and z-index literals with canonical --it-* tokens."
+    },
+    {
+      "default_severity": "error",
+      "fix_safety": "manual",
+      "id": "IT003",
+      "slug": "no-raw-inline-svg",
+      "summary": "Use idle-theme-icons::IconId or mark chart SVGs with data-it-chart=\"true\"."
+    },
+    {
+      "default_severity": "error",
+      "fix_safety": "manual",
+      "id": "IT004",
+      "slug": "no-banned-unicode-icons",
+      "summary": "Replace banned emoji or Unicode UI icon glyphs with IconId SVG icons."
+    },
+    {
+      "default_severity": "error",
+      "fix_safety": "manual",
+      "id": "IT005",
+      "slug": "single-tooltip",
+      "summary": "Single-Tooltip Rule: replace native title attributes/elements with ItTooltip/ItInfoTip."
+    },
+    {
+      "default_severity": "error",
+      "fix_safety": "manual",
+      "id": "IT006",
+      "slug": "button-parity",
+      "summary": "Button Parity: use canonical .it-* classes, aria-label on icon buttons, and ItThemeToggle."
+    },
+    {
+      "default_severity": "error",
+      "fix_safety": "manual",
+      "id": "IT007",
+      "slug": "approved-classes-and-vars",
+      "summary": "Use only approved --it-* variables, .it-* classes, or repo-allowlisted domain vars."
+    },
+    {
+      "default_severity": "error",
+      "fix_safety": "manual",
+      "id": "IT008",
+      "slug": "no-nested-backdrop-filter",
+      "summary": "Restrict backdrop-filter strictly to Plane 2 leaf selectors (3-plane blur budget)."
+    },
+    {
+      "default_severity": "error",
+      "fix_safety": "safe",
+      "id": "IT009",
+      "slug": "no-legacy-unprefixed-vars",
+      "summary": "Replace legacy unprefixed var(--*) references with canonical var(--it-*) tokens."
+    },
+    {
+      "default_severity": "error",
+      "fix_safety": "manual",
+      "id": "IT010",
+      "slug": "no-external-urls-or-local-paths",
+      "summary": "Ban COEP-unsafe external asset URLs and committed local absolute filesystem paths."
+    },
+    {
+      "default_severity": "error",
+      "fix_safety": "safe",
+      "id": "IT011",
+      "slug": "safety-and-hygiene",
+      "summary": "Strip UTF-8 BOM and normalize CRLF/CR to LF; safety/patch findings stay manual."
+    },
+    {
+      "default_severity": "error",
+      "fix_safety": "manual",
+      "id": "IT012",
+      "slug": "file-line-caps",
+      "summary": "Keep source and stylesheet files within configured [max_lines] caps."
+    },
+    {
+      "default_severity": "warning",
+      "fix_safety": "manual",
+      "id": "IT013",
+      "slug": "no-stacked-legacy-btn-classes",
+      "summary": "Avoid stacking legacy .btn* classes alongside canonical .it-btn."
+    },
+    {
+      "default_severity": "warning",
+      "fix_safety": "manual",
+      "id": "IT014",
+      "slug": "no-app-local-overlay-reimplementation",
+      "summary": "Replace app-local overlay classes with canonical ItModal/ItInfoTip/ItSlideToConfirm."
+    },
+    {
+      "default_severity": "warning",
+      "fix_safety": "manual",
+      "id": "IT015",
+      "slug": "no-unwrapped-select",
+      "summary": "Wrap bare <select> controls in .it-select-wrap or use ItSelect."
+    },
+    {
+      "default_severity": "warning",
+      "fix_safety": "safe",
+      "id": "IT016",
+      "slug": "no-legacy-data-theme-attrs",
+      "summary": "Rename legacy data-glass/glow/corners/density attrs to canonical data-it-* equivalents."
+    },
+    {
+      "default_severity": "warning",
+      "fix_safety": "manual",
+      "id": "IT017",
+      "slug": "canonical-theme-toggle",
+      "summary": "Mount canonical ItThemeToggle / createItThemeToggle in application topbars."
+    },
+    {
+      "default_severity": "warning",
+      "fix_safety": "safe",
+      "id": "IT018",
+      "slug": "no-focus-outline-suppression",
+      "summary": "Preserve forced-colors focus outlines using outline: 2px solid transparent."
+    },
+    {
+      "default_severity": "warning",
+      "fix_safety": "safe",
+      "id": "IT019",
+      "slug": "logical-css-properties",
+      "summary": "Use CSS logical properties and start/end text alignment for RTL compliance."
+    },
+    {
+      "default_severity": "warning",
+      "fix_safety": "manual",
+      "id": "IT020",
+      "slug": "interactive-keyboard-parity",
+      "summary": "Ensure keyboard activation parity, valid tabindex, and semantic roles on interactive UI."
+    },
+    {
+      "default_severity": "warning",
+      "fix_safety": "unsafe",
+      "id": "IT021",
+      "slug": "focus-visible-shadow-guard",
+      "summary": "Guard interactive box-shadow selectors with :not(:focus-visible) to preserve focus rings."
+    }
+  ],
   "lint_rules": [
     "IT001",
     "IT002",

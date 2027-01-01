@@ -3,8 +3,8 @@
 use std::path::{Path, PathBuf};
 
 use idle_theme_check::{
-    DeterminismStatus, LintConfig, export_contract, export_ts_bridge, run_lint,
-    verify_all_builtin_wcag, verify_determinism,
+    DeterminismStatus, FixOptions, LintConfig, export_contract, export_ts_bridge,
+    run_lint_with_fixes, verify_all_builtin_wcag, verify_determinism,
 };
 
 use crate::TaskResult;
@@ -17,17 +17,19 @@ fn resolve_path(ws_root: &Path, path: &Path) -> PathBuf {
     }
 }
 
-/// Runs `idle-theme-check` lint rules (`IT001`-`IT012`) against `target`.
+/// Runs `idle-theme-check` lint rules (`IT001`-`IT021`) and optional auto-repairs against `target`.
 pub fn run_lint_cmd(
     ws_root: &Path,
     target: &Path,
     config: Option<&Path>,
     json: bool,
+    fix_options: FixOptions,
 ) -> TaskResult<bool> {
     let target_dir = resolve_path(ws_root, target);
     let cfg =
         LintConfig::load_for_root(&target_dir, config).map_err(|e| format!("lint config: {e}"))?;
-    let report = run_lint(&target_dir, &cfg).map_err(|e| format!("lint scan: {e}"))?;
+    let report = run_lint_with_fixes(&target_dir, &cfg, fix_options)
+        .map_err(|e| format!("lint scan: {e}"))?;
     if json {
         let out = report
             .to_json_pretty()

@@ -113,7 +113,7 @@ fn extract_line_comments(line: &str) -> Vec<&str> {
             i = (end + 2).min(line.len());
             continue;
         }
-        if line[i..].starts_with("<!--") {
+        if bytes[i..].starts_with(b"<!--") {
             let end = line[i + 4..].find("-->").map_or(line.len(), |p| i + 4 + p);
             out.push(&line[i + 4..end]);
             i = (end + 3).min(line.len());

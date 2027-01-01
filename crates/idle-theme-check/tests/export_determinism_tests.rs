@@ -180,6 +180,30 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
     assert!(lint_rules.iter().any(|v| v == "IT018"));
     assert!(lint_rules.iter().any(|v| v == "IT021"));
 
+    let catalog = manifest["lint_rule_catalog"]
+        .as_array()
+        .expect("lint_rule_catalog array");
+    assert_eq!(catalog.len(), 21);
+    assert!(
+        catalog
+            .iter()
+            .all(|e| matches!(e["fix_safety"].as_str(), Some("safe" | "unsafe" | "manual")))
+    );
+    assert_eq!(manifest["cli_contract"]["report_schema_version"], 2);
+    assert_eq!(
+        manifest["cli_contract"]["safe_fix_rules"]
+            .as_array()
+            .map(Vec::len),
+        Some(5)
+    );
+    assert_eq!(
+        manifest["cli_contract"]["unsafe_fix_rules"]
+            .as_array()
+            .map(Vec::len),
+        Some(2)
+    );
+    assert!(contract_md.contains("--unsafe-fixes"));
+
     let components = manifest["components"].as_array().expect("components array");
     assert_component_categories_and_classes(contract_md, components);
 

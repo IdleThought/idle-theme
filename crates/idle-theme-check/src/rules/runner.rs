@@ -1,13 +1,15 @@
 //! Shared rule context and per-file rule dispatch orchestrator.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use idle_theme_css::{
     DEFINED_IT_CLASSES, DEFINED_IT_VARS, LEGACY_ALIAS_CSS, PLANE2_LEAF_SELECTORS,
 };
 
+use crate::advice::advise_violation;
 use crate::config::LintConfig;
+use crate::fix::mappings::legacy_var_map;
 use crate::lint_advisory::{
     AdvisoryRepoTracker, check_css_advisory, check_html_advisory, check_rust_advisory,
     check_script_advisory,
@@ -26,16 +28,18 @@ pub(crate) struct RuleContext<'a> {
     pub defined_classes: BTreeSet<&'static str>,
     pub plane2_selectors: BTreeSet<&'static str>,
     pub known_legacy_vars: BTreeSet<String>,
+    pub legacy_var_map: BTreeMap<String, String>,
 }
 
 impl<'a> RuleContext<'a> {
-    fn new(config: &'a LintConfig) -> Self {
+    pub(crate) fn new(config: &'a LintConfig) -> Self {
         Self {
             config,
             defined_vars: DEFINED_IT_VARS.iter().copied().collect(),
             defined_classes: DEFINED_IT_CLASSES.iter().copied().collect(),
             plane2_selectors: PLANE2_LEAF_SELECTORS.iter().copied().collect(),
             known_legacy_vars: parse_css(LEGACY_ALIAS_CSS).var_defs,
+            legacy_var_map: legacy_var_map(),
         }
     }
 
@@ -52,14 +56,19 @@ impl<'a> RuleContext<'a> {
         snippet: Option<String>,
     ) {
         if let Some(severity) = self.config.effective_severity(rule, default_sev) {
+            let advice = advise_violation(rule, &message, snippet.as_deref(), &self.legacy_var_map);
             out.push(Violation {
                 file: file.to_string(),
                 line: line.max(1),
                 col: col.max(1),
                 rule,
+                rule_slug: rule.slug().to_string(),
                 severity,
+                fix_safety: advice.fix_safety,
                 message,
                 snippet,
+                suggested_replacement: advice.suggested_replacement,
+                rationale: advice.rationale,
             });
         }
     }
@@ -129,16 +138,30 @@ impl<'a> RuleContext<'a> {
     }
 }
 
+/// Executes all rules `IT001`..`IT021` against pre-walked files without re-scanning disk.
+pub(crate) fn lint_scanned_files(files: &[ScannedFile], config: &LintConfig) -> Vec<Violation> {
+    let ctx = RuleContext::new(config);
+    let mut tracker = AdvisoryRepoTracker::default();
+    let mut violations = Vec::new();
+    for file in files {
+        ctx.check_file(file, &mut tracker, &mut violations);
+    }
+    tracker.finish(&ctx, &mut violations);
+    violations
+}
+
+/// Executes all rules `IT001`..`IT021` against a single in-memory `ScannedFile`.
+pub(crate) fn lint_single_file(file: &ScannedFile, ctx: &RuleContext<'_>) -> Vec<Violation> {
+    let mut tracker = AdvisoryRepoTracker::default();
+    let mut violations = Vec::new();
+    ctx.check_file(file, &mut tracker, &mut violations);
+    violations
+}
+
 /// Executes all rules `IT001`..`IT021` against files selected under `root` and `config`.
 pub fn run_lint(root: &Path, config: &LintConfig) -> Result<LintReport, CheckError> {
     config.validate()?;
     let files = walk_files(root, config)?;
-    let ctx = RuleContext::new(config);
-    let mut tracker = AdvisoryRepoTracker::default();
-    let mut violations = Vec::new();
-    for file in &files {
-        ctx.check_file(file, &mut tracker, &mut violations);
-    }
-    tracker.finish(&ctx, &mut violations);
+    let violations = lint_scanned_files(&files, config);
     Ok(LintReport::from_violations(files.len(), violations))
 }

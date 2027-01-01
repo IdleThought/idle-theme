@@ -2,6 +2,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod advice;
 pub mod component_meta;
 mod component_meta_ext;
 mod component_meta_wave2;
@@ -23,6 +24,7 @@ mod export_ts_primitives_overlay;
 mod export_ts_primitives_signal;
 mod export_ts_primitives_slider;
 mod export_ts_tooltip;
+pub mod fix;
 pub mod glob;
 pub mod hash;
 mod lint_advisory;
@@ -32,6 +34,7 @@ pub mod model;
 pub mod rules;
 pub mod scan;
 
+pub use advice::{RuleMetadata, rule_metadata};
 pub use component_meta::{ComponentSpec, canonical_components};
 pub use config::{
     FALLBACK_CONFIG_FILE, LegacyStage, LintConfig, MaxLinesConfig, PRIMARY_CONFIG_FILE,
@@ -40,6 +43,7 @@ pub use config::{
 pub use contract::{canonicalize_json_value, export_contract, render_contract_files};
 pub use determinism::{verify_all_builtin_wcag, verify_determinism};
 pub use export_ts::{export_ts_bridge, render_ts_files};
+pub use fix::{FixChange, FixMode, FixOptions, FixSafety, FixSummary, run_lint_with_fixes};
 pub use hash::{sha256_bytes, sha256_hex};
 pub use model::{
     CheckError, DeterminismReport, DeterminismStatus, FileHashEntry, LintReport, LintRuleId,

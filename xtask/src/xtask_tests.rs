@@ -343,3 +343,79 @@ fn release_prep_detects_existing_tags_read_only() {
         assert!(!run_release_prep(&root, Some(ver), true).unwrap());
     }
 }
+
+#[test]
+fn cli_parses_lint_fix_and_audit_consumers_flags() {
+    assert!(matches!(
+        parse_from([
+            "xtask",
+            "lint",
+            "--path",
+            "crates",
+            "--format",
+            "json",
+            "--fix",
+            "--dry-run",
+            "--unsafe-fixes"
+        ])
+        .unwrap()
+        .command,
+        Command::Lint {
+            fix: true,
+            dry_run: true,
+            unsafe_fixes: true,
+            ..
+        }
+    ));
+    assert!(matches!(
+        parse_from([
+            "xtask",
+            "audit-consumers",
+            "--repo",
+            ".",
+            "--format",
+            "json",
+            "--fix",
+            "--dry-run"
+        ])
+        .unwrap()
+        .command,
+        Command::AuditConsumers {
+            fix: true,
+            dry_run: true,
+            ..
+        }
+    ));
+    assert!(matches!(
+        parse_from(["xtask", "consumer-check", "--only", "demo"])
+            .unwrap()
+            .command,
+        Command::AuditConsumers { .. }
+    ));
+}
+
+#[test]
+fn audit_consumers_handles_clean_and_missing_repos_gracefully() {
+    let dir = std::env::temp_dir().join(format!("idle-theme-audit-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let good = dir.join("good_repo");
+    std::fs::create_dir_all(&good).unwrap();
+    std::fs::write(
+        good.join("panel.css"),
+        ".it-card {\n  background: var(--it-bg-surface);\n}\n",
+    )
+    .unwrap();
+    let missing = dir.join("missing_repo");
+
+    let opts = crate::audit::AuditOptions {
+        repos: vec![good, missing],
+        consumers_file: PathBuf::from(".idle-theme-consumers.local.toml"),
+        only: Vec::new(),
+        json: true,
+        fix_options: idle_theme_check::FixOptions::default(),
+        check_ai_contract: false,
+    };
+    let ok = crate::audit::run_audit_consumers(&dir, &opts).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(ok);
+}

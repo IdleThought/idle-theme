@@ -1,6 +1,6 @@
 //! Comment-aware HTML scanner and shared web data types.
 
-use crate::scan::css::{CssDeclaration, CssDocument, parse_css, parse_inline_declarations};
+use crate::scan::css::{CssDeclaration, CssDocument, parse_css_at_line, parse_inline_declarations};
 
 pub use crate::scan::script::{ButtonCreateSite, ScriptScan, scan_script};
 
@@ -52,6 +52,7 @@ pub fn scan_html(source: &str) -> HtmlScan {
     let (mut i, mut line, mut col) = (0usize, 1usize, 1usize);
     let mut in_head = false;
     let mut in_raw_tag: Option<&'static str> = None;
+    let mut raw_start_line = 1usize;
     let mut raw_buf = String::new();
     let mut text_buf = String::new();
     let mut text_start = (1usize, 1usize);
@@ -61,7 +62,8 @@ pub fn scan_html(source: &str) -> HtmlScan {
         if let Some(end_tag) = in_raw_tag {
             if stripped[i..].to_ascii_lowercase().starts_with(end_tag) {
                 if end_tag == "</style>" {
-                    out.style_blocks.push(parse_css(&raw_buf));
+                    out.style_blocks
+                        .push(parse_css_at_line(&raw_buf, raw_start_line));
                 }
                 raw_buf.clear();
                 in_raw_tag = None;
@@ -100,6 +102,11 @@ pub fn scan_html(source: &str) -> HtmlScan {
                     }
                     if tag.name == "style" {
                         in_raw_tag = Some("</style>");
+                        raw_start_line = line
+                            + stripped[i..i + consumed]
+                                .bytes()
+                                .filter(|b| *b == b'\n')
+                                .count();
                     } else if tag.name == "script" {
                         in_raw_tag = Some("</script>");
                     }

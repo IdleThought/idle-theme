@@ -49,6 +49,9 @@ enum FrameKind {
 pub fn parse_css(input: &str) -> CssDocument {
     parse_css_with_origin(input, 1, 1)
 }
+pub(crate) fn parse_css_at_line(input: &str, base_line: usize) -> CssDocument {
+    parse_css_with_origin(input, base_line, 1)
+}
 
 /// Parses an inline `style="..."` declaration list starting at `(base_line, base_col)`.
 #[must_use]

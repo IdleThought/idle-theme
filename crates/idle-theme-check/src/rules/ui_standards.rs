@@ -25,7 +25,7 @@ const PHYSICAL_DIR_PROPS: &[&str] = &[
     "border-bottom-right-radius",
 ];
 
-const INTERACTIVE_STATES: &[&str] = &[
+pub(crate) const INTERACTIVE_STATES: &[&str] = &[
     ":hover",
     ":active",
     ".is-active",
@@ -39,7 +39,7 @@ const INTERACTIVE_STATES: &[&str] = &[
     "[aria-pressed=\"true\"]",
 ];
 
-const SHADOW_EXEMPT_SUBSTRINGS: &[&str] = &[
+pub(crate) const SHADOW_EXEMPT_SUBSTRINGS: &[&str] = &[
     "::before",
     "::after",
     ".it-switch-thumb",
@@ -322,6 +322,9 @@ pub(crate) fn check_html_standards(
     scan: &HtmlScan,
     out: &mut Vec<Violation>,
 ) {
+    for doc in &scan.style_blocks {
+        check_css_standards(ctx, rel, raw_text, doc, out);
+    }
     let lines: Vec<&str> = raw_text.lines().collect();
     for tag in &scan.tags {
         let name = tag.name.as_str();

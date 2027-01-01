@@ -3,11 +3,23 @@
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, ValueEnum};
+use idle_theme_check::FixOptions;
 
+use crate::audit::AuditOptions;
 use crate::publish::{self, BumpKind, PublishOptions};
 use crate::sweep_target::{self, SweepOptions};
-use crate::{TaskResult, check, export, release, release_exe};
+use crate::{TaskResult, audit, check, export, release, release_exe};
+
+/// Output format for lint and consumer-audit commands.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, ValueEnum)]
+pub enum ReportFormat {
+    /// Human-readable text diagnostics.
+    #[default]
+    Text,
+    /// Structured JSON report for AI agents and CI tooling.
+    Json,
+}
 
 /// Top-level CLI arguments for `cargo xtask`.
 #[derive(Debug, Parser)]
@@ -31,7 +43,7 @@ pub enum Command {
         #[arg(long)]
         offline: bool,
     },
-    /// Run idle-theme-check (IT001-IT012) against a repository root.
+    /// Run idle-theme-check (IT001-IT021) against a repository root.
     Lint {
         /// Repository root directory to scan.
         #[arg(long, alias = "path", default_value = ".")]
@@ -39,9 +51,55 @@ pub enum Command {
         /// Optional explicit config path.
         #[arg(long)]
         config: Option<PathBuf>,
-        /// Emit structured JSON report instead of text.
+        /// Output format (`text` or `json`).
+        #[arg(long, value_enum, default_value_t = ReportFormat::Text)]
+        format: ReportFormat,
+        /// Emit structured JSON report instead of text (shorthand for `--format json`).
         #[arg(long)]
         json: bool,
+        /// Apply safe, lossless auto-repairs (IT009, IT011, IT016, IT018, IT019).
+        #[arg(long)]
+        fix: bool,
+        /// Preview planned repairs without writing files.
+        #[arg(long)]
+        dry_run: bool,
+        /// Enable gated unsafe repairs (IT002 dimensions, IT021 selector rewrites).
+        #[arg(long)]
+        unsafe_fixes: bool,
+    },
+    /// Audit consumer repositories in-process without running sibling Cargo builds.
+    #[command(alias = "consumer-check")]
+    AuditConsumers {
+        /// Explicit repository path(s) to audit (overrides --consumers-file when set).
+        #[arg(long)]
+        repo: Vec<PathBuf>,
+        /// Path to the local consumers TOML manifest.
+        #[arg(
+            long,
+            default_value = crate::publish_consumers::DEFAULT_CONSUMERS_FILE
+        )]
+        consumers_file: PathBuf,
+        /// Filter audited repositories by name (repeatable).
+        #[arg(long)]
+        only: Vec<String>,
+        /// Output format (`text` or `json`).
+        #[arg(long, value_enum, default_value_t = ReportFormat::Text)]
+        format: ReportFormat,
+        /// Emit structured JSON report instead of text (shorthand for `--format json`).
+        #[arg(long)]
+        json: bool,
+        /// Apply safe, lossless auto-repairs (IT009, IT011, IT016, IT018, IT019).
+        #[arg(long)]
+        fix: bool,
+        /// Preview planned repairs without writing files.
+        #[arg(long)]
+        dry_run: bool,
+        /// Enable gated unsafe repairs (IT002 dimensions, IT021 selector rewrites).
+        #[arg(long)]
+        unsafe_fixes: bool,
+        /// Also verify byte-for-byte ai/ contract parity.
+        #[arg(long)]
+        check_ai_contract: bool,
     },
     /// Regenerate (or verify) ai/AI_UI_CONTRACT.md and ai/manifest.json.
     ExportContract {
@@ -192,8 +250,40 @@ pub fn run() -> ExitCode {
 pub fn dispatch(command: Command, ws_root: &Path) -> TaskResult<bool> {
     match command {
         Command::Check { offline } => check::run_check(ws_root, offline),
-        Command::Lint { root, config, json } => {
-            export::run_lint_cmd(ws_root, &root, config.as_deref(), json)
+        Command::Lint {
+            root,
+            config,
+            format,
+            json,
+            fix,
+            dry_run,
+            unsafe_fixes,
+        } => {
+            let as_json = json || matches!(format, ReportFormat::Json);
+            let opts = FixOptions::from_flags(fix, unsafe_fixes, dry_run);
+            export::run_lint_cmd(ws_root, &root, config.as_deref(), as_json, opts)
+        }
+        Command::AuditConsumers {
+            repo,
+            consumers_file,
+            only,
+            format,
+            json,
+            fix,
+            dry_run,
+            unsafe_fixes,
+            check_ai_contract,
+        } => {
+            let as_json = json || matches!(format, ReportFormat::Json);
+            let opts = AuditOptions {
+                repos: repo,
+                consumers_file,
+                only,
+                json: as_json,
+                fix_options: FixOptions::from_flags(fix, unsafe_fixes, dry_run),
+                check_ai_contract,
+            };
+            audit::run_audit_consumers(ws_root, &opts)
         }
         Command::ExportContract { out, check } => export::run_export_contract(ws_root, &out, check),
         Command::ExportTs {

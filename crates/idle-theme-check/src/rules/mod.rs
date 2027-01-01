@@ -1,6 +1,6 @@
 //! Guardrail rule registry, shared context, and deterministic lint orchestrator.
 
-mod runner;
+pub(crate) mod runner;
 pub mod safety_arch;
 pub mod tokens;
 pub mod tokens_checks;

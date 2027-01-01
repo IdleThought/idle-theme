@@ -5,8 +5,8 @@ use std::process::ExitCode;
 
 use clap::{Parser, Subcommand, ValueEnum};
 use idle_theme_check::{
-    LintConfig, export_contract, export_ts_bridge, run_lint, verify_all_builtin_wcag,
-    verify_determinism,
+    FixOptions, LintConfig, export_contract, export_ts_bridge, run_lint_with_fixes,
+    verify_all_builtin_wcag, verify_determinism,
 };
 
 #[derive(Debug, Parser)]
@@ -40,6 +40,15 @@ enum Command {
         /// Diagnostic output format.
         #[arg(long, value_enum, default_value_t = OutputFormat::Text)]
         format: OutputFormat,
+        /// Apply safe, lossless auto-repairs (IT009, IT011, IT016, IT018, IT019).
+        #[arg(long)]
+        fix: bool,
+        /// Preview planned repairs without modifying files on disk.
+        #[arg(long)]
+        dry_run: bool,
+        /// Enable gated unsafe repairs (IT002 dimensions, IT021 selector rewrites).
+        #[arg(long)]
+        unsafe_fixes: bool,
     },
     /// Emit ai/AI_UI_CONTRACT.md and ai/manifest.json deterministically.
     ExportContract {
@@ -93,9 +102,13 @@ fn dispatch(cmd: Command) -> Result<bool, idle_theme_check::CheckError> {
             root,
             config,
             format,
+            fix,
+            dry_run,
+            unsafe_fixes,
         } => {
             let cfg = LintConfig::load_for_root(&root, config.as_deref())?;
-            let report = run_lint(&root, &cfg)?;
+            let opts = FixOptions::from_flags(fix, unsafe_fixes, dry_run);
+            let report = run_lint_with_fixes(&root, &cfg, opts)?;
             match format {
                 OutputFormat::Text => print!("{}", report.format_text()),
                 OutputFormat::Json => print!("{}", report.to_json_pretty()?),

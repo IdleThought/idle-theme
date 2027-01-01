@@ -136,9 +136,21 @@ pub(crate) fn build_contract_markdown() -> String {
 
     out.push_str("\n## Guardrail Rules (`IT001`-`IT021`)\n\n");
     for rule in LintRuleId::ALL {
-        let _ = writeln!(out, "- `{}`: `{}`", rule.as_str(), rule.slug());
+        let meta = crate::advice::rule_metadata(rule);
+        let _ = writeln!(
+            out,
+            "- `{}`: `{}` (fix: `{}`)",
+            rule.as_str(),
+            rule.slug(),
+            meta.fix_safety.as_str()
+        );
     }
     out.push_str("- Tier 3 advisory rules `IT013`-`IT017` and M3/WCAG/APG/HIG standards rules `IT018`-`IT021` default to `warn` for non-breaking consumer upgrades (enforced as `error` in `idle-theme`'s `.idle-theme-check.toml`), support `[rules]` overrides (`\"off\" | \"warn\" | \"error\"`), and support targeted single-line `idle-theme-allow: IT0XX` comments.\n");
+    out.push_str("\n## Auto-Fix & AI JSON Report\n\n");
+    out.push_str("- **JSON Report (`--format json`):** Schema v2 emits `counts_by_fix_safety`, per-violation `rule_slug`, `fix_safety` (`safe | unsafe | manual`), `suggested_replacement`, `rationale`, and optional `fix_summary`.\n");
+    out.push_str("- **Safe `--fix`:** Lossless repairs only (`IT009` var refs, `IT011` BOM/LF, `IT016` `data-it-*` attrs, `IT018` focus outline, `IT019` logical CSS); add `--dry-run` to preview.\n");
+    out.push_str("- **Gated `--unsafe-fixes`:** Opt-in heuristic repairs (`IT002` dimension token mapping, `IT021` `:not(:focus-visible)` selector guards). Always inspect with `--dry-run` first.\n");
+    out.push_str("- **Wrappers & Fleet Audit:** `scripts/check-theme.ps1` / `scripts/check-theme.sh` delegate directly to `idle-theme-check` / `xtask`; `cargo xtask audit-consumers` runs read-only or `--fix` audits across consumer repos without Cargo builds.\n");
     out.push_str(
         "\n## Google M3 / WCAG 2.2 / WAI-ARIA APG / Apple HIG Standards (`IT018`-`IT021`)\n\n",
     );

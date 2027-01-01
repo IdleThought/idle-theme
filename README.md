@@ -64,7 +64,8 @@ Run Cargo with `--config .cargo/config.local.toml` while iterating locally.
 | Command | Description |
 | :--- | :--- |
 | `cargo xtask check [--offline]` | Runs all 10 gates: `fmt --check`, `clippy` (default & `--all-features`), `test` (default & `--all-features`), `idle-theme-check` lint, `verify-determinism`, `verify-wcag`, dependency purity, and repo hygiene. |
-| `cargo xtask lint [--path <dir>] [--config <file>] [--json]` | Runs `idle-theme-check` rules `IT001`-`IT021` against the workspace or a target repo. |
+| `cargo xtask lint [--path <dir>] [--config <file>] [--format text\|json] [--json] [--fix] [--dry-run] [--unsafe-fixes]` | Runs `idle-theme-check` rules `IT001`-`IT021` with schema v2 AI JSON reporting, safe `--fix` (`IT009`/`IT011`/`IT016`/`IT018`/`IT019`), and gated `--unsafe-fixes` (`IT002`/`IT021`). |
+| `cargo xtask audit-consumers [--repo <dir>] [--consumers-file <file>] [--only <name>] [--format text\|json] [--fix] [--dry-run] [--unsafe-fixes] [--check-ai-contract]` | Audits one or more consumer repos in-process without running sibling Cargo builds (alias: `consumer-check`). |
 | `cargo xtask export-contract [--out <dir>] [--check]` | Regenerates (or verifies) `ai/AI_UI_CONTRACT.md` and `ai/manifest.json`. |
 | `cargo xtask export-ts [--out <dir>] [--check] [--legacy-aliases]` | Regenerates (or verifies) the 9-file zero-Node TS/CSS bridge under `ts/`. |
 | `cargo xtask verify-determinism` | Regenerates `ai/` and `ts/` twice in memory and asserts SHA-256 byte-for-byte parity with disk (`11/11`). |
@@ -136,5 +137,6 @@ If a required component, variant, token, or icon does not exist in `ai/manifest.
 - [`docs/spec/002-tokens-density-guidelines.md`](docs/spec/002-tokens-density-guidelines.md) — Tokens, palettes, swatches, density, and WCAG specifications
 - [`docs/spec/003-component-icon-catalog.md`](docs/spec/003-component-icon-catalog.md) — Canonical 36-group icon and 35-type component catalog
 - [`docs/plans/001-core-and-guardrails-plan.md`](docs/plans/001-core-and-guardrails-plan.md) — Phase 2 implementation plan (Waves 1-6)
+- [`docs/guides/consumer-audit-and-build-integration.md`](docs/guides/consumer-audit-and-build-integration.md) — Thin wrapper scripts (`scripts/check-theme.{ps1,sh}`), optional `build.rs` integration, and per-repo audit/fix commands
 - [`ai/AI_UI_CONTRACT.md`](ai/AI_UI_CONTRACT.md) — Compact AI ruleset, theme WCAG ratios, and proposal protocol
 - Phase 3 (`docs/plans/002-studio-ui-plan.md`, upcoming) introduces the `crates/idle-theme-studio` desktop workbench.
