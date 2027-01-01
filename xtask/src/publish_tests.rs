@@ -258,6 +258,7 @@ fn publish_commits_releasable_paths_and_pushes_annotated_tag() {
     git(&work, &["commit", "-m", "initial"]);
     git(&work, &["push", "-u", "origin", "main"]);
 
+    write_lf(&work.join("scripts/check-theme.sh"), "#!/usr/bin/env sh\n");
     write_lf(&work.join(".idea/idle-theme.iml"), "<module/>\n");
     write_lf(
         &work.join(".idle-theme-consumers.local.toml"),
@@ -278,6 +279,7 @@ fn publish_commits_releasable_paths_and_pushes_annotated_tag() {
     let cargo_after = fs::read_to_string(work.join("Cargo.toml")).unwrap();
     assert!(cargo_after.contains("version = \"0.1.3\""));
     let tree = git(&work, &["ls-tree", "-r", "--name-only", "HEAD"]);
+    assert!(tree.contains("scripts/check-theme.sh"));
     assert!(!tree.contains(".idea/idle-theme.iml"));
     assert!(!tree.contains(".idle-theme-consumers.local.toml"));
     assert_eq!(git(&work, &["cat-file", "-t", "v0.1.3"]).trim(), "tag");
