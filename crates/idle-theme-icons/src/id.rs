@@ -71,13 +71,13 @@ impl fmt::Display for ParseIconIdError {
 
 impl std::error::Error for ParseIconIdError {}
 
-/// Canonical identifier for all 95 monochrome SVG glyphs across 35 SVG semantic groups.
+/// Canonical identifier for all 102 monochrome SVG glyphs across 35 SVG semantic groups.
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "kebab-case"))]
 pub enum IconId {
-    // Nav (23)
+    // Nav (24)
     Settings,
     Sun,
     Moon,
@@ -101,7 +101,8 @@ pub enum IconId {
     GripVertical,
     Clock,
     Maximize,
-    // Actions (23)
+    HelpCircle,
+    // Actions (26)
     Refresh,
     Play,
     Pause,
@@ -126,7 +127,9 @@ pub enum IconId {
     UserPlus,
     Paperclip,
     File,
-    // Domain (35)
+    Eye,
+    EyeOff,
+    // Domain (39)
     Terminal,
     Activity,
     Thermometer,
@@ -162,6 +165,10 @@ pub enum IconId {
     Video,
     FolderGit,
     Image,
+    Bell,
+    BellOff,
+    MessageSquare,
+    Plug,
     // Lab (13)
     Flask,
     Users,
@@ -179,9 +186,9 @@ pub enum IconId {
 }
 
 impl IconId {
-    /// Complete ordered list of all 95 canonical icon identifiers.
-    pub const ALL: [Self; 95] = [
-        // Nav (23)
+    /// Complete ordered list of all 102 canonical icon identifiers.
+    pub const ALL: [Self; 102] = [
+        // Nav (24)
         Self::Settings,
         Self::Sun,
         Self::Moon,
@@ -205,7 +212,8 @@ impl IconId {
         Self::GripVertical,
         Self::Clock,
         Self::Maximize,
-        // Actions (24)
+        Self::HelpCircle,
+        // Actions (26)
         Self::Refresh,
         Self::Play,
         Self::Pause,
@@ -230,7 +238,9 @@ impl IconId {
         Self::UserPlus,
         Self::Paperclip,
         Self::File,
-        // Domain (35)
+        Self::Eye,
+        Self::EyeOff,
+        // Domain (39)
         Self::Terminal,
         Self::Activity,
         Self::Thermometer,
@@ -266,6 +276,10 @@ impl IconId {
         Self::Video,
         Self::FolderGit,
         Self::Image,
+        Self::Bell,
+        Self::BellOff,
+        Self::MessageSquare,
+        Self::Plug,
         // Lab (13)
         Self::Flask,
         Self::Users,

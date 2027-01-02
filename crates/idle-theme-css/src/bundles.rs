@@ -21,12 +21,15 @@ pub const CONTAINERS_CSS: &str = include_str!("../styles/containers.css");
 pub const CONTROLS_BUTTONS_CSS: &str = include_str!("../styles/controls_buttons.css");
 /// Input, textarea, select, slider, and color-picker styles.
 pub const CONTROLS_INPUTS_CSS: &str = include_str!("../styles/controls_inputs.css");
+/// Masked secret/webhook/token input (`ItSecretInput`) styles.
+pub const SECRET_INPUT_CSS: &str = include_str!("../styles/secret_input.css");
 /// High-stakes slide-to-confirm track, fill, thumb, and keyboard-assist styles.
 pub const SLIDE_CONFIRM_CSS: &str = include_str!("../styles/slide_confirm.css");
 /// Combined controls stylesheet.
 pub const CONTROLS_CSS: &str = concat!(
     include_str!("../styles/controls_buttons.css"),
     include_str!("../styles/controls_inputs.css"),
+    include_str!("../styles/secret_input.css"),
     include_str!("../styles/slide_confirm.css")
 );
 /// Data and media components (`ItDataTable`, `ItBadge`, `.it-dot`, etc.).
@@ -92,6 +95,7 @@ pub const COMPONENTS_CSS: &str = concat!(
     include_str!("../styles/containers.css"),
     include_str!("../styles/controls_buttons.css"),
     include_str!("../styles/controls_inputs.css"),
+    include_str!("../styles/secret_input.css"),
     include_str!("../styles/slide_confirm.css"),
     include_str!("../styles/signal.css"),
     include_str!("../styles/data.css"),
@@ -129,6 +133,7 @@ pub const BASE_BUNDLE_CSS: &str = concat!(
     include_str!("../styles/containers.css"),
     include_str!("../styles/controls_buttons.css"),
     include_str!("../styles/controls_inputs.css"),
+    include_str!("../styles/secret_input.css"),
     include_str!("../styles/slide_confirm.css"),
     include_str!("../styles/signal.css"),
     include_str!("../styles/data.css"),
@@ -168,7 +173,7 @@ pub const TOAST_BUNDLE_CSS: &str = concat!(
     "\n}\n",
 );
 
-/// Named list of all 33 static CSS module files for hygiene and lint checks.
+/// Named list of all 34 static CSS module files for hygiene and lint checks.
 pub const STATIC_STYLESHEETS: &[(&str, &str)] = &[
     ("tokens.css", TOKENS_BASE_CSS),
     ("modifiers.css", MODIFIERS_CSS),
@@ -180,6 +185,7 @@ pub const STATIC_STYLESHEETS: &[(&str, &str)] = &[
     ("containers.css", CONTAINERS_CSS),
     ("controls_buttons.css", CONTROLS_BUTTONS_CSS),
     ("controls_inputs.css", CONTROLS_INPUTS_CSS),
+    ("secret_input.css", SECRET_INPUT_CSS),
     ("slide_confirm.css", SLIDE_CONFIRM_CSS),
     ("signal.css", SIGNAL_CSS),
     ("data.css", DATA_CSS),

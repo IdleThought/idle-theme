@@ -337,10 +337,28 @@ fn thinking_block_surfaces_are_calm_neutral_and_compact_bar_classes_exist() {
         "it-delivery-receipt-sep",
         "it-delivery-receipt-detail",
         "it-delivery-receipt-count",
+        "it-secret-input",
+        "it-secret-input-actions",
     ] {
         assert!(
             DEFINED_IT_CLASSES.contains(&cls),
             "DEFINED_IT_CLASSES missing '{cls}'"
+        );
+    }
+}
+
+#[test]
+fn secret_input_uses_logical_css_and_preserves_focus_ring() {
+    for needle in [
+        ".it-secret-input",
+        ".it-secret-input-actions",
+        "padding-inline-end:",
+        "inset-inline-end:",
+        "box-shadow: var(--it-focus-ring);",
+    ] {
+        assert!(
+            BASE_BUNDLE_CSS.contains(needle),
+            "BASE_BUNDLE_CSS missing secret input invariant '{needle}'"
         );
     }
 }

@@ -5,6 +5,7 @@ use crate::defs_audio;
 use crate::defs_domain;
 use crate::defs_lab;
 use crate::defs_nav;
+use crate::defs_notify;
 use crate::group::{IconCategory, IconGroup};
 use crate::id::{IconId, IconSize};
 
@@ -65,9 +66,9 @@ pub struct IconSpec {
     pub primitives: &'static [SvgPrimitive],
 }
 
-/// Ordered catalog of all 95 canonical icon specifications.
+/// Ordered catalog of all 102 canonical icon specifications.
 pub const ALL_ICONS: &[IconSpec] = &[
-    // Nav (23)
+    // Nav (24)
     defs_nav::SETTINGS,
     defs_nav::SUN,
     defs_nav::MOON,
@@ -91,7 +92,8 @@ pub const ALL_ICONS: &[IconSpec] = &[
     defs_nav::GRIP_VERTICAL,
     defs_nav::CLOCK,
     defs_nav::MAXIMIZE,
-    // Actions (24)
+    defs_notify::HELP_CIRCLE,
+    // Actions (26)
     defs_actions::REFRESH,
     defs_actions::PLAY,
     defs_actions::PAUSE,
@@ -116,7 +118,9 @@ pub const ALL_ICONS: &[IconSpec] = &[
     defs_actions::USER_PLUS,
     defs_actions::PAPERCLIP,
     defs_actions::FILE,
-    // Domain (35)
+    defs_notify::EYE,
+    defs_notify::EYE_OFF,
+    // Domain (39)
     defs_domain::TERMINAL,
     defs_domain::ACTIVITY,
     defs_domain::THERMOMETER,
@@ -152,6 +156,10 @@ pub const ALL_ICONS: &[IconSpec] = &[
     defs_domain::VIDEO,
     defs_domain::FOLDER_GIT,
     defs_domain::IMAGE,
+    defs_notify::BELL,
+    defs_notify::BELL_OFF,
+    defs_notify::MESSAGE_SQUARE,
+    defs_notify::PLUG,
     // Lab (13)
     defs_lab::FLASK,
     defs_lab::USERS,
@@ -195,6 +203,7 @@ pub const fn icon_spec(id: IconId) -> &'static IconSpec {
         IconId::GripVertical => &defs_nav::GRIP_VERTICAL,
         IconId::Clock => &defs_nav::CLOCK,
         IconId::Maximize => &defs_nav::MAXIMIZE,
+        IconId::HelpCircle => &defs_notify::HELP_CIRCLE,
         IconId::Refresh => &defs_actions::REFRESH,
         IconId::Play => &defs_actions::PLAY,
         IconId::Pause => &defs_actions::PAUSE,
@@ -219,6 +228,8 @@ pub const fn icon_spec(id: IconId) -> &'static IconSpec {
         IconId::UserPlus => &defs_actions::USER_PLUS,
         IconId::Paperclip => &defs_actions::PAPERCLIP,
         IconId::File => &defs_actions::FILE,
+        IconId::Eye => &defs_notify::EYE,
+        IconId::EyeOff => &defs_notify::EYE_OFF,
         IconId::Terminal => &defs_domain::TERMINAL,
         IconId::Activity => &defs_domain::ACTIVITY,
         IconId::Thermometer => &defs_domain::THERMOMETER,
@@ -254,6 +265,10 @@ pub const fn icon_spec(id: IconId) -> &'static IconSpec {
         IconId::Video => &defs_domain::VIDEO,
         IconId::FolderGit => &defs_domain::FOLDER_GIT,
         IconId::Image => &defs_domain::IMAGE,
+        IconId::Bell => &defs_notify::BELL,
+        IconId::BellOff => &defs_notify::BELL_OFF,
+        IconId::MessageSquare => &defs_notify::MESSAGE_SQUARE,
+        IconId::Plug => &defs_notify::PLUG,
         IconId::Flask => &defs_lab::FLASK,
         IconId::Users => &defs_lab::USERS,
         IconId::Swords => &defs_lab::SWORDS,

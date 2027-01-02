@@ -28,6 +28,7 @@ export type IconId =
   | "grip-vertical"
   | "clock"
   | "maximize"
+  | "help-circle"
   | "refresh"
   | "play"
   | "pause"
@@ -52,6 +53,8 @@ export type IconId =
   | "user-plus"
   | "paperclip"
   | "file"
+  | "eye"
+  | "eye-off"
   | "terminal"
   | "activity"
   | "thermometer"
@@ -87,6 +90,10 @@ export type IconId =
   | "video"
   | "folder-git"
   | "image"
+  | "bell"
+  | "bell-off"
+  | "message-square"
+  | "plug"
   | "flask"
   | "users"
   | "swords"
@@ -133,6 +140,7 @@ export const ICON_SPECS: Record<IconId, readonly IconPrimitiveSpec[]> = {
   "grip-vertical": [{ kind: "circle", cx: 9, cy: 6, r: 1.3, filled: true }, { kind: "circle", cx: 15, cy: 6, r: 1.3, filled: true }, { kind: "circle", cx: 9, cy: 12, r: 1.3, filled: true }, { kind: "circle", cx: 15, cy: 12, r: 1.3, filled: true }, { kind: "circle", cx: 9, cy: 18, r: 1.3, filled: true }, { kind: "circle", cx: 15, cy: 18, r: 1.3, filled: true }],
   "clock": [{ kind: "circle", cx: 12, cy: 12, r: 9, filled: false }, { kind: "polyline", points: "12 7 12 12 15.5 14", filled: false }],
   "maximize": [{ kind: "polyline", points: "15 3.5 20.5 3.5 20.5 9", filled: false }, { kind: "polyline", points: "9 20.5 3.5 20.5 3.5 15", filled: false }, { kind: "line", x1: 20.5, y1: 3.5, x2: 14, y2: 10 }, { kind: "line", x1: 3.5, y1: 20.5, x2: 10, y2: 14 }],
+  "help-circle": [{ kind: "circle", cx: 12, cy: 12, r: 9, filled: false }, { kind: "path", d: "M9.2 9.2 A2.8 2.8 0 0 1 14.8 9.2 C14.8 11.2 12 11.6 12 13.5", filled: false }, { kind: "line", x1: 12, y1: 17, x2: 12.01, y2: 17 }],
   "refresh": [{ kind: "path", d: "M19.5 9.5 A8 8 0 1 0 20 12.5", filled: false }, { kind: "polyline", points: "19.5 4.5 19.5 9.5 14.5 9.5", filled: false }],
   "play": [{ kind: "polygon", points: "7 4.5 19.5 12 7 19.5", filled: true }],
   "pause": [{ kind: "rect", x: 6.5, y: 4.5, width: 4, height: 15, rx: 1, filled: false }, { kind: "rect", x: 13.5, y: 4.5, width: 4, height: 15, rx: 1, filled: false }],
@@ -157,6 +165,8 @@ export const ICON_SPECS: Record<IconId, readonly IconPrimitiveSpec[]> = {
   "user-plus": [{ kind: "circle", cx: 9, cy: 7.5, r: 3.5, filled: false }, { kind: "path", d: "M3 20 L3 18 A4 4 0 0 1 7 14 L11 14 A4 4 0 0 1 15 18 L15 20", filled: false }, { kind: "line", x1: 18.5, y1: 8, x2: 18.5, y2: 14 }, { kind: "line", x1: 15.5, y1: 11, x2: 21.5, y2: 11 }],
   "paperclip": [{ kind: "path", d: "M20.5 11.2 L11.4 20.3 A5.5 5.5 0 0 1 3.6 12.5 L12.7 3.4 A3.7 3.7 0 0 1 17.9 8.6 L8.8 17.7 A1.8 1.8 0 0 1 6.3 15.2 L14.5 7", filled: false }],
   "file": [{ kind: "path", d: "M14 3 L6 3 A2 2 0 0 0 4 5 L4 19 A2 2 0 0 0 6 21 L18 21 A2 2 0 0 0 20 19 L20 9 Z", filled: false }, { kind: "polyline", points: "14 3 14 9 20 9", filled: false }],
+  "eye": [{ kind: "path", d: "M2.5 12 C4.8 7.5 8.1 5.5 12 5.5 C15.9 5.5 19.2 7.5 21.5 12 C19.2 16.5 15.9 18.5 12 18.5 C8.1 18.5 4.8 16.5 2.5 12 Z", filled: false }, { kind: "circle", cx: 12, cy: 12, r: 3, filled: false }],
+  "eye-off": [{ kind: "path", d: "M9.9 5.8 C10.6 5.6 11.3 5.5 12 5.5 C15.9 5.5 19.2 7.5 21.5 12 C20.7 13.5 19.7 14.8 18.5 15.8", filled: false }, { kind: "path", d: "M5.6 8.2 C4.4 9.2 3.3 10.5 2.5 12 C4.8 16.5 8.1 18.5 12 18.5 C12.9 18.5 13.7 18.4 14.5 18.2", filled: false }, { kind: "path", d: "M9.9 9.9 A3 3 0 0 0 14.1 14.1", filled: false }, { kind: "line", x1: 3, y1: 3, x2: 21, y2: 21 }],
   "terminal": [{ kind: "rect", x: 3, y: 4, width: 18, height: 16, rx: 2.5, filled: false }, { kind: "polyline", points: "7 9.5 10.5 12.5 7 15.5", filled: false }, { kind: "line", x1: 12.5, y1: 15.5, x2: 17, y2: 15.5 }],
   "activity": [{ kind: "polyline", points: "2.5 12 6.5 12 9.5 4.5 14.5 19.5 17.5 12 21.5 12", filled: false }],
   "thermometer": [{ kind: "path", d: "M14 13.6 L14 5 A2 2 0 0 0 10 5 L10 13.6 A4 4 0 1 0 14 13.6 Z", filled: false }],
@@ -192,6 +202,10 @@ export const ICON_SPECS: Record<IconId, readonly IconPrimitiveSpec[]> = {
   "video": [{ kind: "rect", x: 2.5, y: 6, width: 13, height: 12, rx: 2, filled: false }, { kind: "polygon", points: "15.5 10.5 21.5 7 21.5 17 15.5 13.5", filled: false }],
   "folder-git": [{ kind: "path", d: "M3 18.5 L3 6 A2 2 0 0 1 5 4 L9.5 4 L11.5 6.5 L19 6.5 A2 2 0 0 1 21 8.5 L21 18.5 A2 2 0 0 1 19 20.5 L5 20.5 A2 2 0 0 1 3 18.5 Z", filled: false }, { kind: "circle", cx: 12, cy: 13.5, r: 2, filled: false }, { kind: "line", x1: 7, y1: 13.5, x2: 10, y2: 13.5 }, { kind: "line", x1: 14, y1: 13.5, x2: 17, y2: 13.5 }],
   "image": [{ kind: "rect", x: 3, y: 4, width: 18, height: 16, rx: 2, filled: false }, { kind: "circle", cx: 8.5, cy: 9.5, r: 1.5, filled: false }, { kind: "polyline", points: "21 15 16 10 6 20", filled: false }],
+  "bell": [{ kind: "path", d: "M6 8.5 A6 6 0 0 1 18 8.5 C18 14.5 20.5 16.5 20.5 16.5 L3.5 16.5 C3.5 16.5 6 14.5 6 8.5 Z", filled: false }, { kind: "path", d: "M10.3 20 A2 2 0 0 0 13.7 20", filled: false }],
+  "bell-off": [{ kind: "path", d: "M8.6 3.5 A6 6 0 0 1 18 8.5 C18 11.2 18.6 13.1 19.3 14.4", filled: false }, { kind: "path", d: "M6.1 9.5 C5.8 14.4 3.5 16.5 3.5 16.5 L16.5 16.5", filled: false }, { kind: "path", d: "M10.3 20 A2 2 0 0 0 13.7 20", filled: false }, { kind: "line", x1: 3, y1: 3, x2: 21, y2: 21 }],
+  "message-square": [{ kind: "path", d: "M20.5 15 A2 2 0 0 1 18.5 17 L7.5 17 L3.5 21 L3.5 5.5 A2 2 0 0 1 5.5 3.5 L18.5 3.5 A2 2 0 0 1 20.5 5.5 Z", filled: false }],
+  "plug": [{ kind: "line", x1: 9, y1: 3, x2: 9, y2: 8 }, { kind: "line", x1: 15, y1: 3, x2: 15, y2: 8 }, { kind: "path", d: "M6 8 L18 8 L18 11.5 A6 6 0 0 1 6 11.5 Z", filled: false }, { kind: "line", x1: 12, y1: 17.5, x2: 12, y2: 21 }],
   "flask": [{ kind: "path", d: "M9.5 3.5 L14.5 3.5 M10 3.5 L10 9.5 L4.5 18 A2 2 0 0 0 6.2 21 L17.8 21 A2 2 0 0 0 19.5 18 L14 9.5 L14 3.5", filled: false }, { kind: "line", x1: 7.5, y1: 15, x2: 16.5, y2: 15 }],
   "users": [{ kind: "circle", cx: 9, cy: 8, r: 3.5, filled: false }, { kind: "path", d: "M3 20 L3 18 A4 4 0 0 1 7 14 L11 14 A4 4 0 0 1 15 18 L15 20", filled: false }, { kind: "circle", cx: 16.5, cy: 8.5, r: 2.5, filled: false }, { kind: "path", d: "M21 20 L21 18.5 A3.5 3.5 0 0 0 18 15", filled: false }],
   "swords": [{ kind: "line", x1: 14.5, y1: 14.5, x2: 20, y2: 20 }, { kind: "line", x1: 18, y1: 14, x2: 14, y2: 18 }, { kind: "path", d: "M4 4 L7 4 L15.5 12.5 L12.5 15.5 L4 7 Z", filled: false }, { kind: "path", d: "M20 4 L17 4 L13 8 M8.5 12.5 L4 20 M6 14 L10 18", filled: false }],

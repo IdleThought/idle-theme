@@ -301,6 +301,8 @@ fn view3_gallery_renders_all_five_categories_and_primitives() {
         "aria-checked=\"mixed\"",
         "it-radio-card",
         "it-input",
+        "it-secret-input",
+        "it-secret-input-actions",
         "it-textarea",
         "it-select",
         "it-slider",

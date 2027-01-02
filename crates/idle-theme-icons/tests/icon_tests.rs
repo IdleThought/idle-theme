@@ -10,8 +10,8 @@ use idle_theme_icons::{
 
 #[test]
 fn exhaustive_93_icons_and_37_semantic_groups() {
-    assert_eq!(IconId::ALL.len(), 95);
-    assert_eq!(ALL_ICONS.len(), 95);
+    assert_eq!(IconId::ALL.len(), 102);
+    assert_eq!(ALL_ICONS.len(), 102);
     assert_eq!(IconGroup::ALL.len(), 37);
     assert_eq!(IconCategory::ALL.len(), 4);
 
@@ -190,6 +190,67 @@ fn orchestration_icons_parse_and_group_correctly() {
 }
 
 #[test]
+fn notification_visibility_and_guide_icons_parse_and_group_correctly() {
+    let expected = [
+        (
+            "help-circle",
+            IconId::HelpCircle,
+            IconCategory::Nav,
+            IconGroup::InfoHelp,
+        ),
+        ("info", IconId::Info, IconCategory::Nav, IconGroup::InfoHelp),
+        (
+            "eye",
+            IconId::Eye,
+            IconCategory::Actions,
+            IconGroup::SafetyShield,
+        ),
+        (
+            "eye-off",
+            IconId::EyeOff,
+            IconCategory::Actions,
+            IconGroup::SafetyShield,
+        ),
+        (
+            "bell",
+            IconId::Bell,
+            IconCategory::Domain,
+            IconGroup::InboxNotifications,
+        ),
+        (
+            "bell-off",
+            IconId::BellOff,
+            IconCategory::Domain,
+            IconGroup::InboxNotifications,
+        ),
+        (
+            "message-square",
+            IconId::MessageSquare,
+            IconCategory::Domain,
+            IconGroup::InboxNotifications,
+        ),
+        (
+            "send",
+            IconId::Send,
+            IconCategory::Domain,
+            IconGroup::SendShare,
+        ),
+        (
+            "plug",
+            IconId::Plug,
+            IconCategory::Domain,
+            IconGroup::SendShare,
+        ),
+    ];
+    for (slug, id, cat, group) in expected {
+        assert_eq!(IconId::from_slug(slug), Some(id));
+        assert_eq!(id.spec().category, cat);
+        assert_eq!(id.spec().group, group);
+        assert!(group.icons().contains(&id));
+    }
+}
+
+#[test]
 fn category_counts_match_plan_contract() {
     let nav = ALL_ICONS
         .iter()
@@ -207,8 +268,8 @@ fn category_counts_match_plan_contract() {
         .iter()
         .filter(|s| s.category == IconCategory::Lab)
         .count();
-    assert_eq!((nav, actions, domain, lab), (23, 24, 35, 13));
-    assert_eq!(nav + actions + domain + lab, 95);
+    assert_eq!((nav, actions, domain, lab), (24, 26, 39, 13));
+    assert_eq!(nav + actions + domain + lab, 102);
 }
 
 #[test]

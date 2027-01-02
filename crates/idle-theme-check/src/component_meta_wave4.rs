@@ -154,4 +154,26 @@ pub(crate) const WAVE4_COMPONENTS: &[ComponentSpec] = &[
         &["default"],
         "Idempotent document contextmenu listener suppressing non-editable chrome menus while preserving editable/selection/[data-it-context-menu] menus.",
     ),
+    spec(
+        "ItSecretInput",
+        "Actions & Controls",
+        &[
+            ".it-secret-input",
+            ".it-secret-input-actions",
+            ".it-input",
+            ".it-input-error",
+            ".it-icon-btn",
+        ],
+        &["masked", "revealed", "configured"],
+        &["default", "sm"],
+        &[
+            "default",
+            "hover",
+            "focus-visible",
+            "disabled",
+            "invalid",
+            "configured",
+        ],
+        "Masked password/text toggle with Eye/EyeOff ItIconButton (aria-pressed, Show/Hide secret aria-label), optional Clear button, configured_mask placeholder, autocomplete=off, spellcheck=false, and aria-invalid/aria-describedby error linkage.",
+    ),
 ];

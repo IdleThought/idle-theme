@@ -2009,6 +2009,7 @@ version = "0.2.10"
 dependencies = [
  "dioxus",
  "dioxus-ssr",
+ "idle-theme-check",
  "idle-theme-core",
  "idle-theme-css",
  "idle-theme-icons",

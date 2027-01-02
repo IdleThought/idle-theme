@@ -68,6 +68,12 @@ fn showcase_primary() -> Element {
                     ItRadioCard { selected: true, heading: "Opt", description: "Desc" }
                 }
                 ItSearchInput { value: "q", on_clear: move |_| {} }
+                ItSecretInput {
+                    value: "",
+                    configured_mask: "Configured (****1234)",
+                    aria_label: "Webhook token",
+                    on_clear: move |_| {},
+                }
                 ItInput { value: "x", error: "Err" }
                 ItTextarea { value: "y", error: "Err" }
                 ItSelect { options: opts, value: "v1" }

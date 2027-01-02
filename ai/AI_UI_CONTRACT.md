@@ -1,7 +1,7 @@
 # idle-theme AI UI Contract
 
 - Version: `0.2.10` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`
-- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `95` icons / `37` groups, `180` vars, `467` classes).
+- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `102` icons / `37` groups, `180` vars, `469` classes).
 
 ## Top 10 Non-Negotiable UI Rules
 
@@ -62,7 +62,7 @@
 
 ## Canonical Components (by Category)
 
-- **Actions & Controls:** `ItButton`, `ItButtonGroup`, `ItIconButton`, `ItThemeToggle`, `ItSegmented`, `ItSwitch`, `ItCheckbox`, `ItRadioGroup`, `ItRadioCard`, `ItInput`, `ItSearchInput`, `ItTextarea`, `ItSelect`, `ItSlider`, `ItSlideToConfirm`, `ItColorPicker`, `ItField`, `ItSettingRow`, `ItHotkeyInput`
+- **Actions & Controls:** `ItButton`, `ItButtonGroup`, `ItIconButton`, `ItThemeToggle`, `ItSegmented`, `ItSwitch`, `ItCheckbox`, `ItRadioGroup`, `ItRadioCard`, `ItInput`, `ItSearchInput`, `ItTextarea`, `ItSelect`, `ItSlider`, `ItSlideToConfirm`, `ItColorPicker`, `ItField`, `ItSettingRow`, `ItHotkeyInput`, `ItSecretInput`
 - **Agent & Workflows:** `ItTurnStatusBar`, `ItConversationTimeline`, `ItAgentMessage`, `ItPromptComposer`, `ItPhasePipeline`, `ItBlockingNotice`, `ItVideoClipPreview`, `ItRepoPinSidebar`, `ItRepoNavItem`, `ItDualAgentWorkspace`, `ItAgentPaneHeader`, `ItComposerTargetBar`, `ItAgentActivityStream`, `ItThinkingBlock`, `ItPlanChecklist`, `ItToolActivityRow`, `ItLiveHeartbeatStrip`, `ItAutoScrollPane`, `ItToolActivityGroup`, `ItAttachmentDropZone`, `ItAttachmentChip`, `ItDeliveryReceipt`
 - **App Shell:** `ItAppShell`, `ItTopBar`, `ItSidebar`, `ItStatusFooter`, `ItContextualStrip`, `ItSplitPane`, `ItSettingsShell`, `ItPageHeader`, `ItToolbar`, `ItNavLinkFrame`, `ItNavItemContent`, `ItSmartContextMenuGuard`
 - **Containers:** `ItCard`, `ItPanel`, `ItKpiTile`, `ItDisclosure`, `ItTabBar`, `ItTile`, `ItTileHeader`, `ItFormGrid`, `ItExpandablePreview`
@@ -71,11 +71,11 @@
 - **Provider & Icons:** `ItThemeProvider`, `ItDensityZone`, `ItIcon`
 - **Settings:** `ItAppearanceSettingsPanel`
 
-## Icons (95 SVG Variants across 37 Semantic Groups)
+## Icons (102 SVG Variants across 37 Semantic Groups)
 
-- **nav (23):** settings, sun, moon, panel-left, close, info, search, layout-grid, home, arrow-left, arrow-right, arrow-up, arrow-down, arrow-left-right, chevron-left, chevron-right, chevron-down, chevron-up, chevrons-up-down, more-horizontal, grip-vertical, clock, maximize
-- **actions (24):** refresh, play, pause, stop, plus, minus, pin, check, alert-triangle, alert-circle, x-circle, external-link, star, star-filled, copy, trash, save, folder-open, download, upload, loader, user-plus, paperclip, file
-- **domain (35):** terminal, activity, thermometer, zap, shield-check, lock, key-round, send, mail, cpu, memory, gpu, network, hard-drive, list-tree, trending-up, tv, layers, mic, mic-off, headphones, headphones-off, volume, volume-mute, volume-low, phone, phone-call, phone-off, phone-incoming, phone-missed, git-branch, git-commit, video, folder-git, image
+- **nav (24):** settings, sun, moon, panel-left, close, info, search, layout-grid, home, arrow-left, arrow-right, arrow-up, arrow-down, arrow-left-right, chevron-left, chevron-right, chevron-down, chevron-up, chevrons-up-down, more-horizontal, grip-vertical, clock, maximize, help-circle
+- **actions (26):** refresh, play, pause, stop, plus, minus, pin, check, alert-triangle, alert-circle, x-circle, external-link, star, star-filled, copy, trash, save, folder-open, download, upload, loader, user-plus, paperclip, file, eye, eye-off
+- **domain (39):** terminal, activity, thermometer, zap, shield-check, lock, key-round, send, mail, cpu, memory, gpu, network, hard-drive, list-tree, trending-up, tv, layers, mic, mic-off, headphones, headphones-off, volume, volume-mute, volume-low, phone, phone-call, phone-off, phone-incoming, phone-missed, git-branch, git-commit, video, folder-git, image, bell, bell-off, message-square, plug
 - **lab (13):** flask, users, swords, crosshair, brain, trophy, dice, bar-chart, line-chart, scroll-text, repeat, sparkles, bot
 - Group 33 (`status_presence_dot`): CSS `.it-dot`. Group 36 (`app_branding_tray`): app-owned brand assets.
 

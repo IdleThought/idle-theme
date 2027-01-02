@@ -130,7 +130,7 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
         manifest["accent_swatches"].as_array().map(Vec::len),
         Some(11)
     );
-    assert_eq!(manifest["icons"].as_array().map(Vec::len), Some(95));
+    assert_eq!(manifest["icons"].as_array().map(Vec::len), Some(102));
     assert_eq!(manifest["icon_groups"].as_array().map(Vec::len), Some(37));
 
     let midnight = manifest["themes"]
@@ -259,6 +259,7 @@ fn assert_component_categories_and_classes(contract_md: &str, components: &[Valu
         "ItDeliveryReceipt",
         "ItStatusRow",
         "ItSmartContextMenuGuard",
+        "ItSecretInput",
     ] {
         assert!(
             components.iter().any(|c| c["id"] == id),

@@ -10,6 +10,7 @@ pub mod defs_audio;
 pub mod defs_domain;
 pub mod defs_lab;
 pub mod defs_nav;
+pub mod defs_notify;
 pub mod group;
 pub mod id;
 pub mod render;

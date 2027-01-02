@@ -2795,6 +2795,35 @@
       "variants": [
         "default"
       ]
+    },
+    {
+      "aria_requirements": "Masked password/text toggle with Eye/EyeOff ItIconButton (aria-pressed, Show/Hide secret aria-label), optional Clear button, configured_mask placeholder, autocomplete=off, spellcheck=false, and aria-invalid/aria-describedby error linkage.",
+      "category": "Actions & Controls",
+      "css_classes": [
+        ".it-secret-input",
+        ".it-secret-input-actions",
+        ".it-input",
+        ".it-input-error",
+        ".it-icon-btn"
+      ],
+      "id": "ItSecretInput",
+      "sizes": [
+        "default",
+        "sm"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible",
+        "disabled",
+        "invalid",
+        "configured"
+      ],
+      "variants": [
+        "masked",
+        "revealed",
+        "configured"
+      ]
     }
   ],
   "css_prefix": "--it-",
@@ -2856,7 +2885,8 @@
     {
       "disposition": "Svg",
       "icons": [
-        "info"
+        "info",
+        "help-circle"
       ],
       "id": "info_help"
     },
@@ -3064,21 +3094,27 @@
       "icons": [
         "shield-check",
         "lock",
-        "key-round"
+        "key-round",
+        "eye",
+        "eye-off"
       ],
       "id": "safety_shield"
     },
     {
       "disposition": "Svg",
       "icons": [
-        "send"
+        "send",
+        "plug"
       ],
       "id": "send_share"
     },
     {
       "disposition": "Svg",
       "icons": [
-        "mail"
+        "mail",
+        "bell",
+        "bell-off",
+        "message-square"
       ],
       "id": "inbox_notifications"
     },
@@ -3330,6 +3366,14 @@
       "slug": "maximize"
     },
     {
+      "aria_hint": "Help",
+      "category": "nav",
+      "default_size_px": 16,
+      "group": "info_help",
+      "id": "HelpCircle",
+      "slug": "help-circle"
+    },
+    {
       "aria_hint": "Refresh",
       "category": "actions",
       "default_size_px": 16,
@@ -3520,6 +3564,22 @@
       "group": "save_export_import",
       "id": "File",
       "slug": "file"
+    },
+    {
+      "aria_hint": "Show",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "safety_shield",
+      "id": "Eye",
+      "slug": "eye"
+    },
+    {
+      "aria_hint": "Hide",
+      "category": "actions",
+      "default_size_px": 16,
+      "group": "safety_shield",
+      "id": "EyeOff",
+      "slug": "eye-off"
     },
     {
       "aria_hint": "Console",
@@ -3800,6 +3860,38 @@
       "group": "hardware_monitors",
       "id": "Image",
       "slug": "image"
+    },
+    {
+      "aria_hint": "Notifications",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "inbox_notifications",
+      "id": "Bell",
+      "slug": "bell"
+    },
+    {
+      "aria_hint": "Notifications muted",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "inbox_notifications",
+      "id": "BellOff",
+      "slug": "bell-off"
+    },
+    {
+      "aria_hint": "Messages",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "inbox_notifications",
+      "id": "MessageSquare",
+      "slug": "message-square"
+    },
+    {
+      "aria_hint": "Integration",
+      "category": "domain",
+      "default_size_px": 16,
+      "group": "send_share",
+      "id": "Plug",
+      "slug": "plug"
     },
     {
       "aria_hint": "Experiments",
@@ -5987,6 +6079,8 @@
       "it-repo-sidebar",
       "it-repo-sidebar-head",
       "it-root",
+      "it-secret-input",
+      "it-secret-input-actions",
       "it-segmented",
       "it-segmented-btn",
       "it-select",

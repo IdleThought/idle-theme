@@ -30,6 +30,7 @@ mod overlay_geom;
 mod overlay_portal;
 pub mod overlays;
 pub mod provider;
+pub mod secret_input;
 pub mod settings;
 pub mod shell;
 mod shell_nav;
@@ -94,6 +95,7 @@ pub use provider::{
     ItDensityZone, ItThemeContext, ItThemeProvider, ItThemeProviderProps, try_use_it_theme,
     use_it_theme,
 };
+pub use secret_input::ItSecretInput;
 pub use settings::{
     ItAppearanceSettingsPanel, ItAppearanceSettingsPanelProps, ItDualProfileState,
     ItProfileAccentChange, ItProfileKind, ItProfileThemeSelection, ItSettingsBanner,

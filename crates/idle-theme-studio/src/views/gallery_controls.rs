@@ -5,8 +5,9 @@ use idle_theme_core::{HexColor, ThemeKind};
 use idle_theme_dioxus::{
     ItBadge, ItButton, ItButtonGroup, ItButtonSize, ItButtonVariant, ItCard, ItCheckbox,
     ItColorPicker, ItIconButton, ItIconButtonVariant, ItInput, ItPanel, ItRadioCard, ItRadioGroup,
-    ItSearchInput, ItSegmented, ItSegmentedOption, ItSelect, ItSelectOption, ItSlideConfirmVariant,
-    ItSlideToConfirm, ItSlider, ItSwitch, ItTextarea, ItThemeToggle, ItTone, use_it_theme,
+    ItSearchInput, ItSecretInput, ItSegmented, ItSegmentedOption, ItSelect, ItSelectOption,
+    ItSlideConfirmVariant, ItSlideToConfirm, ItSlider, ItSwitch, ItTextarea, ItThemeToggle, ItTone,
+    use_it_theme,
 };
 use idle_theme_icons::IconId;
 
@@ -216,6 +217,8 @@ fn BadgeOpticalStripCard(controls: GalleryControls) -> Element {
 fn InputsAndRangeCard(controls: GalleryControls) -> Element {
     let mut text_val = use_signal(|| "idle-studio-node-01".to_string());
     let mut search_val = use_signal(String::new);
+    let mut secret_val = use_signal(String::new);
+    let mut secret_mask = use_signal(|| Some("Configured (****1234)".to_string()));
     let mut note_val = use_signal(|| "Token-driven multiline note specimen.".to_string());
     let mut select_val = use_signal(|| "liquid".to_string());
     let mut slider_val = use_signal(|| 65.0_f64);
@@ -243,6 +246,22 @@ fn InputsAndRangeCard(controls: GalleryControls) -> Element {
                     disabled: controls.disabled,
                     oninput: move |evt: FormEvent| search_val.set(evt.value()),
                     on_clear: move |_| search_val.set(String::new()),
+                }
+                ItSecretInput {
+                    id: "gallery-demo-secret".to_string(),
+                    value: secret_val.read().clone(),
+                    placeholder: "Enter webhook URL or API key...".to_string(),
+                    configured_mask: secret_mask.read().clone(),
+                    aria_label: "Webhook secret input".to_string(),
+                    size: controls.btn_size,
+                    invalid: controls.error,
+                    error: err_msg.clone(),
+                    disabled: controls.disabled,
+                    on_input: move |next| secret_val.set(next),
+                    on_clear: move |_| {
+                        secret_val.set(String::new());
+                        secret_mask.set(None);
+                    },
                 }
                 ItTextarea {
                     id: "gallery-demo-textarea".to_string(),

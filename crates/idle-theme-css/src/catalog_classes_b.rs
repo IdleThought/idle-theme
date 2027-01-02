@@ -81,6 +81,8 @@ pub(crate) const CLASSES_B: &[&str] = &[
     "it-repo-sidebar",
     "it-repo-sidebar-head",
     "it-root",
+    "it-secret-input",
+    "it-secret-input-actions",
     "it-segmented",
     "it-segmented-btn",
     "it-select",
