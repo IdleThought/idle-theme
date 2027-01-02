@@ -19,8 +19,11 @@ use crate::views::overview_sections::{
 pub fn OverviewView(state: Signal<StudioState>) -> Element {
     let mut search_query = use_signal(String::new);
     let mut active_tab = use_signal(|| "all".to_string());
-    let snap = state.read().clone();
-    let resolved = snap.resolved_theme();
+    let meta_memo = use_memo(move || {
+        let st = state.read();
+        (st.resolved_theme(), st.inspect_spacing)
+    });
+    let (resolved, inspect_spacing) = *meta_memo.read();
     let min_ratio = resolved.wcag_report().min_ratio();
     let (wcag_tone, wcag_icon, wcag_grade) = wcag_headline_badge(min_ratio);
     let query = search_query.read().clone();
@@ -48,7 +51,7 @@ pub fn OverviewView(state: Signal<StudioState>) -> Element {
                     ItBadge { tone: wcag_tone, leading_icon: wcag_icon,
                         span { class: "it-num", "{wcag_grade} {round2(min_ratio):.2}:1" }
                     }
-                    if snap.inspect_spacing {
+                    if inspect_spacing {
                         span { class: "studio-inspect-chip", "data-it-inspect=\"spacing\"" }
                     }
                 },

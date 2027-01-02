@@ -2,6 +2,7 @@
 
 use core::fmt::Write as _;
 use std::collections::BTreeMap;
+use std::sync::OnceLock;
 
 use dioxus::prelude::*;
 use idle_theme_core::{
@@ -35,8 +36,8 @@ pub fn ThemeGallerySection(
     /// Invoked with `(theme_id, kind)` when the user chooses a theme card.
     on_select_theme: EventHandler<(String, ThemeKind)>,
 ) -> Element {
-    let preview_css = build_gallery_stylesheet(&custom_themes);
     let total_count = DARK_THEMES.len() + LIGHT_THEMES.len() + custom_themes.len();
+    let custom_for_css = custom_themes.clone();
 
     rsx! {
         ItCard {
@@ -46,7 +47,7 @@ pub fn ThemeGallerySection(
                     span { class: "it-num", "{total_count} themes" }
                 }
             },
-            style { "{preview_css}" }
+            GalleryStylesheet { custom_themes: custom_for_css }
             ThemeGroup {
                 heading: "Dark Themes",
                 themes: DARK_THEMES.to_vec(),
@@ -245,16 +246,33 @@ pub fn AccentPickerSection(
     }
 }
 
-fn build_gallery_stylesheet(custom_themes: &[ThemeDefinition]) -> String {
-    let mut css = String::with_capacity(4096);
-    for theme in DARK_THEMES
-        .iter()
-        .chain(LIGHT_THEMES.iter())
-        .chain(custom_themes.iter())
-    {
+#[component]
+fn GalleryStylesheet(custom_themes: Vec<ThemeDefinition>) -> Element {
+    let builtin_css = builtin_gallery_stylesheet();
+    if custom_themes.is_empty() {
+        return rsx! {
+            style { "{builtin_css}" }
+        };
+    }
+    let mut css = String::with_capacity(builtin_css.len() + custom_themes.len() * 256);
+    css.push_str(builtin_css);
+    for theme in &custom_themes {
         write_theme_card_rules(&mut css, theme);
     }
-    css
+    rsx! {
+        style { "{css}" }
+    }
+}
+
+fn builtin_gallery_stylesheet() -> &'static str {
+    static BUILTIN: OnceLock<String> = OnceLock::new();
+    BUILTIN.get_or_init(|| {
+        let mut css = String::with_capacity(4096);
+        for theme in DARK_THEMES.iter().chain(LIGHT_THEMES.iter()) {
+            write_theme_card_rules(&mut css, theme);
+        }
+        css
+    })
 }
 
 fn write_theme_card_rules(css: &mut String, theme: &ThemeDefinition) {

@@ -95,6 +95,9 @@ pub(crate) fn check_rust_urls(
         return;
     }
     for s in &scan.strings {
+        if !s.value.contains("://") {
+            continue;
+        }
         let lower = s.value.to_ascii_lowercase();
         let has_asset_ctx = lower.contains("@import")
             || lower.contains("url(")
@@ -190,6 +193,9 @@ fn check_asset_tag_url(ctx: &RuleContext<'_>, rel: &str, tag: &HtmlTag, out: &mu
 }
 
 fn contains_css_url_external(value: &str) -> bool {
+    if !value.contains('(') || !value.contains("://") {
+        return false;
+    }
     let lower = value.to_ascii_lowercase();
     let mut rest = lower.as_str();
     while let Some(pos) = rest.find("url(") {
@@ -204,6 +210,9 @@ fn contains_css_url_external(value: &str) -> bool {
 }
 
 fn contains_external_url(text: &str) -> bool {
+    if !text.contains("://") {
+        return false;
+    }
     let lower = text.to_ascii_lowercase();
     for scheme in ["http://", "https://"] {
         let mut rest = lower.as_str();
@@ -223,6 +232,10 @@ fn contains_external_url(text: &str) -> bool {
 
 /// Detects Windows drive paths or Unix `/Users/<name>/` / `/home/<name>/` segments.
 fn find_local_path_leak(line: &str) -> Option<usize> {
+    let bytes = line.as_bytes();
+    if !bytes.contains(&b'/') && !bytes.contains(&b':') {
+        return None;
+    }
     let lower = line.to_ascii_lowercase();
     for prefix in ["/users/", "/home/"] {
         let mut rest = lower.as_str();
@@ -241,7 +254,6 @@ fn find_local_path_leak(line: &str) -> Option<usize> {
             rest = after;
         }
     }
-    let bytes = line.as_bytes();
     for i in 0..bytes.len().saturating_sub(3) {
         if !bytes[i].is_ascii_alphabetic() || bytes[i + 1] != b':' {
             continue;

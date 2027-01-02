@@ -103,6 +103,17 @@ pub fn inspect_workspace(
     root: &Path,
     repo_name: &str,
 ) -> Result<Option<CargoWorkspaceSnapshot>, CheckError> {
+    inspect_workspace_with_options(root, repo_name, true)
+}
+
+/// Inspects `root/Cargo.toml` and workspace members, optionally skipping `Cargo.lock`.
+///
+/// Returns `Ok(None)` when `root/Cargo.toml` does not exist.
+pub fn inspect_workspace_with_options(
+    root: &Path,
+    repo_name: &str,
+    include_lockfile: bool,
+) -> Result<Option<CargoWorkspaceSnapshot>, CheckError> {
     let manifest_abs = root.join("Cargo.toml");
     if !manifest_abs.is_file() {
         return Ok(None);
@@ -166,9 +177,13 @@ pub fn inspect_workspace(
         }
     }
 
-    let lock_abs = root.join("Cargo.lock");
-    let lockfile = if lock_abs.is_file() {
-        Some(inspect_lockfile(&lock_abs)?)
+    let lockfile = if include_lockfile {
+        let lock_abs = root.join("Cargo.lock");
+        if lock_abs.is_file() {
+            Some(inspect_lockfile(&lock_abs)?)
+        } else {
+            None
+        }
     } else {
         None
     };

@@ -1,10 +1,14 @@
 //! Reusable consumer repository theme-audit runner backing `cargo xtask audit-consumers`.
 
 use core::fmt::Write as _;
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use idle_theme_check::{FixOptions, LintConfig, LintReport, export_contract, run_lint_with_fixes};
+use idle_theme_check::{
+    FixOptions, LintConfig, LintReport, render_contract_files, run_lint_with_fixes,
+    verify_contract_files,
+};
 
 use crate::TaskResult;
 use crate::publish_manifest::{load_consumers, resolve_consumer_path};
@@ -57,13 +61,18 @@ pub struct ConsumerAuditSummary {
 /// Runs in-process theme guardrail audits across target repositories without invoking Cargo builds.
 pub fn run_audit_consumers(ws_root: &Path, opts: &AuditOptions) -> TaskResult<bool> {
     let targets = resolve_targets(ws_root, opts)?;
+    let expected_contract = if opts.check_ai_contract {
+        Some(render_contract_files().map_err(|e| format!("render contract: {e}"))?)
+    } else {
+        None
+    };
     let mut entries = Vec::with_capacity(targets.len());
     let mut repos_checked = 0usize;
     let mut repos_with_errors = 0usize;
     let mut repos_skipped = 0usize;
 
     for (name, path) in targets {
-        let entry = audit_one_repo(&name, &path, opts);
+        let entry = audit_one_repo(&name, &path, opts, expected_contract.as_ref());
         match entry.status.as_str() {
             "skipped_missing" | "skipped_unreadable" => repos_skipped += 1,
             "ok" => repos_checked += 1,
@@ -139,7 +148,12 @@ fn derive_repo_label(raw: &Path, ws_root: &Path) -> String {
         .to_string()
 }
 
-fn audit_one_repo(name: &str, repo_path: &Path, opts: &AuditOptions) -> ConsumerAuditEntry {
+fn audit_one_repo(
+    name: &str,
+    repo_path: &Path,
+    opts: &AuditOptions,
+    expected_contract: Option<&BTreeMap<String, String>>,
+) -> ConsumerAuditEntry {
     match repo_path.try_exists() {
         Ok(true) if repo_path.is_dir() => {}
         Ok(true) => {
@@ -201,7 +215,9 @@ fn audit_one_repo(name: &str, repo_path: &Path, opts: &AuditOptions) -> Consumer
 
     let mut detail_parts = Vec::new();
     let mut ai_drift = false;
-    if opts.check_ai_contract && export_contract(&repo_path.join("ai"), true).is_err() {
+    if let Some(expected) = expected_contract
+        && verify_contract_files(&repo_path.join("ai"), expected).is_err()
+    {
         ai_drift = true;
         detail_parts.push("ai/ contract drift or missing".to_string());
     }
@@ -228,7 +244,8 @@ fn sanitize_error(msg: &str, repo_path: &Path) -> String {
 }
 
 fn format_audit_json(summary: &ConsumerAuditSummary) -> TaskResult<String> {
-    let mut out = String::from("{\n");
+    let mut out = String::with_capacity(summary.entries.len().saturating_mul(256) + 128);
+    out.push_str("{\n");
     let _ = writeln!(out, "  \"schema_version\": {},", summary.schema_version);
     let _ = writeln!(out, "  \"repos_checked\": {},", summary.repos_checked);
     let _ = writeln!(
@@ -242,16 +259,15 @@ fn format_audit_json(summary: &ConsumerAuditSummary) -> TaskResult<String> {
         out.push('\n');
     }
     for (idx, entry) in summary.entries.iter().enumerate() {
-        out.push_str("    {\n");
-        let _ = writeln!(out, "      \"name\": {},", json_str(&entry.name));
-        let _ = writeln!(out, "      \"status\": {}", json_str(&entry.status));
+        out.push_str("    {\n      \"name\": ");
+        write_json_str(&mut out, &entry.name);
+        out.push_str(",\n      \"status\": ");
+        write_json_str(&mut out, &entry.status);
         if let Some(detail) = &entry.detail {
-            out.truncate(out.len().saturating_sub(1));
-            out.push_str(",\n");
-            let _ = writeln!(out, "      \"detail\": {}", json_str(detail));
+            out.push_str(",\n      \"detail\": ");
+            write_json_str(&mut out, detail);
         }
         if let Some(report) = &entry.report {
-            out.truncate(out.len().saturating_sub(1));
             out.push_str(",\n      \"report\": ");
             let r_json = report
                 .to_json_pretty()
@@ -263,8 +279,10 @@ fn format_audit_json(summary: &ConsumerAuditSummary) -> TaskResult<String> {
                 out.push_str(line);
                 out.push('\n');
             }
+            out.push_str("    }");
+        } else {
+            out.push_str("\n    }");
         }
-        out.push_str("    }");
         if idx + 1 < summary.entries.len() {
             out.push(',');
         }
@@ -279,8 +297,7 @@ fn format_audit_json(summary: &ConsumerAuditSummary) -> TaskResult<String> {
     Ok(out)
 }
 
-fn json_str(s: &str) -> String {
-    let mut out = String::with_capacity(s.len() + 2);
+fn write_json_str(out: &mut String, s: &str) {
     out.push('"');
     for ch in s.chars() {
         match ch {
@@ -296,7 +313,6 @@ fn json_str(s: &str) -> String {
         }
     }
     out.push('"');
-    out
 }
 
 fn print_audit_text(summary: &ConsumerAuditSummary) {

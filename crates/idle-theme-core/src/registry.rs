@@ -63,7 +63,7 @@ pub fn validate_theme_id(input: &str) -> Result<(), ThemeError> {
 
 /// Converts an arbitrary display name into a valid kebab-case `ThemeId`.
 pub fn slugify_theme_id(name: &str) -> Result<ThemeId, ThemeError> {
-    let mut out = String::new();
+    let mut out = String::with_capacity(name.len().min(64));
     let mut last_dash = false;
     for ch in name.chars() {
         if ch.is_ascii_alphanumeric() {
@@ -130,6 +130,9 @@ impl ThemeId {
 
     /// Parses and validates a borrowed theme ID string.
     pub fn parse(id: &str) -> Result<Self, ThemeError> {
+        if let Some(builtin) = BUILTIN_THEMES.iter().find(|t| t.id.as_str() == id) {
+            return Ok(builtin.id.clone());
+        }
         validate_theme_id(id)?;
         Ok(Self(Cow::Owned(id.to_string())))
     }
@@ -230,9 +233,7 @@ impl ThemeRegistry {
     #[must_use]
     pub fn get(&self, id: &str) -> Option<&ThemeDefinition> {
         let resolved = resolve_theme_alias(id);
-        BUILTIN_THEMES
-            .iter()
-            .find(|t| t.id.as_str() == resolved)
+        find_builtin_theme(resolved)
             .or_else(|| self.custom.iter().find(|t| t.id.as_str() == resolved))
     }
 
@@ -244,14 +245,10 @@ impl ThemeRegistry {
         {
             return found;
         }
-        let fallback_id = match kind {
-            ThemeKind::Dark => DEFAULT_DARK_THEME_ID,
-            ThemeKind::Light => DEFAULT_LIGHT_THEME_ID,
-        };
-        BUILTIN_THEMES
-            .iter()
-            .find(|t| t.id.as_str() == fallback_id)
-            .unwrap_or(&BUILTIN_THEMES[0])
+        match kind {
+            ThemeKind::Dark => &BUILTIN_THEMES[0],
+            ThemeKind::Light => &BUILTIN_THEMES[10],
+        }
     }
 
     /// Registers a new custom theme, rejecting built-in or duplicate IDs.

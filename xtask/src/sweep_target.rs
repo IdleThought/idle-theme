@@ -12,7 +12,7 @@ pub(crate) use crate::sweep_target_fs::{
     is_symlink_or_reparse_meta, remove_dir_no_follow,
 };
 use crate::sweep_target_fs::{
-    effective_mtime_no_follow, is_real_dir, normalize_for_compare, wipe_dir_contents,
+    dir_stats_no_follow, is_real_dir, normalize_for_compare, wipe_dir_contents,
 };
 
 /// Default maximum age in days for active-dev `target/` pruning.
@@ -99,20 +99,22 @@ pub(crate) fn clean_target_preserving_exe(
     }
 
     let bytes_before = dir_size_no_follow(target_dir);
-    let preserved_norm = preserve_exe.and_then(|exe| {
-        if is_strict_ancestor(target_dir, exe) {
-            Some(normalize_for_compare(exe))
-        } else {
-            None
-        }
+    let target_norm = preserve_exe.and_then(|exe| {
+        let norm_t = normalize_for_compare(target_dir);
+        let norm_e = normalize_for_compare(exe);
+        (norm_t != norm_e && norm_e.starts_with(&norm_t)).then_some((norm_t, norm_e))
     });
 
     let mut summary = TargetWipeSummary {
         bytes_before,
         ..TargetWipeSummary::default()
     };
-    wipe_dir_contents(target_dir, preserved_norm.as_deref(), dry_run, &mut summary);
-    summary.bytes_after = if dry_run {
+    let (dn, pn) = match &target_norm {
+        Some((t, e)) => (Some(t.as_path()), Some(e.as_path())),
+        None => (None, None),
+    };
+    wipe_dir_contents(target_dir, dn, pn, dry_run, &mut summary);
+    summary.bytes_after = if dry_run || summary.skipped_entries.is_empty() {
         bytes_before.saturating_sub(summary.bytes_reclaimed)
     } else {
         dir_size_no_follow(target_dir)
@@ -196,7 +198,7 @@ pub(crate) fn sweep_with_budget(
             Err(err) => summary.skipped_entries.push(err),
         }
     }
-    summary.bytes_after = if dry_run {
+    summary.bytes_after = if dry_run || summary.skipped_entries.is_empty() {
         bytes_before.saturating_sub(summary.bytes_reclaimed)
     } else {
         dir_size_no_follow(target_dir)
@@ -324,9 +326,10 @@ fn collect_build_hash_candidates(build_dir: &Path, out: &mut Vec<PruneCandidate>
             if !is_real_dir(&hash_path) {
                 continue;
             }
+            let (size, mtime) = dir_stats_no_follow(&hash_path);
             versions.push(PruneCandidate {
-                size: dir_size_no_follow(&hash_path),
-                mtime: effective_mtime_no_follow(&hash_path),
+                size,
+                mtime,
                 path: hash_path,
             });
         }
@@ -345,9 +348,10 @@ fn collect_incremental_candidates(inc_dir: &Path, out: &mut Vec<PruneCandidate>)
         if !is_real_dir(&session_path) {
             continue;
         }
+        let (size, mtime) = dir_stats_no_follow(&session_path);
         out.push(PruneCandidate {
-            size: dir_size_no_follow(&session_path),
-            mtime: effective_mtime_no_follow(&session_path),
+            size,
+            mtime,
             path: session_path,
         });
     }

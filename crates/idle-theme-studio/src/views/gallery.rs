@@ -200,8 +200,12 @@ pub fn ComponentGalleryPanel(state: Signal<StudioState>, init: GalleryInit) -> E
         btn_size: *btn_size.read(),
         icon_slot: *icon_slot.read(),
     };
-    let snap = state.read().clone();
-    let resolved = snap.resolved_theme();
+    let meta_memo = use_memo(move || {
+        let st = state.read();
+        let resolved = st.resolved_theme();
+        (resolved.density, resolved.glass, st.inspect_spacing)
+    });
+    let (active_density, active_glass, inspect_spacing) = *meta_memo.read();
 
     let tabs = vec![
         gallery_tab(GalleryCategory::All),
@@ -220,8 +224,8 @@ pub fn ComponentGalleryPanel(state: Signal<StudioState>, init: GalleryInit) -> E
                 description: "Live interactive catalog of canonical It* primitives across all 6 categories with real state toggles and overlay triggers.".to_string(),
                 actions: rsx! {
                     ItBadge { tone: ItTone::Accent, "{active_cat.label()}" }
-                    ItBadge { tone: ItTone::Neutral, "{resolved.density:?} / {resolved.glass:?}" }
-                    if snap.inspect_spacing {
+                    ItBadge { tone: ItTone::Neutral, "{active_density:?} / {active_glass:?}" }
+                    if inspect_spacing {
                         span { class: "studio-inspect-chip", "data-it-inspect=\"spacing\"" }
                     }
                 },

@@ -1,6 +1,7 @@
 //! WCAG 2.1 relative luminance, contrast ratio, and theme reporting.
 
 use std::borrow::Cow;
+use std::sync::LazyLock;
 
 use serde::{Deserialize, Serialize};
 
@@ -72,14 +73,22 @@ impl WcagGrade {
     }
 }
 
+static LINEAR_CHANNEL_LUT: LazyLock<[f64; 256]> = LazyLock::new(|| {
+    let mut lut = [0.0_f64; 256];
+    for (idx, slot) in lut.iter_mut().enumerate() {
+        let s = f64::from(idx as u8) / 255.0;
+        *slot = if s <= WCAG_LINEAR_THRESHOLD {
+            s / 12.92
+        } else {
+            ((s + 0.055) / 1.055).powf(2.4)
+        };
+    }
+    lut
+});
+
 /// Computes the WCAG 2.1 linearized channel value for an 8-bit sRGB component.
 fn linearize_channel(channel: u8) -> f64 {
-    let s = f64::from(channel) / 255.0;
-    if s <= WCAG_LINEAR_THRESHOLD {
-        s / 12.92
-    } else {
-        ((s + 0.055) / 1.055).powf(2.4)
-    }
+    LINEAR_CHANNEL_LUT[usize::from(channel)]
 }
 
 /// Computes the WCAG 2.1 relative luminance (`0.0..=1.0`) of an `Rgb8`.
@@ -90,13 +99,15 @@ pub fn relative_luminance(color: Rgb8) -> f64 {
         + 0.0722 * linearize_channel(color.b)
 }
 
+fn contrast_ratio_lum(la: f64, lb: f64) -> f64 {
+    let (lighter, darker) = if la >= lb { (la, lb) } else { (lb, la) };
+    (lighter + 0.05) / (darker + 0.05)
+}
+
 /// Computes the WCAG 2.1 contrast ratio (`1.0..=21.0`) between two colors.
 #[must_use]
 pub fn contrast_ratio(a: Rgb8, b: Rgb8) -> f64 {
-    let la = relative_luminance(a);
-    let lb = relative_luminance(b);
-    let (lighter, darker) = if la >= lb { (la, lb) } else { (lb, la) };
-    (lighter + 0.05) / (darker + 0.05)
+    contrast_ratio_lum(relative_luminance(a), relative_luminance(b))
 }
 
 /// Rounds a floating-point value to 2 decimal places.
@@ -105,16 +116,20 @@ pub fn round2(value: f64) -> f64 {
     (value * 100.0).round() / 100.0
 }
 
+fn accent_ink_from_lum(bg_lum: f64) -> (HexColor, f64) {
+    let dark_ratio = contrast_ratio_lum(bg_lum, relative_luminance(HexColor::DARK_INK.as_rgb()));
+    let light_ratio = contrast_ratio_lum(bg_lum, relative_luminance(HexColor::WHITE.as_rgb()));
+    if dark_ratio >= light_ratio {
+        (HexColor::DARK_INK, dark_ratio)
+    } else {
+        (HexColor::WHITE, light_ratio)
+    }
+}
+
 /// Picks the higher-contrast foreground ink (`#120d24` or `#ffffff`) for a solid fill color.
 #[must_use]
 pub fn accent_ink_for_color(bg: Rgb8) -> HexColor {
-    let dark_ratio = contrast_ratio(bg, HexColor::DARK_INK.as_rgb());
-    let light_ratio = contrast_ratio(bg, HexColor::WHITE.as_rgb());
-    if dark_ratio >= light_ratio {
-        HexColor::DARK_INK
-    } else {
-        HexColor::WHITE
-    }
+    accent_ink_from_lum(relative_luminance(bg)).0
 }
 
 /// A labeled contrast measurement pair.
@@ -277,13 +292,12 @@ impl WcagReport {
 /// Evaluates the 2-part accent contrast meter against a surface color.
 #[must_use]
 pub fn evaluate_accent_meter(accent: Rgb8, surface: Rgb8) -> AccentContrastMeter {
-    let recommended_ink = accent_ink_for_color(accent);
+    let l_accent = relative_luminance(accent);
+    let l_surface = relative_luminance(surface);
+    let (recommended_ink, ink_ratio) = accent_ink_from_lum(l_accent);
     AccentContrastMeter {
-        on_surface: ContrastPair::new("accent_on_surface", contrast_ratio(accent, surface)),
-        ink_on_accent: ContrastPair::new(
-            "accent_ink_on_accent",
-            contrast_ratio(recommended_ink.as_rgb(), accent),
-        ),
+        on_surface: ContrastPair::new("accent_on_surface", contrast_ratio_lum(l_accent, l_surface)),
+        ink_on_accent: ContrastPair::new("accent_ink_on_accent", ink_ratio),
         recommended_ink,
     }
 }
@@ -291,61 +305,67 @@ pub fn evaluate_accent_meter(accent: Rgb8, surface: Rgb8) -> AccentContrastMeter
 /// Evaluates the full 13-pair WCAG 2.1 report for a `ThemePalette`.
 #[must_use]
 pub fn evaluate_palette_wcag(palette: &ThemePalette) -> WcagReport {
-    let canvas = palette.bg_canvas.as_rgb();
-    let surface = palette.bg_surface.as_rgb();
-    let elevated = palette.bg_elevated.as_rgb();
-    let tp = palette.text_primary.as_rgb();
-    let ts = palette.text_secondary.as_rgb();
-    let tm = palette.text_muted.as_rgb();
-    let accent = palette.accent_primary.as_rgb();
-    let accent_ink = accent_ink_for_color(accent).as_rgb();
+    let l_canvas = relative_luminance(palette.bg_canvas.as_rgb());
+    let l_surface = relative_luminance(palette.bg_surface.as_rgb());
+    let l_elevated = relative_luminance(palette.bg_elevated.as_rgb());
+    let l_tp = relative_luminance(palette.text_primary.as_rgb());
+    let l_ts = relative_luminance(palette.text_secondary.as_rgb());
+    let l_tm = relative_luminance(palette.text_muted.as_rgb());
+    let l_accent = relative_luminance(palette.accent_primary.as_rgb());
+    let (_, accent_ink_ratio) = accent_ink_from_lum(l_accent);
+    let l_safe = relative_luminance(palette.status_safe.as_rgb());
+    let l_warn = relative_luminance(palette.status_warn.as_rgb());
+    let l_danger = relative_luminance(palette.status_danger.as_rgb());
 
     WcagReport {
         text_primary_on_canvas: ContrastPair::new(
             "text_primary_on_canvas",
-            contrast_ratio(tp, canvas),
+            contrast_ratio_lum(l_tp, l_canvas),
         ),
         text_primary_on_surface: ContrastPair::new(
             "text_primary_on_surface",
-            contrast_ratio(tp, surface),
+            contrast_ratio_lum(l_tp, l_surface),
         ),
         text_primary_on_elevated: ContrastPair::new(
             "text_primary_on_elevated",
-            contrast_ratio(tp, elevated),
+            contrast_ratio_lum(l_tp, l_elevated),
         ),
         text_secondary_on_surface: ContrastPair::new(
             "text_secondary_on_surface",
-            contrast_ratio(ts, surface),
+            contrast_ratio_lum(l_ts, l_surface),
         ),
-        text_muted_on_canvas: ContrastPair::new("text_muted_on_canvas", contrast_ratio(tm, canvas)),
+        text_muted_on_canvas: ContrastPair::new(
+            "text_muted_on_canvas",
+            contrast_ratio_lum(l_tm, l_canvas),
+        ),
         text_muted_on_surface: ContrastPair::new(
             "text_muted_on_surface",
-            contrast_ratio(tm, surface),
+            contrast_ratio_lum(l_tm, l_surface),
         ),
         text_muted_on_elevated: ContrastPair::new(
             "text_muted_on_elevated",
-            contrast_ratio(tm, elevated),
+            contrast_ratio_lum(l_tm, l_elevated),
         ),
-        accent_on_surface: ContrastPair::new("accent_on_surface", contrast_ratio(accent, surface)),
+        accent_on_surface: ContrastPair::new(
+            "accent_on_surface",
+            contrast_ratio_lum(l_accent, l_surface),
+        ),
         accent_on_elevated: ContrastPair::new(
             "accent_on_elevated",
-            contrast_ratio(accent, elevated),
+            contrast_ratio_lum(l_accent, l_elevated),
         ),
-        accent_ink_on_accent: ContrastPair::new(
-            "accent_ink_on_accent",
-            contrast_ratio(accent_ink, accent),
-        ),
+        accent_ink_on_accent: ContrastPair::new("accent_ink_on_accent", accent_ink_ratio),
         status_safe_on_surface: ContrastPair::new(
             "status_safe_on_surface",
-            contrast_ratio(palette.status_safe.as_rgb(), surface),
+            contrast_ratio_lum(l_safe, l_surface),
         ),
         status_warn_on_surface: ContrastPair::new(
             "status_warn_on_surface",
-            contrast_ratio(palette.status_warn.as_rgb(), surface),
+            contrast_ratio_lum(l_warn, l_surface),
         ),
         status_danger_on_surface: ContrastPair::new(
             "status_danger_on_surface",
-            contrast_ratio(palette.status_danger.as_rgb(), surface),
+            contrast_ratio_lum(l_danger, l_surface),
         ),
     }
 }

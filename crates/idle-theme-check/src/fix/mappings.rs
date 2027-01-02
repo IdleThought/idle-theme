@@ -1,30 +1,5 @@
 //! Canonical deterministic replacement mappings shared by `advice` and `fix` handlers.
 
-use std::collections::BTreeMap;
-
-use idle_theme_css::LEGACY_ALIAS_CSS;
-
-use crate::scan::css::{extract_var_refs, parse_css};
-
-/// Builds `--legacy-name -> --it-canonical` map from `LEGACY_ALIAS_CSS`.
-#[must_use]
-pub(crate) fn legacy_var_map() -> BTreeMap<String, String> {
-    let mut map = BTreeMap::new();
-    let doc = parse_css(LEGACY_ALIAS_CSS);
-    for decl in doc.declarations {
-        if !decl.property.starts_with("--") || decl.property.starts_with("--it-") {
-            continue;
-        }
-        if let Some(target) = extract_var_refs(&decl.value)
-            .into_iter()
-            .find(|name| name.starts_with("--it-"))
-        {
-            map.insert(decl.property, target);
-        }
-    }
-    map
-}
-
 /// Maps physical CSS directional properties (`IT019`) to logical equivalents.
 #[must_use]
 pub(crate) fn logical_property_name(prop: &str) -> Option<&'static str> {

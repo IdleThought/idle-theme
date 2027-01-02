@@ -1,13 +1,14 @@
 //! View 2 companion panels: scoped live preview, 13-pair WCAG audit, and 11-swatch matrix.
 
 use core::fmt::Write as _;
+use std::sync::OnceLock;
 
 use dioxus::prelude::*;
 use idle_theme_core::{
-    BUILTIN_SWATCHES, HexColor, ThemeDefinition, ThemeKind, WcagGrade, evaluate_accent_meter,
-    evaluate_palette_wcag, resolve_theme, round2,
+    BUILTIN_SWATCHES, HexColor, ResolvedTheme, ThemeDefinition, ThemeKind, WcagGrade,
+    evaluate_accent_meter, evaluate_palette_wcag, resolve_theme, round2,
 };
-use idle_theme_css::{EmitOptions, ScopeTarget, emit_theme_css};
+use idle_theme_css::{EmitOptions, ScopeTarget, SeriesNamespace, emit_theme_css};
 use idle_theme_dioxus::{
     ItAlertTone, ItBadge, ItBanner, ItButton, ItButtonGroup, ItButtonSize, ItButtonVariant, ItCard,
     ItChartFrame, ItChartLegendItem, ItColorPicker, ItKpiTile, ItKpiVariant, ItTone,
@@ -26,23 +27,18 @@ const PREVIEW_LINES: [&str; 4] = [
 /// Embedded `.it-preview-scope` live mini-card scoped to the edited theme definition.
 #[component]
 pub fn EditorPreviewCard(state: Signal<StudioState>, edited_theme: ThemeDefinition) -> Element {
-    let snap = state.read().clone();
-    let ns = snap.series_namespace();
-    let resolved = resolve_theme(
-        &snap.config,
-        &snap.registry,
-        snap.host_defaults(),
-        snap.os_prefers_dark_sim,
-    );
-    let scoped_css = emit_theme_css(
-        &resolved,
-        &EmitOptions {
-            scope: ScopeTarget::Selector(".studio-editor-preview"),
-            series_namespace: ns,
-            emit_legacy_aliases: false,
-            emit_modifiers: true,
-        },
-    );
+    let preview_memo = use_memo(move || {
+        let st = state.read();
+        let ns = st.series_namespace();
+        let resolved = resolve_theme(
+            &st.config,
+            &st.registry,
+            st.host_defaults(),
+            st.os_prefers_dark_sim,
+        );
+        (resolved, ns)
+    });
+    let (resolved, ns) = *preview_memo.read();
     let legend: Vec<ItChartLegendItem> = (0..4)
         .map(|i| ItChartLegendItem {
             label: series_slot_label(i, ns).to_string(),
@@ -54,7 +50,7 @@ pub fn EditorPreviewCard(state: Signal<StudioState>, edited_theme: ThemeDefiniti
 
     rsx! {
         ItCard { heading: "Live Scoped Preview".to_string(),
-            style { id: "studio-editor-preview-css", "{scoped_css}" }
+            EditorPreviewStyle { resolved, ns }
             section {
                 class: "it-preview-scope studio-editor-preview",
                 aria_label: "Edited theme preview",
@@ -150,8 +146,14 @@ pub fn AccentPolarityTesterCard(
 ) -> Element {
     let kind = edited_theme.kind;
     let surface = edited_theme.palette.bg_surface;
-    let snap = state.read().clone();
-    let matrix_css = build_swatch_matrix_css(kind);
+    let accent_memo = use_memo(move || {
+        let st = state.read();
+        (
+            st.config.accent_swatch_id.clone(),
+            st.config.vibe.accent_override,
+        )
+    });
+    let (selected_swatch_id, custom_hex) = accent_memo.read().clone();
 
     rsx! {
         ItCard {
@@ -159,11 +161,11 @@ pub fn AccentPolarityTesterCard(
             actions: rsx! {
                 ItBadge { tone: ItTone::Neutral, uppercase: true, "{kind.as_str()}" }
             },
-            style { id: "studio-editor-swatch-matrix", "{matrix_css}" }
+            SwatchMatrixStyle { kind }
             div { class: "studio-stack-sm",
                 ItColorPicker {
-                    selected_swatch_id: snap.config.accent_swatch_id.clone(),
-                    custom_hex: snap.config.vibe.accent_override,
+                    selected_swatch_id,
+                    custom_hex,
                     kind: Some(kind),
                     surface_bg: Some(surface),
                     compact: true,
@@ -215,6 +217,31 @@ pub fn AccentPolarityTesterCard(
             }
         }
     }
+}
+
+#[component]
+fn EditorPreviewStyle(resolved: ResolvedTheme, ns: SeriesNamespace) -> Element {
+    let scoped_css = emit_theme_css(
+        &resolved,
+        &EmitOptions {
+            scope: ScopeTarget::Selector(".studio-editor-preview"),
+            series_namespace: ns,
+            emit_legacy_aliases: false,
+            emit_modifiers: true,
+        },
+    );
+    rsx! { style { id: "studio-editor-preview-css", "{scoped_css}" } }
+}
+
+#[component]
+fn SwatchMatrixStyle(kind: ThemeKind) -> Element {
+    static DARK: OnceLock<String> = OnceLock::new();
+    static LIGHT: OnceLock<String> = OnceLock::new();
+    let css = match kind {
+        ThemeKind::Dark => DARK.get_or_init(|| build_swatch_matrix_css(ThemeKind::Dark)),
+        ThemeKind::Light => LIGHT.get_or_init(|| build_swatch_matrix_css(ThemeKind::Light)),
+    };
+    rsx! { style { id: "studio-editor-swatch-matrix", "{css}" } }
 }
 
 fn build_swatch_matrix_css(kind: ThemeKind) -> String {

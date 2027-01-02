@@ -1,5 +1,7 @@
 //! View 4 companion panel: 4-size optical preview, group notes, ARIA inspector, and copy tools.
 
+use std::sync::OnceLock;
+
 use dioxus::prelude::*;
 use idle_theme_dioxus::{
     ItAlertTone, ItBadge, ItBanner, ItButton, ItButtonGroup, ItButtonSize, ItButtonVariant, ItCard,
@@ -207,7 +209,7 @@ pub fn Group36Banner() -> Element {
     }
 }
 
-/// Filters all 71 [`IconSpec`] entries by search text, category, and semantic group.
+/// Filters all [`IconSpec`] entries by search text, category, and semantic group using a cached index.
 #[must_use]
 pub fn filter_icons(
     query: &str,
@@ -215,33 +217,68 @@ pub fn filter_icons(
     group: Option<IconGroup>,
 ) -> Vec<&'static IconSpec> {
     let q = query.trim().to_ascii_lowercase();
-    ALL_ICONS
+    icon_search_index()
         .iter()
-        .filter(|spec| {
+        .filter(|entry| {
             if let Some(cat) = category
-                && spec.category != cat
+                && entry.spec.category != cat
             {
                 return false;
             }
             if let Some(grp) = group
-                && !grp.icons().contains(&spec.id)
+                && !entry.groups.contains(&grp)
             {
                 return false;
             }
             if q.is_empty() {
                 return true;
             }
-            let variant = format!("{:?}", spec.id).to_ascii_lowercase();
-            variant.contains(&q)
-                || spec.slug.to_ascii_lowercase().contains(&q)
-                || spec.aria_hint.to_ascii_lowercase().contains(&q)
-                || spec.category.as_str().to_ascii_lowercase().contains(&q)
-                || spec.group.as_str().to_ascii_lowercase().contains(&q)
-                || icon_groups_for(spec.id)
-                    .iter()
-                    .any(|g| g.as_str().to_ascii_lowercase().contains(&q))
+            entry.variant_lower.contains(&q)
+                || entry.slug_lower.contains(&q)
+                || entry.aria_lower.contains(&q)
+                || entry.cat_lower.contains(&q)
+                || entry.group_lower.contains(&q)
+                || entry.groups_lower.iter().any(|g| g.contains(&q))
         })
+        .map(|entry| entry.spec)
         .collect()
+}
+
+struct IconSearchEntry {
+    spec: &'static IconSpec,
+    variant_lower: String,
+    slug_lower: String,
+    aria_lower: String,
+    cat_lower: String,
+    group_lower: String,
+    groups: Vec<IconGroup>,
+    groups_lower: Vec<String>,
+}
+
+fn icon_search_index() -> &'static [IconSearchEntry] {
+    static INDEX: OnceLock<Vec<IconSearchEntry>> = OnceLock::new();
+    INDEX.get_or_init(|| {
+        ALL_ICONS
+            .iter()
+            .map(|spec| {
+                let groups = icon_groups_for(spec.id);
+                let groups_lower = groups
+                    .iter()
+                    .map(|g| g.as_str().to_ascii_lowercase())
+                    .collect();
+                IconSearchEntry {
+                    spec,
+                    variant_lower: format!("{:?}", spec.id).to_ascii_lowercase(),
+                    slug_lower: spec.slug.to_ascii_lowercase(),
+                    aria_lower: spec.aria_hint.to_ascii_lowercase(),
+                    cat_lower: spec.category.as_str().to_ascii_lowercase(),
+                    group_lower: spec.group.as_str().to_ascii_lowercase(),
+                    groups,
+                    groups_lower,
+                }
+            })
+            .collect()
+    })
 }
 
 /// Returns all semantic action groups referencing `id`.

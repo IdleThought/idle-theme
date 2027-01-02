@@ -16,10 +16,23 @@ pub(crate) fn next_owner_id() -> u64 {
     NEXT_OVERLAY_ID.fetch_add(1, Ordering::Relaxed)
 }
 
+pub(crate) fn bool_peek(sig: Signal<bool>) -> bool {
+    sig.try_peek().ok().is_some_and(|g| *g)
+}
+
+pub(crate) fn set_bool_if_changed(sig: &mut Signal<bool>, value: bool) {
+    if sig.try_peek().ok().is_some_and(|g| *g != value)
+        && let Ok(mut g) = sig.try_write()
+    {
+        *g = value;
+    }
+}
+
 #[derive(Clone, PartialEq)]
 pub(crate) struct PortalOverlay {
     pub(crate) owner_id: u64,
     pub(crate) seq: u64,
+    pub(crate) owner_active: Signal<bool>,
     pub(crate) content: String,
     pub(crate) heading: Option<String>,
     pub(crate) body: Option<Element>,
@@ -77,12 +90,10 @@ impl ItOverlayContext {
     }
 
     pub(crate) fn set_tooltip_hovered(&mut self, hovered: bool) {
-        if let Ok(mut g) = self.tooltip_hovered.try_write() {
-            *g = hovered;
-        }
+        set_bool_if_changed(&mut self.tooltip_hovered, hovered);
     }
     pub(crate) fn is_tooltip_hovered(&self) -> bool {
-        self.tooltip_hovered.try_peek().ok().is_some_and(|g| *g)
+        bool_peek(self.tooltip_hovered)
     }
     pub(crate) fn notify_escape(&mut self) {
         let _ = Self::bump_seq(self.escape_seq);
@@ -100,13 +111,15 @@ impl ItOverlayContext {
             .unwrap_or_default()
     }
     pub(crate) fn set_tooltip_config(&mut self, cfg: ItTooltipConfig) {
-        if self
+        let changed = self
             .tooltip_config
             .try_peek()
             .ok()
-            .is_some_and(|cur| *cur != cfg)
-            && let Ok(mut slot) = self.tooltip_config.try_write()
-        {
+            .is_some_and(|cur| *cur != cfg);
+        if !changed {
+            return;
+        }
+        if let Ok(mut slot) = self.tooltip_config.try_write() {
             *slot = cfg;
         }
         if !cfg.enabled {
@@ -134,42 +147,75 @@ impl ItOverlayContext {
     pub(crate) fn seq_matches(seq_sig: Signal<u64>, expected: u64) -> bool {
         expected != 0 && seq_sig.try_peek().ok().is_some_and(|g| *g == expected)
     }
-    pub(crate) fn next_tooltip_seq(&mut self) -> u64 {
-        let next = Self::bump_seq(self.tooltip_seq);
+    fn clear_active_tooltip(&mut self) {
+        let prev_owner = self
+            .active_tooltip
+            .try_peek()
+            .ok()
+            .and_then(|g| g.as_ref().map(|item| item.owner_active));
+        let Some(mut owner_sig) = prev_owner else {
+            return;
+        };
+        set_bool_if_changed(&mut owner_sig, false);
         if let Ok(mut active) = self.active_tooltip.try_write() {
             *active = None;
         }
+    }
+    fn clear_active_infotip(&mut self) {
+        let prev_owner = self
+            .active_infotip
+            .try_peek()
+            .ok()
+            .and_then(|g| g.as_ref().map(|item| item.owner_active));
+        let Some(mut owner_sig) = prev_owner else {
+            return;
+        };
+        set_bool_if_changed(&mut owner_sig, false);
+        if let Ok(mut active) = self.active_infotip.try_write() {
+            *active = None;
+        }
+    }
+    pub(crate) fn next_tooltip_seq(&mut self) -> u64 {
+        let next = Self::bump_seq(self.tooltip_seq);
+        self.clear_active_tooltip();
         next
     }
     pub(crate) fn next_infotip_seq(&mut self) -> u64 {
         let next = Self::bump_seq(self.infotip_seq);
-        if let Ok(mut active) = self.active_infotip.try_write() {
-            *active = None;
-        }
+        self.clear_active_infotip();
         self.set_infotip_popover_hovered(false);
         next
     }
-    pub(crate) fn set_tooltip_if_seq(&mut self, overlay: PortalOverlay) {
-        if Self::seq_matches(self.tooltip_seq, overlay.seq)
-            && let Ok(mut active) = self.active_tooltip.try_write()
-        {
+    pub(crate) fn set_tooltip_if_seq(&mut self, mut overlay: PortalOverlay) {
+        if !Self::seq_matches(self.tooltip_seq, overlay.seq) {
+            return;
+        }
+        self.clear_active_tooltip();
+        set_bool_if_changed(&mut overlay.owner_active, true);
+        if let Ok(mut active) = self.active_tooltip.try_write() {
             *active = Some(overlay);
         }
     }
-    pub(crate) fn set_infotip_if_seq(&mut self, overlay: PortalOverlay) {
-        if Self::seq_matches(self.infotip_seq, overlay.seq)
-            && let Ok(mut active) = self.active_infotip.try_write()
-        {
+    pub(crate) fn set_infotip_if_seq(&mut self, mut overlay: PortalOverlay) {
+        if !Self::seq_matches(self.infotip_seq, overlay.seq) {
+            return;
+        }
+        self.clear_active_infotip();
+        set_bool_if_changed(&mut overlay.owner_active, true);
+        if let Ok(mut active) = self.active_infotip.try_write() {
             *active = Some(overlay);
         }
     }
     pub(crate) fn set_infotip_popover_hovered(&mut self, hovered: bool) {
-        if let Ok(mut g) = self.infotip_popover_hovered.try_write() {
-            *g = hovered;
-        }
+        set_bool_if_changed(&mut self.infotip_popover_hovered, hovered);
     }
     pub(crate) fn set_infotip_pinned(&mut self, owner_id: u64, pinned: bool) {
-        if let Ok(mut active) = self.active_infotip.try_write()
+        let needs_update = self.active_infotip.try_peek().ok().is_some_and(|g| {
+            g.as_ref()
+                .is_some_and(|item| item.owner_id == owner_id && item.pinned != pinned)
+        });
+        if needs_update
+            && let Ok(mut active) = self.active_infotip.try_write()
             && let Some(item) = active.as_mut()
             && item.owner_id == owner_id
         {
@@ -184,6 +230,18 @@ impl ItOverlayContext {
     ) {
         if !Self::seq_matches(seq_sig, seq) {
             return;
+        }
+        let prev_owner = if pos.is_none() {
+            active_sig.try_peek().ok().and_then(|g| {
+                g.as_ref()
+                    .filter(|item| item.seq == seq)
+                    .map(|item| item.owner_active)
+            })
+        } else {
+            None
+        };
+        if let Some(mut owner_sig) = prev_owner {
+            set_bool_if_changed(&mut owner_sig, false);
         }
         if let Ok(mut active) = active_sig.try_write()
             && let Some(item) = active.as_mut()
@@ -200,11 +258,7 @@ impl ItOverlayContext {
     pub(crate) fn dismiss_tooltip(&mut self) {
         let _ = Self::bump_seq(self.tooltip_seq);
         self.set_tooltip_hovered(false);
-        if let Ok(mut active) = self.active_tooltip.try_write()
-            && active.is_some()
-        {
-            *active = None;
-        }
+        self.clear_active_tooltip();
     }
     pub(crate) fn close_tooltip_if_owner(&mut self, owner_id: u64) {
         if !self.is_tooltip_hovered() {
@@ -245,11 +299,7 @@ impl ItOverlayContext {
     pub(crate) fn dismiss_infotip(&mut self) {
         let _ = Self::bump_seq(self.infotip_seq);
         self.set_infotip_popover_hovered(false);
-        if let Ok(mut active) = self.active_infotip.try_write()
-            && active.is_some()
-        {
-            *active = None;
-        }
+        self.clear_active_infotip();
     }
 
     pub(crate) fn close_infotip_if_owner(&mut self, owner_id: u64) {
@@ -264,12 +314,7 @@ impl ItOverlayContext {
     }
 
     pub(crate) fn close_infotip_if_unpinned(&mut self, owner_id: u64) {
-        let hovered = self
-            .infotip_popover_hovered
-            .try_peek()
-            .ok()
-            .is_some_and(|g| *g);
-        if hovered {
+        if bool_peek(self.infotip_popover_hovered) {
             return;
         }
         let should_close = self.active_infotip.try_peek().ok().is_some_and(|g| {
@@ -288,7 +333,7 @@ impl ItOverlayContext {
 
     pub(crate) fn is_infotip_active(&self, owner_id: u64) -> bool {
         self.active_infotip
-            .try_read()
+            .try_peek()
             .ok()
             .is_some_and(|g| g.as_ref().is_some_and(|item| item.owner_id == owner_id))
     }
@@ -300,3 +345,7 @@ impl ItOverlayContext {
         })
     }
 }
+
+#[cfg(test)]
+#[path = "overlay_portal_tests.rs"]
+mod tests;

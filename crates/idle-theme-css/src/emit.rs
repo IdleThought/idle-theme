@@ -2,10 +2,13 @@
 
 use core::fmt::Write as _;
 
-use idle_theme_core::{CornerStyle, Density, ResolvedTheme, ThemeKind};
+use idle_theme_core::{AreaFillOpacity, HexColor, LineStrokeStyle, ResolvedTheme, ThemeKind};
 
 use crate::LEGACY_ALIAS_CSS;
-use crate::emit_modifiers::{write_glass_vars, write_glow_vars};
+use crate::emit_modifiers::{
+    write_corner_vars, write_density_vars, write_glass_vars, write_glow_vars,
+    write_series_namespace,
+};
 
 /// Target CSS selector scope for emitted theme variables.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -113,15 +116,26 @@ impl<'a> EmitOptions<'a> {
 /// Emits deterministic runtime CSS custom properties for `resolved` according to `opts`.
 #[must_use]
 pub fn emit_theme_css(resolved: &ResolvedTheme, opts: &EmitOptions<'_>) -> String {
-    let mut out = String::with_capacity(2048);
     let selector = opts.scope.as_selector();
-    let _ = writeln!(out, "{selector} {{");
+    let mut cap = 1024 + selector.len();
+    if opts.emit_modifiers {
+        cap += 3200;
+    }
+    if opts.series_namespace != SeriesNamespace::None {
+        cap += 768;
+    }
+    if opts.emit_legacy_aliases {
+        cap += LEGACY_ALIAS_CSS.len() + 2;
+    }
+    let mut out = String::with_capacity(cap);
+    out.push_str(selector);
+    out.push_str(" {\n");
 
     let scheme = match resolved.kind {
-        ThemeKind::Dark => "dark",
-        ThemeKind::Light => "light",
+        ThemeKind::Dark => "  color-scheme: dark;\n",
+        ThemeKind::Light => "  color-scheme: light;\n",
     };
-    let _ = writeln!(out, "  color-scheme: {scheme};");
+    out.push_str(scheme);
 
     write_palette_vars(&mut out, resolved);
     write_vibe_vars(&mut out, resolved, opts.scope.sets_root_font_size());
@@ -153,136 +167,69 @@ pub fn emit_scoped_theme_css(resolved: &ResolvedTheme, selector: &str) -> String
     emit_theme_css(resolved, &EmitOptions::for_selector(selector))
 }
 
+fn push_hex_var(out: &mut String, prefix: &str, color: HexColor) {
+    let buf = color.as_hex_array();
+    out.push_str(prefix);
+    if let Ok(hex) = core::str::from_utf8(&buf) {
+        out.push_str(hex);
+    } else {
+        let _ = write!(out, "{}", HexColor::BLACK);
+    }
+    out.push_str(";\n");
+}
+
 fn write_palette_vars(out: &mut String, resolved: &ResolvedTheme) {
     let p = resolved.effective_palette();
     let inks = resolved.status_inks();
     let named = [
-        ("bg-canvas", p.bg_canvas),
-        ("bg-surface", p.bg_surface),
-        ("bg-elevated", p.bg_elevated),
-        ("border-default", p.border_default),
-        ("text-primary", p.text_primary),
-        ("text-secondary", p.text_secondary),
-        ("text-muted", p.text_muted),
-        ("accent-primary", p.accent_primary),
-        ("accent-secondary", p.accent_secondary),
-        ("accent-ink", resolved.accent_ink()),
-        ("status-safe", p.status_safe),
-        ("status-warn", p.status_warn),
-        ("status-danger", p.status_danger),
-        ("status-safe-ink", inks.safe),
-        ("status-warn-ink", inks.warn),
-        ("status-danger-ink", inks.danger),
+        ("  --it-bg-canvas: ", p.bg_canvas),
+        ("  --it-bg-surface: ", p.bg_surface),
+        ("  --it-bg-elevated: ", p.bg_elevated),
+        ("  --it-border-default: ", p.border_default),
+        ("  --it-text-primary: ", p.text_primary),
+        ("  --it-text-secondary: ", p.text_secondary),
+        ("  --it-text-muted: ", p.text_muted),
+        ("  --it-accent-primary: ", p.accent_primary),
+        ("  --it-accent-secondary: ", p.accent_secondary),
+        ("  --it-accent-ink: ", resolved.accent_ink()),
+        ("  --it-status-safe: ", p.status_safe),
+        ("  --it-status-warn: ", p.status_warn),
+        ("  --it-status-danger: ", p.status_danger),
+        ("  --it-status-safe-ink: ", inks.safe),
+        ("  --it-status-warn-ink: ", inks.warn),
+        ("  --it-status-danger-ink: ", inks.danger),
     ];
-    for (name, color) in named {
-        let _ = writeln!(out, "  --it-{name}: {color};");
+    for (prefix, color) in named {
+        push_hex_var(out, prefix, color);
     }
-    for (idx, color) in p.series().iter().enumerate() {
-        let _ = writeln!(out, "  --it-series-{}: {color};", idx + 1);
+    const SERIES_PREFIXES: [&str; 8] = [
+        "  --it-series-1: ",
+        "  --it-series-2: ",
+        "  --it-series-3: ",
+        "  --it-series-4: ",
+        "  --it-series-5: ",
+        "  --it-series-6: ",
+        "  --it-series-7: ",
+        "  --it-series-8: ",
+    ];
+    for (prefix, color) in SERIES_PREFIXES.iter().zip(p.series()) {
+        push_hex_var(out, prefix, color);
     }
 }
 
 fn write_vibe_vars(out: &mut String, resolved: &ResolvedTheme, set_root_font_size: bool) {
-    let stroke = resolved.vibe.line_stroke.stroke_width_px();
-    let area_pct = resolved.vibe.area_fill.opacity_pct();
+    out.push_str(match resolved.vibe.line_stroke {
+        LineStrokeStyle::Crisp => "  --it-chart-stroke-width: 1.5px;\n",
+        LineStrokeStyle::Bold => "  --it-chart-stroke-width: 2.5px;\n",
+    });
+    out.push_str(match resolved.vibe.area_fill {
+        AreaFillOpacity::Off => "  --it-chart-area-opacity: 0%;\n",
+        AreaFillOpacity::Subtle => "  --it-chart-area-opacity: 16%;\n",
+        AreaFillOpacity::Vibrant => "  --it-chart-area-opacity: 28%;\n",
+    });
     let scale = resolved.font_scale_pct;
-    let _ = writeln!(out, "  --it-chart-stroke-width: {stroke}px;");
-    let _ = writeln!(out, "  --it-chart-area-opacity: {area_pct}%;");
     let _ = writeln!(out, "  --it-font-scale: {scale}%;");
     if set_root_font_size {
         let _ = writeln!(out, "  font-size: {scale}%;");
-    }
-}
-
-fn write_corner_vars(out: &mut String, corners: CornerStyle) {
-    let (xs, sm, md, lg) = match corners {
-        CornerStyle::Sharp => (2, 4, 6, 8),
-        CornerStyle::Modern => (4, 6, 10, 14),
-        CornerStyle::Soft => (6, 10, 14, 20),
-    };
-    let _ = writeln!(out, "  --it-radius-xs: {xs}px;");
-    let _ = writeln!(out, "  --it-radius-sm: {sm}px;");
-    let _ = writeln!(out, "  --it-radius-md: {md}px;");
-    let _ = writeln!(out, "  --it-radius-lg: {lg}px;");
-}
-
-fn write_density_vars(out: &mut String, density: Density) {
-    let c = matches!(density, Density::Compact);
-    let pick = |comf: &'static str, comp: &'static str| if c { comp } else { comf };
-    let rows = [
-        (
-            "control-h",
-            pick("max(34px, 2.125rem)", "max(28px, 1.75rem)"),
-        ),
-        ("btn-h", "var(--it-control-h)"),
-        ("input-h", "var(--it-control-h)"),
-        (
-            "control-h-sm",
-            pick("max(28px, 1.75rem)", "max(24px, 1.5rem)"),
-        ),
-        ("btn-pad", pick("4px 14px", "4px 10px")),
-        ("btn-pad-sm", pick("2px 10px", "2px 8px")),
-        ("btn-gap", pick("8px", "6px")),
-        ("icon-btn-size", pick("34px", "28px")),
-        ("icon-btn-size-sm", pick("28px", "24px")),
-        ("input-pad", pick("0 12px", "0 10px")),
-        ("select-pad", pick("0 30px 0 12px", "0 26px 0 10px")),
-        ("topbar-h", pick("52px", "44px")),
-        ("topbar-pad", pick("4px 16px", "4px 12px")),
-        ("sidebar-w", pick("256px", "224px")),
-        ("sidebar-w-collapsed", pick("60px", "52px")),
-        ("sidebar-w-wide", pick("280px", "248px")),
-        ("nav-item-h", pick("36px", "30px")),
-        ("nav-item-pad", pick("0 10px", "0 8px")),
-        ("nav-item-gap", pick("10px", "8px")),
-        ("footer-h", pick("28px", "24px")),
-        ("footer-pad", pick("0 12px", "0 10px")),
-        ("strip-h", pick("40px", "36px")),
-        ("strip-pad", pick("4px 12px", "4px 10px")),
-        ("card-pad", pick("16px", "12px")),
-        ("card-gap", pick("12px", "8px")),
-        ("kpi-pad", pick("12px 14px", "8px 10px")),
-        ("page-gap", pick("16px", "12px")),
-        ("table-row-h", pick("38px", "30px")),
-        ("table-head-h", pick("34px", "28px")),
-        ("table-cell-y", pick("8px", "5px")),
-        ("table-cell-x", pick("12px", "10px")),
-        (
-            "table-cell-pad",
-            "var(--it-table-cell-y) var(--it-table-cell-x)",
-        ),
-        ("modal-pad", pick("20px 24px", "16px 20px")),
-        ("drawer-w", pick("340px", "320px")),
-        ("drawer-w-overlay", pick("420px", "380px")),
-        ("disclosure-pad", pick("10px 12px", "8px 10px")),
-        ("tab-pad", pick("0 12px", "0 10px")),
-        ("radio-card-pad", pick("14px 16px", "10px 12px")),
-        ("badge-pad", pick("2px 8px", "1px 6px")),
-        ("banner-pad", pick("10px 14px", "8px 12px")),
-        ("empty-pad", pick("24px 16px", "16px 12px")),
-        ("segmented-btn-h", pick("28px", "24px")),
-        ("scrollbar-size", pick("8px", "6px")),
-        ("swatch-size", pick("28px", "24px")),
-        ("dot-size", pick("8px", "6px")),
-    ];
-    for (name, val) in rows {
-        let _ = writeln!(out, "  --it-{name}: {val};");
-    }
-}
-
-fn write_series_namespace(out: &mut String, ns: SeriesNamespace) {
-    let names: [&str; 8] = match ns {
-        SeriesNamespace::None => return,
-        SeriesNamespace::Market => [
-            "price", "vwap", "bull", "spy", "shadow", "volume", "bear", "signal",
-        ],
-        SeriesNamespace::Telemetry => [
-            "cpu", "ram", "gpu", "net-down", "net-up", "disk", "temp", "pinned",
-        ],
-    };
-    for (idx, name) in names.iter().enumerate() {
-        let slot = idx + 1;
-        let _ = writeln!(out, "  --series-{name}: var(--it-series-{slot});");
-        let _ = writeln!(out, "  --series-{name}-fill: var(--it-series-{slot}-fill);");
     }
 }

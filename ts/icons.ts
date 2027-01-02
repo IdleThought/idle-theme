@@ -3,6 +3,7 @@
 export type IconSize = "xs" | "sm" | "md" | "lg";
 
 export const ICON_SIZE_PX: Record<IconSize, number> = { xs: 14, sm: 16, md: 20, lg: 24 };
+const ICON_SIZE_STR: Record<IconSize, string> = { xs: "14", sm: "16", md: "20", lg: "24" };
 
 export type IconId =
   | "settings"
@@ -225,13 +226,11 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 export const RTL_MIRROR_ICONS: ReadonlySet<IconId> = new Set<IconId>([
   "arrow-left", "arrow-right", "chevron-left", "chevron-right", "send", "external-link",
 ]);
+const iconTemplateCache = new WeakMap<Document, Map<IconId, SVGSVGElement>>();
 
-export function createIconSvg(id: IconId, size: IconSize = "sm", ariaLabel?: string): SVGSVGElement {
-  const px = String(ICON_SIZE_PX[size]);
-  const svg = document.createElementNS(SVG_NS, "svg");
+function buildIconTemplate(doc: Document, id: IconId): SVGSVGElement {
+  const svg = doc.createElementNS(SVG_NS, "svg");
   svg.setAttribute("class", RTL_MIRROR_ICONS.has(id) ? "it-icon it-icon-rtl-mirror" : "it-icon");
-  svg.setAttribute("width", px);
-  svg.setAttribute("height", px);
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("fill", "none");
   svg.setAttribute("stroke", "currentColor");
@@ -240,6 +239,32 @@ export function createIconSvg(id: IconId, size: IconSize = "sm", ariaLabel?: str
   svg.setAttribute("stroke-linejoin", "round");
   svg.setAttribute("focusable", "false");
   svg.setAttribute("data-it-icon", id);
+  const spec = ICON_SPECS[id];
+  if (spec) {
+    for (const prim of spec) {
+      svg.appendChild(createPrimitiveNode(doc, prim));
+    }
+  }
+  return svg;
+}
+
+export function createIconSvg(id: IconId, size: IconSize = "sm", ariaLabel?: string): SVGSVGElement {
+  let cache = iconTemplateCache.get(document);
+  if (!cache) {
+    cache = new Map<IconId, SVGSVGElement>();
+    iconTemplateCache.set(document, cache);
+  }
+  let tpl = cache.get(id);
+  if (!tpl) {
+    tpl = buildIconTemplate(document, id);
+    cache.set(id, tpl);
+  }
+  const svg = typeof tpl.cloneNode === "function"
+    ? (tpl.cloneNode(true) as SVGSVGElement)
+    : buildIconTemplate(document, id);
+  const px = ICON_SIZE_STR[size];
+  svg.setAttribute("width", px);
+  svg.setAttribute("height", px);
   const label = ariaLabel?.trim();
   if (label) {
     svg.setAttribute("role", "img");
@@ -247,19 +272,13 @@ export function createIconSvg(id: IconId, size: IconSize = "sm", ariaLabel?: str
   } else {
     svg.setAttribute("aria-hidden", "true");
   }
-  const spec = ICON_SPECS[id];
-  if (spec) {
-    for (const prim of spec) {
-      svg.appendChild(createPrimitiveNode(prim));
-    }
-  }
   return svg;
 }
 
 export const createItIcon = createIconSvg;
 
-function createPrimitiveNode(prim: IconPrimitiveSpec): SVGElement {
-  const el = document.createElementNS(SVG_NS, prim.kind);
+function createPrimitiveNode(doc: Document, prim: IconPrimitiveSpec): SVGElement {
+  const el = doc.createElementNS(SVG_NS, prim.kind);
   switch (prim.kind) {
     case "path":
       el.setAttribute("d", prim.d);

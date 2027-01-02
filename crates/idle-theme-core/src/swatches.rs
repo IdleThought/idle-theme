@@ -211,17 +211,29 @@ pub fn resolve_swatch_id(input: &str) -> Option<AccentSwatchId> {
 /// Maps all 8 legacy `idle-resource` single-hex preset IDs and hex strings to canonical IDs.
 #[must_use]
 pub fn resolve_legacy_swatch(input: &str) -> Option<AccentSwatchId> {
-    match input.trim().to_ascii_lowercase().as_str() {
-        "electric-sky" | "#38bdf8" => Some(AccentSwatchId::CyanPulse),
-        "emerald" | "#10b981" => Some(AccentSwatchId::ObsidianEmerald),
-        "violet" | "#8b5cf6" => Some(AccentSwatchId::SoftLavender),
-        "amber-gold" | "#f59e0b" => Some(AccentSwatchId::AmberGold),
-        "rose" | "#f43f5e" => Some(AccentSwatchId::AuroraRose),
-        "cyan" | "#06b6d4" => Some(AccentSwatchId::ElectricTeal),
-        "tangerine" | "#f97316" => Some(AccentSwatchId::CoralFlame),
-        "cobalt" | "#3b82f6" => Some(AccentSwatchId::SapphireIce),
-        _ => None,
-    }
+    const LEGACY_MAP: &[(&str, AccentSwatchId)] = &[
+        ("electric-sky", AccentSwatchId::CyanPulse),
+        ("#38bdf8", AccentSwatchId::CyanPulse),
+        ("emerald", AccentSwatchId::ObsidianEmerald),
+        ("#10b981", AccentSwatchId::ObsidianEmerald),
+        ("violet", AccentSwatchId::SoftLavender),
+        ("#8b5cf6", AccentSwatchId::SoftLavender),
+        ("amber-gold", AccentSwatchId::AmberGold),
+        ("#f59e0b", AccentSwatchId::AmberGold),
+        ("rose", AccentSwatchId::AuroraRose),
+        ("#f43f5e", AccentSwatchId::AuroraRose),
+        ("cyan", AccentSwatchId::ElectricTeal),
+        ("#06b6d4", AccentSwatchId::ElectricTeal),
+        ("tangerine", AccentSwatchId::CoralFlame),
+        ("#f97316", AccentSwatchId::CoralFlame),
+        ("cobalt", AccentSwatchId::SapphireIce),
+        ("#3b82f6", AccentSwatchId::SapphireIce),
+    ];
+    let trimmed = input.trim();
+    LEGACY_MAP
+        .iter()
+        .find(|(key, _)| key.eq_ignore_ascii_case(trimmed))
+        .map(|(_, id)| *id)
 }
 
 /// Maps a legacy `idle-resource` `HexColor` value to its canonical polarity-aware swatch ID.

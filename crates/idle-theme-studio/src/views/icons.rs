@@ -1,5 +1,7 @@
 //! View 4 (`Icon Browser`): canonical icon/group search, optical size switcher, and detail aside.
 
+use std::sync::OnceLock;
+
 use dioxus::prelude::*;
 use idle_theme_dioxus::{
     ItBadge, ItButton, ItButtonSize, ItButtonVariant, ItCard, ItEmptyState, ItIcon, ItPanel,
@@ -42,14 +44,15 @@ pub fn IconBrowserPanel(state: Signal<StudioState>, init: IconBrowserInit) -> El
     let aria_labeled = use_signal(|| init.aria_labeled);
     let mut custom_aria = use_signal(String::new);
 
-    let active_query = query.read().clone();
-    let active_cat = *category.read();
+    let filtered_memo =
+        use_memo(move || filter_icons(&query.read(), *category.read(), *group_filter.read()));
+    let inspect_memo = use_memo(move || state.read().inspect_spacing);
     let active_group = *group_filter.read();
     let active_size = *preview_size.read();
     let active_id = *selected.read();
     let is_labeled = *aria_labeled.read();
-    let filtered = filter_icons(&active_query, active_cat, active_group);
-    let inspect_spacing = state.read().inspect_spacing;
+    let filtered = filtered_memo.read().clone();
+    let inspect_spacing = *inspect_memo.read();
 
     rsx! {
         div { class: "studio-view-stack",
@@ -199,71 +202,13 @@ fn IconFilterBar(mut props: IconFilterBarProps) -> Element {
         .to_string();
     let size_val = size_value(*props.preview_size.read());
 
-    let mut group_options = vec![ItSelectOption {
-        value: "all".to_string(),
-        label: format!("All Groups ({})", IconId::ALL.len()),
-        disabled: false,
-    }];
-    for (idx, grp) in IconGroup::ALL.into_iter().enumerate() {
-        let suffix = match grp.disposition() {
-            IconGroupDisposition::Svg => format!("{} icons", grp.icons().len()),
-            IconGroupDisposition::CssStatusDot => "CSS .it-dot".to_string(),
-            IconGroupDisposition::AppOwnedBrand => "App-Owned".to_string(),
-        };
-        group_options.push(ItSelectOption {
-            value: grp.as_str().to_string(),
-            label: format!("{:02}. {} ({suffix})", idx + 1, grp.as_str()),
-            disabled: false,
-        });
-    }
-
-    let cat_count = |cat: IconCategory| ALL_ICONS.iter().filter(|s| s.category == cat).count();
-    let cat_opts = vec![
-        ItSegmentedOption {
-            value: "all".into(),
-            label: format!("All ({})", IconId::ALL.len()),
-            icon: None,
-            disabled: false,
-        },
-        ItSegmentedOption {
-            value: "nav".into(),
-            label: format!("Nav ({})", cat_count(IconCategory::Nav)),
-            icon: None,
-            disabled: false,
-        },
-        ItSegmentedOption {
-            value: "actions".into(),
-            label: format!("Actions ({})", cat_count(IconCategory::Actions)),
-            icon: None,
-            disabled: false,
-        },
-        ItSegmentedOption {
-            value: "domain".into(),
-            label: format!("Domain ({})", cat_count(IconCategory::Domain)),
-            icon: None,
-            disabled: false,
-        },
-        ItSegmentedOption {
-            value: "lab".into(),
-            label: format!("Lab ({})", cat_count(IconCategory::Lab)),
-            icon: None,
-            disabled: false,
-        },
-    ];
-
     rsx! {
         ItCard {
             div { class: "studio-stack-sm",
-                ItSearchInput {
-                    value: props.query.read().clone(),
-                    placeholder: "Search by variant, kebab ID, ARIA label, or group...".to_string(),
-                    aria_label: "Search icons".to_string(),
-                    oninput: move |evt: FormEvent| props.query.set(evt.value()),
-                    on_clear: move |_| props.query.set(String::new()),
-                }
+                IconSearchBox { query: props.query }
                 div { class: "studio-toolbar-row",
                     ItSegmented {
-                        options: cat_opts,
+                        options: static_cat_options(),
                         value: cat_val,
                         aria_label: "Icon category filter".to_string(),
                         on_change: move |val: String| {
@@ -272,7 +217,7 @@ fn IconFilterBar(mut props: IconFilterBarProps) -> Element {
                         },
                     }
                     ItSelect {
-                        options: group_options,
+                        options: static_group_options(),
                         value: group_val,
                         aria_label: "Semantic icon group filter".to_string(),
                         onchange: move |evt: FormEvent| {
@@ -284,12 +229,7 @@ fn IconFilterBar(mut props: IconFilterBarProps) -> Element {
                 }
                 div { class: "studio-toolbar-row",
                     ItSegmented {
-                        options: vec![
-                            ItSegmentedOption { value: "14".into(), label: "14px".into(), icon: None, disabled: false },
-                            ItSegmentedOption { value: "16".into(), label: "16px".into(), icon: None, disabled: false },
-                            ItSegmentedOption { value: "20".into(), label: "20px".into(), icon: None, disabled: false },
-                            ItSegmentedOption { value: "24".into(), label: "24px".into(), icon: None, disabled: false },
-                        ],
+                        options: static_size_options(),
                         value: size_val.to_string(),
                         aria_label: "Icon optical size".to_string(),
                         on_change: move |val: String| {
@@ -311,6 +251,88 @@ fn IconFilterBar(mut props: IconFilterBarProps) -> Element {
                 }
             }
         }
+    }
+}
+
+#[component]
+fn IconSearchBox(mut query: Signal<String>) -> Element {
+    rsx! {
+        ItSearchInput {
+            value: query.read().clone(),
+            placeholder: "Search by variant, kebab ID, ARIA label, or group...".to_string(),
+            aria_label: "Search icons".to_string(),
+            oninput: move |evt: FormEvent| query.set(evt.value()),
+            on_clear: move |_| query.set(String::new()),
+        }
+    }
+}
+
+fn static_group_options() -> Vec<ItSelectOption> {
+    static OPTS: OnceLock<Vec<ItSelectOption>> = OnceLock::new();
+    OPTS.get_or_init(|| {
+        let mut opts = Vec::with_capacity(IconGroup::ALL.len() + 1);
+        opts.push(ItSelectOption {
+            value: "all".to_string(),
+            label: format!("All Groups ({})", IconId::ALL.len()),
+            disabled: false,
+        });
+        for (idx, grp) in IconGroup::ALL.into_iter().enumerate() {
+            let suffix = match grp.disposition() {
+                IconGroupDisposition::Svg => format!("{} icons", grp.icons().len()),
+                IconGroupDisposition::CssStatusDot => "CSS .it-dot".to_string(),
+                IconGroupDisposition::AppOwnedBrand => "App-Owned".to_string(),
+            };
+            opts.push(ItSelectOption {
+                value: grp.as_str().to_string(),
+                label: format!("{:02}. {} ({suffix})", idx + 1, grp.as_str()),
+                disabled: false,
+            });
+        }
+        opts
+    })
+    .clone()
+}
+
+fn static_cat_options() -> Vec<ItSegmentedOption> {
+    static OPTS: OnceLock<Vec<ItSegmentedOption>> = OnceLock::new();
+    OPTS.get_or_init(|| {
+        let cat_count = |cat: IconCategory| ALL_ICONS.iter().filter(|s| s.category == cat).count();
+        vec![
+            seg("all", format!("All ({})", IconId::ALL.len())),
+            seg("nav", format!("Nav ({})", cat_count(IconCategory::Nav))),
+            seg(
+                "actions",
+                format!("Actions ({})", cat_count(IconCategory::Actions)),
+            ),
+            seg(
+                "domain",
+                format!("Domain ({})", cat_count(IconCategory::Domain)),
+            ),
+            seg("lab", format!("Lab ({})", cat_count(IconCategory::Lab))),
+        ]
+    })
+    .clone()
+}
+
+fn static_size_options() -> Vec<ItSegmentedOption> {
+    static OPTS: OnceLock<Vec<ItSegmentedOption>> = OnceLock::new();
+    OPTS.get_or_init(|| {
+        vec![
+            seg("14", "14px".into()),
+            seg("16", "16px".into()),
+            seg("20", "20px".into()),
+            seg("24", "24px".into()),
+        ]
+    })
+    .clone()
+}
+
+fn seg(value: &str, label: String) -> ItSegmentedOption {
+    ItSegmentedOption {
+        value: value.into(),
+        label,
+        icon: None,
+        disabled: false,
     }
 }
 

@@ -28,6 +28,9 @@ pub fn SlotGroupsCard(mut props: SlotGroupsCardProps) -> Element {
     let is_builtin = props.edited_theme.is_builtin;
     let surface = props.edited_theme.palette.bg_surface;
     let canvas = props.edited_theme.palette.bg_canvas;
+    let theme_id = props.edited_theme.id.as_str().to_string();
+    let drafts = props.hex_drafts.read();
+    let errors = props.hex_errors.read();
 
     rsx! {
         ItCard { heading: "20-Slot Color Editor".to_string(),
@@ -41,8 +44,8 @@ pub fn SlotGroupsCard(mut props: SlotGroupsCardProps) -> Element {
                             for (slot_key, label, color) in slots {
                                 {
                                     let hex = color.to_hex_string();
-                                    let draft = props.hex_drafts.read().get(slot_key).cloned().unwrap_or_else(|| hex.clone());
-                                    let slot_err = props.hex_errors.read().get(slot_key).cloned();
+                                    let draft = drafts.get(slot_key).cloned().unwrap_or_else(|| hex.clone());
+                                    let slot_err = errors.get(slot_key).cloned();
                                     let bg_ref = if slot_key == "bg_surface" || slot_key == "bg_elevated" { canvas } else { surface };
                                     let ratio = contrast_ratio(color.as_rgb(), bg_ref.as_rgb());
                                     let grade = WcagGrade::from_ratio(ratio);
@@ -51,8 +54,8 @@ pub fn SlotGroupsCard(mut props: SlotGroupsCardProps) -> Element {
                                         WcagGrade::AaLarge => ItTone::Warn,
                                         WcagGrade::Fail => ItTone::Danger,
                                     };
-                                    let theme_picker = props.edited_theme.clone();
-                                    let theme_text = props.edited_theme.clone();
+                                    let id_picker = theme_id.clone();
+                                    let id_text = theme_id.clone();
                                     rsx! {
                                         div { key: "{slot_key}", class: "studio-editor-slot",
                                             div { class: "studio-stack-sm",
@@ -69,10 +72,7 @@ pub fn SlotGroupsCard(mut props: SlotGroupsCardProps) -> Element {
                                                     if !is_builtin && let Ok(parsed) = HexColor::parse(&evt.value()) {
                                                         props.hex_drafts.write().remove(slot_key);
                                                         props.hex_errors.write().remove(slot_key);
-                                                        let mut next = theme_picker.clone();
-                                                        if update_palette_slot(&mut next.palette, slot_key, parsed) {
-                                                            let _ = props.state.write().upsert_custom_theme(next);
-                                                        }
+                                                        apply_slot_update(props.state, &id_picker, slot_key, parsed);
                                                     }
                                                 },
                                             }
@@ -89,10 +89,7 @@ pub fn SlotGroupsCard(mut props: SlotGroupsCardProps) -> Element {
                                                     match HexColor::parse(raw.trim()) {
                                                         Ok(parsed) => {
                                                             props.hex_errors.write().remove(slot_key);
-                                                            let mut next = theme_text.clone();
-                                                            if update_palette_slot(&mut next.palette, slot_key, parsed) {
-                                                                let _ = props.state.write().upsert_custom_theme(next);
-                                                            }
+                                                            apply_slot_update(props.state, &id_text, slot_key, parsed);
                                                         }
                                                         Err(err) => {
                                                             props.hex_errors.write().insert(slot_key, err.to_string());
@@ -112,6 +109,25 @@ pub fn SlotGroupsCard(mut props: SlotGroupsCardProps) -> Element {
                 }
             }
         }
+    }
+}
+
+fn apply_slot_update(
+    mut state: Signal<StudioState>,
+    theme_id: &str,
+    slot_key: &str,
+    color: HexColor,
+) {
+    let maybe_next = state
+        .peek()
+        .registry
+        .get(theme_id)
+        .filter(|def| !def.is_builtin)
+        .cloned();
+    if let Some(mut next) = maybe_next
+        && update_palette_slot(&mut next.palette, slot_key, color)
+    {
+        let _ = state.write().upsert_custom_theme(next);
     }
 }
 

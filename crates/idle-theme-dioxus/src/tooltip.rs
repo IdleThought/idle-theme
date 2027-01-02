@@ -7,7 +7,9 @@ use idle_theme_core::ItTooltipConfig;
 
 use crate::overlay_bounds::{ItOverlayBoundsContext, measure_trigger_viewport_and_bounds};
 use crate::overlay_geom::ItTooltipPlacement;
-use crate::overlay_portal::{ItOverlayContext, PortalOverlay, next_owner_id};
+use crate::overlay_portal::{
+    ItOverlayContext, PortalOverlay, bool_peek, next_owner_id, set_bool_if_changed,
+};
 use crate::tooltip_timer::sleep_ms;
 use crate::util::join_classes;
 
@@ -22,11 +24,7 @@ fn close_tooltip(
     mut inline_open: Signal<bool>,
 ) {
     let _ = ItOverlayContext::bump_seq(local_seq);
-    if inline_open.try_peek().ok().is_some_and(|g| *g)
-        && let Ok(mut g) = inline_open.try_write()
-    {
-        *g = false;
-    }
+    set_bool_if_changed(&mut inline_open, false);
     if let Some(mut ctx) = overlay_ctx {
         ctx.force_close_tooltip_if_owner(owner_id);
     }
@@ -49,11 +47,7 @@ fn schedule_close_tooltip(
         if overlay_ctx.is_some_and(|c| c.is_tooltip_hovered()) {
             return;
         }
-        if inline_open.try_peek().ok().is_some_and(|g| *g)
-            && let Ok(mut g) = inline_open.try_write()
-        {
-            *g = false;
-        }
+        set_bool_if_changed(&mut inline_open, false);
         if let Some(mut ctx) = overlay_ctx {
             ctx.close_tooltip_if_owner(owner_id);
         }
@@ -80,10 +74,8 @@ fn spawn_auto_hide(
             && ItOverlayContext::seq_matches(ctx.tooltip_seq, my_seq)
         {
             ctx.dismiss_tooltip();
-        } else if inline_open.try_peek().ok().is_some_and(|g| *g)
-            && let Ok(mut g) = inline_open.try_write()
-        {
-            *g = false;
+        } else {
+            set_bool_if_changed(&mut inline_open, false);
         }
     });
 }
@@ -96,6 +88,7 @@ fn open_tooltip_portal(
     wrap_el: Signal<Option<Rc<MountedData>>>,
     local_seq: Signal<u64>,
     mut inline_open: Signal<bool>,
+    portal_active: Signal<bool>,
     placement: ItTooltipPlacement,
     text: String,
     multiline: bool,
@@ -129,6 +122,7 @@ fn open_tooltip_portal(
                 ctx.set_tooltip_if_seq(PortalOverlay {
                     owner_id,
                     seq: my_seq,
+                    owner_active: portal_active,
                     content: text,
                     heading: None,
                     body: None,
@@ -149,8 +143,8 @@ fn open_tooltip_portal(
                     cfg.auto_hide_ms,
                     my_seq,
                 );
-            } else if let Ok(mut g) = inline_open.try_write() {
-                *g = true;
+            } else {
+                set_bool_if_changed(&mut inline_open, true);
             }
         });
         return;
@@ -158,31 +152,24 @@ fn open_tooltip_portal(
     if let Some(mut ctx) = overlay_ctx {
         ctx.dismiss_tooltip();
     }
+    let start_escape = overlay_ctx.and_then(|c| c.escape_seq.try_peek().ok().map(|g| *g));
     if cfg.show_delay_ms > 0 {
         spawn(async move {
             sleep_ms(cfg.show_delay_ms).await;
-            if ItOverlayContext::seq_matches(local_seq, my_local) {
-                let opened = if let Ok(mut g) = inline_open.try_write() {
-                    *g = true;
-                    true
-                } else {
-                    false
-                };
-                if opened {
-                    spawn_auto_hide(None, local_seq, my_local, inline_open, cfg.auto_hide_ms, 0);
-                }
+            if !ItOverlayContext::seq_matches(local_seq, my_local) {
+                return;
             }
+            if let (Some(ctx), Some(esc)) = (overlay_ctx, start_escape)
+                && ctx.escape_seq.try_peek().ok().is_some_and(|g| *g != esc)
+            {
+                return;
+            }
+            set_bool_if_changed(&mut inline_open, true);
+            spawn_auto_hide(None, local_seq, my_local, inline_open, cfg.auto_hide_ms, 0);
         });
     } else {
-        let opened = if let Ok(mut g) = inline_open.try_write() {
-            *g = true;
-            true
-        } else {
-            false
-        };
-        if opened {
-            spawn_auto_hide(None, local_seq, my_local, inline_open, cfg.auto_hide_ms, 0);
-        }
+        set_bool_if_changed(&mut inline_open, true);
+        spawn_auto_hide(None, local_seq, my_local, inline_open, cfg.auto_hide_ms, 0);
     }
 }
 
@@ -222,6 +209,8 @@ pub fn ItTooltip(
     let mut pointer_down = use_signal(|| false);
     let mut suppressed = use_signal(|| false);
     let inline_open = use_signal(|| false);
+    let portal_active = use_signal(|| false);
+    let mut was_inline_open = use_signal(|| false);
     let local_seq = use_signal(|| 0u64);
     let mut last_escape = use_signal(|| {
         overlay_ctx
@@ -229,13 +218,29 @@ pub fn ItTooltip(
             .unwrap_or(0)
     });
 
+    let mut is_inline_open = *inline_open.read();
+    let is_portal_active = *portal_active.read();
+    if is_inline_open && !bool_peek(was_inline_open) {
+        set_bool_if_changed(&mut was_inline_open, true);
+        if let Some(ctx) = overlay_ctx
+            && let Ok(g) = ctx.escape_seq.try_peek()
+        {
+            last_escape.set(*g);
+        }
+    } else if !is_inline_open && bool_peek(was_inline_open) {
+        set_bool_if_changed(&mut was_inline_open, false);
+    }
     if let Some(mut ctx) = overlay_ctx {
-        ctx.sync_tooltip_content(owner_id, &content, multiline);
-        if let Ok(cur) = ctx.escape_seq.try_read()
+        if is_portal_active {
+            ctx.sync_tooltip_content(owner_id, &content, multiline);
+        }
+        if is_inline_open
+            && let Ok(cur) = ctx.escape_seq.try_read()
             && *cur != *last_escape.peek()
         {
             last_escape.set(*cur);
             close_tooltip(owner_id, overlay_ctx, local_seq, inline_open);
+            is_inline_open = false;
         }
     }
     use_drop(move || {
@@ -244,18 +249,12 @@ pub fn ItTooltip(
         }
     });
 
-    let cfg = active_config(overlay_ctx);
     let enter_text = content.clone();
     let focus_text = content.clone();
-    let show_inline = cfg.enabled && (open || *inline_open.read()) && !content.trim().is_empty();
-    let portal_active = overlay_ctx.is_some_and(|c| {
-        c.active_tooltip
-            .try_read()
-            .ok()
-            .is_some_and(|g| g.as_ref().is_some_and(|t| t.owner_id == owner_id))
-    });
-    let tip_id = format!("it-tooltip-{owner_id}");
-    let described_by = (show_inline || portal_active).then_some(tip_id.clone());
+    let has_content = !content.trim().is_empty();
+    let show_inline = has_content && (open || is_inline_open) && active_config(overlay_ctx).enabled;
+    let tip_id = (show_inline || is_portal_active).then(|| format!("it-tooltip-{owner_id}"));
+    let described_by = tip_id.clone();
     let block_cls = if block { "is-block" } else { "" };
     let classes = join_classes(&["it-tooltip-wrap", block_cls], class.as_deref());
     let tip_cls = if multiline {
@@ -270,44 +269,44 @@ pub fn ItTooltip(
             aria_describedby: described_by,
             onmounted: move |evt| wrap_el.set(Some(evt.data())),
             onpointerdown: move |_| {
-                pointer_down.set(true);
-                suppressed.set(true);
+                set_bool_if_changed(&mut pointer_down, true);
+                set_bool_if_changed(&mut suppressed, true);
                 close_tooltip(owner_id, overlay_ctx, local_seq, inline_open);
             },
-            onpointerup: move |_| pointer_down.set(false),
-            onpointercancel: move |_| pointer_down.set(false),
+            onpointerup: move |_| set_bool_if_changed(&mut pointer_down, false),
+            onpointercancel: move |_| set_bool_if_changed(&mut pointer_down, false),
             onclick: move |_| {
-                suppressed.set(true);
+                set_bool_if_changed(&mut suppressed, true);
                 close_tooltip(owner_id, overlay_ctx, local_seq, inline_open);
             },
             onmouseenter: move |_| {
-                suppressed.set(false);
-                open_tooltip_portal(owner_id, overlay_ctx, bounds_ctx, wrap_el, local_seq, inline_open, placement, enter_text.clone(), multiline);
+                set_bool_if_changed(&mut suppressed, false);
+                open_tooltip_portal(owner_id, overlay_ctx, bounds_ctx, wrap_el, local_seq, inline_open, portal_active, placement, enter_text.clone(), multiline);
             },
             onmouseleave: move |_| {
-                suppressed.set(false);
-                pointer_down.set(false);
+                set_bool_if_changed(&mut suppressed, false);
+                set_bool_if_changed(&mut pointer_down, false);
                 schedule_close_tooltip(owner_id, overlay_ctx, local_seq, inline_open);
             },
             onfocusin: move |_| {
-                if !*pointer_down.read() && !*suppressed.read() {
-                    open_tooltip_portal(owner_id, overlay_ctx, bounds_ctx, wrap_el, local_seq, inline_open, placement, focus_text.clone(), multiline);
+                if !bool_peek(pointer_down) && !bool_peek(suppressed) {
+                    open_tooltip_portal(owner_id, overlay_ctx, bounds_ctx, wrap_el, local_seq, inline_open, portal_active, placement, focus_text.clone(), multiline);
                 }
             },
             onfocusout: move |_| {
-                suppressed.set(false);
-                pointer_down.set(false);
+                set_bool_if_changed(&mut suppressed, false);
+                set_bool_if_changed(&mut pointer_down, false);
                 schedule_close_tooltip(owner_id, overlay_ctx, local_seq, inline_open);
             },
             onkeydown: move |evt| {
                 if matches!(evt.key(), Key::Escape) {
-                    suppressed.set(true);
+                    set_bool_if_changed(&mut suppressed, true);
                     close_tooltip(owner_id, overlay_ctx, local_seq, inline_open);
                 }
             },
             {children}
             if show_inline {
-                span { id: "{tip_id}", class: "{tip_cls}", role: "tooltip", "data-it-placement": placement.data_attr(), "{content}" }
+                span { id: "{tip_id.as_deref().unwrap_or(\"\")}", class: "{tip_cls}", role: "tooltip", "data-it-placement": placement.data_attr(), "{content}" }
             }
         }
     }

@@ -95,8 +95,10 @@ export interface ItContextMenuHandle {
 interface ActiveContextMenu {
   menu: HTMLDivElement;
   restoreFocus: HTMLElement | null;
+  enabledItems: HTMLButtonElement[];
   sliderHandles: ItSliderHandle[];
   resizeObserver: ResizeObserver | null;
+  rafId: number;
   onClose?: () => void;
 }
 
@@ -112,6 +114,9 @@ function appendClasses(el: Element, extra?: string): void {
 }
 
 function enabledMenuItems(menu: HTMLDivElement): HTMLButtonElement[] {
+  if (activeMenu && activeMenu.menu === menu) {
+    return activeMenu.enabledItems.filter((item) => !item.disabled && item.isConnected);
+  }
   return Array.from(
     menu.querySelectorAll<HTMLButtonElement>(".it-menu-item:not(:disabled)"),
   );
@@ -218,9 +223,9 @@ function bindGlobal(): void {
   if (globalBound) return;
   document.addEventListener("pointerdown", handleGlobalPointerDown, true);
   document.addEventListener("keydown", handleGlobalKeyDown, true);
-  window.addEventListener("scroll", handleGlobalScroll, true);
+  window.addEventListener("scroll", handleGlobalScroll, { capture: true, passive: true });
   window.addEventListener("blur", handleWindowBlur);
-  window.addEventListener("resize", handleWindowResize);
+  window.addEventListener("resize", handleWindowResize, { passive: true });
   globalBound = true;
 }
 
@@ -242,6 +247,9 @@ export function dismissItContextMenu(): void {
   const current = activeMenu;
   activeMenu = null;
   unbindGlobal();
+  if (current.rafId !== 0 && typeof cancelAnimationFrame === "function") {
+    cancelAnimationFrame(current.rafId);
+  }
   current.resizeObserver?.disconnect();
   for (const slider of current.sliderHandles) {
     slider.destroy();

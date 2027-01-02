@@ -44,13 +44,25 @@ pub struct HygieneReport {
 /// Detects local absolute filesystem path leaks (triple-slash file URIs, Unix home, or Windows drive paths).
 #[must_use]
 pub fn find_local_path_leak(line: &str) -> Option<usize> {
+    let bytes = line.as_bytes();
+    if !bytes.contains(&b'/') && !bytes.contains(&b':') {
+        return None;
+    }
     let lower = line.to_ascii_lowercase();
+    find_local_path_leak_lower(line, &lower)
+}
+
+fn find_local_path_leak_lower(line: &str, lower: &str) -> Option<usize> {
+    let bytes = line.as_bytes();
+    if !bytes.contains(&b'/') && !bytes.contains(&b':') {
+        return None;
+    }
     let file_uri = concat!("file", ":///");
     if let Some(pos) = lower.find(file_uri) {
         return Some(pos + 1);
     }
     for prefix in ["/users/", "/home/"] {
-        let mut rest = lower.as_str();
+        let mut rest = lower;
         let mut offset = 0usize;
         while let Some(pos) = rest.find(prefix) {
             let abs = offset + pos;
@@ -66,7 +78,6 @@ pub fn find_local_path_leak(line: &str) -> Option<usize> {
             rest = after;
         }
     }
-    let bytes = line.as_bytes();
     for i in 0..bytes.len().saturating_sub(3) {
         if !bytes[i].is_ascii_alphabetic() || bytes[i + 1] != b':' {
             continue;
@@ -98,8 +109,13 @@ pub fn find_username_leak(line: &str, os_user: Option<&str>) -> Option<usize> {
     }
     let needle = user.to_ascii_lowercase();
     let lower = line.to_ascii_lowercase();
+    find_username_leak_lower(&lower, Some(&needle))
+}
+
+fn find_username_leak_lower(lower: &str, needle: Option<&str>) -> Option<usize> {
+    let needle = needle?;
     let mut start = 0usize;
-    while let Some(rel_pos) = lower[start..].find(&needle) {
+    while let Some(rel_pos) = lower[start..].find(needle) {
         let pos = start + rel_pos;
         let word_start = lower[..pos]
             .rfind(|c: char| !c.is_ascii_alphanumeric())
@@ -159,9 +175,11 @@ pub fn check_run_xml_basic(rel: &str, text: &str) -> Vec<String> {
 
 /// Walks the repository and enforces Node, CDN, encoding, privacy, `.gitignore`, and `.run/` checks.
 pub fn run_repo_hygiene(root: &Path) -> TaskResult<HygieneReport> {
-    let os_user = std::env::var("USERNAME")
+    let os_user_lower = std::env::var("USERNAME")
         .or_else(|_| std::env::var("USER"))
-        .ok();
+        .ok()
+        .map(|u| u.trim().to_ascii_lowercase())
+        .filter(|u| u.len() >= 3);
     let mut issues = Vec::new();
     let mut files_scanned = 0usize;
     let banned_hosts: Vec<String> = BANNED_CDN_PARTS
@@ -200,7 +218,7 @@ pub fn run_repo_hygiene(root: &Path) -> TaskResult<HygieneReport> {
             entry.path(),
             &rel,
             &banned_hosts,
-            os_user.as_deref(),
+            os_user_lower.as_deref(),
             &mut issues,
         );
     }
@@ -254,18 +272,21 @@ fn inspect_file(
         issues.push(format!("{rel}: contains CR/CRLF line endings"));
     }
     let check_cdn = !rel.starts_with("crates/idle-theme-check/tests/fixtures/");
+    let mut lower = String::new();
     for (idx, line) in text.lines().enumerate() {
         let line_no = idx + 1;
-        let lower = line.to_ascii_lowercase();
+        lower.clear();
+        lower.push_str(line);
+        lower.make_ascii_lowercase();
         if check_cdn && let Some(host) = banned_hosts.iter().find(|h| lower.contains(h.as_str())) {
             issues.push(format!(
                 "{rel}:{line_no}: forbidden external CDN host '{host}'"
             ));
         }
-        if let Some(col) = find_local_path_leak(line) {
+        if let Some(col) = find_local_path_leak_lower(line, &lower) {
             issues.push(format!("{rel}:{line_no}:{col}: local absolute path leak"));
         }
-        if let Some(col) = find_username_leak(line, os_user) {
+        if let Some(col) = find_username_leak_lower(&lower, os_user) {
             issues.push(format!("{rel}:{line_no}:{col}: local OS username leak"));
         }
     }

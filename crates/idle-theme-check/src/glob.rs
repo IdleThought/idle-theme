@@ -1,5 +1,6 @@
 //! Pure-Rust glob matcher with normalized forward-slash relative paths.
 
+use std::borrow::Cow;
 use std::path::Path;
 
 /// Normalizes a path to forward slashes without a leading `./`.
@@ -18,11 +19,35 @@ pub fn normalize_pattern(pattern: &str) -> String {
     trimmed.trim_start_matches('/').to_string()
 }
 
+fn normalize_pattern_cow(pattern: &str) -> Cow<'_, str> {
+    let trimmed = pattern.trim();
+    if !trimmed.contains('\\') && !trimmed.starts_with("./") && !trimmed.starts_with('/') {
+        return Cow::Borrowed(trimmed);
+    }
+    let replaced = if trimmed.contains('\\') {
+        Cow::Owned(trimmed.replace('\\', "/"))
+    } else {
+        Cow::Borrowed(trimmed)
+    };
+    let s = replaced.strip_prefix("./").unwrap_or(&replaced);
+    let clean = s.trim_start_matches('/');
+    if clean.len() == trimmed.len() && !trimmed.contains('\\') {
+        Cow::Borrowed(trimmed)
+    } else {
+        Cow::Owned(clean.to_string())
+    }
+}
+
 /// Returns `true` if `rel_path` matches any glob pattern in `patterns`.
 #[must_use]
 pub fn matches_any_glob(patterns: &[String], rel_path: &str) -> bool {
-    let path = normalize_pattern(rel_path);
-    patterns.iter().any(|pat| glob_match(pat, &path))
+    if patterns.is_empty() {
+        return false;
+    }
+    let path = normalize_pattern_cow(rel_path);
+    patterns
+        .iter()
+        .any(|pat| glob_match_normalized(pat, path.as_ref()))
 }
 
 /// Matches a normalized forward-slash `path` against a glob `pattern`.
@@ -31,21 +56,25 @@ pub fn matches_any_glob(patterns: &[String], rel_path: &str) -> bool {
 /// and `[abc]` / `[a-z]` / `[!a-z]` character classes.
 #[must_use]
 pub fn glob_match(pattern: &str, path: &str) -> bool {
-    let pat = normalize_pattern(pattern);
-    let norm_path = normalize_pattern(path);
+    let norm_path = normalize_pattern_cow(path);
+    glob_match_normalized(pattern, norm_path.as_ref())
+}
+
+fn glob_match_normalized(pattern: &str, norm_path: &str) -> bool {
+    let pat = normalize_pattern_cow(pattern);
     if let Some(dir_prefix) = pat.strip_suffix('/') {
         return norm_path == dir_prefix
             || norm_path
                 .strip_prefix(dir_prefix)
                 .is_some_and(|rest| rest.starts_with('/'));
     }
-
-    let expanded = expand_braces(&pat);
-    expanded.iter().any(|variant| {
-        let p_bytes = variant.as_bytes();
-        let t_bytes = norm_path.as_bytes();
-        match_bytes(p_bytes, t_bytes)
-    })
+    if !pat.as_bytes().contains(&b'{') {
+        return match_bytes(pat.as_bytes(), norm_path.as_bytes());
+    }
+    let expanded = expand_braces(pat.as_ref());
+    expanded
+        .iter()
+        .any(|variant| match_bytes(variant.as_bytes(), norm_path.as_bytes()))
 }
 
 fn expand_braces(pattern: &str) -> Vec<String> {

@@ -14,7 +14,7 @@ pub(crate) fn check_idle_theme_pins(
     policy: &CargoDepsConfig,
     sev: Severity,
     snap: &CargoWorkspaceSnapshot,
-    sup: &BTreeMap<String, Vec<String>>,
+    sup: &BTreeMap<String, BTreeSet<usize>>,
     out: &mut Vec<Violation>,
 ) {
     let check_consistency =
@@ -124,7 +124,7 @@ pub(crate) fn check_declared_version_rules(
     policy: &CargoDepsConfig,
     sev: Severity,
     snap: &CargoWorkspaceSnapshot,
-    sup: &BTreeMap<String, Vec<String>>,
+    sup: &BTreeMap<String, BTreeSet<usize>>,
     out: &mut Vec<Violation>,
 ) {
     if policy.pinned_versions.is_empty() && policy.min_versions.is_empty() {
@@ -176,7 +176,7 @@ pub(crate) fn check_lockfile_rules(
     ctx: &RuleContext<'_>,
     policy: &CargoDepsConfig,
     snap: &CargoWorkspaceSnapshot,
-    sup: &BTreeMap<String, Vec<String>>,
+    sup: &BTreeMap<String, BTreeSet<usize>>,
     out: &mut Vec<Violation>,
 ) {
     let sev = match policy.check_lockfile {
@@ -240,7 +240,7 @@ fn emit_lock_it022(
         return;
     }
     let advice =
-        crate::advice::advise_violation(LintRuleId::It022, &message, None, &ctx.legacy_var_map);
+        crate::advice::advise_violation(LintRuleId::It022, &message, None, ctx.legacy_var_map());
     out.push(Violation {
         file: "Cargo.lock".to_string(),
         line: line.max(1),

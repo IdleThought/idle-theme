@@ -168,22 +168,29 @@ export function createItSlider(options: ItSliderOptions = {}): ItSliderHandle {
     row.appendChild(readoutEl);
   }
 
+  input.setAttribute("aria-valuemin", String(min));
+  input.setAttribute("aria-valuemax", String(max));
+
+  let lastVal = Number.NaN;
+  let lastValueText = "";
   const syncVisual = (val: number): void => {
     const clamped = Number.isFinite(val) ? Math.min(max, Math.max(min, val)) : min;
     const valStr = String(clamped);
-    input.value = valStr;
-    input.setAttribute("aria-valuemin", String(min));
-    input.setAttribute("aria-valuemax", String(max));
+    const valueText = formatFn ? formatFn(clamped) : `${valStr}${unit}`;
+    if (clamped === lastVal && valueText === lastValueText) return;
+    lastVal = clamped;
+    lastValueText = valueText;
+    if (input.value !== valStr) input.value = valStr;
     input.setAttribute("aria-valuenow", valStr);
-    input.setAttribute("aria-valuetext", formatFn ? formatFn(clamped) : `${valStr}${unit}`);
+    input.setAttribute("aria-valuetext", valueText);
     const span = max - min;
     const pct = span > 0 ? Math.min(100, Math.max(0, ((clamped - min) / span) * 100)) : 0;
     input.style.setProperty("--it-slider-pct", `${fmtPctValue(pct)}%`);
     for (const det of detentEls) {
       det.el.classList.toggle("is-at-detent", Math.abs(pct - det.pct) <= 0.5);
     }
-    if (readoutEl) {
-      readoutEl.textContent = formatFn ? formatFn(clamped) : `${valStr}${unit}`;
+    if (readoutEl && readoutEl.textContent !== valueText) {
+      readoutEl.textContent = valueText;
     }
   };
 
@@ -199,6 +206,7 @@ export function createItSlider(options: ItSliderOptions = {}): ItSliderHandle {
 
   let pointerActive = false;
   const onPointerDown = (): void => {
+    if (pointerActive) return;
     pointerActive = true;
     window.addEventListener("pointerup", onPointerUp, { once: true });
     window.addEventListener("pointercancel", onPointerUp, { once: true });

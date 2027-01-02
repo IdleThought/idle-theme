@@ -82,16 +82,31 @@ const NON_BUTTON_ROLES: &[&str] = &[
     "presentation",
 ];
 
-fn line_suppressed(lines: &[&str], line: usize, rule: LintRuleId) -> bool {
-    let needle = format!("idle-theme-allow: {}", rule.as_str());
+const fn allow_marker(rule: LintRuleId) -> &'static str {
+    match rule {
+        LintRuleId::It018 => "idle-theme-allow: IT018",
+        LintRuleId::It019 => "idle-theme-allow: IT019",
+        LintRuleId::It020 => "idle-theme-allow: IT020",
+        LintRuleId::It021 => "idle-theme-allow: IT021",
+        _ => "idle-theme-allow:",
+    }
+}
+fn line_suppressed<'a>(
+    raw: &'a str,
+    cache: &mut Option<Vec<&'a str>>,
+    line: usize,
+    rule: LintRuleId,
+) -> bool {
+    let lines = cache.get_or_insert_with(|| raw.lines().collect());
+    let needle = allow_marker(rule);
     let cur = line
         .checked_sub(1)
         .and_then(|i| lines.get(i))
-        .is_some_and(|l| l.contains(&needle));
+        .is_some_and(|l| l.contains(needle));
     let prev = line
         .checked_sub(2)
         .and_then(|i| lines.get(i))
-        .is_some_and(|l| l.contains(&needle));
+        .is_some_and(|l| l.contains(needle));
     cur || prev
 }
 
@@ -103,27 +118,31 @@ pub(crate) fn check_css_standards(
     doc: &CssDocument,
     out: &mut Vec<Violation>,
 ) {
-    let lines: Vec<&str> = raw_text.lines().collect();
+    let mut lines: Option<Vec<&str>> = None;
     let skip_logical = ctx.config.is_token_file(rel)
         || ctx.config.is_layout_allowed(rel)
         || rel.ends_with("legacy_aliases.css");
 
     for decl in &doc.declarations {
-        check_it018(ctx, rel, &lines, decl, out);
+        check_it018(ctx, rel, raw_text, &mut lines, decl, out);
         if !skip_logical {
-            check_it019(ctx, rel, &lines, decl, out);
+            check_it019(ctx, rel, raw_text, &mut lines, decl, out);
         }
-        check_it021(ctx, rel, &lines, decl, out);
+        check_it021(ctx, rel, raw_text, &mut lines, decl, out);
     }
 }
 
-fn check_it018(
+fn check_it018<'a>(
     ctx: &RuleContext<'_>,
     rel: &str,
-    lines: &[&str],
+    raw: &'a str,
+    lines: &mut Option<Vec<&'a str>>,
     decl: &CssDeclaration,
     out: &mut Vec<Violation>,
 ) {
+    if decl.property != "outline" && decl.property != "outline-width" {
+        return;
+    }
     let is_focus_sel = decl
         .selectors
         .iter()
@@ -131,11 +150,11 @@ fn check_it018(
     if !is_focus_sel {
         return;
     }
-    let val = decl.value.trim().to_ascii_lowercase();
+    let v = decl.value.trim();
     let strips_outline = (decl.property == "outline"
-        && (val == "none" || val == "0" || val == "0px"))
-        || (decl.property == "outline-width" && (val == "0" || val == "0px"));
-    if strips_outline && !line_suppressed(lines, decl.line, LintRuleId::It018) {
+        && (v.eq_ignore_ascii_case("none") || v == "0" || v.eq_ignore_ascii_case("0px")))
+        || (decl.property == "outline-width" && (v == "0" || v.eq_ignore_ascii_case("0px")));
+    if strips_outline && !line_suppressed(raw, lines, decl.line, LintRuleId::It018) {
         ctx.emit(
             out,
             LintRuleId::It018,
@@ -149,20 +168,22 @@ fn check_it018(
     }
 }
 
-fn check_it019(
+fn check_it019<'a>(
     ctx: &RuleContext<'_>,
     rel: &str,
-    lines: &[&str],
+    raw: &'a str,
+    lines: &mut Option<Vec<&'a str>>,
     decl: &CssDeclaration,
     out: &mut Vec<Violation>,
 ) {
-    if decl.selectors.iter().any(|s| s.contains("[dir=\"rtl\"]")) {
+    let bad = PHYSICAL_DIR_PROPS.contains(&decl.property.as_str())
+        || (decl.property == "text-align"
+            && (decl.value.trim().eq_ignore_ascii_case("left")
+                || decl.value.trim().eq_ignore_ascii_case("right")));
+    if !bad || decl.selectors.iter().any(|s| s.contains("[dir=\"rtl\"]")) {
         return;
     }
-    let val = decl.value.trim().to_ascii_lowercase();
-    let bad = PHYSICAL_DIR_PROPS.contains(&decl.property.as_str())
-        || (decl.property == "text-align" && (val == "left" || val == "right"));
-    if bad && !line_suppressed(lines, decl.line, LintRuleId::It019) {
+    if !line_suppressed(raw, lines, decl.line, LintRuleId::It019) {
         ctx.emit(
             out,
             LintRuleId::It019,
@@ -179,10 +200,11 @@ fn check_it019(
     }
 }
 
-fn check_it021(
+fn check_it021<'a>(
     ctx: &RuleContext<'_>,
     rel: &str,
-    lines: &[&str],
+    raw: &'a str,
+    lines: &mut Option<Vec<&'a str>>,
     decl: &CssDeclaration,
     out: &mut Vec<Violation>,
 ) {
@@ -203,7 +225,7 @@ fn check_it021(
         if SHADOW_EXEMPT_SUBSTRINGS.iter().any(|ex| sel.contains(ex)) {
             continue;
         }
-        if !line_suppressed(lines, decl.line, LintRuleId::It021) {
+        if !line_suppressed(raw, lines, decl.line, LintRuleId::It021) {
             ctx.emit(
                 out,
                 LintRuleId::It021,
@@ -244,50 +266,29 @@ pub(crate) fn check_rust_standards(
     if is_test_path(rel) {
         return;
     }
-    let lines: Vec<&str> = raw_text.lines().collect();
+    let mut lines: Option<Vec<&str>> = None;
     for elem in &scan.elements {
         let tag = elem.tag.as_str();
         let role = attr_lit(elem, "role").map(str::trim).unwrap_or("");
         let aria_hidden = attr_lit(elem, "aria_hidden") == Some("true")
             || attr_lit(elem, "aria-hidden") == Some("true");
         let class_val = attr_lit(elem, "class").unwrap_or("");
-
         if let Some(tab) = find_attr(elem, "tabindex")
             && let Some(raw_val) = tab.value_literals.first()
             && let Ok(n) = raw_val.trim().parse::<i32>()
             && n > 0
-            && !line_suppressed(&lines, tab.line, LintRuleId::It020)
+            && !line_suppressed(raw_text, &mut lines, tab.line, LintRuleId::It020)
         {
-            ctx.emit(
-                out,
-                LintRuleId::It020,
-                Severity::Warning,
-                rel,
-                tab.line,
-                tab.col,
-                format!("positive tabindex='{n}' breaks natural focus order (WCAG 2.4.3); use '0' or '-1'"),
-                Some(format!("tabindex: \"{n}\"")),
-            );
+            ctx.emit(out, LintRuleId::It020, Severity::Warning, rel, tab.line, tab.col, format!("positive tabindex='{n}' breaks natural focus order (WCAG 2.4.3); use '0' or '-1'"), Some(format!("tabindex: \"{n}\"")));
         }
-
         if matches!(tag, "div" | "span")
             && role.is_empty()
             && let Some(ad) =
                 find_attr(elem, "aria_disabled").or_else(|| find_attr(elem, "aria-disabled"))
-            && !line_suppressed(&lines, ad.line, LintRuleId::It020)
+            && !line_suppressed(raw_text, &mut lines, ad.line, LintRuleId::It020)
         {
-            ctx.emit(
-                out,
-                LintRuleId::It020,
-                Severity::Warning,
-                rel,
-                ad.line,
-                ad.col,
-                format!("prohibited aria-disabled on roleless <{tag}>; move to native control or add interactive role"),
-                Some(ad.name.clone()),
-            );
+            ctx.emit(out, LintRuleId::It020, Severity::Warning, rel, ad.line, ad.col, format!("prohibited aria-disabled on roleless <{tag}>; move to native control or add interactive role"), Some(ad.name.clone()));
         }
-
         if NON_INTERACTIVE_TAGS.contains(&tag)
             && !aria_hidden
             && !class_val.contains("backdrop")
@@ -295,21 +296,10 @@ pub(crate) fn check_rust_standards(
             && let Some(onclick) = find_attr(elem, "onclick")
             && find_attr(elem, "onkeydown").is_none()
             && find_attr(elem, "onkeyup").is_none()
+            && !onclick.raw_value.contains("stop_propagation")
+            && !line_suppressed(raw_text, &mut lines, onclick.line, LintRuleId::It020)
         {
-            let line = onclick.line;
-            let is_propagation_guard = onclick.raw_value.contains("stop_propagation");
-            if !is_propagation_guard && !line_suppressed(&lines, line, LintRuleId::It020) {
-                ctx.emit(
-                    out,
-                    LintRuleId::It020,
-                    Severity::Warning,
-                    rel,
-                    line,
-                    elem.col,
-                    format!("clickable <{tag}> lacks keyboard handler (onkeydown/onkeyup); use <button> or add role + Enter/Space handler"),
-                    Some(format!("{tag} {{ onclick: ... }}")),
-                );
-            }
+            ctx.emit(out, LintRuleId::It020, Severity::Warning, rel, onclick.line, elem.col, format!("clickable <{tag}> lacks keyboard handler (onkeydown/onkeyup); use <button> or add role + Enter/Space handler"), Some(format!("{tag} {{ onclick: ... }}")));
         }
     }
 }
@@ -325,7 +315,7 @@ pub(crate) fn check_html_standards(
     for doc in &scan.style_blocks {
         check_css_standards(ctx, rel, raw_text, doc, out);
     }
-    let lines: Vec<&str> = raw_text.lines().collect();
+    let mut lines: Option<Vec<&str>> = None;
     for tag in &scan.tags {
         let name = tag.name.as_str();
         let role = tag.attr("role").unwrap_or("").trim();
@@ -334,7 +324,7 @@ pub(crate) fn check_html_standards(
         if let Some(raw_tab) = tag.attr("tabindex")
             && let Ok(n) = raw_tab.trim().parse::<i32>()
             && n > 0
-            && !line_suppressed(&lines, tag.line, LintRuleId::It020)
+            && !line_suppressed(raw_text, &mut lines, tag.line, LintRuleId::It020)
         {
             ctx.emit(
                 out,
@@ -350,7 +340,7 @@ pub(crate) fn check_html_standards(
         if matches!(name, "div" | "span")
             && role.is_empty()
             && tag.attr("aria-disabled").is_some()
-            && !line_suppressed(&lines, tag.line, LintRuleId::It020)
+            && !line_suppressed(raw_text, &mut lines, tag.line, LintRuleId::It020)
         {
             ctx.emit(
                 out,
@@ -370,7 +360,7 @@ pub(crate) fn check_html_standards(
             && tag.attr("onclick").is_some()
             && tag.attr("onkeydown").is_none()
             && tag.attr("onkeyup").is_none()
-            && !line_suppressed(&lines, tag.line, LintRuleId::It020)
+            && !line_suppressed(raw_text, &mut lines, tag.line, LintRuleId::It020)
         {
             ctx.emit(
                 out,

@@ -18,6 +18,7 @@ pub use fleet::{
 };
 pub use inspect::{
     CargoWorkspaceSnapshot, DeclaredDep, DepSource, LockfileDuplicate, LockfileSnapshot,
-    MemberManifest, inspect_workspace,
+    MemberManifest, inspect_workspace, inspect_workspace_with_options,
 };
 pub(crate) use policy::check_repo_cargo_deps;
+pub use policy::evaluate_cargo_deps_policy;

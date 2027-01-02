@@ -82,8 +82,14 @@ function clampOptionalDurationMs(value: number | null | undefined, fallback: num
 function applyTooltipConfigCssVars(): void {
   if (typeof document === "undefined" || !document.documentElement?.style) return;
   const rootStyle = document.documentElement.style;
-  rootStyle.setProperty("--it-tooltip-max-w", `${tooltipConfig.maxWidthPx}px`);
-  rootStyle.setProperty("--it-tooltip-multiline-max-w", `${tooltipConfig.multilineMaxWidthPx}px`);
+  const maxW = `${tooltipConfig.maxWidthPx}px`;
+  const multiW = `${tooltipConfig.multilineMaxWidthPx}px`;
+  if (rootStyle.getPropertyValue("--it-tooltip-max-w") !== maxW) {
+    rootStyle.setProperty("--it-tooltip-max-w", maxW);
+  }
+  if (rootStyle.getPropertyValue("--it-tooltip-multiline-max-w") !== multiW) {
+    rootStyle.setProperty("--it-tooltip-multiline-max-w", multiW);
+  }
 }
 
 export function getItTooltipConfig(): ItTooltipConfig {
@@ -186,6 +192,7 @@ function buildHostPayload(
 }
 
 function resolveLogicalPlacement(target: HTMLElement, placement: ItTooltipPlacement): "auto" | "top" | "bottom" | "left" | "right" {
+  if (placement === "auto" || placement === "top" || placement === "bottom") return placement;
   const rtl = typeof getComputedStyle === "function" && getComputedStyle(target).direction === "rtl";
   if (placement === "start") return rtl ? "right" : "left";
   if (placement === "end") return rtl ? "left" : "right";

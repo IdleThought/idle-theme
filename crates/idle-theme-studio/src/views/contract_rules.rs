@@ -2,6 +2,8 @@
 
 use idle_theme_check::LintRuleId;
 
+use crate::snippets::contains_ascii_ci;
+
 /// Severity filter applied to the `IT001`-`IT022` guardrail rule matrix.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum RuleSeverityFilter {
@@ -255,11 +257,11 @@ pub fn filter_rules(query: &str, sev: RuleSeverityFilter) -> Vec<&'static Guardr
         })
         .filter(|meta| {
             q.is_empty()
-                || meta.rule.as_str().to_ascii_lowercase().contains(&q)
-                || meta.rule.slug().to_ascii_lowercase().contains(&q)
-                || meta.scope.to_ascii_lowercase().contains(&q)
-                || meta.rationale.to_ascii_lowercase().contains(&q)
-                || meta.escape_hatch.to_ascii_lowercase().contains(&q)
+                || contains_ascii_ci(meta.rule.as_str(), &q)
+                || contains_ascii_ci(meta.rule.slug(), &q)
+                || contains_ascii_ci(meta.scope, &q)
+                || contains_ascii_ci(meta.rationale, &q)
+                || contains_ascii_ci(meta.escape_hatch, &q)
         })
         .collect()
 }

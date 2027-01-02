@@ -205,3 +205,29 @@ fn run_parses_all_flag_and_dry_run() {
     run(&tmp.path, &args).unwrap();
     assert!(file.exists(), "dry-run via run() must preserve files");
 }
+
+#[test]
+fn clean_target_preserving_exe_keeps_nested_exe_and_exact_bytes() {
+    let tmp = TempDirGuard::new("wipe-nested");
+    let target = tmp.path.join("target");
+    let now = SystemTime::now();
+
+    let nested_exe = target.join("debug/deps/xtask.exe");
+    let sibling_lib = target.join("debug/deps/other.rlib");
+    let sibling_dir = target.join("debug/deps/sub/a.o");
+    let release_bin = target.join("release/app.exe");
+    write_sized_file(&nested_exe, 333, b'E', now);
+    write_sized_file(&sibling_lib, 1000, b'L', now);
+    write_sized_file(&sibling_dir, 2000, b'S', now);
+    write_sized_file(&release_bin, 4000, b'R', now);
+
+    let live = clean_target_preserving_exe(&target, Some(&nested_exe), false).unwrap();
+    assert_eq!(fs::read(&nested_exe).unwrap(), vec![b'E'; 333]);
+    assert!(!sibling_lib.exists());
+    assert!(!target.join("debug/deps/sub").exists());
+    assert!(!target.join("release").exists());
+    assert_eq!(live.bytes_reclaimed, 7000);
+    assert_eq!(live.bytes_after, 333);
+    assert!(live.preserved_exe.is_some());
+    assert!(live.skipped_entries.is_empty());
+}

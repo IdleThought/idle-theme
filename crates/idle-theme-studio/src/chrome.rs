@@ -1,7 +1,11 @@
 //! Global workbench chrome: top bar, collapsible 7-view sidebar, footer, toasts, copy dialog.
 
+use std::sync::OnceLock;
+
 use dioxus::prelude::*;
-use idle_theme_core::{BUILTIN_SWATCHES, BUILTIN_THEMES, Density, GlassIntensity, round2};
+use idle_theme_core::{
+    BUILTIN_SWATCHES, BUILTIN_THEMES, Density, GlassIntensity, ThemeKind, round2,
+};
 use idle_theme_css::{DEFINED_IT_CLASSES, DEFINED_IT_VARS};
 use idle_theme_dioxus::{
     ItBadge, ItButton, ItButtonSize, ItButtonVariant, ItIcon, ItIconButton, ItIconButtonVariant,
@@ -11,66 +15,94 @@ use idle_theme_dioxus::{
 };
 use idle_theme_icons::{IconId, IconSize};
 
-use crate::state::{StudioState, StudioView};
+use crate::state::{CopyFallbackState, PersistenceStatus, StudioState, StudioView, ToastItem};
+
+#[derive(Clone, PartialEq)]
+struct TopBarSlice {
+    active_view: StudioView,
+    theme_id: String,
+    min_ratio_bits: u64,
+    min_ratio: f64,
+    density: Density,
+    glass: GlassIntensity,
+    inspect_spacing: bool,
+    a11y_popover_open: bool,
+    simulate_reduced_motion: bool,
+    simulate_reduced_transparency: bool,
+    theme_options: Vec<ItSelectOption>,
+}
+
+fn static_density_opts() -> Vec<ItSegmentedOption> {
+    static OPTS: OnceLock<Vec<ItSegmentedOption>> = OnceLock::new();
+    OPTS.get_or_init(|| {
+        vec![
+            seg_opt("comfortable", "Comfortable"),
+            seg_opt("compact", "Compact"),
+        ]
+    })
+    .clone()
+}
+
+fn static_glass_opts() -> Vec<ItSegmentedOption> {
+    static OPTS: OnceLock<Vec<ItSegmentedOption>> = OnceLock::new();
+    OPTS.get_or_init(|| {
+        vec![
+            seg_opt("liquid", "Liquid"),
+            seg_opt("subtle", "Subtle"),
+            seg_opt("crisp", "Crisp"),
+        ]
+    })
+    .clone()
+}
+
+fn seg_opt(value: &str, label: &str) -> ItSegmentedOption {
+    ItSegmentedOption {
+        value: value.to_string(),
+        label: label.to_string(),
+        icon: None,
+        disabled: false,
+    }
+}
 
 /// Sticky Plane 2 workbench toolbar with live theme, polarity, density, glass, and inspect controls.
 #[component]
 pub fn StudioTopBar(state: Signal<StudioState>) -> Element {
-    let snap = state.read().clone();
-    let resolved = snap.resolved_theme();
-    let min_ratio = resolved.wcag_report().min_ratio();
-    let (wcag_tone, wcag_icon, wcag_grade) = wcag_headline_badge(min_ratio);
+    let slice_memo = use_memo(move || {
+        let st = state.read();
+        let resolved = st.resolved_theme();
+        let min_ratio = resolved.wcag_report().min_ratio();
+        let theme_options = st
+            .registry
+            .all_themes()
+            .map(|def| ItSelectOption {
+                value: def.id.to_string(),
+                label: def.name.to_string(),
+                disabled: false,
+            })
+            .collect();
+        TopBarSlice {
+            active_view: st.active_view,
+            theme_id: resolved.theme_id().to_string(),
+            min_ratio_bits: min_ratio.to_bits(),
+            min_ratio,
+            density: st.config.density,
+            glass: st.config.glass,
+            inspect_spacing: st.inspect_spacing,
+            a11y_popover_open: st.a11y_popover_open,
+            simulate_reduced_motion: st.simulate_reduced_motion,
+            simulate_reduced_transparency: st.simulate_reduced_transparency,
+            theme_options,
+        }
+    });
+    let snap = slice_memo.read().clone();
+    let _ = snap.min_ratio_bits;
+    let (wcag_tone, wcag_icon, wcag_grade) = wcag_headline_badge(snap.min_ratio);
 
-    let theme_options: Vec<ItSelectOption> = snap
-        .registry
-        .all_themes()
-        .map(|def| ItSelectOption {
-            value: def.id.to_string(),
-            label: def.name.to_string(),
-            disabled: false,
-        })
-        .collect();
-
-    let density_opts = vec![
-        ItSegmentedOption {
-            value: "comfortable".to_string(),
-            label: "Comfortable".to_string(),
-            icon: None,
-            disabled: false,
-        },
-        ItSegmentedOption {
-            value: "compact".to_string(),
-            label: "Compact".to_string(),
-            icon: None,
-            disabled: false,
-        },
-    ];
-    let glass_opts = vec![
-        ItSegmentedOption {
-            value: "liquid".to_string(),
-            label: "Liquid".to_string(),
-            icon: None,
-            disabled: false,
-        },
-        ItSegmentedOption {
-            value: "subtle".to_string(),
-            label: "Subtle".to_string(),
-            icon: None,
-            disabled: false,
-        },
-        ItSegmentedOption {
-            value: "crisp".to_string(),
-            label: "Crisp".to_string(),
-            icon: None,
-            disabled: false,
-        },
-    ];
-
-    let density_val = match snap.config.density {
+    let density_val = match snap.density {
         Density::Comfortable => "comfortable",
         Density::Compact => "compact",
     };
-    let glass_val = match snap.config.glass {
+    let glass_val = match snap.glass {
         GlassIntensity::Liquid => "liquid",
         GlassIntensity::Subtle => "subtle",
         GlassIntensity::Crisp => "crisp",
@@ -87,14 +119,14 @@ pub fn StudioTopBar(state: Signal<StudioState>) -> Element {
                 }
                 ItBadge { tone: ItTone::Neutral, "{snap.active_view.label()}" }
                 ItBadge { tone: wcag_tone, leading_icon: wcag_icon,
-                    span { class: "it-num", "{wcag_grade} {round2(min_ratio):.2}:1" }
+                    span { class: "it-num", "{wcag_grade} {round2(snap.min_ratio):.2}:1" }
                 }
             },
             center: rsx! {
                 div { class: "studio-topbar-controls",
                     ItSelect {
-                        options: theme_options,
-                        value: resolved.theme_id().to_string(),
+                        options: snap.theme_options,
+                        value: snap.theme_id,
                         aria_label: "Quick theme selector".to_string(),
                         class: "studio-theme-select".to_string(),
                         onchange: move |evt: FormEvent| {
@@ -106,7 +138,7 @@ pub fn StudioTopBar(state: Signal<StudioState>) -> Element {
                         on_toggle: move |_| state.write().toggle_polarity(),
                     }
                     ItSegmented {
-                        options: density_opts,
+                        options: static_density_opts(),
                         value: density_val.to_string(),
                         aria_label: "Density preset".to_string(),
                         on_change: move |val: String| {
@@ -119,7 +151,7 @@ pub fn StudioTopBar(state: Signal<StudioState>) -> Element {
                         },
                     }
                     ItSegmented {
-                        options: glass_opts,
+                        options: static_glass_opts(),
                         value: glass_val.to_string(),
                         aria_label: "Glass intensity".to_string(),
                         on_change: move |val: String| {
@@ -184,8 +216,11 @@ pub fn StudioTopBar(state: Signal<StudioState>) -> Element {
 /// Collapsible navigation rail listing all 7 Studio views in 2 semantic groups.
 #[component]
 pub fn StudioSidebar(state: Signal<StudioState>) -> Element {
-    let snap = state.read().clone();
-    let collapsed = snap.sidebar_collapsed;
+    let nav_memo = use_memo(move || {
+        let st = state.read();
+        (st.active_view, st.sidebar_collapsed)
+    });
+    let (active_view, collapsed) = *nav_memo.read();
     let version = env!("CARGO_PKG_VERSION");
 
     rsx! {
@@ -207,7 +242,7 @@ pub fn StudioSidebar(state: Signal<StudioState>) -> Element {
                         key: "{view.as_str()}",
                         label: view.label().to_string(),
                         icon: view.icon(),
-                        active: snap.active_view == view,
+                        active: active_view == view,
                         collapsed: collapsed,
                         badge: view.badge_text().map(|txt| rsx! {
                             ItBadge { tone: ItTone::Neutral,
@@ -224,7 +259,7 @@ pub fn StudioSidebar(state: Signal<StudioState>) -> Element {
                         key: "{view.as_str()}",
                         label: view.label().to_string(),
                         icon: view.icon(),
-                        active: snap.active_view == view,
+                        active: active_view == view,
                         collapsed: collapsed,
                         badge: view.badge_text().map(|txt| rsx! {
                             ItBadge { tone: ItTone::Neutral,
@@ -239,31 +274,52 @@ pub fn StudioSidebar(state: Signal<StudioState>) -> Element {
     }
 }
 
+#[derive(Clone, PartialEq)]
+struct FooterSlice {
+    theme_id: String,
+    kind: ThemeKind,
+    density: Density,
+    glass: GlassIntensity,
+    min_ratio_bits: u64,
+    persistence_status: PersistenceStatus,
+}
+
 /// Bottom telemetry footer showing resolved theme state, persistence, and catalog counts.
 #[component]
 pub fn StudioStatusFooter(state: Signal<StudioState>) -> Element {
-    let snap = state.read().clone();
-    let resolved = snap.resolved_theme();
-    let min_ratio = resolved.wcag_report().min_ratio();
-    let (wcag_tone, _, wcag_grade) = wcag_headline_badge(min_ratio);
+    let footer_memo = use_memo(move || {
+        let st = state.read();
+        let resolved = st.resolved_theme();
+        let min_ratio = resolved.wcag_report().min_ratio();
+        FooterSlice {
+            theme_id: resolved.theme_id().to_string(),
+            kind: resolved.kind,
+            density: resolved.density,
+            glass: resolved.glass,
+            min_ratio_bits: min_ratio.to_bits(),
+            persistence_status: st.persistence_status,
+        }
+    });
+    let snap = footer_memo.read().clone();
+    let (wcag_tone, _, wcag_grade) = wcag_headline_badge(f64::from_bits(snap.min_ratio_bits));
     let persist_tone = match snap.persistence_status {
-        crate::state::PersistenceStatus::Saved => ItTone::Safe,
-        crate::state::PersistenceStatus::SessionOnly => ItTone::Muted,
-        crate::state::PersistenceStatus::SaveError => ItTone::Danger,
+        PersistenceStatus::Saved => ItTone::Safe,
+        PersistenceStatus::SessionOnly => ItTone::Muted,
+        PersistenceStatus::SaveError => ItTone::Danger,
     };
 
     rsx! {
         ItStatusFooter {
             start: rsx! {
-                span { class: "studio-mono", "{resolved.theme_id()}" }
+                span { class: "studio-mono", "{snap.theme_id}" }
                 span { class: "studio-footer-sep", "|" }
-                span { "{resolved.kind.as_str()}" }
+                span { "{snap.kind.as_str()}" }
                 span { class: "studio-footer-sep", "|" }
                 ItBadge { tone: wcag_tone,
                     span { class: "it-num", "{wcag_grade}" }
                 }
                 span { class: "studio-footer-sep", "|" }
-                span { "{resolved.density:?} / {resolved.glass:?}" }
+                span { "{snap.density:?} / {snap.glass:?}" }
             },
             center: rsx! {
                 ItStatusDot { tone: persist_tone }
@@ -281,12 +337,16 @@ pub fn StudioStatusFooter(state: Signal<StudioState>) -> Element {
 /// Global toast stack and inline copy-fallback modal dialog.
 #[component]
 pub fn StudioOverlays(state: Signal<StudioState>) -> Element {
-    let snap = state.read().clone();
-    let fallback = snap.copy_fallback.clone();
+    let overlay_memo = use_memo(move || {
+        let st = state.read();
+        (st.toasts.clone(), st.copy_fallback.clone())
+    });
+    let (toasts, fallback): (Vec<ToastItem>, Option<CopyFallbackState>) =
+        overlay_memo.read().clone();
 
     rsx! {
         ItToastStack {
-            for toast in snap.toasts {
+            for toast in toasts {
                 ItToast {
                     key: "{toast.id}",
                     tone: toast.tone,

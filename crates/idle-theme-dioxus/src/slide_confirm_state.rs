@@ -168,6 +168,45 @@ impl ItSlideConfirmState {
         }
     }
 
+    fn is_active_pointer(&self, pid: i32, disabled: bool) -> bool {
+        !disabled && !self.confirmed && self.dragging && self.active_pointer_id == Some(pid)
+    }
+    fn drag_ratio(&self, x: f64) -> f64 {
+        ((x - self.drag_start_x) / self.track_travel_px).clamp(0.0, 1.0)
+    }
+    pub(crate) fn would_handle_pointer_down(&self, client_x: f64, disabled: bool) -> bool {
+        !disabled && !self.confirmed && client_x.is_finite()
+    }
+    pub(crate) fn would_handle_pointer_move(&self, pid: i32, x: f64, disabled: bool) -> bool {
+        if !self.is_active_pointer(pid, disabled) || !x.is_finite() {
+            return false;
+        }
+        let ratio = self.drag_ratio(x);
+        ratio != self.progress
+            || (ratio >= SLIDE_CONFIRM_THRESHOLD && self.announcement != "Release to confirm")
+    }
+    pub(crate) fn would_handle_pointer_up(&self, pid: i32, disabled: bool) -> bool {
+        self.is_active_pointer(pid, disabled)
+    }
+    pub(crate) fn would_handle_pointer_cancel(&self, pid: Option<i32>) -> bool {
+        self.dragging && pid.is_none_or(|id| self.active_pointer_id == Some(id))
+    }
+    pub(crate) fn would_handle_key_down(&self, action: SlideKeyAction, disabled: bool) -> bool {
+        if disabled || self.confirmed || matches!(action, SlideKeyAction::Other) {
+            return false;
+        }
+        !matches!(action, SlideKeyAction::Escape)
+            || self.dragging
+            || self.keyboard_assist_armed
+            || self.progress > 0.0
+    }
+    pub(crate) fn would_handle_key_up(&self, action: SlideKeyAction, disabled: bool) -> bool {
+        !disabled
+            && !self.confirmed
+            && self.keyboard_hold_steps > 0
+            && matches!(action, SlideKeyAction::Enter | SlideKeyAction::Space)
+    }
+
     /// Begins tracking a horizontal drag gesture on the thumb.
     pub fn pointer_down(
         &mut self,
@@ -201,15 +240,10 @@ impl ItSlideConfirmState {
         client_x: f64,
         disabled: bool,
     ) -> SlideConfirmOutcome {
-        if disabled
-            || self.confirmed
-            || !self.dragging
-            || self.active_pointer_id != Some(pointer_id)
-            || !client_x.is_finite()
-        {
+        if !self.is_active_pointer(pointer_id, disabled) || !client_x.is_finite() {
             return SlideConfirmOutcome::Idle;
         }
-        let ratio = ((client_x - self.drag_start_x) / self.track_travel_px).clamp(0.0, 1.0);
+        let ratio = self.drag_ratio(client_x);
         self.progress = ratio;
         if ratio >= SLIDE_CONFIRM_THRESHOLD {
             self.announcement = "Release to confirm";
@@ -219,11 +253,7 @@ impl ItSlideConfirmState {
 
     /// Finalizes the active drag; confirms once at `>= 92%`, arms single-pointer assist on tap.
     pub fn pointer_up(&mut self, pointer_id: i32, disabled: bool) -> SlideConfirmOutcome {
-        if disabled
-            || self.confirmed
-            || !self.dragging
-            || self.active_pointer_id != Some(pointer_id)
-        {
+        if !self.is_active_pointer(pointer_id, disabled) {
             return SlideConfirmOutcome::Idle;
         }
         self.dragging = false;

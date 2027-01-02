@@ -3,7 +3,27 @@
 use core::fmt::Write as _;
 
 use crate::id::{IconId, IconSize};
-use crate::spec::{STROKE_LINECAP, STROKE_LINEJOIN, STROKE_WIDTH, SvgPrimitive, VIEWBOX};
+use crate::spec::SvgPrimitive;
+
+macro_rules! svg_open_tag {
+    ($px:literal) => {
+        concat!(
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"it-icon\" width=\"",
+            $px,
+            "\" height=\"",
+            $px,
+            "\" viewBox=\"",
+            "0 0 24 24",
+            "\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"",
+            "1.75",
+            "\" stroke-linecap=\"",
+            "round",
+            "\" stroke-linejoin=\"",
+            "round",
+            "\""
+        )
+    };
+}
 
 /// Renders a complete standalone monochrome `<svg>` element for `id`.
 ///
@@ -13,13 +33,13 @@ use crate::spec::{STROKE_LINECAP, STROKE_LINEJOIN, STROKE_WIDTH, SvgPrimitive, V
 #[must_use]
 pub fn render_svg(id: IconId, size: IconSize, aria_label: Option<&str>) -> String {
     let mut out = String::with_capacity(280);
-    let px = size.px();
-    let _ = write!(
-        out,
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"it-icon\" width=\"{px}\" height=\"{px}\" \
-         viewBox=\"{VIEWBOX}\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"{STROKE_WIDTH}\" \
-         stroke-linecap=\"{STROKE_LINECAP}\" stroke-linejoin=\"{STROKE_LINEJOIN}\""
-    );
+    let open = match size {
+        IconSize::Xs => svg_open_tag!("14"),
+        IconSize::Sm => svg_open_tag!("16"),
+        IconSize::Md => svg_open_tag!("20"),
+        IconSize::Lg => svg_open_tag!("24"),
+    };
+    out.push_str(open);
 
     match aria_label.map(str::trim).filter(|label| !label.is_empty()) {
         Some(label) => {
@@ -132,29 +152,62 @@ fn write_primitives(out: &mut String, primitives: &[SvgPrimitive]) {
 }
 
 fn write_escaped_attr(out: &mut String, input: &str) {
-    for ch in input.chars() {
-        match ch {
-            '&' => out.push_str("&amp;"),
-            '"' => out.push_str("&quot;"),
-            '\'' => out.push_str("&#39;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            _ => out.push(ch),
+    let mut last = 0usize;
+    for (idx, b) in input.bytes().enumerate() {
+        let escaped = match b {
+            b'&' => "&amp;",
+            b'"' => "&quot;",
+            b'\'' => "&#39;",
+            b'<' => "&lt;",
+            b'>' => "&gt;",
+            _ => continue,
+        };
+        if idx > last {
+            out.push_str(&input[last..idx]);
         }
+        out.push_str(escaped);
+        last = idx + 1;
+    }
+    if last < input.len() {
+        out.push_str(&input[last..]);
+    }
+}
+
+struct StackFmt {
+    buf: [u8; 32],
+    len: usize,
+}
+
+impl core::fmt::Write for StackFmt {
+    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+        let bytes = s.as_bytes();
+        let rem = self.buf.len().saturating_sub(self.len);
+        if bytes.len() > rem {
+            return Err(core::fmt::Error);
+        }
+        self.buf[self.len..self.len + bytes.len()].copy_from_slice(bytes);
+        self.len += bytes.len();
+        Ok(())
     }
 }
 
 fn write_num(out: &mut String, value: f32) {
-    let mut buf = format!("{value:.2}");
-    while buf.ends_with('0') && buf.contains('.') {
-        buf.pop();
+    let mut stack = StackFmt {
+        buf: [0u8; 32],
+        len: 0,
+    };
+    let _ = write!(stack, "{value:.2}");
+    let Ok(mut s) = core::str::from_utf8(&stack.buf[..stack.len]) else {
+        out.push('0');
+        return;
+    };
+    if s.contains('.') {
+        s = s.trim_end_matches('0');
+        s = s.trim_end_matches('.');
     }
-    if buf.ends_with('.') {
-        buf.pop();
-    }
-    if buf == "-0" {
+    if s == "-0" {
         out.push('0');
     } else {
-        out.push_str(&buf);
+        out.push_str(s);
     }
 }

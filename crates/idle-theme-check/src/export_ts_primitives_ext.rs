@@ -145,7 +145,6 @@ export function createItInlineConfirm(options: ItInlineConfirmOptions): ItInline
   const root = document.createElement("div");
   root.setAttribute("role", "group");
   root.setAttribute("aria-label", options.label);
-  appendExtraClasses(root, options.className);
 
   const disabled = Boolean(options.disabled);
   const variant: ItButtonVariant = options.variant ?? "danger";
@@ -155,7 +154,13 @@ export function createItInlineConfirm(options: ItInlineConfirmOptions): ItInline
   const promptText = options.label.trimEnd().endsWith("?") ? options.label : `${options.label}?`;
   let armed = Boolean(options.armed && !disabled);
 
+  const disposeChildTooltips = (): void => {
+    for (const child of Array.from(root.querySelectorAll<HTMLElement>("button"))) {
+      disposeItTooltip(child);
+    }
+  };
   const render = (): void => {
+    disposeChildTooltips();
     root.className = "it-inline-confirm";
     if (armed) root.classList.add("is-armed");
     if (disabled) root.classList.add("is-disabled");
@@ -233,12 +238,15 @@ export function createItInlineConfirm(options: ItInlineConfirmOptions): ItInline
   return {
     element: root,
     setArmed: (nextArmed: boolean): void => {
-      armed = nextArmed && !disabled;
+      const target = nextArmed && !disabled;
+      if (target === armed) return;
+      armed = target;
       render();
     },
     isArmed: (): boolean => armed,
     destroy: (): void => {
       root.removeEventListener("keydown", onKeyDown);
+      disposeChildTooltips();
       disposeTooltip?.();
     },
   };

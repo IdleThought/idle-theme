@@ -3,7 +3,9 @@
 use std::collections::BTreeMap;
 
 use dioxus::prelude::*;
-use idle_theme_core::{ThemeConfig, ThemeDefinition, ThemeKind, resolve_theme, round2};
+use idle_theme_core::{
+    ThemeConfig, ThemeDefinition, ThemeKind, ThemeRegistry, resolve_theme, round2,
+};
 use idle_theme_dioxus::{
     ItAlertTone, ItAppearanceSettingsPanel, ItBadge, ItBanner, ItButton, ItButtonSize,
     ItButtonVariant, ItCard, ItDualProfileState, ItKeyValueStrip, ItPanel, ItProfileAccentChange,
@@ -49,36 +51,33 @@ pub fn SettingsPreviewPanel(state: Signal<StudioState>, init: SettingsPreviewIni
 
     let mode = *sync_mode.read();
     let is_synced = mode == SettingsSyncMode::SyncShell;
-    let snap = state.read().clone();
-    let active_dual_enabled = if is_synced {
-        snap.dual_profile_enabled
+    let inspect_spacing = *use_memo(move || state.read().inspect_spacing).read();
+    let (
+        active_dual_enabled,
+        active_series,
+        active_config,
+        active_registry,
+        active_dual,
+        active_os_dark,
+    ) = if is_synced {
+        let st = state.read();
+        (
+            st.dual_profile_enabled,
+            st.series_labels,
+            st.config.clone(),
+            st.registry.clone(),
+            st.dual_profile.clone(),
+            st.os_prefers_dark_sim,
+        )
     } else {
-        *sb.dual_enabled.read()
-    };
-    let active_series = if is_synced {
-        snap.series_labels
-    } else {
-        *sb.series_labels.read()
-    };
-    let active_config = if is_synced {
-        snap.config.clone()
-    } else {
-        sb.config.read().clone()
-    };
-    let active_registry = if is_synced {
-        snap.registry.clone()
-    } else {
-        sb.registry.read().clone()
-    };
-    let active_dual = if is_synced {
-        snap.dual_profile.clone()
-    } else {
-        sb.dual.read().clone()
-    };
-    let active_os_dark = if is_synced {
-        snap.os_prefers_dark_sim
-    } else {
-        *sb.os_dark.read()
+        (
+            *sb.dual_enabled.read(),
+            *sb.series_labels.read(),
+            sb.config.read().clone(),
+            sb.registry.read().clone(),
+            sb.dual.read().clone(),
+            *sb.os_dark.read(),
+        )
     };
     let active_defaults = host_defaults_for(active_dual_enabled);
     let resolved = resolve_theme(
@@ -103,7 +102,7 @@ pub fn SettingsPreviewPanel(state: Signal<StudioState>, init: SettingsPreviewIni
                     ItBadge { tone: wcag_tone, leading_icon: wcag_icon,
                         span { class: "it-num", "{wcag_grade} {round2(min_ratio):.2}:1" }
                     }
-                    if snap.inspect_spacing {
+                    if inspect_spacing {
                         span { class: "studio-inspect-chip", "data-it-inspect=\"spacing\"" }
                     }
                 },
@@ -125,6 +124,7 @@ pub fn SettingsPreviewPanel(state: Signal<StudioState>, init: SettingsPreviewIni
                 active_dual_enabled,
                 active_series,
                 active_config,
+                active_registry: RegProp(active_registry),
                 active_dual,
                 active_os_dark,
                 active_kind: resolved.kind,
@@ -174,12 +174,12 @@ fn SimulatorHeaderCard(
                             if next_mode == SettingsSyncMode::IsolatedSandbox
                                 && *sync_mode.peek() != SettingsSyncMode::IsolatedSandbox
                             {
-                                let cur = state.peek().clone();
+                                let cur = state.peek();
                                 sb.dual_enabled.set(cur.dual_profile_enabled);
                                 sb.series_labels.set(cur.series_labels);
-                                sb.config.set(cur.config);
-                                sb.registry.set(cur.registry);
-                                sb.dual.set(cur.dual_profile);
+                                sb.config.set(cur.config.clone());
+                                sb.registry.set(cur.registry.clone());
+                                sb.dual.set(cur.dual_profile.clone());
                                 sb.os_dark.set(cur.os_prefers_dark_sim);
                             }
                             sync_mode.set(next_mode);
@@ -267,6 +267,15 @@ fn SimulatorHeaderCard(
     }
 }
 
+#[derive(Clone)]
+struct RegProp(ThemeRegistry);
+
+impl PartialEq for RegProp {
+    fn eq(&self, other: &Self) -> bool {
+        self.0.custom_themes() == other.0.custom_themes()
+    }
+}
+
 #[component]
 fn LiveSettingsHost(
     mut state: Signal<StudioState>,
@@ -275,20 +284,16 @@ fn LiveSettingsHost(
     active_dual_enabled: bool,
     active_series: SeriesLabelPreset,
     active_config: ThemeConfig,
+    active_registry: RegProp,
     active_dual: DualProfileRecord,
     active_os_dark: bool,
     active_kind: ThemeKind,
 ) -> Element {
-    let active_registry = if *sync_mode.read() == SettingsSyncMode::SyncShell {
-        state.read().registry.clone()
-    } else {
-        sb.registry.read().clone()
-    };
     let dual_prop = active_dual_enabled.then(|| active_dual.to_dual_profile_state());
     rsx! {
         ItAppearanceSettingsPanel {
             config: active_config,
-            registry: active_registry,
+            registry: active_registry.0,
             defaults: host_defaults_for(active_dual_enabled),
             os_prefers_dark: active_os_dark,
             series_namespace: active_series.to_series_namespace(),

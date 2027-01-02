@@ -146,12 +146,13 @@ fn run_cargo_test_counts(
     let stdout = String::from_utf8_lossy(&output.stdout);
     let stderr = String::from_utf8_lossy(&output.stderr);
     if !output.status.success() {
-        let combined = format!(
-            "{}{}",
-            stdout.trim(),
-            if stderr.is_empty() { "" } else { "\n" }
-        );
-        eprintln!("{combined}{}", stderr.trim());
+        let out_t = stdout.trim();
+        let err_t = stderr.trim();
+        if !out_t.is_empty() && !err_t.is_empty() {
+            eprintln!("{out_t}\n{err_t}");
+        } else {
+            eprintln!("{out_t}{err_t}");
+        }
         return None;
     }
     Some(tally_test_results(&stdout))
@@ -172,12 +173,13 @@ fn run_cargo_step(root: &Path, args: &[&str], offline: bool) -> (bool, String) {
     let stdout = String::from_utf8_lossy(&output.stdout);
     let stderr = String::from_utf8_lossy(&output.stderr);
     if !output.status.success() {
-        let combined = format!(
-            "{}{}",
-            stdout.trim(),
-            if stderr.is_empty() { "" } else { "\n" }
-        );
-        eprintln!("{combined}{}", stderr.trim());
+        let out_t = stdout.trim();
+        let err_t = stderr.trim();
+        if !out_t.is_empty() && !err_t.is_empty() {
+            eprintln!("{out_t}\n{err_t}");
+        } else {
+            eprintln!("{out_t}{err_t}");
+        }
         return (false, format!("exit status {}", output.status));
     }
     (true, "ok".to_string())
@@ -191,18 +193,20 @@ fn tally_test_results(stdout: &str) -> (usize, usize, usize) {
         if !line.starts_with("test result:") {
             continue;
         }
-        let tokens: Vec<&str> = line.split_whitespace().collect();
-        for pair in tokens.windows(2) {
-            let Ok(num) = pair[0].parse::<usize>() else {
-                continue;
-            };
-            if pair[1].starts_with("passed") {
-                passed += num;
-            } else if pair[1].starts_with("failed") {
-                failed += num;
-            } else if pair[1].starts_with("ignored") {
-                ignored += num;
+        let mut prev: Option<&str> = None;
+        for tok in line.split_whitespace() {
+            if let Some(p) = prev
+                && let Ok(num) = p.parse::<usize>()
+            {
+                if tok.starts_with("passed") {
+                    passed += num;
+                } else if tok.starts_with("failed") {
+                    failed += num;
+                } else if tok.starts_with("ignored") {
+                    ignored += num;
+                }
             }
+            prev = Some(tok);
         }
     }
     (passed, failed, ignored)

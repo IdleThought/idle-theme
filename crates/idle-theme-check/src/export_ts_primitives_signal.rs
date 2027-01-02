@@ -88,21 +88,34 @@ export function createItLevelMeter(options: ItLevelMeterOptions = {}): ItLevelMe
   root.appendChild(fill);
 
   let thresholdEl: HTMLSpanElement | null = null;
+  let appliedState: ItLevelMeterState | null = null;
+  let appliedScale = "";
+  let appliedPct = "";
+  let appliedThresholdPct = "";
   const applyState = (state: ItLevelMeterState): void => {
-    root.classList.remove("is-idle", "is-active", "is-warn", "is-hot");
+    if (appliedState === state) return;
+    if (appliedState) root.classList.remove(`is-${appliedState}`);
+    appliedState = state;
     root.classList.add(`is-${state}`);
   };
   const syncThreshold = (next?: number): void => {
     currentThreshold = next === undefined ? undefined : clampUnit(next);
     if (currentThreshold === undefined) {
-      root.style.removeProperty("--it-level-threshold-pct");
+      if (appliedThresholdPct) {
+        appliedThresholdPct = "";
+        root.style.removeProperty("--it-level-threshold-pct");
+      }
       if (thresholdEl) {
         thresholdEl.remove();
         thresholdEl = null;
       }
       return;
     }
-    root.style.setProperty("--it-level-threshold-pct", `${fmtPctValue(currentThreshold * 100)}%`);
+    const nextPct = `${fmtPctValue(currentThreshold * 100)}%`;
+    if (appliedThresholdPct !== nextPct) {
+      appliedThresholdPct = nextPct;
+      root.style.setProperty("--it-level-threshold-pct", nextPct);
+    }
     if (!thresholdEl) {
       thresholdEl = document.createElement("span");
       thresholdEl.className = "it-level-meter-threshold";
@@ -112,10 +125,17 @@ export function createItLevelMeter(options: ItLevelMeterOptions = {}): ItLevelMe
   };
   const syncLevel = (next: number, explicitState?: ItLevelMeterState): void => {
     currentLevel = clampUnit(next);
+    const scale = fmtUnitScale(currentLevel);
+    if (appliedScale !== scale) {
+      appliedScale = scale;
+      root.style.setProperty("--it-level-scale", scale);
+    }
     const pct = fmtPctValue(currentLevel * 100);
-    root.style.setProperty("--it-level-scale", fmtUnitScale(currentLevel));
-    root.setAttribute("aria-valuenow", pct);
-    root.setAttribute("aria-valuetext", `${pct}%`);
+    if (appliedPct !== pct) {
+      appliedPct = pct;
+      root.setAttribute("aria-valuenow", pct);
+      root.setAttribute("aria-valuetext", `${pct}%`);
+    }
     applyState(explicitState ?? fixedState ?? resolveItLevelMeterState(currentLevel, currentThreshold));
   };
 

@@ -11,7 +11,7 @@ use idle_theme_icons::IconId;
 use crate::snippets::format_proposal_template;
 use crate::state::StudioState;
 use crate::views::contract_data::{
-    ArtifactPreviewKind, LiveContractSnapshot, artifact_excerpt, format_checksum_manifest,
+    ArtifactPreviewKind, SharedContractSnapshot, artifact_excerpt, format_checksum_manifest,
 };
 
 const MANIFEST_EXCERPT_LINES: usize = 120;
@@ -73,13 +73,13 @@ pub fn ProposalProtocolSection(
 #[component]
 pub fn ArtifactsDigestSection(
     mut state: Signal<StudioState>,
-    snapshot: LiveContractSnapshot,
+    snapshot: SharedContractSnapshot,
     mut preview_kind: Signal<ArtifactPreviewKind>,
 ) -> Element {
     let preview = *preview_kind.read();
     let checksum_text = format_checksum_manifest(&snapshot.artifacts);
-    let md_for_copy = snapshot.contract_md.clone();
-    let json_for_copy = snapshot.manifest_json.clone();
+    let snap_for_md = snapshot.clone();
+    let snap_for_json = snapshot.clone();
     let kv_items = vec![
         kv("Artifacts", &snapshot.artifacts.len().to_string(), true),
         kv("Generation Mode", "In-memory (zero disk writes)", false),
@@ -159,7 +159,7 @@ pub fn ArtifactsDigestSection(
                                 size: ItButtonSize::Sm,
                                 leading_icon: IconId::Copy,
                                 onclick: move |_| {
-                                    state.write().trigger_copy("AI_UI_CONTRACT.md", md_for_copy.clone());
+                                    state.write().trigger_copy("AI_UI_CONTRACT.md", snap_for_md.contract_md.clone());
                                 },
                                 "Copy AI_UI_CONTRACT.md"
                             }
@@ -168,7 +168,7 @@ pub fn ArtifactsDigestSection(
                                 size: ItButtonSize::Sm,
                                 leading_icon: IconId::Copy,
                                 onclick: move |_| {
-                                    state.write().trigger_copy("manifest.json", json_for_copy.clone());
+                                    state.write().trigger_copy("manifest.json", snap_for_json.manifest_json.clone());
                                 },
                                 "Copy manifest.json"
                             }
@@ -194,21 +194,19 @@ pub fn ArtifactsDigestSection(
 #[component]
 fn RawArtifactPreviewCard(
     mut state: Signal<StudioState>,
-    snapshot: LiveContractSnapshot,
+    snapshot: SharedContractSnapshot,
     preview: ArtifactPreviewKind,
 ) -> Element {
-    let (label, target_path, full_content, excerpt, line_count) = match preview {
+    let (label, target_path, excerpt, line_count) = match preview {
         ArtifactPreviewKind::ContractMd => (
             "AI_UI_CONTRACT.md",
             "ai/AI_UI_CONTRACT.md",
-            snapshot.contract_md.clone(),
             snapshot.contract_md.clone(),
             snapshot.contract_md.lines().count(),
         ),
         ArtifactPreviewKind::ManifestJson => (
             "manifest.json",
             "ai/manifest.json",
-            snapshot.manifest_json.clone(),
             artifact_excerpt(&snapshot.manifest_json, MANIFEST_EXCERPT_LINES),
             snapshot.manifest_json.lines().count(),
         ),
@@ -222,6 +220,7 @@ fn RawArtifactPreviewCard(
         .unwrap_or_default();
     let copy_label = format!("Copy Full {label}");
     let btn_label = copy_label.clone();
+    let snap_copy = snapshot.clone();
 
     rsx! {
         ItCard {
@@ -238,7 +237,12 @@ fn RawArtifactPreviewCard(
                     size: ItButtonSize::Sm,
                     leading_icon: IconId::Copy,
                     onclick: move |_| {
-                        state.write().trigger_copy(copy_label.clone(), full_content.clone());
+                        let content = match preview {
+                            ArtifactPreviewKind::ContractMd => snap_copy.contract_md.clone(),
+                            ArtifactPreviewKind::ManifestJson => snap_copy.manifest_json.clone(),
+                            ArtifactPreviewKind::None => return,
+                        };
+                        state.write().trigger_copy(copy_label.clone(), content);
                     },
                     "{btn_label}"
                 }

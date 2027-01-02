@@ -150,16 +150,19 @@ impl<'ast> Visit<'ast> for RustVisitor<'_> {
     }
 
     fn visit_expr_method_call(&mut self, node: &'ast ExprMethodCall) {
-        let method = node.method.to_string();
-        if method == "unwrap" {
+        if node.method == "unwrap" {
             self.push_safety("unwrap", node.method.span(), ".unwrap()");
-        } else if method == "expect" {
+        } else if node.method == "expect" {
             self.push_safety("expect", node.method.span(), ".expect()");
         }
         visit::visit_expr_method_call(self, node);
     }
 
     fn visit_block(&mut self, block: &'ast Block) {
+        if self.in_test {
+            visit::visit_block(self, block);
+            return;
+        }
         self.bindings.push(collect_block_bindings(block));
         visit::visit_block(self, block);
         self.bindings.pop();
@@ -179,18 +182,14 @@ impl<'ast> Visit<'ast> for RustVisitor<'_> {
     }
 
     fn visit_macro(&mut self, mac: &'ast Macro) {
-        let last = mac
-            .path
-            .segments
-            .last()
-            .map(|seg| seg.ident.to_string())
-            .unwrap_or_default();
-        if last == "panic" {
+        let last_seg = mac.path.segments.last();
+        if last_seg.is_some_and(|seg| seg.ident == "panic") {
             self.push_safety("panic", mac.bang_token.span, "panic!()");
         }
-        if last == "rsx" && !self.in_test {
-            let mut scopes = self.bindings.clone();
-            scan_rsx_tokens(mac.tokens.clone(), self.scan, &mut scopes, false);
+        if last_seg.is_some_and(|seg| seg.ident == "rsx") && !self.in_test {
+            let saved_len = self.bindings.len();
+            scan_rsx_tokens(mac.tokens.clone(), self.scan, &mut self.bindings, false);
+            self.bindings.truncate(saved_len);
             return;
         }
         if !self.in_test {
@@ -218,16 +217,13 @@ pub(crate) fn collect_block_bindings(block: &Block) -> BTreeMap<String, Vec<Stri
 
 fn has_test_attr(attrs: &[Attribute]) -> bool {
     for attr in attrs {
-        let last = attr
-            .path()
-            .segments
-            .last()
-            .map(|s| s.ident.to_string())
-            .unwrap_or_default();
-        if last == "test" {
+        let Some(last) = attr.path().segments.last() else {
+            continue;
+        };
+        if last.ident == "test" {
             return true;
         }
-        if last == "cfg"
+        if last.ident == "cfg"
             && let Ok(tokens) = attr.meta.require_list()
         {
             let text = tokens.tokens.to_string();
@@ -294,7 +290,10 @@ fn scan_macro_strings(tokens: TokenStream, scan: &mut RustScan) {
     for tt in tokens {
         match tt {
             TokenTree::Literal(lit) => {
-                if let Ok(Lit::Str(s)) = syn::parse_str::<Lit>(&lit.to_string()) {
+                let raw = lit.to_string();
+                if (raw.starts_with('"') || raw.starts_with("r\"") || raw.starts_with("r#"))
+                    && let Ok(Lit::Str(s)) = syn::parse_str::<Lit>(&raw)
+                {
                     let start = lit.span().start();
                     scan.strings.push(RustStringLit {
                         value: s.value(),

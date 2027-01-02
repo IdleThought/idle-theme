@@ -303,6 +303,7 @@ pub fn ItInlineConfirm(
             aria_label: "{label}",
             onkeydown: move |evt| {
                 if matches!(evt.key(), Key::Escape)
+                    && state.try_peek().ok().is_some_and(|s| s.is_armed())
                     && state.write().on_escape() == InlineConfirmOutcome::Cancelled
                 {
                     evt.stop_propagation();

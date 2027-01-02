@@ -69,11 +69,12 @@ export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
       layer.appendChild(surface);
     }
     const layerRect = layer.getBoundingClientRect();
+    const triggerRect = trigger.getBoundingClientRect();
     const boundsRect = resolveItOverlayBoundsRect(layerRect, trigger, options.bounds);
     const avoidRects = collectItOverlayAvoidRects(layerRect, trigger, options.avoid);
     applyItOverlayBoundsVars(surface, boundsRect, layerRect);
     const pos = computeItAnchoredOverlayPosition(
-      trigger.getBoundingClientRect(),
+      triggerRect,
       surface.getBoundingClientRect(),
       layerRect,
       boundsRect,
@@ -82,8 +83,10 @@ export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
       true,
     );
     if (!pos) return;
-    surface.style.left = `${pos.leftPct}%`;
-    surface.style.top = `${pos.topPct}%`;
+    const left = `${pos.leftPct}%`;
+    const top = `${pos.topPct}%`;
+    if (surface.style.left !== left) surface.style.left = left;
+    if (surface.style.top !== top) surface.style.top = top;
   };
 
   const onDocumentPointerDown = (evt: PointerEvent): void => {
@@ -112,6 +115,10 @@ export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
   };
 
   const detachGlobal = (): void => {
+    if (rafId !== 0 && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(rafId);
+    }
+    rafId = 0;
     detachResizeObserver();
     if (!listenersAttached) return;
     document.removeEventListener("pointerdown", onDocumentPointerDown, true);
@@ -125,15 +132,13 @@ export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
     if (!listenersAttached) {
       document.addEventListener("pointerdown", onDocumentPointerDown, true);
       document.addEventListener("keydown", onDocumentKeyDown, true);
-      window.addEventListener("resize", onViewportChange, true);
-      window.addEventListener("scroll", onViewportChange, true);
+      window.addEventListener("resize", onViewportChange, { capture: true, passive: true });
+      window.addEventListener("scroll", onViewportChange, { capture: true, passive: true });
       listenersAttached = true;
     }
     detachResizeObserver();
     if (typeof ResizeObserver === "function") {
-      resizeObserver = new ResizeObserver(() => {
-        reposition();
-      });
+      resizeObserver = new ResizeObserver(onViewportChange);
       resizeObserver.observe(surface);
       resizeObserver.observe(trigger);
       const boundsEl = resolveItOverlayBoundsElement(trigger, options.bounds);

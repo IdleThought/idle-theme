@@ -157,19 +157,27 @@ pub fn ItSlideToConfirm(
         div {
             class: "{classes}",
             onpointermove: move |evt| {
-                let outcome = state.write().pointer_move(
-                    evt.data().pointer_id(),
-                    evt.data().client_coordinates().x,
-                    disabled,
-                );
+                let (pid, x) = (evt.data().pointer_id(), evt.data().client_coordinates().x);
+                if !state.try_peek().ok().is_some_and(|s| s.would_handle_pointer_move(pid, x, disabled)) {
+                    return;
+                }
+                let outcome = state.write().pointer_move(pid, x, disabled);
                 dispatch_outcome(outcome, on_confirm);
             },
             onpointerup: move |evt| {
-                let outcome = state.write().pointer_up(evt.data().pointer_id(), disabled);
+                let pid = evt.data().pointer_id();
+                if !state.try_peek().ok().is_some_and(|s| s.would_handle_pointer_up(pid, disabled)) {
+                    return;
+                }
+                let outcome = state.write().pointer_up(pid, disabled);
                 dispatch_outcome(outcome, on_confirm);
             },
             onpointercancel: move |evt| {
-                state.write().pointer_cancel(Some(evt.data().pointer_id()));
+                let pid = Some(evt.data().pointer_id());
+                if !state.try_peek().ok().is_some_and(|s| s.would_handle_pointer_cancel(pid)) {
+                    return;
+                }
+                state.write().pointer_cancel(pid);
             },
             div {
                 class: "it-slide-track",
@@ -194,34 +202,34 @@ pub fn ItSlideToConfirm(
                         if matches!(btn, Some(MouseButton::Secondary | MouseButton::Auxiliary)) {
                             return;
                         }
+                        let (pid, x) = (evt.data().pointer_id(), evt.data().client_coordinates().x);
+                        if !state.try_peek().ok().is_some_and(|s| s.would_handle_pointer_down(x, disabled)) {
+                            return;
+                        }
                         let travel = *travel_px.peek();
-                        state.write().pointer_down(
-                            evt.data().pointer_id(),
-                            evt.data().client_coordinates().x,
-                            travel,
-                            disabled,
-                        );
+                        state.write().pointer_down(pid, x, travel, disabled);
                     },
                     onkeydown: move |evt| {
                         let action = map_key(&evt.key());
-                        if !matches!(action, SlideKeyAction::Other) {
-                            let outcome = state.write().key_down(
-                                action,
-                                evt.data().is_auto_repeating(),
-                                disabled,
-                            );
-                            if !matches!(action, SlideKeyAction::Escape) {
-                                evt.prevent_default();
-                            } else if outcome == SlideConfirmOutcome::Cancelled {
-                                evt.prevent_default();
-                                evt.stop_propagation();
-                            }
-                            dispatch_outcome(outcome, on_confirm);
+                        if !state.try_peek().ok().is_some_and(|s| s.would_handle_key_down(action, disabled)) {
+                            return;
                         }
+                        let outcome = state.write().key_down(
+                            action,
+                            evt.data().is_auto_repeating(),
+                            disabled,
+                        );
+                        if !matches!(action, SlideKeyAction::Escape) {
+                            evt.prevent_default();
+                        } else if outcome == SlideConfirmOutcome::Cancelled {
+                            evt.prevent_default();
+                            evt.stop_propagation();
+                        }
+                        dispatch_outcome(outcome, on_confirm);
                     },
                     onkeyup: move |evt| {
                         let action = map_key(&evt.key());
-                        if matches!(action, SlideKeyAction::Enter | SlideKeyAction::Space) {
+                        if state.try_peek().ok().is_some_and(|s| s.would_handle_key_up(action, disabled)) {
                             state.write().key_up(action, disabled);
                         }
                     },

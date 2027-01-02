@@ -11,8 +11,8 @@ use crate::fix::text_fix::{collect_non_css_edits, fix_encoding_bytes};
 use crate::fix::types::{FixChange, FixOptions, FixSummary};
 use crate::model::{CheckError, LintReport, LintRuleId, Violation};
 use crate::rules::run_lint;
-use crate::rules::runner::{RuleContext, lint_scanned_files, lint_single_file};
-use crate::scan::{FileKind, ScannedFile, walk_files};
+use crate::rules::runner::{RuleContext, lint_file_entries, lint_single_file};
+use crate::scan::{FileKind, ScannedFile, walk_file_entries};
 
 /// Executes linting and optionally applies lossless (`--fix`) and/or unsafe (`--unsafe-fixes`) repairs.
 pub fn run_lint_with_fixes(
@@ -24,21 +24,25 @@ pub fn run_lint_with_fixes(
         return run_lint(root, config);
     }
     config.validate()?;
-    let files = walk_files(root, config)?;
+    let entries = walk_file_entries(root, config)?;
     let ctx = RuleContext::new(config);
-    let initial = lint_scanned_files(root, &files, config);
+    let initial = lint_file_entries(root, &entries, &ctx)?;
     let by_file = group_detected_lines(&initial);
 
     let mut files_changed = 0usize;
     let mut all_changes: Vec<FixChange> = Vec::new();
 
-    for file in &files {
-        let Some(detected_init) = by_file.get(&file.rel_path) else {
+    for (rel_path, abs_path, kind) in &entries {
+        let Some(detected_init) = by_file.get(rel_path) else {
             continue;
         };
+        let raw_bytes = fs::read(abs_path).map_err(|source| CheckError::Io {
+            path: abs_path.display().to_string(),
+            source,
+        })?;
         let it011_flagged = detected_init.contains_key(&LintRuleId::It011);
         let (norm_bytes, enc_changes, bare_cr_changed) =
-            fix_encoding_bytes(&file.rel_path, &file.raw_bytes, it011_flagged);
+            fix_encoding_bytes(rel_path, &raw_bytes, it011_flagged);
 
         let mut file_changes = enc_changes;
         let final_bytes = match core::str::from_utf8(&norm_bytes) {
@@ -46,9 +50,9 @@ pub fn run_lint_with_fixes(
                 let re_detected;
                 let detected = if bare_cr_changed {
                     let temp = ScannedFile {
-                        rel_path: file.rel_path.clone(),
-                        abs_path: file.abs_path.clone(),
-                        kind: file.kind,
+                        rel_path: rel_path.clone(),
+                        abs_path: abs_path.clone(),
+                        kind: *kind,
                         raw_bytes: norm_bytes.clone(),
                     };
                     re_detected = group_single_file_lines(&lint_single_file(&temp, &ctx));
@@ -56,24 +60,24 @@ pub fn run_lint_with_fixes(
                 } else {
                     detected_init
                 };
-                let edits = match file.kind {
+                let edits = match *kind {
                     FileKind::Css => collect_css_edits(
-                        &file.rel_path,
+                        rel_path,
                         norm_text,
                         0,
                         1,
                         config,
                         detected,
-                        &ctx.legacy_var_map,
+                        ctx.legacy_var_map(),
                         options.allows_unsafe(),
                     ),
                     _ => collect_non_css_edits(
-                        file.kind,
-                        &file.rel_path,
+                        *kind,
+                        rel_path,
                         norm_text,
                         config,
                         detected,
-                        &ctx.legacy_var_map,
+                        ctx.legacy_var_map(),
                         options.allows_unsafe(),
                     ),
                 };
@@ -84,12 +88,12 @@ pub fn run_lint_with_fixes(
             Err(_) => norm_bytes,
         };
 
-        if final_bytes != file.raw_bytes {
+        if final_bytes != raw_bytes {
             files_changed += 1;
             all_changes.extend(file_changes);
             if !options.dry_run {
-                fs::write(&file.abs_path, &final_bytes).map_err(|source| CheckError::Io {
-                    path: file.abs_path.display().to_string(),
+                fs::write(abs_path, &final_bytes).map_err(|source| CheckError::Io {
+                    path: abs_path.display().to_string(),
                     source,
                 })?;
             }
@@ -98,9 +102,10 @@ pub fn run_lint_with_fixes(
 
     let summary = FixSummary::from_changes(options, files_changed, all_changes);
     let mut report = if !options.dry_run && summary.files_changed > 0 {
-        run_lint(root, config)?
+        let updated = lint_file_entries(root, &entries, &ctx)?;
+        LintReport::from_violations(entries.len(), updated)
     } else {
-        LintReport::from_violations(files.len(), initial)
+        LintReport::from_violations(entries.len(), initial)
     };
     report.fix_summary = Some(summary);
     Ok(report)

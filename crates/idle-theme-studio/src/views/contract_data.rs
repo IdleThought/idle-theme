@@ -1,6 +1,8 @@
 //! Live in-memory contract snapshot and optional namespace data for View 7.
 
 use core::fmt::Write as _;
+use core::ops::Deref;
+use std::sync::{Arc, OnceLock};
 
 use idle_theme_check::{
     WcagMatrixSummary, canonical_components, render_contract_files, render_ts_files, sha256_hex,
@@ -167,18 +169,55 @@ pub fn build_live_contract_snapshot() -> LiveContractSnapshot {
     }
 }
 
+/// Cheaply cloned, pointer-compared handle to the process-cached [`LiveContractSnapshot`].
+#[derive(Debug, Clone)]
+pub struct SharedContractSnapshot(Arc<LiveContractSnapshot>);
+
+impl Deref for SharedContractSnapshot {
+    type Target = LiveContractSnapshot;
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+impl PartialEq for SharedContractSnapshot {
+    fn eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+
+/// Returns the cached read-only contract snapshot (computed at most once per process).
+pub(crate) fn shared_live_contract_snapshot() -> SharedContractSnapshot {
+    static SNAPSHOT: OnceLock<Arc<LiveContractSnapshot>> = OnceLock::new();
+    SharedContractSnapshot(Arc::clone(
+        SNAPSHOT.get_or_init(|| Arc::new(build_live_contract_snapshot())),
+    ))
+}
+
 /// Truncates `content` to at most `max_lines` lines for inline read-only textarea previews.
 #[must_use]
 pub fn artifact_excerpt(content: &str, max_lines: usize) -> String {
-    let lines: Vec<&str> = content.lines().collect();
-    if lines.len() <= max_lines {
+    let mut out = String::new();
+    let mut total = 0usize;
+    let mut kept = 0usize;
+    for line in content.lines() {
+        total += 1;
+        if kept < max_lines {
+            if kept > 0 {
+                out.push('\n');
+            }
+            out.push_str(line);
+            kept += 1;
+        }
+    }
+    if total <= max_lines {
         return content.to_string();
     }
-    let mut out = lines[..max_lines].join("\n");
     let _ = write!(
         out,
         "\n... ({} more lines; use Copy Full to copy entire artifact)",
-        lines.len() - max_lines
+        total - max_lines
     );
     out
 }

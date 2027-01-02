@@ -15,7 +15,7 @@ use crate::state::StudioState;
 use crate::views::contract_artifacts::{ArtifactsDigestSection, ProposalProtocolSection};
 use crate::views::contract_data::{
     ContractInspectorInit, ContractTab, DomainNamespaceEntry, GUARDRAIL_RULES, RuleSeverityFilter,
-    build_live_contract_snapshot, filter_rules,
+    filter_rules, shared_live_contract_snapshot,
 };
 
 const ALLOWLIST_CONFIG_KEYS: &[&str] = &[
@@ -36,7 +36,7 @@ pub fn ContractInspectorView(state: Signal<StudioState>) -> Element {
 /// Read-only live guardrail and deterministic manifest audit dashboard powered by `idle-theme-check`.
 #[component]
 pub fn ContractInspectorPanel(state: Signal<StudioState>, init: ContractInspectorInit) -> Element {
-    let snapshot_memo = use_memo(build_live_contract_snapshot);
+    let snapshot = shared_live_contract_snapshot();
     let mut active_tab = use_signal(|| init.active_tab);
     let rule_query = use_signal(|| init.rule_query.clone());
     let severity_filter = use_signal(|| init.severity_filter);
@@ -44,9 +44,8 @@ pub fn ContractInspectorPanel(state: Signal<StudioState>, init: ContractInspecto
     let proposal_app_id = use_signal(|| init.proposal_app_id.clone());
     let preview_kind = use_signal(|| init.artifact_preview);
 
-    let snapshot = snapshot_memo.read().clone();
     let tab = *active_tab.read();
-    let inspect_spacing = state.read().inspect_spacing;
+    let inspect_spacing = *use_memo(move || state.read().inspect_spacing).read();
     let wcag_ok = snapshot.wcag.failures.is_empty();
     let comp_label = format!("{} components", snapshot.component_count);
     let wcag_label = if wcag_ok {

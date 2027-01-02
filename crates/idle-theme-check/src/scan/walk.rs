@@ -28,12 +28,25 @@ impl FileKind {
         if rel == ".cargo/config.toml" || rel.ends_with("/.cargo/config.toml") {
             return Self::CargoConfig;
         }
-        match rel.to_ascii_lowercase().rsplit('.').next() {
-            Some("css") => Self::Css,
-            Some("rs") => Self::Rust,
-            Some("html" | "htm") => Self::Html,
-            Some("ts" | "tsx" | "js" | "jsx" | "mjs" | "cjs") => Self::Script,
-            _ => Self::Other,
+        let Some(ext) = rel.rsplit('.').next() else {
+            return Self::Other;
+        };
+        if ext.eq_ignore_ascii_case("css") {
+            Self::Css
+        } else if ext.eq_ignore_ascii_case("rs") {
+            Self::Rust
+        } else if ext.eq_ignore_ascii_case("html") || ext.eq_ignore_ascii_case("htm") {
+            Self::Html
+        } else if ext.eq_ignore_ascii_case("ts")
+            || ext.eq_ignore_ascii_case("tsx")
+            || ext.eq_ignore_ascii_case("js")
+            || ext.eq_ignore_ascii_case("jsx")
+            || ext.eq_ignore_ascii_case("mjs")
+            || ext.eq_ignore_ascii_case("cjs")
+        {
+            Self::Script
+        } else {
+            Self::Other
         }
     }
 }
@@ -47,8 +60,11 @@ pub struct ScannedFile {
     pub raw_bytes: Vec<u8>,
 }
 
-/// Walks `config.scan_paths` (or `root` if empty), applies ignore globs, and returns sorted files.
-pub fn walk_files(root: &Path, config: &LintConfig) -> Result<Vec<ScannedFile>, CheckError> {
+/// Walks `config.scan_paths` (or `root` if empty) and returns sorted entries without reading bytes.
+pub(crate) fn walk_file_entries(
+    root: &Path,
+    config: &LintConfig,
+) -> Result<Vec<(String, PathBuf, FileKind)>, CheckError> {
     let mut found = BTreeMap::new();
     let targets: Vec<PathBuf> = if config.scan_paths.is_empty() {
         vec![root.to_path_buf()]
@@ -57,7 +73,7 @@ pub fn walk_files(root: &Path, config: &LintConfig) -> Result<Vec<ScannedFile>, 
     };
     for target in targets.into_iter().filter(|p| p.exists()) {
         if target.is_file() {
-            register_file(root, &target, config, &mut found)?;
+            register_entry(root, &target, config, &mut found);
             continue;
         }
         let walker = WalkDir::new(&target)
@@ -70,11 +86,30 @@ pub fn walk_files(root: &Path, config: &LintConfig) -> Result<Vec<ScannedFile>, 
                 source: std::io::Error::other(e.to_string()),
             })?;
             if entry.file_type().is_file() {
-                register_file(root, entry.path(), config, &mut found)?;
+                register_entry(root, entry.path(), config, &mut found);
             }
         }
     }
     Ok(found.into_values().collect())
+}
+
+/// Walks `config.scan_paths` (or `root` if empty), applies ignore globs, and returns sorted files.
+pub fn walk_files(root: &Path, config: &LintConfig) -> Result<Vec<ScannedFile>, CheckError> {
+    let entries = walk_file_entries(root, config)?;
+    let mut out = Vec::with_capacity(entries.len());
+    for (rel_path, abs_path, kind) in entries {
+        let raw_bytes = fs::read(&abs_path).map_err(|source| CheckError::Io {
+            path: abs_path.display().to_string(),
+            source,
+        })?;
+        out.push(ScannedFile {
+            rel_path,
+            abs_path,
+            kind,
+            raw_bytes,
+        });
+    }
+    Ok(out)
 }
 
 fn should_descend(root: &Path, path: &Path, is_dir: bool, cfg: &LintConfig) -> bool {
@@ -86,34 +121,26 @@ fn should_descend(root: &Path, path: &Path, is_dir: bool, cfg: &LintConfig) -> b
         return true;
     }
     let name = s.rsplit('/').next().unwrap_or(&s);
-    !matches!(name, "target" | ".git" | "node_modules")
-        && !matches_any_glob(&cfg.ignore_globs, &s)
+    if matches!(name, "target" | ".git" | "node_modules") {
+        return false;
+    }
+    if cfg.ignore_globs.is_empty() {
+        return true;
+    }
+    !matches_any_glob(&cfg.ignore_globs, &s)
         && !matches_any_glob(&cfg.ignore_globs, &format!("{s}/x"))
 }
 
-fn register_file(
+fn register_entry(
     root: &Path,
     abs: &Path,
     cfg: &LintConfig,
-    out: &mut BTreeMap<String, ScannedFile>,
-) -> Result<(), CheckError> {
+    out: &mut BTreeMap<String, (String, PathBuf, FileKind)>,
+) {
     let rel_path = normalize_rel_path(abs.strip_prefix(root).unwrap_or(abs));
     let kind = FileKind::from_rel_path(&rel_path);
     if kind == FileKind::Other || matches_any_glob(&cfg.ignore_globs, &rel_path) {
-        return Ok(());
+        return;
     }
-    let raw_bytes = fs::read(abs).map_err(|source| CheckError::Io {
-        path: abs.display().to_string(),
-        source,
-    })?;
-    out.insert(
-        rel_path.clone(),
-        ScannedFile {
-            rel_path,
-            abs_path: abs.to_path_buf(),
-            kind,
-            raw_bytes,
-        },
-    );
-    Ok(())
+    out.insert(rel_path.clone(), (rel_path, abs.to_path_buf(), kind));
 }

@@ -339,19 +339,18 @@ impl ThemeConfig {
     #[must_use]
     pub fn from_legacy_mode(mode: &str, defaults: AppThemeDefaults) -> Self {
         let mut config = Self::default_for(defaults);
-        let normalized = mode.trim().to_ascii_lowercase();
-        match normalized.as_str() {
-            "light" => {
-                config.appearance = AppearanceMode::Light;
-                config.active_light_theme_id = resolve_theme_alias("light").to_string();
-            }
-            "follow_windows" | "follow-windows" | "system" => {
-                config.appearance = AppearanceMode::FollowWindows;
-            }
-            _ => {
-                config.appearance = AppearanceMode::Dark;
-                config.active_dark_theme_id = resolve_theme_alias("dark").to_string();
-            }
+        let t = mode.trim();
+        if t.eq_ignore_ascii_case("light") {
+            config.appearance = AppearanceMode::Light;
+            config.active_light_theme_id = resolve_theme_alias("light").to_string();
+        } else if t.eq_ignore_ascii_case("follow_windows")
+            || t.eq_ignore_ascii_case("follow-windows")
+            || t.eq_ignore_ascii_case("system")
+        {
+            config.appearance = AppearanceMode::FollowWindows;
+        } else {
+            config.appearance = AppearanceMode::Dark;
+            config.active_dark_theme_id = resolve_theme_alias("dark").to_string();
         }
         config
     }

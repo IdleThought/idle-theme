@@ -6,7 +6,7 @@ use idle_theme_icons::IconId;
 
 use crate::controls_buttons::{ItButtonSize, ItIconButton, ItIconButtonVariant};
 use crate::overlays::ItTooltipPlacement;
-use crate::provider::try_use_it_theme;
+use crate::provider::try_use_it_theme_kind;
 
 /// Returns the canonical toggle icon representing the theme polarity to switch to.
 #[must_use]
@@ -51,7 +51,7 @@ pub fn ItThemeToggle(
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
     let active_kind = kind
-        .or_else(|| try_use_it_theme().map(|c| c.resolved.kind))
+        .or_else(try_use_it_theme_kind)
         .unwrap_or(ThemeKind::Dark);
     let icon = theme_toggle_icon(active_kind);
     let label = theme_toggle_label(active_kind);

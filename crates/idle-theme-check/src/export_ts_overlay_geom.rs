@@ -145,10 +145,13 @@ export function collectItOverlayAvoidRects(
     }
   }
   if (typeof document.querySelectorAll === "function") {
-    for (const node of Array.from(document.querySelectorAll('[data-it-overlay-avoid="true"]'))) {
+    const nodes = document.querySelectorAll('[data-it-overlay-avoid="true"]');
+    for (let i = 0; i < nodes.length; i += 1) {
+      const node = nodes[i];
       if (!isRectElement(node)) continue;
       if (anchor && typeof node.contains === "function" && node.contains(anchor)) continue;
-      const clipped = intersectOverlayRects(normalizeOverlayRect(node.getBoundingClientRect()) ?? { left: 0, top: 0, width: 0, height: 0 }, layerRect);
+      const rect = normalizeOverlayRect(node.getBoundingClientRect());
+      const clipped = rect ? intersectOverlayRects(rect, layerRect) : null;
       if (clipped) out.push(clipped);
     }
   }
@@ -165,15 +168,15 @@ export function applyItOverlayBoundsVars(
   if (layerRect.width <= 1 || layerRect.height <= 1) return;
   const availW = Math.max(0, bounds.width - 2 * margin);
   const availH = Math.max(0, bounds.height - 2 * margin);
-  if (availW < layerRect.width - 2 * margin - 0.5) {
-    surface.style.setProperty("--it-overlay-max-w", `${roundOverlayPct((availW / layerRect.width) * 100)}%`);
-  } else {
-    surface.style.removeProperty("--it-overlay-max-w");
+  const nextW = availW < layerRect.width - 2 * margin - 0.5 ? `${roundOverlayPct((availW / layerRect.width) * 100)}%` : "";
+  if (surface.style.getPropertyValue("--it-overlay-max-w") !== nextW) {
+    if (nextW) surface.style.setProperty("--it-overlay-max-w", nextW);
+    else surface.style.removeProperty("--it-overlay-max-w");
   }
-  if (availH < layerRect.height - 2 * margin - 0.5) {
-    surface.style.setProperty("--it-overlay-max-h", `${roundOverlayPct((availH / layerRect.height) * 100)}%`);
-  } else {
-    surface.style.removeProperty("--it-overlay-max-h");
+  const nextH = availH < layerRect.height - 2 * margin - 0.5 ? `${roundOverlayPct((availH / layerRect.height) * 100)}%` : "";
+  if (surface.style.getPropertyValue("--it-overlay-max-h") !== nextH) {
+    if (nextH) surface.style.setProperty("--it-overlay-max-h", nextH);
+    else surface.style.removeProperty("--it-overlay-max-h");
   }
 }
 

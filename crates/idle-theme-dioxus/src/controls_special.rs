@@ -3,13 +3,14 @@
 use core::fmt::Write as _;
 
 use std::rc::Rc;
+use std::sync::OnceLock;
 
 use dioxus::prelude::*;
 use idle_theme_core::{
     BUILTIN_SWATCHES, HexColor, ThemeKind, evaluate_accent_meter, resolve_swatch_id,
 };
 
-use crate::provider::try_use_it_theme;
+use crate::provider::try_use_it_theme_kind_and_accent;
 use crate::util::{RovingMove, bool_attr, focus_mounted, join_classes, roving_next_index};
 
 pub use crate::slide_confirm::{
@@ -29,20 +30,16 @@ pub fn ItColorPicker(
     #[props(optional)] on_change_hex: Option<EventHandler<String>>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
-    let ctx = try_use_it_theme();
+    let ctx_pair = try_use_it_theme_kind_and_accent();
     let effective_kind = kind
-        .or_else(|| ctx.as_ref().map(|c| c.resolved.kind))
+        .or_else(|| ctx_pair.map(|(k, _)| k))
         .unwrap_or(ThemeKind::Dark);
-    let swatch_css = build_swatch_stylesheet(effective_kind);
     let selected_id = selected_swatch_id.as_deref().and_then(resolve_swatch_id);
     let default_selected = selected_id.is_none() && custom_hex.is_none();
     let hex_value = custom_hex.map(|hex| hex.to_hex_string());
     let active_accent = custom_hex
         .or_else(|| selected_id.map(|id| id.swatch().color_for_kind(effective_kind)))
-        .or_else(|| {
-            ctx.as_ref()
-                .map(|c| c.resolved.effective_palette.accent_primary)
-        });
+        .or_else(|| ctx_pair.map(|(_, accent)| accent));
     let classes = join_classes(&["it-color-picker"], class.as_deref());
     let mut swatch_els = use_signal(Vec::<(usize, Rc<MountedData>)>::new);
     let active_idx = selected_id
@@ -83,7 +80,7 @@ pub fn ItColorPicker(
         div {
             class: "{classes}",
             "data-it-density": compact.then_some("compact"),
-            style { "{swatch_css}" }
+            SwatchStylesheet { kind: effective_kind }
             div { class: "it-swatch-grid",
                 div {
                     class: "it-swatch-grid",
@@ -189,6 +186,23 @@ pub fn ItColorPicker(
                 }
             }
         }
+    }
+}
+
+#[component]
+fn SwatchStylesheet(kind: ThemeKind) -> Element {
+    let css = cached_swatch_stylesheet(kind);
+    rsx! {
+        style { "{css}" }
+    }
+}
+
+fn cached_swatch_stylesheet(kind: ThemeKind) -> &'static str {
+    static DARK: OnceLock<String> = OnceLock::new();
+    static LIGHT: OnceLock<String> = OnceLock::new();
+    match kind {
+        ThemeKind::Dark => DARK.get_or_init(|| build_swatch_stylesheet(ThemeKind::Dark)),
+        ThemeKind::Light => LIGHT.get_or_init(|| build_swatch_stylesheet(ThemeKind::Light)),
     }
 }
 

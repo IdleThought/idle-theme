@@ -14,7 +14,7 @@ use idle_theme_dioxus::{
 };
 use idle_theme_icons::IconId;
 
-use crate::snippets::format_css_var_ref;
+use crate::snippets::{contains_ascii_ci, format_css_var_ref};
 use crate::state::StudioState;
 
 #[derive(Clone, PartialEq)]
@@ -35,23 +35,26 @@ pub fn PaletteSection(
     resolved: ResolvedTheme,
     query: String,
 ) -> Element {
-    let ns = state.read().series_namespace();
-    let palette = resolved.effective_palette();
+    let ns_memo = use_memo(move || state.read().series_namespace());
+    let ns = *ns_memo.read();
+    let palette = *resolved.effective_palette();
     let q = query.trim().to_ascii_lowercase();
-    let swatch_css = build_overview_swatch_css(palette);
-    let wcag_report = evaluate_palette_wcag(palette);
 
-    let filtered_groups: Vec<(&'static str, Vec<SlotMeta>)> = build_palette_groups(palette, ns)
+    let filtered_groups: Vec<(&'static str, Vec<SlotMeta>)> = build_palette_groups(&palette, ns)
         .into_iter()
         .map(|(title, items)| {
             let kept = items
                 .into_iter()
                 .filter(|item| {
-                    q.is_empty()
-                        || item.key.to_ascii_lowercase().contains(&q)
-                        || item.css_var.to_ascii_lowercase().contains(&q)
-                        || item.label.to_ascii_lowercase().contains(&q)
-                        || item.color.to_hex_string().to_ascii_lowercase().contains(&q)
+                    if q.is_empty() {
+                        return true;
+                    }
+                    let hex_buf = item.color.as_hex_array();
+                    let hex_s = core::str::from_utf8(&hex_buf).unwrap_or("");
+                    contains_ascii_ci(item.key, &q)
+                        || contains_ascii_ci(item.css_var, &q)
+                        || contains_ascii_ci(item.label, &q)
+                        || contains_ascii_ci(hex_s, &q)
                 })
                 .collect::<Vec<_>>();
             (title, kept)
@@ -61,7 +64,7 @@ pub fn PaletteSection(
 
     rsx! {
         div { class: "studio-stack-md",
-            style { id: "studio-overview-swatches", "{swatch_css}" }
+            OverviewSwatchStyle { palette }
             ItCard {
                 heading: "20-Slot Resolved Palette".to_string(),
                 actions: rsx! { ItBadge { tone: ItTone::Neutral, "{resolved.theme_id()}" } },
@@ -84,19 +87,7 @@ pub fn PaletteSection(
                     }
                 }
             }
-            ItCard { heading: "WCAG 2.1 Key Pairs (13)".to_string(),
-                div { class: "studio-token-grid",
-                    for pair in wcag_report.pairs() {
-                        div { key: "{pair.label}", class: "studio-swatch-card",
-                            span { class: "studio-mono", "{pair.label}" }
-                            div { class: "studio-meta-row",
-                                span { class: "it-num", "{round2(pair.ratio):.2}:1" }
-                                ItBadge { tone: grade_tone(pair.grade), "{pair.grade.as_str()}" }
-                            }
-                        }
-                    }
-                }
-            }
+            OverviewWcagCard { palette }
             ItDisclosure {
                 summary: "Derived Tokens (color-mix in oklch)".to_string(),
                 variant: ItDisclosureVariant::Card,
@@ -114,6 +105,32 @@ pub fn PaletteSection(
                                 },
                                 "Copy var"
                             }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn OverviewSwatchStyle(palette: ThemePalette) -> Element {
+    let swatch_css = build_overview_swatch_css(&palette);
+    rsx! { style { id: "studio-overview-swatches", "{swatch_css}" } }
+}
+
+#[component]
+fn OverviewWcagCard(palette: ThemePalette) -> Element {
+    let wcag_report = evaluate_palette_wcag(&palette);
+    rsx! {
+        ItCard { heading: "WCAG 2.1 Key Pairs (13)".to_string(),
+            div { class: "studio-token-grid",
+                for pair in wcag_report.pairs() {
+                    div { key: "{pair.label}", class: "studio-swatch-card",
+                        span { class: "studio-mono", "{pair.label}" }
+                        div { class: "studio-meta-row",
+                            span { class: "it-num", "{round2(pair.ratio):.2}:1" }
+                            ItBadge { tone: grade_tone(pair.grade), "{pair.grade.as_str()}" }
                         }
                     }
                 }
@@ -244,72 +261,63 @@ fn build_palette_groups(
     })
     .collect();
 
-    vec![
+    let groups: [(&'static str, Vec<SlotMeta>); 5] = [
         (
             "Surfaces & Borders (4)",
-            vec![
-                slot_meta(
+            [
+                (
                     "bg_canvas",
                     "--it-bg-canvas",
                     "Canvas",
                     p.bg_canvas,
                     on_surf,
-                    None,
                 ),
-                slot_meta(
+                (
                     "bg_surface",
                     "--it-bg-surface",
                     "Surface",
                     p.bg_surface,
                     on_canvas,
-                    None,
                 ),
-                slot_meta(
+                (
                     "bg_elevated",
                     "--it-bg-elevated",
                     "Elevated",
                     p.bg_elevated,
                     on_canvas,
-                    None,
                 ),
-                slot_meta(
+                (
                     "border_default",
                     "--it-border-default",
                     "Border",
                     p.border_default,
                     on_surf,
-                    None,
                 ),
-            ],
+            ]
+            .into_iter()
+            .map(|(k, v, l, c, bg)| slot_meta(k, v, l, c, bg, None))
+            .collect(),
         ),
         (
             "Text Hierarchy (3)",
-            vec![
-                slot_meta(
+            [
+                (
                     "text_primary",
                     "--it-text-primary",
                     "Primary Text",
                     p.text_primary,
-                    on_surf,
-                    None,
                 ),
-                slot_meta(
+                (
                     "text_secondary",
                     "--it-text-secondary",
                     "Secondary Text",
                     p.text_secondary,
-                    on_surf,
-                    None,
                 ),
-                slot_meta(
-                    "text_muted",
-                    "--it-text-muted",
-                    "Muted Text",
-                    p.text_muted,
-                    on_surf,
-                    None,
-                ),
-            ],
+                ("text_muted", "--it-text-muted", "Muted Text", p.text_muted),
+            ]
+            .into_iter()
+            .map(|(k, v, l, c)| slot_meta(k, v, l, c, on_surf, None))
+            .collect(),
         ),
         (
             "Primary & Secondary Accent (2)",
@@ -334,35 +342,23 @@ fn build_palette_groups(
         ),
         (
             "Status Semantics (3)",
-            vec![
-                slot_meta(
-                    "status_safe",
-                    "--it-status-safe",
-                    "Safe",
-                    p.status_safe,
-                    on_surf,
-                    None,
-                ),
-                slot_meta(
-                    "status_warn",
-                    "--it-status-warn",
-                    "Warn",
-                    p.status_warn,
-                    on_surf,
-                    None,
-                ),
-                slot_meta(
+            [
+                ("status_safe", "--it-status-safe", "Safe", p.status_safe),
+                ("status_warn", "--it-status-warn", "Warn", p.status_warn),
+                (
                     "status_danger",
                     "--it-status-danger",
                     "Danger",
                     p.status_danger,
-                    on_surf,
-                    None,
                 ),
-            ],
+            ]
+            .into_iter()
+            .map(|(k, v, l, c)| slot_meta(k, v, l, c, on_surf, None))
+            .collect(),
         ),
         ("Data Series (8)", series),
-    ]
+    ];
+    groups.into_iter().collect()
 }
 
 const DERIVED_TOKENS: &[(&str, &str)] = &[

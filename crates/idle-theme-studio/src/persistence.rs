@@ -154,9 +154,15 @@ pub fn save_persisted_state(path: &Path, state: &StudioPersistedState) -> Result
     {
         fs::create_dir_all(parent).map_err(|err| format!("create data dir failed: {err}"))?;
     }
-    let mut normalized = state.clone();
-    normalized.schema_version = STUDIO_SCHEMA_VERSION;
-    let mut json = serde_json::to_string_pretty(&normalized)
+    let mut owned;
+    let to_serialize = if state.schema_version == STUDIO_SCHEMA_VERSION {
+        state
+    } else {
+        owned = state.clone();
+        owned.schema_version = STUDIO_SCHEMA_VERSION;
+        &owned
+    };
+    let mut json = serde_json::to_string_pretty(to_serialize)
         .map_err(|err| format!("serialize studio state failed: {err}"))?;
     if !json.ends_with('\n') {
         json.push('\n');
@@ -262,5 +268,38 @@ fn quarantine_and_default(target: &Path, reason: String) -> LoadStateOutcome {
         state: StudioPersistedState::default(),
         recovered_from_corrupt: true,
         notice: Some(notice),
+    }
+}
+
+impl crate::state::StudioState {
+    /// Resolves the AppData export directory when persistence is enabled.
+    #[must_use]
+    pub fn exports_dir(&self) -> Option<PathBuf> {
+        if !self.persist_enabled() {
+            return None;
+        }
+        self.state_path()
+            .and_then(Path::parent)
+            .filter(|dir| !dir.as_os_str().is_empty())
+            .map(|dir| dir.join(EXPORTS_DIR_NAME))
+            .or_else(resolve_exports_dir)
+    }
+
+    /// Writes `def` as JSON into the Studio AppData exports folder when persistence is enabled.
+    pub fn export_theme_to_appdata(&mut self, def: &ThemeDefinition) -> Result<PathBuf, String> {
+        let Some(dir) = self.exports_dir() else {
+            return Err("AppData exports are disabled in session-only mode.".to_string());
+        };
+        let path = export_theme_to_dir(&dir, def)?;
+        let file_name = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("theme.json");
+        self.push_toast(
+            idle_theme_dioxus::ItAlertTone::Safe,
+            "Exported theme JSON",
+            Some(format!("Saved {file_name} to Studio AppData exports.")),
+        );
+        Ok(path)
     }
 }

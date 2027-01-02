@@ -1,7 +1,9 @@
 //! Shared rule context and per-file rule dispatch orchestrator.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
 use idle_theme_css::{
     DEFINED_IT_CLASSES, DEFINED_IT_VARS, LEGACY_ALIAS_CSS, PLANE2_LEAF_SELECTORS,
@@ -9,38 +11,82 @@ use idle_theme_css::{
 
 use crate::advice::advise_violation;
 use crate::config::LintConfig;
-use crate::fix::mappings::legacy_var_map;
 use crate::lint_advisory::{
     AdvisoryRepoTracker, check_css_advisory, check_html_advisory, check_rust_advisory,
     check_script_advisory,
 };
 use crate::model::{CheckError, LintReport, LintRuleId, Severity, Violation};
 use crate::rules::{safety_arch, tokens, ui_a11y, ui_standards, urls_paths};
-use crate::scan::css::parse_css;
+use crate::scan::css::{for_each_var_ref, parse_css};
 use crate::scan::rust::scan_rust;
 use crate::scan::web::{scan_html, scan_script};
-use crate::scan::{FileKind, ScannedFile, walk_files};
+use crate::scan::{FileKind, ScannedFile, walk_file_entries};
+
+struct LegacyCatalog {
+    known_legacy_vars: BTreeSet<String>,
+    legacy_var_map: BTreeMap<String, String>,
+}
+
+static LEGACY_CATALOG: LazyLock<LegacyCatalog> = LazyLock::new(|| {
+    let doc = parse_css(LEGACY_ALIAS_CSS);
+    let mut legacy_var_map = BTreeMap::new();
+    for decl in doc.declarations {
+        if !decl.property.starts_with("--") || decl.property.starts_with("--it-") {
+            continue;
+        }
+        let mut target: Option<String> = None;
+        for_each_var_ref(&decl.value, |name| {
+            if target.is_none() && name.starts_with("--it-") {
+                target = Some(name.to_string());
+            }
+        });
+        if let Some(canon) = target {
+            legacy_var_map.insert(decl.property, canon);
+        }
+    }
+    LegacyCatalog {
+        known_legacy_vars: doc.var_defs,
+        legacy_var_map,
+    }
+});
 
 /// Shared read-only catalog and config state passed to every rule module.
 pub(crate) struct RuleContext<'a> {
     pub config: &'a LintConfig,
-    pub defined_vars: BTreeSet<&'static str>,
-    pub defined_classes: BTreeSet<&'static str>,
-    pub plane2_selectors: BTreeSet<&'static str>,
-    pub known_legacy_vars: BTreeSet<String>,
-    pub legacy_var_map: BTreeMap<String, String>,
+    legacy: &'static LegacyCatalog,
 }
 
 impl<'a> RuleContext<'a> {
     pub(crate) fn new(config: &'a LintConfig) -> Self {
         Self {
             config,
-            defined_vars: DEFINED_IT_VARS.iter().copied().collect(),
-            defined_classes: DEFINED_IT_CLASSES.iter().copied().collect(),
-            plane2_selectors: PLANE2_LEAF_SELECTORS.iter().copied().collect(),
-            known_legacy_vars: parse_css(LEGACY_ALIAS_CSS).var_defs,
-            legacy_var_map: legacy_var_map(),
+            legacy: &LEGACY_CATALOG,
         }
+    }
+
+    #[must_use]
+    pub fn is_defined_var(&self, name: &str) -> bool {
+        DEFINED_IT_VARS.binary_search(&name).is_ok()
+    }
+
+    #[must_use]
+    pub fn is_defined_class(&self, cls: &str) -> bool {
+        DEFINED_IT_CLASSES.binary_search(&cls).is_ok()
+    }
+
+    #[must_use]
+    pub fn is_plane2_selector(&self, sel: &str) -> bool {
+        PLANE2_LEAF_SELECTORS.contains(&sel)
+    }
+
+    #[must_use]
+    pub fn is_known_legacy_var(&self, name: &str) -> bool {
+        self.legacy.known_legacy_vars.contains(name)
+    }
+
+    #[must_use]
+    pub fn legacy_var_map(&self) -> &BTreeMap<String, String> {
+        &self.legacy.legacy_var_map
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -56,7 +102,8 @@ impl<'a> RuleContext<'a> {
         snippet: Option<String>,
     ) {
         if let Some(severity) = self.config.effective_severity(rule, default_sev) {
-            let advice = advise_violation(rule, &message, snippet.as_deref(), &self.legacy_var_map);
+            let advice =
+                advise_violation(rule, &message, snippet.as_deref(), self.legacy_var_map());
             out.push(Violation {
                 file: file.to_string(),
                 line: line.max(1),
@@ -138,21 +185,30 @@ impl<'a> RuleContext<'a> {
     }
 }
 
-/// Executes all rules `IT001`..`IT022` against pre-walked files without re-scanning disk.
-pub(crate) fn lint_scanned_files(
+/// Streams rules `IT001`..`IT022` over file entries, keeping only one file in RAM at a time.
+pub(crate) fn lint_file_entries(
     root: &Path,
-    files: &[ScannedFile],
-    config: &LintConfig,
-) -> Vec<Violation> {
-    let ctx = RuleContext::new(config);
+    entries: &[(String, PathBuf, FileKind)],
+    ctx: &RuleContext<'_>,
+) -> Result<Vec<Violation>, CheckError> {
     let mut tracker = AdvisoryRepoTracker::default();
     let mut violations = Vec::new();
-    for file in files {
-        ctx.check_file(file, &mut tracker, &mut violations);
+    for (rel_path, abs_path, kind) in entries {
+        let raw_bytes = fs::read(abs_path).map_err(|source| CheckError::Io {
+            path: abs_path.display().to_string(),
+            source,
+        })?;
+        let file = ScannedFile {
+            rel_path: rel_path.clone(),
+            abs_path: abs_path.clone(),
+            kind: *kind,
+            raw_bytes,
+        };
+        ctx.check_file(&file, &mut tracker, &mut violations);
     }
-    tracker.finish(&ctx, &mut violations);
-    crate::cargo_deps::check_repo_cargo_deps(root, &ctx, &mut violations);
-    violations
+    tracker.finish(ctx, &mut violations);
+    crate::cargo_deps::check_repo_cargo_deps(root, ctx, &mut violations);
+    Ok(violations)
 }
 
 /// Executes all rules `IT001`..`IT022` against a single in-memory `ScannedFile`.
@@ -166,7 +222,8 @@ pub(crate) fn lint_single_file(file: &ScannedFile, ctx: &RuleContext<'_>) -> Vec
 /// Executes all rules `IT001`..`IT022` against files selected under `root` and `config`.
 pub fn run_lint(root: &Path, config: &LintConfig) -> Result<LintReport, CheckError> {
     config.validate()?;
-    let files = walk_files(root, config)?;
-    let violations = lint_scanned_files(root, &files, config);
-    Ok(LintReport::from_violations(files.len(), violations))
+    let entries = walk_file_entries(root, config)?;
+    let ctx = RuleContext::new(config);
+    let violations = lint_file_entries(root, &entries, &ctx)?;
+    Ok(LintReport::from_violations(entries.len(), violations))
 }

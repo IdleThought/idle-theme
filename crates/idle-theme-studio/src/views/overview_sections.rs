@@ -176,6 +176,11 @@ pub fn TypographySection(state: Signal<StudioState>, resolved: ResolvedTheme) ->
     }
 }
 
+#[component]
+fn StaticInlineStyle(id: &'static str, css: &'static str) -> Element {
+    rsx! { style { id: "{id}", "{css}" } }
+}
+
 /// Material 4px/8px spacing ruler driven strictly by `--it-space-*` tokens.
 #[component]
 pub fn SpacingRulerSection(state: Signal<StudioState>, resolved: ResolvedTheme) -> Element {
@@ -198,7 +203,7 @@ pub fn SpacingRulerSection(state: Signal<StudioState>, resolved: ResolvedTheme) 
             actions: rsx! {
                 ItBadge { tone: ItTone::Neutral, "{resolved.density:?}" }
             },
-            style { id: "studio-spacing-bars", "{SPACING_BAR_CSS}" }
+            StaticInlineStyle { id: "studio-spacing-bars", css: SPACING_BAR_CSS }
             div { class: "studio-stack-sm",
                 for (token, px, note) in SPACING_TOKENS.iter().copied().chain(adaptive) {
                     div { key: "{token}", class: "studio-space-row",
@@ -259,7 +264,7 @@ pub fn RadiiSection(state: Signal<StudioState>, resolved: ResolvedTheme) -> Elem
             actions: rsx! {
                 ItBadge { tone: ItTone::Accent, "{resolved.corners:?}" }
             },
-            style { id: "studio-radius-demos", "{RADIUS_DEMO_CSS}" }
+            StaticInlineStyle { id: "studio-radius-demos", css: RADIUS_DEMO_CSS }
             div { class: "studio-token-grid",
                 for (token, px) in items {
                     div { key: "{token}", class: "studio-swatch-card",

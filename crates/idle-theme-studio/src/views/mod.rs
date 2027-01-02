@@ -36,6 +36,11 @@ use crate::state::{StudioState, StudioView};
 /// Dispatches the active Studio route to its full interactive workbench view.
 pub fn render_active_view(state: Signal<StudioState>) -> Element {
     let view = state.read().active_view;
+    render_view(view, state)
+}
+
+/// Dispatches an explicit [`StudioView`] without subscribing the caller to all of `StudioState`.
+pub(crate) fn render_view(view: StudioView, state: Signal<StudioState>) -> Element {
     match view {
         StudioView::OverviewTokens => rsx! { overview::OverviewView { state } },
         StudioView::ThemeEditor => rsx! { editor::ThemeEditorView { state } },

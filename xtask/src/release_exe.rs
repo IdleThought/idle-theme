@@ -140,7 +140,7 @@ pub(crate) fn verify_no_loose_dlls(release_dir: &Path) -> Result<(), String> {
         let entry =
             entry.map_err(|e| format!("failed to read entry in {}: {e}", release_dir.display()))?;
         let path = entry.path();
-        let Ok(meta) = fs::symlink_metadata(&path) else {
+        let Ok(meta) = entry.metadata() else {
             continue;
         };
         if meta.is_dir() {
@@ -175,7 +175,7 @@ pub(crate) fn verify_no_pdb_files(release_dir: &Path) -> Result<(), String> {
         let entry =
             entry.map_err(|e| format!("failed to read entry in {}: {e}", release_dir.display()))?;
         let path = entry.path();
-        let Ok(meta) = fs::symlink_metadata(&path) else {
+        let Ok(meta) = entry.metadata() else {
             continue;
         };
         if meta.is_dir() {
@@ -214,7 +214,7 @@ pub(crate) fn verify_clean_staging_dir(
         let entry =
             entry.map_err(|e| format!("failed to read entry in {}: {e}", staging_dir.display()))?;
         let file_name = entry.file_name().to_string_lossy().into_owned();
-        let Ok(meta) = fs::symlink_metadata(entry.path()) else {
+        let Ok(meta) = entry.metadata() else {
             unexpected.push(file_name);
             continue;
         };
@@ -326,9 +326,9 @@ pub(crate) fn clean_release_dir_preserving_running_exe(
         ));
     }
 
-    let bytes_before = sweep_target::dir_size_no_follow(release_dir);
     let preserve = current_exe.filter(|exe| is_path_inside_dir(exe, release_dir));
     let wiped = sweep_target::clean_target_preserving_exe(release_dir, preserve, false)?;
+    let bytes_before = wiped.bytes_before;
     let mut skipped_entries = wiped.skipped_entries;
     let mut removed_entire_dir = false;
     if preserve.is_none() {
@@ -343,7 +343,7 @@ pub(crate) fn clean_release_dir_preserving_running_exe(
     let bytes_after = if removed_entire_dir {
         0
     } else {
-        sweep_target::dir_size_no_follow(release_dir)
+        wiped.bytes_after
     };
     Ok(ReleaseCleanSummary {
         bytes_before,

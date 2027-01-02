@@ -83,8 +83,10 @@ export interface ItContextMenuHandle {
 interface ActiveContextMenu {
   menu: HTMLDivElement;
   restoreFocus: HTMLElement | null;
+  enabledItems: HTMLButtonElement[];
   sliderHandles: ItSliderHandle[];
   resizeObserver: ResizeObserver | null;
+  rafId: number;
   onClose?: () => void;
 }
 
@@ -100,6 +102,9 @@ function appendClasses(el: Element, extra?: string): void {
 }
 
 function enabledMenuItems(menu: HTMLDivElement): HTMLButtonElement[] {
+  if (activeMenu && activeMenu.menu === menu) {
+    return activeMenu.enabledItems.filter((item) => !item.disabled && item.isConnected);
+  }
   return Array.from(
     menu.querySelectorAll<HTMLButtonElement>(".it-menu-item:not(:disabled)"),
   );
@@ -206,9 +211,9 @@ function bindGlobal(): void {
   if (globalBound) return;
   document.addEventListener("pointerdown", handleGlobalPointerDown, true);
   document.addEventListener("keydown", handleGlobalKeyDown, true);
-  window.addEventListener("scroll", handleGlobalScroll, true);
+  window.addEventListener("scroll", handleGlobalScroll, { capture: true, passive: true });
   window.addEventListener("blur", handleWindowBlur);
-  window.addEventListener("resize", handleWindowResize);
+  window.addEventListener("resize", handleWindowResize, { passive: true });
   globalBound = true;
 }
 
@@ -230,6 +235,9 @@ export function dismissItContextMenu(): void {
   const current = activeMenu;
   activeMenu = null;
   unbindGlobal();
+  if (current.rafId !== 0 && typeof cancelAnimationFrame === "function") {
+    cancelAnimationFrame(current.rafId);
+  }
   current.resizeObserver?.disconnect();
   for (const slider of current.sliderHandles) {
     slider.destroy();
@@ -322,6 +330,7 @@ export function openItContextMenu(
   });
 
   const sliderHandles: ItSliderHandle[] = [];
+  const enabledItems: HTMLButtonElement[] = [];
   for (const entry of entries) {
     if (entry.kind === "header") {
       menu.appendChild(buildHeaderNode(entry));
@@ -352,6 +361,7 @@ export function openItContextMenu(
       menu.appendChild(row);
     } else if (entry.kind === "toggle") {
       const btn = buildActionButton(entry, true);
+      if (!entry.disabled) enabledItems.push(btn);
       btn.addEventListener("click", () => {
         if (entry.disabled) return;
         const nextChecked = !entry.checked;
@@ -361,6 +371,7 @@ export function openItContextMenu(
       menu.appendChild(btn);
     } else if (entry.kind === "action") {
       const btn = buildActionButton(entry, false);
+      if (!entry.disabled) enabledItems.push(btn);
       btn.addEventListener("click", () => {
         if (entry.disabled) return;
         dismissItContextMenu();
@@ -377,6 +388,7 @@ export function openItContextMenu(
       : null);
 
   const reposition = (): void => {
+    if (!menu.isConnected) return;
     const layerRect = layer.getBoundingClientRect();
     const boundsRect = resolveItOverlayBoundsRect(layerRect, anchorNode, options.bounds);
     const avoidRects = collectItOverlayAvoidRects(layerRect, anchorNode, options.avoid);
@@ -390,8 +402,10 @@ export function openItContextMenu(
       avoidRects,
     );
     if (!pos) return;
-    menu.style.left = `${pos.leftPct}%`;
-    menu.style.top = `${pos.topPct}%`;
+    const left = `${pos.leftPct}%`;
+    const top = `${pos.topPct}%`;
+    if (menu.style.left !== left) menu.style.left = left;
+    if (menu.style.top !== top) menu.style.top = top;
   };
 
   menu.style.left = "0%";
@@ -400,21 +414,30 @@ export function openItContextMenu(
   reposition();
   menu.setAttribute("data-it-ready", "true");
 
+  const scheduleReposition = (): void => {
+    if (!activeMenu || activeMenu.menu !== menu || activeMenu.rafId !== 0) return;
+    const run = (): void => {
+      if (!activeMenu || activeMenu.menu !== menu) return;
+      activeMenu.rafId = 0;
+      reposition();
+    };
+    if (typeof requestAnimationFrame === "function") activeMenu.rafId = requestAnimationFrame(run);
+    else run();
+  };
+
   let resizeObserver: ResizeObserver | null = null;
   if (typeof ResizeObserver === "function") {
-    resizeObserver = new ResizeObserver(() => {
-      reposition();
-    });
+    resizeObserver = new ResizeObserver(scheduleReposition);
     resizeObserver.observe(menu);
     const boundsEl = resolveItOverlayBoundsElement(anchorNode, options.bounds);
     if (boundsEl) resizeObserver.observe(boundsEl);
   }
 
   const restoreFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  activeMenu = { menu, restoreFocus, sliderHandles, resizeObserver, onClose: options.onClose };
+  activeMenu = { menu, restoreFocus, enabledItems, sliderHandles, resizeObserver, rafId: 0, onClose: options.onClose };
   lastViewportW = typeof window !== "undefined" ? window.innerWidth : 0;
   bindGlobal();
-  const firstEnabled = enabledMenuItems(menu)[0];
+  const firstEnabled = enabledItems[0];
   if (firstEnabled) firstEnabled.focus();
   else menu.focus();
 

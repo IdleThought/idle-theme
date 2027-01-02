@@ -220,23 +220,27 @@ pub fn DensityLabPanel(mut state: Signal<StudioState>, init: DensityLabInit) -> 
     let left_collapsed = use_signal(|| init.left_sidebar_collapsed);
     let right_drawer_open = use_signal(|| init.right_drawer_open);
 
-    let snap = state.read().clone();
-    let resolved = snap.resolved_theme();
+    let lab_memo = use_memo(move || {
+        let st = state.read();
+        let resolved = st.resolved_theme();
+        (resolved.density, resolved.glass, st.inspect_spacing)
+    });
+    let (active_density, active_glass, inspect_spacing) = *lab_memo.read();
     let active_compare = *glass_compare.read();
-    let left_glass = active_compare.left_attr(resolved.glass);
-    let right_glass = active_compare.right_attr(resolved.glass);
+    let left_glass = active_compare.left_attr(active_glass);
+    let right_glass = active_compare.right_attr(active_glass);
 
-    let (ctrl_h, topbar_h, card_pad, row_h) = match resolved.density {
+    let (ctrl_h, topbar_h, card_pad, row_h) = match active_density {
         Density::Comfortable => ("34px", "52px", "16px", "38px"),
         Density::Compact => ("28px", "44px", "12px", "30px"),
     };
     let kv_items = vec![
-        kv("Active Density", &format!("{:?}", resolved.density), false),
+        kv("Active Density", &format!("{active_density:?}"), false),
         kv("Control Height", ctrl_h, true),
         kv("TopBar", topbar_h, true),
         kv("Card Pad", card_pad, true),
         kv("Table Row", row_h, true),
-        kv("Glass Mode", active_compare.label(resolved.glass), false),
+        kv("Glass Mode", active_compare.label(active_glass), false),
     ];
 
     rsx! {
@@ -245,9 +249,9 @@ pub fn DensityLabPanel(mut state: Signal<StudioState>, init: DensityLabInit) -> 
                 heading: "Density & Layout Lab".to_string(),
                 description: "Side-by-side Comfortable dashboard chrome vs Compact media layout with live Spacing & Padding Overlay Inspector.".to_string(),
                 actions: rsx! {
-                    ItBadge { tone: ItTone::Accent, "{resolved.density:?}" }
-                    ItBadge { tone: ItTone::Neutral, "{resolved.glass:?}" }
-                    if snap.inspect_spacing {
+                    ItBadge { tone: ItTone::Accent, "{active_density:?}" }
+                    ItBadge { tone: ItTone::Neutral, "{active_glass:?}" }
+                    if inspect_spacing {
                         span { class: "studio-inspect-chip", "data-it-inspect=\"spacing\"" }
                     }
                 },
@@ -255,11 +259,11 @@ pub fn DensityLabPanel(mut state: Signal<StudioState>, init: DensityLabInit) -> 
                     div { class: "studio-stack-sm",
                         div { class: "studio-lab-controls",
                             ItSwitch {
-                                checked: snap.inspect_spacing,
+                                checked: inspect_spacing,
                                 label: "Inspect Spacing".to_string(),
                                 description: "Synced with TopBar overlay (data-it-inspect=spacing)".to_string(),
                                 on_toggle: move |val: bool| {
-                                    if state.read().inspect_spacing != val {
+                                    if state.peek().inspect_spacing != val {
                                         state.write().toggle_inspect_spacing();
                                     }
                                 },
@@ -291,14 +295,14 @@ pub fn DensityLabPanel(mut state: Signal<StudioState>, init: DensityLabInit) -> 
                 primary: rsx! {
                     ComfortableDashboardPane {
                         glass_attr: left_glass,
-                        inspect_spacing: snap.inspect_spacing,
+                        inspect_spacing,
                         sidebar_collapsed: left_collapsed,
                     }
                 },
                 secondary: rsx! {
                     CompactMediaPane {
                         glass_attr: right_glass,
-                        inspect_spacing: snap.inspect_spacing,
+                        inspect_spacing,
                         drawer_open: right_drawer_open,
                     }
                 },

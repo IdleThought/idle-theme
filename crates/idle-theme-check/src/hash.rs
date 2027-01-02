@@ -1,7 +1,5 @@
 //! Pure-Rust FIPS 180-4 SHA-256 implementation with zero external dependencies.
 
-use core::fmt::Write as _;
-
 const INITIAL_HASH: [u32; 8] = [
     0x6a09_e667,
     0xbb67_ae85,
@@ -121,12 +119,14 @@ pub fn sha256_bytes(data: &[u8]) -> [u8; 32] {
 /// Computes the 64-character lowercase hexadecimal SHA-256 digest of `data`.
 #[must_use]
 pub fn sha256_hex(data: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
     let digest = sha256_bytes(data);
-    let mut hex = String::with_capacity(64);
-    for byte in digest {
-        let _ = write!(hex, "{byte:02x}");
+    let mut buf = [0u8; 64];
+    for (idx, &byte) in digest.iter().enumerate() {
+        buf[idx * 2] = HEX[usize::from(byte >> 4)];
+        buf[idx * 2 + 1] = HEX[usize::from(byte & 0x0f)];
     }
-    hex
+    core::str::from_utf8(&buf).unwrap_or_default().to_string()
 }
 
 fn compress_block(state: &mut [u32; 8], block: &[u8; 64]) {

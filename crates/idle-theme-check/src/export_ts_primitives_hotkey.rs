@@ -235,6 +235,7 @@ export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotke
     },
     destroy: (): void => {
       disposeTooltip?.();
+      disposeItTooltip(clearBtn);
       trigger.removeEventListener("click", onTriggerClick);
       trigger.removeEventListener("blur", onTriggerBlur);
       trigger.removeEventListener("keydown", onTriggerKeyDown);

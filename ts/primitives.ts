@@ -9,6 +9,7 @@ import {
   collectItOverlayAvoidRects,
   computeItAnchoredOverlayPosition,
   dismissItTooltip,
+  disposeItTooltip,
   ensureItOverlayLayer,
   refreshItTooltip,
   resolveItOverlayBoundsElement,
@@ -202,16 +203,23 @@ export function createItThemeToggle(options: ItThemeToggleControlOptions): ItThe
     btn.setAttribute("aria-disabled", "true");
   }
 
-  const sync = (nextKind: ThemeKind): void => {
+  let appliedLabel = "";
+  const sync = (nextKind: ThemeKind, refresh = true): void => {
+    const kindChanged = nextKind !== currentKind || btn.dataset.itThemeToggle !== nextKind;
     currentKind = nextKind;
     const labelText = customLabel ?? themeToggleLabel(currentKind);
-    btn.dataset.itThemeToggle = currentKind;
-    btn.setAttribute("aria-label", labelText);
-    btn.replaceChildren(createItIcon(themeToggleIcon(currentKind), iconSize));
-    refreshItTooltip(btn);
+    if (btn.dataset.itThemeToggle !== currentKind) btn.dataset.itThemeToggle = currentKind;
+    if (appliedLabel !== labelText) {
+      appliedLabel = labelText;
+      btn.setAttribute("aria-label", labelText);
+    }
+    if (kindChanged || !btn.firstChild) {
+      btn.replaceChildren(createItIcon(themeToggleIcon(currentKind), iconSize));
+    }
+    if (refresh && kindChanged) refreshItTooltip(btn);
   };
 
-  sync(currentKind);
+  sync(currentKind, false);
   const disposeTooltip = attachItTooltip(
     btn,
     () => customLabel ?? themeToggleLabel(currentKind),
@@ -344,8 +352,11 @@ export function createItBadge(options: ItBadgeOptions): HTMLSpanElement {
 
 export function setItBadgeText(badge: HTMLElement, text: string): void {
   const textEl = badge.querySelector(".it-badge-text");
-  if (textEl) textEl.textContent = text;
-  else badge.textContent = text;
+  if (textEl) {
+    if (textEl.textContent !== text) textEl.textContent = text;
+  } else if (badge.textContent !== text) {
+    badge.textContent = text;
+  }
 }
 
 export function createItTile(options: ItTileOptions): HTMLDivElement {
@@ -493,7 +504,6 @@ export function createItInlineConfirm(options: ItInlineConfirmOptions): ItInline
   const root = document.createElement("div");
   root.setAttribute("role", "group");
   root.setAttribute("aria-label", options.label);
-  appendExtraClasses(root, options.className);
 
   const disabled = Boolean(options.disabled);
   const variant: ItButtonVariant = options.variant ?? "danger";
@@ -503,7 +513,13 @@ export function createItInlineConfirm(options: ItInlineConfirmOptions): ItInline
   const promptText = options.label.trimEnd().endsWith("?") ? options.label : `${options.label}?`;
   let armed = Boolean(options.armed && !disabled);
 
+  const disposeChildTooltips = (): void => {
+    for (const child of Array.from(root.querySelectorAll<HTMLElement>("button"))) {
+      disposeItTooltip(child);
+    }
+  };
   const render = (): void => {
+    disposeChildTooltips();
     root.className = "it-inline-confirm";
     if (armed) root.classList.add("is-armed");
     if (disabled) root.classList.add("is-disabled");
@@ -581,12 +597,15 @@ export function createItInlineConfirm(options: ItInlineConfirmOptions): ItInline
   return {
     element: root,
     setArmed: (nextArmed: boolean): void => {
-      armed = nextArmed && !disabled;
+      const target = nextArmed && !disabled;
+      if (target === armed) return;
+      armed = target;
       render();
     },
     isArmed: (): boolean => armed,
     destroy: (): void => {
       root.removeEventListener("keydown", onKeyDown);
+      disposeChildTooltips();
       disposeTooltip?.();
     },
   };
@@ -743,21 +762,34 @@ export function createItLevelMeter(options: ItLevelMeterOptions = {}): ItLevelMe
   root.appendChild(fill);
 
   let thresholdEl: HTMLSpanElement | null = null;
+  let appliedState: ItLevelMeterState | null = null;
+  let appliedScale = "";
+  let appliedPct = "";
+  let appliedThresholdPct = "";
   const applyState = (state: ItLevelMeterState): void => {
-    root.classList.remove("is-idle", "is-active", "is-warn", "is-hot");
+    if (appliedState === state) return;
+    if (appliedState) root.classList.remove(`is-${appliedState}`);
+    appliedState = state;
     root.classList.add(`is-${state}`);
   };
   const syncThreshold = (next?: number): void => {
     currentThreshold = next === undefined ? undefined : clampUnit(next);
     if (currentThreshold === undefined) {
-      root.style.removeProperty("--it-level-threshold-pct");
+      if (appliedThresholdPct) {
+        appliedThresholdPct = "";
+        root.style.removeProperty("--it-level-threshold-pct");
+      }
       if (thresholdEl) {
         thresholdEl.remove();
         thresholdEl = null;
       }
       return;
     }
-    root.style.setProperty("--it-level-threshold-pct", `${fmtPctValue(currentThreshold * 100)}%`);
+    const nextPct = `${fmtPctValue(currentThreshold * 100)}%`;
+    if (appliedThresholdPct !== nextPct) {
+      appliedThresholdPct = nextPct;
+      root.style.setProperty("--it-level-threshold-pct", nextPct);
+    }
     if (!thresholdEl) {
       thresholdEl = document.createElement("span");
       thresholdEl.className = "it-level-meter-threshold";
@@ -767,10 +799,17 @@ export function createItLevelMeter(options: ItLevelMeterOptions = {}): ItLevelMe
   };
   const syncLevel = (next: number, explicitState?: ItLevelMeterState): void => {
     currentLevel = clampUnit(next);
+    const scale = fmtUnitScale(currentLevel);
+    if (appliedScale !== scale) {
+      appliedScale = scale;
+      root.style.setProperty("--it-level-scale", scale);
+    }
     const pct = fmtPctValue(currentLevel * 100);
-    root.style.setProperty("--it-level-scale", fmtUnitScale(currentLevel));
-    root.setAttribute("aria-valuenow", pct);
-    root.setAttribute("aria-valuetext", `${pct}%`);
+    if (appliedPct !== pct) {
+      appliedPct = pct;
+      root.setAttribute("aria-valuenow", pct);
+      root.setAttribute("aria-valuetext", `${pct}%`);
+    }
     applyState(explicitState ?? fixedState ?? resolveItLevelMeterState(currentLevel, currentThreshold));
   };
 
@@ -1052,22 +1091,29 @@ export function createItSlider(options: ItSliderOptions = {}): ItSliderHandle {
     row.appendChild(readoutEl);
   }
 
+  input.setAttribute("aria-valuemin", String(min));
+  input.setAttribute("aria-valuemax", String(max));
+
+  let lastVal = Number.NaN;
+  let lastValueText = "";
   const syncVisual = (val: number): void => {
     const clamped = Number.isFinite(val) ? Math.min(max, Math.max(min, val)) : min;
     const valStr = String(clamped);
-    input.value = valStr;
-    input.setAttribute("aria-valuemin", String(min));
-    input.setAttribute("aria-valuemax", String(max));
+    const valueText = formatFn ? formatFn(clamped) : `${valStr}${unit}`;
+    if (clamped === lastVal && valueText === lastValueText) return;
+    lastVal = clamped;
+    lastValueText = valueText;
+    if (input.value !== valStr) input.value = valStr;
     input.setAttribute("aria-valuenow", valStr);
-    input.setAttribute("aria-valuetext", formatFn ? formatFn(clamped) : `${valStr}${unit}`);
+    input.setAttribute("aria-valuetext", valueText);
     const span = max - min;
     const pct = span > 0 ? Math.min(100, Math.max(0, ((clamped - min) / span) * 100)) : 0;
     input.style.setProperty("--it-slider-pct", `${fmtPctValue(pct)}%`);
     for (const det of detentEls) {
       det.el.classList.toggle("is-at-detent", Math.abs(pct - det.pct) <= 0.5);
     }
-    if (readoutEl) {
-      readoutEl.textContent = formatFn ? formatFn(clamped) : `${valStr}${unit}`;
+    if (readoutEl && readoutEl.textContent !== valueText) {
+      readoutEl.textContent = valueText;
     }
   };
 
@@ -1083,6 +1129,7 @@ export function createItSlider(options: ItSliderOptions = {}): ItSliderHandle {
 
   let pointerActive = false;
   const onPointerDown = (): void => {
+    if (pointerActive) return;
     pointerActive = true;
     window.addEventListener("pointerup", onPointerUp, { once: true });
     window.addEventListener("pointercancel", onPointerUp, { once: true });
@@ -1207,11 +1254,12 @@ export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
       layer.appendChild(surface);
     }
     const layerRect = layer.getBoundingClientRect();
+    const triggerRect = trigger.getBoundingClientRect();
     const boundsRect = resolveItOverlayBoundsRect(layerRect, trigger, options.bounds);
     const avoidRects = collectItOverlayAvoidRects(layerRect, trigger, options.avoid);
     applyItOverlayBoundsVars(surface, boundsRect, layerRect);
     const pos = computeItAnchoredOverlayPosition(
-      trigger.getBoundingClientRect(),
+      triggerRect,
       surface.getBoundingClientRect(),
       layerRect,
       boundsRect,
@@ -1220,8 +1268,10 @@ export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
       true,
     );
     if (!pos) return;
-    surface.style.left = `${pos.leftPct}%`;
-    surface.style.top = `${pos.topPct}%`;
+    const left = `${pos.leftPct}%`;
+    const top = `${pos.topPct}%`;
+    if (surface.style.left !== left) surface.style.left = left;
+    if (surface.style.top !== top) surface.style.top = top;
   };
 
   const onDocumentPointerDown = (evt: PointerEvent): void => {
@@ -1250,6 +1300,10 @@ export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
   };
 
   const detachGlobal = (): void => {
+    if (rafId !== 0 && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(rafId);
+    }
+    rafId = 0;
     detachResizeObserver();
     if (!listenersAttached) return;
     document.removeEventListener("pointerdown", onDocumentPointerDown, true);
@@ -1263,15 +1317,13 @@ export function createItPopover(options: ItPopoverOptions): ItPopoverHandle {
     if (!listenersAttached) {
       document.addEventListener("pointerdown", onDocumentPointerDown, true);
       document.addEventListener("keydown", onDocumentKeyDown, true);
-      window.addEventListener("resize", onViewportChange, true);
-      window.addEventListener("scroll", onViewportChange, true);
+      window.addEventListener("resize", onViewportChange, { capture: true, passive: true });
+      window.addEventListener("scroll", onViewportChange, { capture: true, passive: true });
       listenersAttached = true;
     }
     detachResizeObserver();
     if (typeof ResizeObserver === "function") {
-      resizeObserver = new ResizeObserver(() => {
-        reposition();
-      });
+      resizeObserver = new ResizeObserver(onViewportChange);
       resizeObserver.observe(surface);
       resizeObserver.observe(trigger);
       const boundsEl = resolveItOverlayBoundsElement(trigger, options.bounds);
@@ -1573,6 +1625,7 @@ export function createItHotkeyInput(options: ItHotkeyInputOptions = {}): ItHotke
     },
     destroy: (): void => {
       disposeTooltip?.();
+      disposeItTooltip(clearBtn);
       trigger.removeEventListener("click", onTriggerClick);
       trigger.removeEventListener("blur", onTriggerBlur);
       trigger.removeEventListener("keydown", onTriggerKeyDown);

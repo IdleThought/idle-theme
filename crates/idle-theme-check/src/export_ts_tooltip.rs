@@ -23,6 +23,7 @@ const TOOLTIP_TS_BODY: &str = r#"interface ActiveTooltipState {
   tipId: string;
   target: HTMLElement;
   bubble: HTMLSpanElement | null;
+  cleanupBubble?: () => void;
   hovered: boolean;
   viaHost: boolean;
   getText: () => string;
@@ -35,11 +36,13 @@ const TOOLTIP_TS_BODY: &str = r#"interface ActiveTooltipState {
 let activeState: ActiveTooltipState | null = null;
 let listenersBound = false;
 let pendingShowTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingShowOwner: symbol | null = null;
 let pendingHideTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingHideOwner: symbol | null = null;
 let pendingAutoHideTimer: ReturnType<typeof setTimeout> | null = null;
 const attachedDisposers = new WeakMap<HTMLElement, () => void>();
-function clearShowTimer(): void { if (pendingShowTimer !== null) { clearTimeout(pendingShowTimer); pendingShowTimer = null; } }
-function clearHideTimer(): void { if (pendingHideTimer !== null) { clearTimeout(pendingHideTimer); pendingHideTimer = null; } }
+function clearShowTimer(owner?: symbol): void { if (pendingShowTimer !== null && (!owner || pendingShowOwner === owner)) { clearTimeout(pendingShowTimer); pendingShowTimer = null; pendingShowOwner = null; } }
+function clearHideTimer(owner?: symbol): void { if (pendingHideTimer !== null && (!owner || pendingHideOwner === owner)) { clearTimeout(pendingHideTimer); pendingHideTimer = null; pendingHideOwner = null; } }
 function clearAutoHideTimer(): void { if (pendingAutoHideTimer !== null) { clearTimeout(pendingAutoHideTimer); pendingAutoHideTimer = null; } }
 function handleGlobalKeydown(evt: KeyboardEvent): void { if (evt.key === "Escape") dismissItTooltip(); }
 function handleGlobalScroll(evt: Event): void {
@@ -58,10 +61,10 @@ function handleVisibilityChange(): void { if (typeof document !== "undefined" &&
 function bindGlobalListeners(): void {
   if (listenersBound || typeof document === "undefined") return;
   document.addEventListener("keydown", handleGlobalKeydown, true);
-  window.addEventListener("scroll", handleGlobalScroll, true);
+  window.addEventListener("scroll", handleGlobalScroll, { capture: true, passive: true });
   document.addEventListener("pointerdown", handleGlobalPointerdown, true);
-  document.addEventListener("pointermove", handleGlobalPointermove, true);
-  window.addEventListener("resize", handleGlobalResize, true);
+  document.addEventListener("pointermove", handleGlobalPointermove, { capture: true, passive: true });
+  window.addEventListener("resize", handleGlobalResize, { capture: true, passive: true });
   window.addEventListener("blur", handleGlobalBlur);
   document.addEventListener("visibilitychange", handleVisibilityChange);
   listenersBound = true;
@@ -82,9 +85,13 @@ export function dismissItTooltip(): void {
   if (!activeState) { unbindGlobalListeners(); return; }
   const prev = activeState; activeState = null;
   removeDescribedBy(prev.target, prev.tipId);
+  prev.cleanupBubble?.();
   if (prev.bubble) prev.bubble.remove();
   if (prev.viaHost && hostAdapter) void hostAdapter.hide(prev.seq);
   unbindGlobalListeners();
+}
+export function disposeItTooltip(target: HTMLElement): void {
+  attachedDisposers.get(target)?.();
 }
 function positionDomBubble(
   bubble: HTMLSpanElement, target: HTMLElement, placement: ItTooltipPlacement,
@@ -94,16 +101,19 @@ function positionDomBubble(
   if (!bubble.parentNode) layer.appendChild(bubble);
   const resolved = resolveLogicalPlacement(target, placement);
   const layerRect = layer.getBoundingClientRect();
+  const triggerRect = target.getBoundingClientRect();
   const boundsRect = resolveItOverlayBoundsRect(layerRect, target, bounds);
   const avoidRects = collectItOverlayAvoidRects(layerRect, target, avoid);
   applyItOverlayBoundsVars(bubble, boundsRect, layerRect);
   const pos = computeItAnchoredOverlayPosition(
-    target.getBoundingClientRect(), bubble.getBoundingClientRect(), layerRect, boundsRect, avoidRects, resolved, false,
+    triggerRect, bubble.getBoundingClientRect(), layerRect, boundsRect, avoidRects, resolved, false,
   );
   if (!pos) return false;
-  bubble.style.left = `${pos.leftPct}%`;
-  bubble.style.top = `${pos.topPct}%`;
-  const finalPlacement = pos.topPct < (target.getBoundingClientRect().top - layerRect.top) / Math.max(1, layerRect.height) * 100 ? "top" : "bottom";
+  const left = `${pos.leftPct}%`;
+  const top = `${pos.topPct}%`;
+  if (bubble.style.left !== left) bubble.style.left = left;
+  if (bubble.style.top !== top) bubble.style.top = top;
+  const finalPlacement = pos.topPct < (triggerRect.top - layerRect.top) / Math.max(1, layerRect.height) * 100 ? "top" : "bottom";
   bubble.setAttribute("data-it-placement", resolved === "left" || resolved === "right" ? resolved : finalPlacement);
   bubble.setAttribute("data-it-ready", "true");
   return true;
@@ -135,11 +145,24 @@ function renderDomTooltip(
   bubble.style.left = "0%";
   bubble.style.top = "0%";
   layer.appendChild(bubble);
-  if (!positionDomBubble(bubble, target, placement, bounds, avoid)) { bubble.remove(); return; }
+  if (!positionDomBubble(bubble, target, placement, bounds, avoid)) { bubble.remove(); dismissItTooltip(); return; }
   addDescribedBy(target, tipId);
   const state: ActiveTooltipState = { owner, seq, tipId, target, bubble, hovered: false, viaHost: false, getText, placement, multiline, bounds, avoid };
-  bubble.addEventListener("pointerenter", () => { state.hovered = true; clearHideTimer(); });
-  bubble.addEventListener("pointerleave", () => { state.hovered = false; const delay = clampDelayMs(undefined, tooltipConfig.hideDelayMs); if (delay <= 0) { if (activeState === state && !state.hovered) dismissItTooltip(); return; } pendingHideTimer = setTimeout(() => { if (activeState === state && !state.hovered) dismissItTooltip(); }, delay); });
+  const onBubbleEnter = (): void => { state.hovered = true; clearHideTimer(owner); };
+  const onBubbleLeave = (): void => {
+    state.hovered = false;
+    clearHideTimer();
+    const delay = clampDelayMs(undefined, tooltipConfig.hideDelayMs);
+    if (delay <= 0) { if (activeState === state && !state.hovered) dismissItTooltip(); return; }
+    pendingHideOwner = owner;
+    pendingHideTimer = setTimeout(() => { pendingHideTimer = null; pendingHideOwner = null; if (activeState === state && !state.hovered) dismissItTooltip(); }, delay);
+  };
+  bubble.addEventListener("pointerenter", onBubbleEnter);
+  bubble.addEventListener("pointerleave", onBubbleLeave);
+  state.cleanupBubble = (): void => {
+    bubble.removeEventListener("pointerenter", onBubbleEnter);
+    bubble.removeEventListener("pointerleave", onBubbleLeave);
+  };
   activeState = state;
   bindGlobalListeners();
   scheduleAutoHide(seq, autoHideMs);
@@ -165,9 +188,9 @@ function showTooltipNow(
         scheduleAutoHide(seq, autoHideMs);
         if (result instanceof Promise) {
           void result.then((ok) => {
-            if (ok === false && activeState?.seq === seq) renderDomTooltip(owner, seq, tipId, target, value, getText, placement, multiline, bounds, avoid, autoHideMs);
+            if (ok === false && activeState?.seq === seq && target.isConnected && tooltipConfig.enabled) renderDomTooltip(owner, seq, tipId, target, value, getText, placement, multiline, bounds, avoid, autoHideMs);
           }).catch(() => {
-            if (activeState?.seq === seq) renderDomTooltip(owner, seq, tipId, target, value, getText, placement, multiline, bounds, avoid, autoHideMs);
+            if (activeState?.seq === seq && target.isConnected && tooltipConfig.enabled) renderDomTooltip(owner, seq, tipId, target, value, getText, placement, multiline, bounds, avoid, autoHideMs);
           });
         }
         return;
@@ -201,7 +224,7 @@ export function refreshItTooltip(target?: HTMLElement): void {
     return;
   }
   if (activeState.bubble) {
-    activeState.bubble.textContent = nextText;
+    if (activeState.bubble.textContent !== nextText) activeState.bubble.textContent = nextText;
     if (!positionDomBubble(activeState.bubble, activeState.target, activeState.placement, activeState.bounds, activeState.avoid)) {
       dismissItTooltip();
     }
@@ -229,27 +252,29 @@ export function attachItTooltip(
   const resolveHideDelay = (): number => clampDelayMs(options?.hideDelayMs, tooltipConfig.hideDelayMs);
   const resolveAutoHide = (): number | null => clampOptionalDurationMs(options?.autoHideMs, tooltipConfig.autoHideMs);
   const closeIfOwner = (): void => {
-    clearShowTimer(); clearHideTimer();
+    clearShowTimer(owner); clearHideTimer(owner);
     if (activeState && activeState.owner === owner) dismissItTooltip();
   };
   const scheduleCloseIfOwner = (): void => {
-    clearShowTimer();
+    clearShowTimer(owner);
     const delay = resolveHideDelay();
-    clearHideTimer();
+    clearHideTimer(owner);
     if (delay <= 0) { if (activeState && activeState.owner === owner && !activeState.hovered) dismissItTooltip(); return; }
+    pendingHideOwner = owner;
     pendingHideTimer = setTimeout(() => {
-      pendingHideTimer = null;
+      pendingHideTimer = null; pendingHideOwner = null;
       if (activeState && activeState.owner === owner && !activeState.hovered) dismissItTooltip();
     }, delay);
   };
   const triggerShow = (): void => {
-    clearHideTimer();
+    clearHideTimer(owner);
     if (!tooltipConfig.enabled) return;
     const delay = resolveShowDelay();
     clearShowTimer();
     if (delay <= 0) { showTooltipNow(owner, target, getText, placement, multiline, bounds, avoid, resolveAutoHide()); return; }
+    pendingShowOwner = owner;
     pendingShowTimer = setTimeout(() => {
-      pendingShowTimer = null;
+      pendingShowTimer = null; pendingShowOwner = null;
       showTooltipNow(owner, target, getText, placement, multiline, bounds, avoid, resolveAutoHide());
     }, delay);
   };

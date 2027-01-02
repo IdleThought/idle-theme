@@ -172,7 +172,7 @@ pub(crate) fn check_css_backdrop(
             continue;
         }
         for sel in &decl.selectors {
-            if !ctx.plane2_selectors.contains(sel.as_str()) {
+            if !ctx.is_plane2_selector(sel.as_str()) {
                 ctx.emit(
                     out,
                     LintRuleId::It008,

@@ -86,6 +86,18 @@ const fn pack_hex_u32(color: HexColor) -> u32 {
     ((r as u32) << 16) | ((g as u32) << 8) | (b as u32)
 }
 
+/// Zero-allocation ASCII case-insensitive substring check (`needle_lower` must be lowercase).
+pub(crate) fn contains_ascii_ci(haystack: &str, needle_lower: &str) -> bool {
+    let n = needle_lower.as_bytes();
+    if n.is_empty() {
+        return true;
+    }
+    haystack
+        .as_bytes()
+        .windows(n.len())
+        .any(|w| w.iter().zip(n).all(|(a, b)| a.to_ascii_lowercase() == *b))
+}
+
 fn to_upper_snake(id: &str) -> String {
     let mut out = String::with_capacity(id.len());
     for ch in id.chars() {

@@ -6,11 +6,11 @@ use std::collections::BTreeSet;
 use crate::model::{LintRuleId, Severity, Violation};
 use crate::rules::RuleContext;
 use crate::rules::tokens_checks::{
-    check_dimension_decl, check_markup_classes, check_var_definition, check_var_ref, has_raw_color,
-    truncate,
+    check_dimension_decl, check_markup_class_value, check_markup_classes, check_var_definition,
+    check_var_ref, has_raw_color, truncate,
 };
 use crate::scan::css::{
-    CssDocument, extract_it_classes, extract_var_refs, parse_inline_declarations,
+    CssDocument, for_each_it_class, for_each_var_ref, parse_inline_declarations,
 };
 use crate::scan::rust::RustScan;
 use crate::scan::web::{HtmlScan, ScriptScan};
@@ -45,14 +45,14 @@ pub(crate) fn check_css_tokens(
         if decl.property.starts_with("--") && !is_token_or_domain {
             check_var_definition(ctx, rel, decl, out);
         }
-        for var_name in extract_var_refs(&decl.value) {
-            check_var_ref(ctx, rel, &var_name, &doc.var_defs, decl.line, decl.col, out);
-        }
+        for_each_var_ref(&decl.value, |var_name| {
+            check_var_ref(ctx, rel, var_name, &doc.var_defs, decl.line, decl.col, out);
+        });
     }
 
     for sel in &doc.selectors {
-        for cls in extract_it_classes(&sel.selector) {
-            if !ctx.defined_classes.contains(cls.as_str()) {
+        for_each_it_class(&sel.selector, |cls| {
+            if !ctx.is_defined_class(cls) {
                 ctx.emit(
                     out,
                     LintRuleId::It007,
@@ -64,7 +64,7 @@ pub(crate) fn check_css_tokens(
                     Some(sel.selector.clone()),
                 );
             }
-        }
+        });
     }
 }
 
@@ -105,17 +105,17 @@ pub(crate) fn check_rust_tokens(
                         if check_dims {
                             check_dimension_decl(ctx, rel, &decl, out);
                         }
-                        for var_name in extract_var_refs(&decl.value) {
+                        for_each_var_ref(&decl.value, |var_name| {
                             check_var_ref(
                                 ctx,
                                 rel,
-                                &var_name,
+                                var_name,
                                 &empty_defs,
                                 decl.line,
                                 decl.col,
                                 out,
                             );
-                        }
+                        });
                     }
                 }
             } else if attr.name == "class" {
@@ -157,14 +157,13 @@ pub(crate) fn check_html_tokens(
         if check_dims {
             check_dimension_decl(ctx, rel, decl, out);
         }
-        for var_name in extract_var_refs(&decl.value) {
-            check_var_ref(ctx, rel, &var_name, &empty_defs, decl.line, decl.col, out);
-        }
+        for_each_var_ref(&decl.value, |var_name| {
+            check_var_ref(ctx, rel, var_name, &empty_defs, decl.line, decl.col, out);
+        });
     }
     for tag in &scan.tags {
         if let Some(cls_val) = tag.attr("class") {
-            let vals = vec![cls_val.to_string()];
-            check_markup_classes(ctx, rel, &vals, tag.line, tag.col, out);
+            check_markup_class_value(ctx, rel, cls_val, tag.line, tag.col, out);
         }
     }
 }
@@ -199,9 +198,9 @@ pub(crate) fn check_script_tokens(
         if check_dims {
             check_dimension_decl(ctx, rel, decl, out);
         }
-        for var_name in extract_var_refs(&decl.value) {
-            check_var_ref(ctx, rel, &var_name, &empty_defs, decl.line, decl.col, out);
-        }
+        for_each_var_ref(&decl.value, |var_name| {
+            check_var_ref(ctx, rel, var_name, &empty_defs, decl.line, decl.col, out);
+        });
     }
 
     for span in &scan.strings {
@@ -218,15 +217,14 @@ pub(crate) fn check_script_tokens(
                 Some(snip),
             );
         }
-        for var_name in extract_var_refs(&span.text) {
-            check_var_ref(ctx, rel, &var_name, &empty_defs, span.line, span.col, out);
-        }
+        for_each_var_ref(&span.text, |var_name| {
+            check_var_ref(ctx, rel, var_name, &empty_defs, span.line, span.col, out);
+        });
     }
 
     for tag in &scan.tags {
         if let Some(cls_val) = tag.attr("class") {
-            let vals = vec![cls_val.to_string()];
-            check_markup_classes(ctx, rel, &vals, tag.line, tag.col, out);
+            check_markup_class_value(ctx, rel, cls_val, tag.line, tag.col, out);
         }
     }
 }

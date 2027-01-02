@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use idle_theme_check::cargo_deps::{
-    FleetDriftKind, FleetLockKind, FleetRepoAnalysis, analyze_fleet, inspect_workspace,
+    FleetDriftKind, FleetLockKind, FleetRepoAnalysis, analyze_fleet, evaluate_cargo_deps_policy,
+    inspect_workspace, inspect_workspace_with_options,
 };
 use idle_theme_check::{LintConfig, LintRuleId, Severity, run_lint};
 
@@ -384,4 +385,34 @@ fn analyze_fleet_reports_toolchain_tag_major_spec_and_lock_drift_without_paths()
             .any(|c| c.crate_name == "reqwest")
     );
     assert!(!text.contains(&base_s) && !json.contains(&base_s));
+}
+
+#[test]
+fn inspect_without_lockfile_and_direct_policy_match_run_lint() {
+    let dir = temp_dir("direct-policy");
+    write_file(
+        &dir,
+        "Cargo.toml",
+        "[workspace]\nresolver = \"2\"\nmembers = []\n[workspace.package]\nedition = \"2021\"\n",
+    );
+    write_file(&dir, "Cargo.lock", "not valid toml {{{");
+    let snap = inspect_workspace_with_options(&dir, "demo", false)
+        .expect("skip malformed lockfile when include_lockfile=false")
+        .expect("snapshot");
+    assert!(snap.lockfile.is_none());
+
+    let cfg = LintConfig::from_toml_str(
+        "schema_version = 1\n[cargo_deps]\nresolver = \"3\"\nedition = \"2024\"\ncheck_lockfile = \"off\"\n",
+    )
+    .expect("cfg");
+    let mut direct = evaluate_cargo_deps_policy(&dir, &cfg, &snap);
+    direct.sort();
+    let lint = run_lint(&dir, &cfg).expect("run_lint");
+    let _ = fs::remove_dir_all(&dir);
+    let lint_it022: Vec<_> = lint
+        .violations
+        .into_iter()
+        .filter(|v| v.rule == LintRuleId::It022)
+        .collect();
+    assert_eq!(direct, lint_it022);
 }

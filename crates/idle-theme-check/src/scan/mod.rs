@@ -8,4 +8,5 @@ pub mod script;
 mod walk;
 pub mod web;
 
+pub(crate) use walk::walk_file_entries;
 pub use walk::{FileKind, ScannedFile, walk_files};

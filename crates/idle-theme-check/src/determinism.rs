@@ -16,42 +16,45 @@ use crate::model::{
 
 /// Regenerates `ai/` and `ts/` twice in memory and compares SHA-256 hashes against disk.
 pub fn verify_determinism(ai_dir: &Path, ts_dir: &Path) -> Result<DeterminismReport, CheckError> {
-    let ai_run1 = render_contract_files()?;
-    let ai_run2 = render_contract_files()?;
-    let ts_run1 = render_ts_files(false);
-    let ts_run2 = render_ts_files(false);
-
-    let mut entries = Vec::with_capacity(ai_run1.len() + ts_run1.len());
+    let mut entries = Vec::with_capacity(11);
     let mut ok = true;
 
-    for (name, bytes1) in &ai_run1 {
-        let bytes2 = ai_run2.get(name);
-        let entry = compare_entry(
-            "ai",
-            ai_dir,
-            name,
-            bytes1.as_bytes(),
-            bytes2.map(String::as_bytes),
-        );
-        if entry.status != DeterminismStatus::Match {
-            ok = false;
+    {
+        let ai_run1 = render_contract_files()?;
+        let ai_run2 = render_contract_files()?;
+        for (name, bytes1) in &ai_run1 {
+            let bytes2 = ai_run2.get(name);
+            let entry = compare_entry(
+                "ai",
+                ai_dir,
+                name,
+                bytes1.as_bytes(),
+                bytes2.map(String::as_bytes),
+            );
+            if entry.status != DeterminismStatus::Match {
+                ok = false;
+            }
+            entries.push(entry);
         }
-        entries.push(entry);
     }
 
-    for (name, bytes1) in &ts_run1 {
-        let bytes2 = ts_run2.get(name);
-        let entry = compare_entry(
-            "ts",
-            ts_dir,
-            name,
-            bytes1.as_bytes(),
-            bytes2.map(String::as_bytes),
-        );
-        if entry.status != DeterminismStatus::Match {
-            ok = false;
+    {
+        let ts_run1 = render_ts_files(false);
+        let ts_run2 = render_ts_files(false);
+        for (name, bytes1) in &ts_run1 {
+            let bytes2 = ts_run2.get(name);
+            let entry = compare_entry(
+                "ts",
+                ts_dir,
+                name,
+                bytes1.as_bytes(),
+                bytes2.map(String::as_bytes),
+            );
+            if entry.status != DeterminismStatus::Match {
+                ok = false;
+            }
+            entries.push(entry);
         }
-        entries.push(entry);
     }
 
     Ok(DeterminismReport { ok, entries })
@@ -75,7 +78,7 @@ fn compare_entry(
     }
     let disk_path = dir.join(name);
     let status = match fs::read(&disk_path) {
-        Ok(existing) if existing == run1 && sha256_hex(&existing) == h1 => DeterminismStatus::Match,
+        Ok(existing) if existing == run1 => DeterminismStatus::Match,
         Ok(_) => DeterminismStatus::Drift,
         Err(_) => DeterminismStatus::Missing,
     };

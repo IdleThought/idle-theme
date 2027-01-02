@@ -33,6 +33,7 @@ import {
   collectItOverlayAvoidRects,
   computeItAnchoredOverlayPosition,
   dismissItTooltip,
+  disposeItTooltip,
   ensureItOverlayLayer,
   refreshItTooltip,
   resolveItOverlayBoundsElement,
@@ -226,16 +227,23 @@ export function createItThemeToggle(options: ItThemeToggleControlOptions): ItThe
     btn.setAttribute("aria-disabled", "true");
   }
 
-  const sync = (nextKind: ThemeKind): void => {
+  let appliedLabel = "";
+  const sync = (nextKind: ThemeKind, refresh = true): void => {
+    const kindChanged = nextKind !== currentKind || btn.dataset.itThemeToggle !== nextKind;
     currentKind = nextKind;
     const labelText = customLabel ?? themeToggleLabel(currentKind);
-    btn.dataset.itThemeToggle = currentKind;
-    btn.setAttribute("aria-label", labelText);
-    btn.replaceChildren(createItIcon(themeToggleIcon(currentKind), iconSize));
-    refreshItTooltip(btn);
+    if (btn.dataset.itThemeToggle !== currentKind) btn.dataset.itThemeToggle = currentKind;
+    if (appliedLabel !== labelText) {
+      appliedLabel = labelText;
+      btn.setAttribute("aria-label", labelText);
+    }
+    if (kindChanged || !btn.firstChild) {
+      btn.replaceChildren(createItIcon(themeToggleIcon(currentKind), iconSize));
+    }
+    if (refresh && kindChanged) refreshItTooltip(btn);
   };
 
-  sync(currentKind);
+  sync(currentKind, false);
   const disposeTooltip = attachItTooltip(
     btn,
     () => customLabel ?? themeToggleLabel(currentKind),
@@ -368,7 +376,10 @@ export function createItBadge(options: ItBadgeOptions): HTMLSpanElement {
 
 export function setItBadgeText(badge: HTMLElement, text: string): void {
   const textEl = badge.querySelector(".it-badge-text");
-  if (textEl) textEl.textContent = text;
-  else badge.textContent = text;
+  if (textEl) {
+    if (textEl.textContent !== text) textEl.textContent = text;
+  } else if (badge.textContent !== text) {
+    badge.textContent = text;
+  }
 }
 "#;

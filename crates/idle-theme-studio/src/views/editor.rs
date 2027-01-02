@@ -36,16 +36,25 @@ pub fn ThemeEditorPanel(
     let mut confirm_delete = use_signal(|| false);
     let editor_banner = use_signal(|| initial_banner);
 
-    let snap = state.read().clone();
-    let resolved = snap.resolved_theme();
-    let active_id = resolved.theme_id().to_string();
-    let edited_theme = snap
-        .registry
-        .get(&active_id)
-        .cloned()
-        .unwrap_or_else(|| snap.registry.builtin_themes()[0].clone());
+    let editor_memo = use_memo(move || {
+        let st = state.read();
+        let resolved = st.resolved_theme();
+        let active_id = resolved.theme_id().to_string();
+        let edited_theme = st
+            .registry
+            .get(&active_id)
+            .cloned()
+            .unwrap_or_else(|| st.registry.builtin_themes()[0].clone());
+        (
+            active_id,
+            edited_theme,
+            st.series_namespace(),
+            st.inspect_spacing,
+        )
+    });
+    let (active_id, edited_theme, ns, inspect_spacing) = editor_memo.read().clone();
 
-    if *last_theme_id.read() != active_id {
+    if *last_theme_id.peek() != active_id {
         last_theme_id.set(active_id.clone());
         hex_drafts.write().clear();
         hex_errors.write().clear();
@@ -56,7 +65,6 @@ pub fn ThemeEditorPanel(
     let min_ratio = report.min_ratio();
     let (wcag_tone, wcag_icon, wcag_grade) = wcag_headline_badge(min_ratio);
     let is_builtin = edited_theme.is_builtin;
-    let ns = snap.series_namespace();
 
     rsx! {
         div { class: "studio-view-stack",
@@ -72,7 +80,7 @@ pub fn ThemeEditorPanel(
                     ItBadge { tone: wcag_tone, leading_icon: wcag_icon,
                         span { class: "it-num", "{wcag_grade} {round2(min_ratio):.2}:1" }
                     }
-                    if snap.inspect_spacing {
+                    if inspect_spacing {
                         span { class: "studio-inspect-chip", "data-it-inspect=\"spacing\"" }
                     }
                 },
@@ -126,7 +134,23 @@ struct EditorLifecycleCardProps {
 
 #[component]
 fn EditorLifecycleCard(mut props: EditorLifecycleCardProps) -> Element {
-    let snap = props.state.read().clone();
+    let options_memo = use_memo(move || {
+        props
+            .state
+            .read()
+            .registry
+            .all_themes()
+            .map(|def| {
+                let suffix = if def.is_builtin { "Built-in" } else { "Custom" };
+                ItSelectOption {
+                    value: def.id.to_string(),
+                    label: format!("{} ({suffix})", def.name),
+                    disabled: false,
+                }
+            })
+            .collect::<Vec<_>>()
+    });
+    let options = options_memo.read().clone();
     let theme_id = props.edited_theme.id.as_str().to_string();
     let is_builtin = props.edited_theme.is_builtin;
     let dup_source = theme_id.clone();
@@ -134,19 +158,6 @@ fn EditorLifecycleCard(mut props: EditorLifecycleCardProps) -> Element {
     let delete_id = theme_id.clone();
     let theme_for_name = props.edited_theme.clone();
     let theme_for_kind = props.edited_theme.clone();
-
-    let options: Vec<ItSelectOption> = snap
-        .registry
-        .all_themes()
-        .map(|def| {
-            let suffix = if def.is_builtin { "Built-in" } else { "Custom" };
-            ItSelectOption {
-                value: def.id.to_string(),
-                label: format!("{} ({suffix})", def.name),
-                disabled: false,
-            }
-        })
-        .collect();
 
     let error_count = props.hex_errors.read().len();
     let banner = props.editor_banner.read().clone();

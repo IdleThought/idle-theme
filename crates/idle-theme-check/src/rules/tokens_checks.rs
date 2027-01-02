@@ -1,5 +1,6 @@
 //! Low-level color, dimension, variable, and `.it-*` class checks shared by `rules::tokens`.
 
+use std::borrow::Cow;
 use std::collections::BTreeSet;
 
 use idle_theme_css::LEGACY_UNPREFIXED_PREFIXES;
@@ -16,10 +17,10 @@ pub(crate) fn check_var_definition(
     out: &mut Vec<Violation>,
 ) {
     let name = decl.property.as_str();
-    if ctx.defined_vars.contains(name) || ctx.config.is_var_allowed(name) {
+    if ctx.is_defined_var(name) || ctx.config.is_var_allowed(name) {
         return;
     }
-    if ctx.known_legacy_vars.contains(name) {
+    if ctx.is_known_legacy_var(name) {
         ctx.emit(
             out,
             LintRuleId::It009,
@@ -59,8 +60,7 @@ pub(crate) fn check_var_ref(
 ) {
     let is_local_domain = local_defs.contains(var_name)
         && (ctx.config.is_domain_allowed(rel) || ctx.config.is_token_file(rel));
-    if ctx.defined_vars.contains(var_name) || ctx.config.is_var_allowed(var_name) || is_local_domain
-    {
+    if ctx.is_defined_var(var_name) || ctx.config.is_var_allowed(var_name) || is_local_domain {
         return;
     }
     if var_name.starts_with("--it-") {
@@ -80,7 +80,7 @@ pub(crate) fn check_var_ref(
         .iter()
         .any(|p| var_name.starts_with(p))
     {
-        if ctx.known_legacy_vars.contains(var_name) {
+        if ctx.is_known_legacy_var(var_name) {
             ctx.emit(
                 out,
                 LintRuleId::It009,
@@ -117,6 +117,30 @@ pub(crate) fn check_var_ref(
     );
 }
 
+pub(crate) fn check_markup_class_value(
+    ctx: &RuleContext<'_>,
+    rel: &str,
+    raw: &str,
+    line: usize,
+    col: usize,
+    out: &mut Vec<Violation>,
+) {
+    for tok in raw.split(|c: char| !c.is_ascii_alphanumeric() && c != '-' && c != '_') {
+        if tok.starts_with("it-") && tok.len() > 3 && !ctx.is_defined_class(tok) {
+            ctx.emit(
+                out,
+                LintRuleId::It007,
+                Severity::Error,
+                rel,
+                line,
+                col,
+                format!("unapproved '.{tok}' class (not in DEFINED_IT_CLASSES)"),
+                Some(raw.to_string()),
+            );
+        }
+    }
+}
+
 pub(crate) fn check_markup_classes(
     ctx: &RuleContext<'_>,
     rel: &str,
@@ -126,20 +150,7 @@ pub(crate) fn check_markup_classes(
     out: &mut Vec<Violation>,
 ) {
     for raw in values {
-        for tok in raw.split(|c: char| !c.is_ascii_alphanumeric() && c != '-' && c != '_') {
-            if tok.starts_with("it-") && tok.len() > 3 && !ctx.defined_classes.contains(tok) {
-                ctx.emit(
-                    out,
-                    LintRuleId::It007,
-                    Severity::Error,
-                    rel,
-                    line,
-                    col,
-                    format!("unapproved '.{tok}' class (not in DEFINED_IT_CLASSES)"),
-                    Some(raw.clone()),
-                );
-            }
-        }
+        check_markup_class_value(ctx, rel, raw, line, col, out);
     }
 }
 
@@ -171,22 +182,19 @@ pub(crate) fn check_dimension_decl(
             }
             continue;
         }
-        let lower = tok.to_ascii_lowercase();
-        let allowed = matches!(
-            lower.as_str(),
-            "0" | "0px"
-                | "0rem"
-                | "1px"
-                | "999px"
-                | "50%"
-                | "100%"
-                | "auto"
-                | "inherit"
-                | "initial"
-                | "unset"
-                | "none"
-        );
-        if !allowed && (has_unit_number(&lower, "px") || has_unit_number(&lower, "rem")) {
+        let allowed = tok.eq_ignore_ascii_case("0")
+            || tok.eq_ignore_ascii_case("0px")
+            || tok.eq_ignore_ascii_case("0rem")
+            || tok.eq_ignore_ascii_case("1px")
+            || tok.eq_ignore_ascii_case("999px")
+            || tok.eq_ignore_ascii_case("50%")
+            || tok.eq_ignore_ascii_case("100%")
+            || tok.eq_ignore_ascii_case("auto")
+            || tok.eq_ignore_ascii_case("inherit")
+            || tok.eq_ignore_ascii_case("initial")
+            || tok.eq_ignore_ascii_case("unset")
+            || tok.eq_ignore_ascii_case("none");
+        if !allowed && (has_unit_number(tok, "px") || has_unit_number(tok, "rem")) {
             emit_dim_violation(ctx, rel, decl, tok, out);
         }
     }
@@ -214,47 +222,60 @@ fn emit_dim_violation(
     );
 }
 
-fn strip_tokenized_calls(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    let chars: Vec<char> = value.chars().collect();
-    let mut i = 0usize;
-    while i < chars.len() {
-        let rest: String = chars[i..].iter().collect();
-        let is_var = rest.starts_with("var(");
-        let is_calc = rest.starts_with("calc(");
-        if is_var || is_calc {
-            let start = i + if is_var { 4 } else { 5 };
-            let mut depth = 1usize;
-            let mut j = start;
-            while j < chars.len() && depth > 0 {
-                if chars[j] == '(' {
-                    depth += 1;
-                } else if chars[j] == ')' {
-                    depth -= 1;
-                }
-                j += 1;
-            }
-            let inner: String = chars[start..j.saturating_sub(1)].iter().collect();
-            if is_var || inner.contains("var(--") {
-                out.push(' ');
-                i = j;
-                continue;
-            }
-        }
-        out.push(chars[i]);
-        i += 1;
+fn strip_tokenized_calls(value: &str) -> Cow<'_, str> {
+    if !value.contains("var(") && !value.contains("calc(") {
+        return Cow::Borrowed(value);
     }
-    out
+    let bytes = value.as_bytes();
+    let mut out = String::with_capacity(value.len());
+    let mut i = 0usize;
+    let mut copy_from = 0usize;
+    while i < bytes.len() {
+        let rest = &value[i..];
+        let prefix_len = if rest.starts_with("var(") {
+            4
+        } else if rest.starts_with("calc(") {
+            5
+        } else {
+            i += 1;
+            continue;
+        };
+        let is_var = prefix_len == 4;
+        let start = i + prefix_len;
+        let mut depth = 1usize;
+        let mut j = start;
+        while j < bytes.len() && depth > 0 {
+            if bytes[j] == b'(' {
+                depth += 1;
+            } else if bytes[j] == b')' {
+                depth -= 1;
+            }
+            j += 1;
+        }
+        let end_inner = if depth == 0 { j.saturating_sub(1) } else { j };
+        if is_var || value[start..end_inner].contains("var(--") {
+            out.push_str(&value[copy_from..i]);
+            out.push(' ');
+            copy_from = j;
+        }
+        i = j;
+    }
+    out.push_str(&value[copy_from..]);
+    Cow::Owned(out)
 }
 
 fn has_unit_number(token: &str, unit: &str) -> bool {
-    let Some(num) = token.strip_suffix(unit) else {
+    let Some(split) = token.len().checked_sub(unit.len()) else {
         return false;
     };
+    if !token.is_char_boundary(split) || !token[split..].eq_ignore_ascii_case(unit) {
+        return false;
+    }
+    let num = &token[..split];
     !num.is_empty()
         && num
-            .chars()
-            .all(|c| c.is_ascii_digit() || c == '.' || c == '-')
+            .bytes()
+            .all(|c| c.is_ascii_digit() || c == b'.' || c == b'-')
 }
 
 /// Returns `true` when `text` contains a raw CSS hex or functional color literal.
@@ -280,6 +301,9 @@ pub(crate) fn has_raw_color(text: &str) -> bool {
                 return true;
             }
         }
+    }
+    if !bytes.contains(&b'(') {
+        return false;
     }
     let lower = text.to_ascii_lowercase();
     for func in ["rgb(", "rgba(", "hsl(", "hsla(", "oklch("] {

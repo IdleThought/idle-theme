@@ -5,6 +5,7 @@ import type { ThemeBundle, ThemeKind } from "./theme_types";
 import { attachItTooltip, refreshItTooltip, type ItTooltipPlacement } from "./tooltip";
 
 const THEME_STYLE_ID = "it-theme-vars";
+let cachedStyleEl: HTMLStyleElement | null = null;
 
 export interface ItThemeToggleOptions {
   kind: ThemeKind;
@@ -33,10 +34,17 @@ export function updateItThemeToggle(
   size: "default" | "sm" = "default",
 ): void {
   const iconSize: IconSize = size === "sm" ? "xs" : "sm";
-  button.dataset.itThemeToggle = kind;
-  button.setAttribute("aria-label", themeToggleLabel(kind));
-  button.replaceChildren(createItIcon(themeToggleIcon(kind), iconSize));
-  refreshItTooltip(button);
+  const iconId = themeToggleIcon(kind);
+  const px = iconSize === "xs" ? "14" : "16";
+  const label = themeToggleLabel(kind);
+  const changed = button.dataset.itThemeToggle !== kind;
+  if (changed) button.dataset.itThemeToggle = kind;
+  if (button.getAttribute("aria-label") !== label) button.setAttribute("aria-label", label);
+  const first = button.firstElementChild;
+  if (!first || first.getAttribute("data-it-icon") !== iconId || first.getAttribute("width") !== px) {
+    button.replaceChildren(createItIcon(iconId, iconSize));
+  }
+  if (changed) refreshItTooltip(button);
 }
 
 export function createItThemeToggle(options: ItThemeToggleOptions): HTMLButtonElement {
@@ -69,36 +77,42 @@ export function createItThemeToggle(options: ItThemeToggleOptions): HTMLButtonEl
 
 export function applyThemeCssVars(cssVars: string, nonce?: string): void {
   if (typeof document === "undefined") return;
-  let el = document.getElementById(THEME_STYLE_ID) as HTMLStyleElement | null;
+  let el = cachedStyleEl && cachedStyleEl.isConnected
+    ? cachedStyleEl
+    : (document.getElementById(THEME_STYLE_ID) as HTMLStyleElement | null);
   if (!el) {
     el = document.createElement("style");
     el.id = THEME_STYLE_ID;
     if (nonce) el.nonce = nonce;
     document.head.appendChild(el);
+  } else if (nonce && el.nonce !== nonce) {
+    el.nonce = nonce;
   }
-  el.textContent = cssVars;
+  cachedStyleEl = el;
+  if (el.textContent !== cssVars) el.textContent = cssVars;
 }
 
 export function applyThemeBundle(bundle: ThemeBundle, nonce?: string): void {
   if (typeof document === "undefined") return;
   applyThemeCssVars(bundle.css_vars, nonce);
-  const root = document.documentElement;
-  root.dataset.itTheme = bundle.theme_id;
-  root.dataset.itKind = bundle.kind;
-  root.dataset.itGlass = bundle.glass;
-  root.dataset.itGlow = bundle.glow;
-  root.dataset.itCorners = bundle.corners;
-  root.dataset.itDensity = bundle.density;
+  const ds = document.documentElement.dataset;
+  const st = document.documentElement.style;
+  if (ds.itTheme !== bundle.theme_id) ds.itTheme = bundle.theme_id;
+  if (ds.itKind !== bundle.kind) ds.itKind = bundle.kind;
+  if (ds.itGlass !== bundle.glass) ds.itGlass = bundle.glass;
+  if (ds.itGlow !== bundle.glow) ds.itGlow = bundle.glow;
+  if (ds.itCorners !== bundle.corners) ds.itCorners = bundle.corners;
+  if (ds.itDensity !== bundle.density) ds.itDensity = bundle.density;
   if (bundle.reduced_motion !== undefined) {
-    if (bundle.reduced_motion) root.dataset.itReducedMotion = "true";
-    else delete root.dataset.itReducedMotion;
+    if (bundle.reduced_motion) { if (ds.itReducedMotion !== "true") ds.itReducedMotion = "true"; }
+    else if ("itReducedMotion" in ds) delete ds.itReducedMotion;
   }
   if (bundle.reduced_transparency !== undefined) {
-    if (bundle.reduced_transparency) root.dataset.itReducedTransparency = "true";
-    else delete root.dataset.itReducedTransparency;
+    if (bundle.reduced_transparency) { if (ds.itReducedTransparency !== "true") ds.itReducedTransparency = "true"; }
+    else if ("itReducedTransparency" in ds) delete ds.itReducedTransparency;
   }
   const rawScale = Number.isFinite(bundle.font_scale_pct) ? bundle.font_scale_pct : 100;
-  const clampedScale = Math.min(200, Math.max(85, rawScale));
-  root.style.fontSize = `${clampedScale}%`;
-  root.style.colorScheme = bundle.kind;
+  const fontSize = `${Math.min(200, Math.max(85, rawScale))}%`;
+  if (st.fontSize !== fontSize) st.fontSize = fontSize;
+  if (st.colorScheme !== bundle.kind) st.colorScheme = bundle.kind;
 }

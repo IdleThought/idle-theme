@@ -319,6 +319,7 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
     assert!(icons_ts.contains("createIconSvg"));
     assert!(icons_ts.contains("createItIcon"));
     assert!(icons_ts.contains("createElementNS"));
+    assert!(icons_ts.contains("iconTemplateCache"));
     assert!(!icons_ts.contains("innerHTML"));
     assert!(!icons_ts.contains("<title"));
 
@@ -329,6 +330,7 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
         "themeToggleIcon",
         "themeToggleLabel",
         "attachItTooltip",
+        "cachedStyleEl",
     ] {
         assert!(apply_ts.contains(marker), "theme_apply.ts missing {marker}");
     }
@@ -352,6 +354,7 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
         "\"blur\"",
         "attachItTooltip",
         "dismissItTooltip",
+        "disposeItTooltip",
         "refreshItTooltip",
         "ItTooltipConfig",
         "configureItTooltips",
@@ -425,6 +428,8 @@ fn assert_primitives_and_context_menu_ts(ts_files: &std::collections::BTreeMap<S
         "createItChip",
         "createItPopover",
         "ResizeObserver",
+        "cancelAnimationFrame",
+        "disposeItTooltip",
         "ensureItOverlayLayer",
         "resolveItOverlayBoundsRect",
         "collectItOverlayAvoidRects",
@@ -473,6 +478,7 @@ fn assert_primitives_and_context_menu_ts(ts_files: &std::collections::BTreeMap<S
         "applyItOverlayBoundsVars",
         "computeItPointOverlayPosition",
         "ResizeObserver",
+        "cancelAnimationFrame",
         "it-context-menu",
         "it-menu-item",
     ] {

@@ -14,9 +14,7 @@ use idle_theme_dioxus::{
 };
 
 use crate::clipboard::{ClipboardResult, copy_text_to_clipboard};
-use crate::persistence::{
-    StudioPersistedState, export_theme_to_dir, resolve_exports_dir, save_persisted_state,
-};
+use crate::persistence::{StudioPersistedState, save_persisted_state};
 
 pub use crate::state_types::{
     CopyFallbackState, DualProfileRecord, PersistenceStatus, SeriesLabelPreset, StudioBootContext,
@@ -173,8 +171,10 @@ impl StudioState {
     }
 
     pub fn set_active_view(&mut self, view: StudioView) {
-        self.active_view = view;
-        self.persist_now();
+        if self.active_view != view {
+            self.active_view = view;
+            self.persist_now();
+        }
     }
 
     pub fn toggle_sidebar(&mut self) {
@@ -182,18 +182,31 @@ impl StudioState {
         self.persist_now();
     }
 
+    fn apply_theme_fields(&mut self, id: &str, kind: ThemeKind) -> bool {
+        let (mode, slot) = match kind {
+            ThemeKind::Dark => (AppearanceMode::Dark, &mut self.config.active_dark_theme_id),
+            ThemeKind::Light => (
+                AppearanceMode::Light,
+                &mut self.config.active_light_theme_id,
+            ),
+        };
+        let changed = self.config.appearance != mode || slot != id;
+        if changed {
+            self.config.appearance = mode;
+            *slot = id.to_string();
+        }
+        changed
+    }
+
     pub fn select_theme(&mut self, theme_id: &str) {
-        if let Some(def) = self.registry.get(theme_id) {
-            match def.kind {
-                ThemeKind::Dark => {
-                    self.config.appearance = AppearanceMode::Dark;
-                    self.config.active_dark_theme_id = def.id.to_string();
-                }
-                ThemeKind::Light => {
-                    self.config.appearance = AppearanceMode::Light;
-                    self.config.active_light_theme_id = def.id.to_string();
-                }
-            }
+        let Some((id, kind)) = self
+            .registry
+            .get(theme_id)
+            .map(|d| (d.id.as_str().to_string(), d.kind))
+        else {
+            return;
+        };
+        if self.apply_theme_fields(&id, kind) {
             self.persist_now();
         }
     }
@@ -218,13 +231,17 @@ impl StudioState {
     }
 
     pub fn set_density(&mut self, density: Density) {
-        self.config.density = density;
-        self.persist_now();
+        if self.config.density != density {
+            self.config.density = density;
+            self.persist_now();
+        }
     }
 
     pub fn set_glass(&mut self, glass: GlassIntensity) {
-        self.config.glass = glass;
-        self.persist_now();
+        if self.config.glass != glass {
+            self.config.glass = glass;
+            self.persist_now();
+        }
     }
 
     pub fn toggle_inspect_spacing(&mut self) {
@@ -233,13 +250,17 @@ impl StudioState {
     }
 
     pub fn set_reduced_motion(&mut self, enabled: bool) {
-        self.simulate_reduced_motion = enabled;
-        self.persist_now();
+        if self.simulate_reduced_motion != enabled {
+            self.simulate_reduced_motion = enabled;
+            self.persist_now();
+        }
     }
 
     pub fn set_reduced_transparency(&mut self, enabled: bool) {
-        self.simulate_reduced_transparency = enabled;
-        self.persist_now();
+        if self.simulate_reduced_transparency != enabled {
+            self.simulate_reduced_transparency = enabled;
+            self.persist_now();
+        }
     }
 
     pub fn trigger_copy(&mut self, label: impl Into<String>, content: String) {
@@ -272,32 +293,14 @@ impl StudioState {
         self.persist_enabled
     }
 
-    /// Resolves the AppData export directory when persistence is enabled.
-    #[must_use]
-    pub fn exports_dir(&self) -> Option<PathBuf> {
-        if !self.persist_enabled {
-            return None;
-        }
-        self.state_path
-            .as_deref()
-            .and_then(Path::parent)
-            .filter(|dir| !dir.as_os_str().is_empty())
-            .map(|dir| dir.join("exports"))
-            .or_else(resolve_exports_dir)
+    /// Returns the configured state file path, if any.
+    pub(crate) fn state_path(&self) -> Option<&Path> {
+        self.state_path.as_deref()
     }
 
     /// Activates the given theme definition matching its polarity and persists state.
     pub fn activate_theme_def(&mut self, def: &ThemeDefinition) {
-        match def.kind {
-            ThemeKind::Dark => {
-                self.config.appearance = AppearanceMode::Dark;
-                self.config.active_dark_theme_id = def.id.to_string();
-            }
-            ThemeKind::Light => {
-                self.config.appearance = AppearanceMode::Light;
-                self.config.active_light_theme_id = def.id.to_string();
-            }
-        }
+        let _ = self.apply_theme_fields(def.id.as_str(), def.kind);
         self.persist_now();
     }
 
@@ -320,8 +323,7 @@ impl StudioState {
     /// Upserts a custom theme, keeps active polarity synchronized, and persists state.
     pub fn upsert_custom_theme(&mut self, def: ThemeDefinition) -> Result<(), String> {
         let id = def.id.as_str().to_string();
-        let active_id = self.resolved_theme().theme_id().to_string();
-        let matches_active = active_id == id
+        let matches_active = self.resolved_theme().theme_id() == id
             || self.config.active_dark_theme_id == id
             || self.config.active_light_theme_id == id;
         self.registry
@@ -368,6 +370,9 @@ impl StudioState {
 
     /// Selects a curated polarity-aware accent swatch (clearing custom hex override).
     pub fn set_accent_swatch(&mut self, swatch_id: Option<String>) {
+        if self.config.accent_swatch_id == swatch_id && self.config.vibe.accent_override.is_none() {
+            return;
+        }
         self.config.accent_swatch_id = swatch_id;
         self.config.vibe.accent_override = None;
         self.persist_now();
@@ -375,25 +380,10 @@ impl StudioState {
 
     /// Sets or clears the custom accent hex override.
     pub fn set_accent_override(&mut self, hex: Option<HexColor>) {
+        if self.config.vibe.accent_override == hex {
+            return;
+        }
         self.config.vibe.accent_override = hex;
         self.persist_now();
-    }
-
-    /// Writes `def` as JSON into the Studio AppData exports folder when persistence is enabled.
-    pub fn export_theme_to_appdata(&mut self, def: &ThemeDefinition) -> Result<PathBuf, String> {
-        let Some(dir) = self.exports_dir() else {
-            return Err("AppData exports are disabled in session-only mode.".to_string());
-        };
-        let path = export_theme_to_dir(&dir, def)?;
-        let file_name = path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or("theme.json");
-        self.push_toast(
-            ItAlertTone::Safe,
-            "Exported theme JSON",
-            Some(format!("Saved {file_name} to Studio AppData exports.")),
-        );
-        Ok(path)
     }
 }

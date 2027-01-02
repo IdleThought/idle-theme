@@ -34,6 +34,22 @@ const SERIES_AREAS: [&str; 4] = [
     "0,72 0,64 45,58 90,62 135,52 180,55 225,44 270,49 315,40 360,36 360,72",
 ];
 
+#[component]
+fn PreviewScopeStyle(resolved: ResolvedTheme, series_namespace: SeriesNamespace) -> Element {
+    let preview_css = emit_theme_css(
+        &resolved,
+        &EmitOptions {
+            scope: ScopeTarget::PreviewScope,
+            series_namespace,
+            emit_legacy_aliases: false,
+            emit_modifiers: true,
+        },
+    );
+    rsx! {
+        style { "{preview_css}" }
+    }
+}
+
 /// Cross-polarity live preview strip reflecting pending theme, accent, density, glass, and vibe.
 #[component]
 pub fn PreviewStrip(
@@ -46,15 +62,6 @@ pub fn PreviewStrip(
     #[props(default)]
     series_namespace: SeriesNamespace,
 ) -> Element {
-    let preview_css = emit_theme_css(
-        &resolved,
-        &EmitOptions {
-            scope: ScopeTarget::PreviewScope,
-            series_namespace,
-            emit_legacy_aliases: false,
-            emit_modifiers: true,
-        },
-    );
     let meter = resolved.accent_contrast_meter();
     let min_ratio = meter.min_ratio();
     let (grade_tone, grade_icon, grade_label) = wcag_headline_badge(min_ratio);
@@ -86,7 +93,7 @@ pub fn PreviewStrip(
             "data-it-glow": glow_attr(resolved.glow),
             "data-it-corners": corners_attr(resolved.corners),
             "data-it-density": density_attr(resolved.density),
-            style { "{preview_css}" }
+            PreviewScopeStyle { resolved, series_namespace }
             div { class: "it-settings-row",
                 div { class: "it-btn-group",
                     span { class: "it-card-title", "Live Preview" }

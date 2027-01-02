@@ -5,8 +5,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use clap::Args;
-use idle_theme_check::cargo_deps::{FleetRepoAnalysis, analyze_fleet, inspect_workspace};
-use idle_theme_check::{LintConfig, LintRuleId, Severity, run_lint};
+use idle_theme_check::cargo_deps::{
+    FleetRepoAnalysis, analyze_fleet, evaluate_cargo_deps_policy, inspect_workspace_with_options,
+};
+use idle_theme_check::{CargoLockCheckMode, LintConfig, LintRuleId, Severity};
 
 use crate::TaskResult;
 use crate::cli::ReportFormat;
@@ -168,7 +170,15 @@ fn inspect_one_repo(name: &str, repo_path: &Path, check_lockfile: bool) -> Fleet
         return skipped(name, "skipped_unreadable", "cannot read directory entries");
     }
 
-    let mut snapshot = match inspect_workspace(repo_path, name) {
+    let cfg_res = LintConfig::load_for_root(repo_path, None);
+    let need_lockfile = check_lockfile
+        || matches!(
+            &cfg_res,
+            Ok(c) if c.cargo_deps.is_active()
+                && c.cargo_deps.check_lockfile != CargoLockCheckMode::Off
+        );
+
+    let mut snapshot = match inspect_workspace_with_options(repo_path, name, need_lockfile) {
         Ok(Some(s)) => s,
         Ok(None) => return skipped(name, "skipped_missing", "Cargo.toml not found"),
         Err(err) => {
@@ -182,30 +192,28 @@ fn inspect_one_repo(name: &str, repo_path: &Path, check_lockfile: bool) -> Fleet
             };
         }
     };
-    if !check_lockfile {
-        snapshot.lockfile = None;
-    }
 
-    let (it022_errors, it022_warnings, cfg_err) = match LintConfig::load_for_root(repo_path, None) {
-        Ok(cfg) if cfg.cargo_deps.is_active() => match run_lint(repo_path, &cfg) {
-            Ok(report) => {
-                let mut errs = 0usize;
-                let mut warns = 0usize;
-                for v in &report.violations {
-                    if v.rule == LintRuleId::It022 {
-                        match v.severity {
-                            Severity::Error => errs += 1,
-                            Severity::Warning => warns += 1,
-                        }
+    let (it022_errors, it022_warnings, cfg_err) = match cfg_res {
+        Ok(cfg) if cfg.cargo_deps.is_active() => {
+            let violations = evaluate_cargo_deps_policy(repo_path, &cfg, &snapshot);
+            let mut errs = 0usize;
+            let mut warns = 0usize;
+            for v in &violations {
+                if v.rule == LintRuleId::It022 {
+                    match v.severity {
+                        Severity::Error => errs += 1,
+                        Severity::Warning => warns += 1,
                     }
                 }
-                (errs, warns, None)
             }
-            Err(err) => (0, 0, Some(sanitize_error(&err.to_string(), repo_path))),
-        },
+            (errs, warns, None)
+        }
         Ok(_) => (0, 0, None),
         Err(err) => (0, 0, Some(sanitize_error(&err.to_string(), repo_path))),
     };
+    if !check_lockfile {
+        snapshot.lockfile = None;
+    }
 
     let status = if cfg_err.is_some() {
         "error"

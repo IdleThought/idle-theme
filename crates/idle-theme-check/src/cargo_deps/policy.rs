@@ -4,13 +4,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
-use crate::cargo_deps::config::CargoDepsConfig;
+use crate::cargo_deps::config::{CargoDepsConfig, CargoLockCheckMode};
 use crate::cargo_deps::inspect::{
-    CargoWorkspaceSnapshot, DeclaredDep, MemberManifest, inspect_workspace,
+    CargoWorkspaceSnapshot, DeclaredDep, MemberManifest, inspect_workspace_with_options,
 };
 use crate::cargo_deps::policy_checks::{
     check_declared_version_rules, check_idle_theme_pins, check_lockfile_rules,
 };
+use crate::config::LintConfig;
 use crate::model::{LintRuleId, Severity, Violation};
 use crate::rules::RuleContext;
 
@@ -20,17 +21,23 @@ pub(crate) fn check_repo_cargo_deps(root: &Path, ctx: &RuleContext<'_>, out: &mu
     if !policy.is_active() {
         return;
     }
-    let Some(base_sev) = ctx
+    if ctx
         .config
         .effective_severity(LintRuleId::It022, Severity::Warning)
-    else {
+        .is_none()
+    {
         return;
-    };
+    }
 
-    let snapshot = match inspect_workspace(root, &ctx.config.app_id) {
+    let need_lock = policy.check_lockfile != CargoLockCheckMode::Off;
+    let snapshot = match inspect_workspace_with_options(root, &ctx.config.app_id, need_lock) {
         Ok(Some(s)) => s,
         Ok(None) => return,
         Err(err) => {
+            let base_sev = ctx
+                .config
+                .effective_severity(LintRuleId::It022, Severity::Warning)
+                .unwrap_or(Severity::Warning);
             emit_it022(
                 ctx,
                 out,
@@ -44,12 +51,44 @@ pub(crate) fn check_repo_cargo_deps(root: &Path, ctx: &RuleContext<'_>, out: &mu
         }
     };
 
-    let suppressions = load_suppressions(root, &snapshot);
-    check_toolchain(ctx, policy, base_sev, &snapshot, &suppressions, out);
-    check_inheritance_and_conflicts(ctx, policy, base_sev, &snapshot, &suppressions, out);
-    check_idle_theme_pins(ctx, policy, base_sev, &snapshot, &suppressions, out);
-    check_declared_version_rules(ctx, policy, base_sev, &snapshot, &suppressions, out);
-    check_lockfile_rules(ctx, policy, &snapshot, &suppressions, out);
+    check_snapshot_cargo_deps(root, ctx, &snapshot, out);
+}
+
+/// Evaluates `IT022` policy directly against an already-inspected workspace snapshot.
+#[must_use]
+pub fn evaluate_cargo_deps_policy(
+    root: &Path,
+    config: &LintConfig,
+    snapshot: &CargoWorkspaceSnapshot,
+) -> Vec<Violation> {
+    let ctx = RuleContext::new(config);
+    let mut out = Vec::new();
+    check_snapshot_cargo_deps(root, &ctx, snapshot, &mut out);
+    out
+}
+
+fn check_snapshot_cargo_deps(
+    root: &Path,
+    ctx: &RuleContext<'_>,
+    snapshot: &CargoWorkspaceSnapshot,
+    out: &mut Vec<Violation>,
+) {
+    let policy = &ctx.config.cargo_deps;
+    if !policy.is_active() {
+        return;
+    }
+    let Some(base_sev) = ctx
+        .config
+        .effective_severity(LintRuleId::It022, Severity::Warning)
+    else {
+        return;
+    };
+    let suppressions = load_suppressions(root, snapshot);
+    check_toolchain(ctx, policy, base_sev, snapshot, &suppressions, out);
+    check_inheritance_and_conflicts(ctx, policy, base_sev, snapshot, &suppressions, out);
+    check_idle_theme_pins(ctx, policy, base_sev, snapshot, &suppressions, out);
+    check_declared_version_rules(ctx, policy, base_sev, snapshot, &suppressions, out);
+    check_lockfile_rules(ctx, policy, snapshot, &suppressions, out);
 }
 
 fn check_toolchain(
@@ -57,7 +96,7 @@ fn check_toolchain(
     policy: &CargoDepsConfig,
     sev: Severity,
     snap: &CargoWorkspaceSnapshot,
-    sup: &BTreeMap<String, Vec<String>>,
+    sup: &BTreeMap<String, BTreeSet<usize>>,
     out: &mut Vec<Violation>,
 ) {
     if let Some(want) = &policy.resolver
@@ -116,7 +155,7 @@ fn check_member_toolchain(
     sev: Severity,
     snap: &CargoWorkspaceSnapshot,
     m: &MemberManifest,
-    sup: &BTreeMap<String, Vec<String>>,
+    sup: &BTreeMap<String, BTreeSet<usize>>,
     out: &mut Vec<Violation>,
 ) {
     if is_suppressed(sup, &m.manifest_path, 1) {
@@ -200,7 +239,7 @@ fn check_inheritance_and_conflicts(
     policy: &CargoDepsConfig,
     sev: Severity,
     snap: &CargoWorkspaceSnapshot,
-    sup: &BTreeMap<String, Vec<String>>,
+    sup: &BTreeMap<String, BTreeSet<usize>>,
     out: &mut Vec<Violation>,
 ) {
     let ws_names: BTreeSet<&str> = snap
@@ -294,32 +333,41 @@ pub(crate) fn all_deps(snap: &CargoWorkspaceSnapshot) -> impl Iterator<Item = &D
         .chain(snap.members.iter().flat_map(|m| m.deps.iter()))
 }
 
-fn load_suppressions(root: &Path, snap: &CargoWorkspaceSnapshot) -> BTreeMap<String, Vec<String>> {
+fn load_suppressions(
+    root: &Path,
+    snap: &CargoWorkspaceSnapshot,
+) -> BTreeMap<String, BTreeSet<usize>> {
     let mut map = BTreeMap::new();
-    let mut paths: BTreeSet<String> = BTreeSet::new();
-    paths.insert("Cargo.toml".to_string());
+    let mut paths: BTreeSet<&str> = BTreeSet::new();
+    paths.insert("Cargo.toml");
     for m in &snap.members {
-        paths.insert(m.manifest_path.clone());
+        paths.insert(m.manifest_path.as_str());
     }
     for rel in paths {
-        if let Ok(text) = fs::read_to_string(root.join(&rel)) {
-            map.insert(rel, text.lines().map(str::to_string).collect());
+        if let Ok(text) = fs::read_to_string(root.join(rel)) {
+            let lines: BTreeSet<usize> = text
+                .lines()
+                .enumerate()
+                .filter_map(|(idx, l)| l.contains("idle-theme-allow: IT022").then_some(idx + 1))
+                .collect();
+            if !lines.is_empty() {
+                map.insert(rel.to_string(), lines);
+            }
         }
     }
     map
 }
 
-pub(crate) fn is_suppressed(sup: &BTreeMap<String, Vec<String>>, rel: &str, line: usize) -> bool {
+pub(crate) fn is_suppressed(
+    sup: &BTreeMap<String, BTreeSet<usize>>,
+    rel: &str,
+    line: usize,
+) -> bool {
     let Some(lines) = sup.get(rel) else {
         return false;
     };
-    let cur = line
-        .checked_sub(1)
-        .and_then(|i| lines.get(i))
-        .is_some_and(|l| l.contains("idle-theme-allow: IT022"));
-    let prev = line
-        .checked_sub(2)
-        .and_then(|i| lines.get(i))
-        .is_some_and(|l| l.contains("idle-theme-allow: IT022"));
-    cur || prev
+    lines.contains(&line)
+        || line
+            .checked_sub(1)
+            .is_some_and(|prev| lines.contains(&prev))
 }

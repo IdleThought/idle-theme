@@ -3,11 +3,11 @@
 use core::fmt::Write as _;
 use std::collections::BTreeMap;
 
-use idle_theme_core::{BUILTIN_SWATCHES, BUILTIN_THEMES, evaluate_theme_wcag, round2};
+use idle_theme_core::{BUILTIN_SWATCHES, BUILTIN_THEMES, WcagReport, round2};
 use idle_theme_css::{DEFINED_IT_CLASSES, DEFINED_IT_VARS};
 use idle_theme_icons::{ALL_ICONS, IconCategory, IconGroup};
 
-use crate::component_meta::canonical_components;
+use crate::component_meta::ComponentSpec;
 use crate::model::LintRuleId;
 
 const TOP_10_RULES: &[&str] = &[
@@ -25,7 +25,10 @@ const TOP_10_RULES: &[&str] = &[
 
 /// Renders the deterministic, concise `ai/AI_UI_CONTRACT.md` document.
 #[must_use]
-pub(crate) fn build_contract_markdown() -> String {
+pub(crate) fn build_contract_markdown(
+    components: &[ComponentSpec],
+    wcag_reports: &[WcagReport],
+) -> String {
     let mut out = String::with_capacity(8192);
     let _ = writeln!(out, "# idle-theme AI UI Contract\n");
     let _ = writeln!(
@@ -61,8 +64,7 @@ pub(crate) fn build_contract_markdown() -> String {
     out.push_str("\n## Built-In Themes (16, Programmatic WCAG 2.1 Ratios)\n\n");
     out.push_str("| ID | Name | Kind | `text_primary`/surface | `text_muted`/surface | Alias |\n");
     out.push_str("| :--- | :--- | :---: | :---: | :---: | :---: |\n");
-    for t in &BUILTIN_THEMES {
-        let r = evaluate_theme_wcag(t);
+    for (t, r) in BUILTIN_THEMES.iter().zip(wcag_reports.iter()) {
         let alias = match t.id.as_str() {
             "idle-midnight" => "`dark`",
             "idle-daylight" => "`light`",
@@ -95,16 +97,20 @@ pub(crate) fn build_contract_markdown() -> String {
 
     out.push_str("\n## Canonical Components (by Category)\n\n");
     let mut by_cat: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
-    for c in canonical_components() {
+    for c in components {
         by_cat.entry(c.category).or_default().push(c.id);
     }
     for (cat, ids) in by_cat {
-        let joined = ids
-            .iter()
-            .map(|id| format!("`{id}`"))
-            .collect::<Vec<_>>()
-            .join(", ");
-        let _ = writeln!(out, "- **{cat}:** {joined}");
+        let _ = write!(out, "- **{cat}:** ");
+        for (idx, id) in ids.iter().enumerate() {
+            if idx > 0 {
+                out.push_str(", ");
+            }
+            out.push('`');
+            out.push_str(id);
+            out.push('`');
+        }
+        out.push('\n');
     }
 
     let _ = writeln!(
@@ -114,18 +120,17 @@ pub(crate) fn build_contract_markdown() -> String {
         IconGroup::ALL.len()
     );
     for cat in IconCategory::ALL {
-        let slugs: Vec<&str> = ALL_ICONS
-            .iter()
-            .filter(|s| s.category == cat)
-            .map(|s| s.slug)
-            .collect();
-        let _ = writeln!(
-            out,
-            "- **{} ({}):** {}",
-            cat.as_str(),
-            slugs.len(),
-            slugs.join(", ")
-        );
+        let count = ALL_ICONS.iter().filter(|s| s.category == cat).count();
+        let _ = write!(out, "- **{} ({count}):** ", cat.as_str());
+        let mut first = true;
+        for s in ALL_ICONS.iter().filter(|s| s.category == cat) {
+            if !first {
+                out.push_str(", ");
+            }
+            first = false;
+            out.push_str(s.slug);
+        }
+        out.push('\n');
     }
     out.push_str("- Group 33 (`status_presence_dot`): CSS `.it-dot`. Group 36 (`app_branding_tray`): app-owned brand assets.\n");
 

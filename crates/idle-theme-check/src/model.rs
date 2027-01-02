@@ -162,8 +162,10 @@ impl LintRuleId {
     /// Parses a rule code case-insensitively (`"IT001"` or `"it001"`).
     #[must_use]
     pub fn from_code(code: &str) -> Option<Self> {
-        let upper = code.trim().to_ascii_uppercase();
-        Self::ALL.into_iter().find(|rule| rule.as_str() == upper)
+        let trimmed = code.trim();
+        Self::ALL
+            .into_iter()
+            .find(|rule| rule.as_str().eq_ignore_ascii_case(trimmed))
     }
 }
 
@@ -265,7 +267,7 @@ impl LintReport {
     /// Formats deterministic human-readable diagnostics with rule and fix-safety summaries.
     #[must_use]
     pub fn format_text(&self) -> String {
-        let mut out = String::new();
+        let mut out = String::with_capacity(self.violations.len().saturating_mul(96) + 128);
         for v in &self.violations {
             let _ = writeln!(
                 out,

@@ -85,6 +85,22 @@ pub fn try_use_it_theme() -> Option<ItThemeContext> {
     try_use_context::<Signal<ItThemeContext>>().map(|sig| sig.read().clone())
 }
 
+/// Zero-clone reader returning only the active [`ThemeKind`].
+pub(crate) fn try_use_it_theme_kind() -> Option<ThemeKind> {
+    try_use_context::<Signal<ItThemeContext>>().map(|sig| sig.read().resolved.kind)
+}
+
+/// Zero-clone reader returning the active [`ThemeKind`] and effective primary accent.
+pub(crate) fn try_use_it_theme_kind_and_accent() -> Option<(ThemeKind, idle_theme_core::HexColor)> {
+    try_use_context::<Signal<ItThemeContext>>().map(|sig| {
+        let ctx = sig.read();
+        (
+            ctx.resolved.kind,
+            ctx.resolved.effective_palette.accent_primary,
+        )
+    })
+}
+
 /// Reads the nearest [`ItThemeContext`], falling back to defaults if no provider is mounted.
 #[must_use]
 pub fn use_it_theme() -> ItThemeContext {
@@ -162,42 +178,61 @@ pub fn ItThemeProvider(props: ItThemeProviderProps) -> Element {
     let effective_cfg = props
         .config
         .unwrap_or_else(|| ThemeConfig::default_for(props.defaults));
-    let resolved = resolve_theme(
-        &effective_cfg,
-        &props.registry,
-        props.defaults,
-        props.os_prefers_dark,
-    );
-    let next_ctx = ItThemeContext {
-        config: effective_cfg,
-        registry: props.registry,
-        defaults: props.defaults,
-        resolved,
-        os_prefers_dark: props.os_prefers_dark,
-        series_namespace: props.series_namespace,
-        theme_label_overrides: props.theme_label_overrides,
-        tooltip_config: props.tooltip_config,
+    let mut ctx_signal = use_context_provider(|| {
+        let resolved = resolve_theme(
+            &effective_cfg,
+            &props.registry,
+            props.defaults,
+            props.os_prefers_dark,
+        );
+        Signal::new(ItThemeContext {
+            config: effective_cfg.clone(),
+            registry: props.registry.clone(),
+            defaults: props.defaults,
+            resolved,
+            os_prefers_dark: props.os_prefers_dark,
+            series_namespace: props.series_namespace,
+            theme_label_overrides: props.theme_label_overrides.clone(),
+            tooltip_config: props.tooltip_config,
+        })
+    });
+    let resolved = {
+        let cur = ctx_signal.peek();
+        let inputs_same = cur.config == effective_cfg
+            && cur.registry.custom_themes() == props.registry.custom_themes()
+            && cur.defaults == props.defaults
+            && cur.os_prefers_dark == props.os_prefers_dark;
+        let all_same = inputs_same
+            && cur.series_namespace == props.series_namespace
+            && cur.theme_label_overrides == props.theme_label_overrides
+            && cur.tooltip_config == props.tooltip_config;
+        let next_resolved = if inputs_same {
+            cur.resolved
+        } else {
+            resolve_theme(
+                &effective_cfg,
+                &props.registry,
+                props.defaults,
+                props.os_prefers_dark,
+            )
+        };
+        drop(cur);
+        if !all_same {
+            ctx_signal.set(ItThemeContext {
+                config: effective_cfg,
+                registry: props.registry,
+                defaults: props.defaults,
+                resolved: next_resolved,
+                os_prefers_dark: props.os_prefers_dark,
+                series_namespace: props.series_namespace,
+                theme_label_overrides: props.theme_label_overrides,
+                tooltip_config: props.tooltip_config,
+            });
+        }
+        next_resolved
     };
-
-    let mut ctx_signal = use_context_provider(|| Signal::new(next_ctx.clone()));
-    if *ctx_signal.peek() != next_ctx {
-        ctx_signal.set(next_ctx);
-    }
     let mut overlay_ctx = use_context_provider(ItOverlayContext::new);
     overlay_ctx.set_tooltip_config(props.tooltip_config);
-    let tooltip_vars_css = format!(
-        ".it-root {{ --it-tooltip-max-w: {}px; --it-tooltip-multiline-max-w: {}px; }}",
-        props.tooltip_config.effective_max_width_px(),
-        props.tooltip_config.effective_multiline_max_width_px(),
-    );
-
-    let emit_opts = EmitOptions {
-        scope: ScopeTarget::Root,
-        series_namespace: props.series_namespace,
-        emit_legacy_aliases: false,
-        emit_modifiers: true,
-    };
-    let theme_css = emit_theme_css(&resolved, &emit_opts);
     let root_class = join_classes(&["it-root"], props.class.as_deref());
 
     rsx! {
@@ -219,19 +254,59 @@ pub fn ItThemeProvider(props: ItThemeProviderProps) -> Element {
                     overlay_ctx.notify_escape();
                 }
             },
-            if props.inject_base_css {
-                style { id: "it-tokens", "{TOKENS_CSS}" }
-                style { id: "it-components", "{COMPONENTS_CSS}" }
-                style { id: "it-settings-panel", "{SETTINGS_PANEL_CSS}" }
+            ItBaseStylesheets {
+                inject_base_css: props.inject_base_css,
+                legacy_aliases: props.legacy_aliases,
             }
-            if props.legacy_aliases {
-                style { id: "it-legacy-aliases", "{LEGACY_ALIAS_CSS}" }
+            ItThemeVarsStyle {
+                resolved,
+                series_namespace: props.series_namespace,
             }
-            style { id: "it-theme-vars", "{theme_css}" }
-            style { id: "it-tooltip-vars", "{tooltip_vars_css}" }
+            ItTooltipVarsStyle {
+                max_width_px: props.tooltip_config.effective_max_width_px(),
+                multiline_max_width_px: props.tooltip_config.effective_multiline_max_width_px(),
+            }
             {props.children}
             ItTooltipLayer {}
         }
+    }
+}
+
+#[component]
+fn ItBaseStylesheets(inject_base_css: bool, legacy_aliases: bool) -> Element {
+    rsx! {
+        if inject_base_css {
+            style { id: "it-tokens", "{TOKENS_CSS}" }
+            style { id: "it-components", "{COMPONENTS_CSS}" }
+            style { id: "it-settings-panel", "{SETTINGS_PANEL_CSS}" }
+        }
+        if legacy_aliases {
+            style { id: "it-legacy-aliases", "{LEGACY_ALIAS_CSS}" }
+        }
+    }
+}
+
+#[component]
+fn ItThemeVarsStyle(resolved: ResolvedTheme, series_namespace: SeriesNamespace) -> Element {
+    let emit_opts = EmitOptions {
+        scope: ScopeTarget::Root,
+        series_namespace,
+        emit_legacy_aliases: false,
+        emit_modifiers: true,
+    };
+    let theme_css = emit_theme_css(&resolved, &emit_opts);
+    rsx! {
+        style { id: "it-theme-vars", "{theme_css}" }
+    }
+}
+
+#[component]
+fn ItTooltipVarsStyle(max_width_px: u16, multiline_max_width_px: u16) -> Element {
+    let tooltip_vars_css = format!(
+        ".it-root {{ --it-tooltip-max-w: {max_width_px}px; --it-tooltip-multiline-max-w: {multiline_max_width_px}px; }}"
+    );
+    rsx! {
+        style { id: "it-tooltip-vars", "{tooltip_vars_css}" }
     }
 }
 

@@ -1,5 +1,7 @@
 //! Typed SVG primitive model, uniform visual constants, and [`ALL_ICONS`] lookup table.
 
+use std::sync::LazyLock;
+
 use crate::defs_actions;
 use crate::defs_audio;
 use crate::defs_domain;
@@ -285,13 +287,20 @@ pub const fn icon_spec(id: IconId) -> &'static IconSpec {
     }
 }
 
+static SLUG_INDEX: LazyLock<Box<[(&'static str, IconId)]>> = LazyLock::new(|| {
+    let mut entries: Vec<(&'static str, IconId)> =
+        ALL_ICONS.iter().map(|spec| (spec.slug, spec.id)).collect();
+    entries.sort_unstable_by_key(|(slug, _)| *slug);
+    entries.into_boxed_slice()
+});
+
 /// Looks up an [`IconId`] by exact lowercase kebab-case slug.
 #[must_use]
 pub fn from_slug(slug: &str) -> Option<IconId> {
-    ALL_ICONS
-        .iter()
-        .find(|spec| spec.slug == slug)
-        .map(|spec| spec.id)
+    SLUG_INDEX
+        .binary_search_by_key(&slug, |(s, _)| *s)
+        .ok()
+        .map(|idx| SLUG_INDEX[idx].1)
 }
 
 pub(crate) const fn path(d: &'static str, filled: bool) -> SvgPrimitive {

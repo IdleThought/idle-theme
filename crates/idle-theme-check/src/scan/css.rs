@@ -92,30 +92,29 @@ fn parse_css_with_origin(input: &str, base_line: usize, base_col: usize) -> CssD
         }
         match ch {
             '{' => {
-                let header = buf.trim().to_string();
                 let (hl, hc) = buf_pos.unwrap_or((line, col));
+                push_block(&mut doc, &mut stack, buf.trim(), hl, hc);
                 buf.clear();
                 buf_pos = None;
-                push_block(&mut doc, &mut stack, &header, hl, hc);
             }
             '}' => {
-                let tail = buf.trim().to_string();
+                let tail = buf.trim();
                 let (tl, tc) = buf_pos.unwrap_or((line, col));
+                if !tail.is_empty() {
+                    record_statement(&mut doc, &stack, tail, tl, tc);
+                }
                 buf.clear();
                 buf_pos = None;
-                if !tail.is_empty() {
-                    record_statement(&mut doc, &stack, &tail, tl, tc);
-                }
                 stack.pop();
             }
             ';' => {
-                let stmt = buf.trim().to_string();
+                let stmt = buf.trim();
                 let (sl, sc) = buf_pos.unwrap_or((line, col));
+                if !stmt.is_empty() {
+                    record_statement(&mut doc, &stack, stmt, sl, sc);
+                }
                 buf.clear();
                 buf_pos = None;
-                if !stmt.is_empty() {
-                    record_statement(&mut doc, &stack, &stmt, sl, sc);
-                }
             }
             _ => {
                 if !ch.is_whitespace() && buf_pos.is_none() {
@@ -133,7 +132,6 @@ fn parse_css_with_origin(input: &str, base_line: usize, base_col: usize) -> CssD
         let (rl, rc) = buf_pos.unwrap_or((base_line, base_col));
         record_statement(&mut doc, &stack, rem, rl, rc);
     }
-
     doc
 }
 
@@ -205,21 +203,20 @@ fn record_statement(
         doc.var_defs.insert(property.clone());
     }
 
-    let mut selectors = Vec::new();
+    let mut selectors_ref: Option<&Vec<String>> = None;
     let mut style_depth = 0usize;
     for frame in stack {
-        if let FrameKind::Style { selectors: sels } = frame {
-            style_depth += 1;
-            selectors = sels.clone();
-        } else if let FrameKind::AtRule { name } = frame
-            && name == "keyframes"
-        {
-            return;
+        match frame {
+            FrameKind::Style { selectors: sels } => {
+                style_depth += 1;
+                selectors_ref = Some(sels);
+            }
+            FrameKind::AtRule { name } if name == "keyframes" => return,
+            FrameKind::AtRule { .. } => {}
         }
     }
-
     doc.declarations.push(CssDeclaration {
-        selectors,
+        selectors: selectors_ref.cloned().unwrap_or_default(),
         inside_nested_rule: style_depth > 1,
         property,
         value,
@@ -295,52 +292,53 @@ fn split_selector_list(header: &str) -> Vec<String> {
     }
     out
 }
+fn is_ident_byte(b: u8) -> bool {
+    b.is_ascii_alphanumeric() || b == b'-' || b == b'_'
+}
 
-/// Extracts all referenced custom property names (`--foo`) from `var(--foo, ...)` calls.
-#[must_use]
-pub fn extract_var_refs(value: &str) -> Vec<String> {
-    let mut out = Vec::new();
+/// Visits each custom property name (`--foo`) referenced in `var(--foo, ...)` without allocating.
+pub(crate) fn for_each_var_ref(value: &str, mut f: impl FnMut(&str)) {
     let mut rest = value;
     while let Some(idx) = rest.find("var(") {
-        let valid_boundary = idx == 0
-            || !rest[..idx]
-                .chars()
-                .next_back()
-                .is_some_and(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+        let ok = idx == 0 || !is_ident_byte(rest.as_bytes()[idx - 1]);
         let after = &rest[idx + 4..];
-        if valid_boundary {
+        if ok {
             let trimmed = after.trim_start();
-            let name: String = trimmed
-                .chars()
-                .take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
-                .collect();
-            if name.starts_with("--") && name.len() > 2 {
-                out.push(name);
+            let len = trimmed.bytes().take_while(|&b| is_ident_byte(b)).count();
+            if len > 2 && trimmed[..len].starts_with("--") {
+                f(&trimmed[..len]);
             }
         }
         rest = after;
     }
-    out
 }
 
-/// Extracts all `.it-*` class names (without the leading dot) from a CSS selector string.
+/// Extracts all referenced custom property names (`--foo`) from `var(--foo, ...)` calls.
 #[must_use]
-pub fn extract_it_classes(selector: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    for (idx, ch) in selector.char_indices() {
-        if ch == '.' && selector[idx + 1..].starts_with("it-") {
-            let name: String = selector[idx + 1..]
-                .chars()
-                .take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
-                .collect();
-            if name.len() > 3 {
-                out.push(name);
+pub fn extract_var_refs(value: &str) -> Vec<String> {
+    let mut o = Vec::new();
+    for_each_var_ref(value, |n| o.push(n.to_string()));
+    o
+}
+/// Visits each `.it-*` class name (without the leading dot) in a CSS selector without allocating.
+pub(crate) fn for_each_it_class(selector: &str, mut f: impl FnMut(&str)) {
+    for (idx, b) in selector.bytes().enumerate() {
+        if b == b'.' && selector[idx + 1..].starts_with("it-") {
+            let tail = &selector[idx + 1..];
+            let len = tail.bytes().take_while(|&c| is_ident_byte(c)).count();
+            if len > 3 {
+                f(&tail[..len]);
             }
         }
     }
-    out
 }
-
+/// Extracts all `.it-*` class names (without the leading dot) from a CSS selector string.
+#[must_use]
+pub fn extract_it_classes(selector: &str) -> Vec<String> {
+    let mut o = Vec::new();
+    for_each_it_class(selector, |n| o.push(n.to_string()));
+    o
+}
 fn push_quoted(cursor: &mut Cursor<'_>, quote: char, out: &mut String) {
     out.push(quote);
     let mut escaped = false;

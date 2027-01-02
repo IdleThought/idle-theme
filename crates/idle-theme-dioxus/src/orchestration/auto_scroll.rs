@@ -165,7 +165,9 @@ pub fn ItAutoScrollPane(
                     let client_h = f64::from(data.client_height());
                     let scroll_h = f64::from(data.scroll_height());
                     let prev = *prev_scroll_top.peek();
-                    prev_scroll_top.set(top);
+                    if (top - prev).abs() > f64::EPSILON {
+                        prev_scroll_top.set(top);
+                    }
                     if let Some(next_paused) = next_scroll_paused_state(
                         top,
                         prev,

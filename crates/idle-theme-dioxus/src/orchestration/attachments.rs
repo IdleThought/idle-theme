@@ -6,6 +6,7 @@ use idle_theme_icons::{IconId, IconSize};
 use crate::controls_buttons::{ItButtonSize, ItIconButton, ItIconButtonVariant};
 use crate::feedback::{ItSpinner, ItSpinnerSize};
 use crate::icon::ItIcon;
+use crate::overlay_portal::set_bool_if_changed;
 use crate::util::{bool_attr, join_classes};
 
 /// Semantic media category selecting the fallback icon on [`ItAttachmentChip`].
@@ -94,7 +95,8 @@ pub fn ItAttachmentDropZone(
     children: Element,
 ) -> Element {
     let mut drag_depth = use_signal(|| 0usize);
-    let active = !disabled && (is_drag_over || *drag_depth.read() > 0);
+    let mut drag_active = use_signal(|| false);
+    let active = !disabled && (is_drag_over || *drag_active.read());
     let classes = join_classes(
         &[
             "it-dropzone",
@@ -115,8 +117,11 @@ pub fn ItAttachmentDropZone(
                 evt.prevent_default();
                 let prev = *drag_depth.peek();
                 drag_depth.set(prev.saturating_add(1));
-                if prev == 0 && let Some(handler) = &on_drag_over_change {
-                    handler.call(true);
+                if prev == 0 {
+                    set_bool_if_changed(&mut drag_active, true);
+                    if let Some(handler) = &on_drag_over_change {
+                        handler.call(true);
+                    }
                 }
             },
             ondragover: move |evt| {
@@ -129,10 +134,16 @@ pub fn ItAttachmentDropZone(
                     return;
                 }
                 let prev = *drag_depth.peek();
+                if prev == 0 {
+                    return;
+                }
                 let next = prev.saturating_sub(1);
                 drag_depth.set(next);
-                if prev > 0 && next == 0 && let Some(handler) = &on_drag_over_change {
-                    handler.call(false);
+                if next == 0 {
+                    set_bool_if_changed(&mut drag_active, false);
+                    if let Some(handler) = &on_drag_over_change {
+                        handler.call(false);
+                    }
                 }
             },
             ondrop: move |evt| {
@@ -141,9 +152,12 @@ pub fn ItAttachmentDropZone(
                 }
                 evt.prevent_default();
                 let was_active = *drag_depth.peek() > 0;
-                drag_depth.set(0);
-                if was_active && let Some(handler) = &on_drag_over_change {
-                    handler.call(false);
+                if was_active {
+                    drag_depth.set(0);
+                    set_bool_if_changed(&mut drag_active, false);
+                    if let Some(handler) = &on_drag_over_change {
+                        handler.call(false);
+                    }
                 }
                 if let Some(handler) = &on_drop {
                     handler.call(evt);

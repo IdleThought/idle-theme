@@ -33,66 +33,86 @@ pub(crate) fn is_real_dir(path: &Path) -> bool {
 
 /// Computes the total byte size of `path` without following symlinks or reparse points.
 pub(crate) fn dir_size_no_follow(path: &Path) -> u64 {
+    let Ok(root_meta) = fs::symlink_metadata(path) else {
+        return 0;
+    };
+    if is_symlink_or_reparse_meta(&root_meta) {
+        return 0;
+    }
+    if root_meta.is_file() {
+        return root_meta.len();
+    }
+    if !root_meta.is_dir() {
+        return 0;
+    }
     let mut total = 0u64;
     let mut stack = vec![path.to_path_buf()];
     while let Some(current) = stack.pop() {
-        let Ok(meta) = fs::symlink_metadata(&current) else {
-            continue;
-        };
-        if is_symlink_or_reparse_meta(&meta) {
-            continue;
-        }
-        if meta.is_file() {
-            total = total.saturating_add(meta.len());
-            continue;
-        }
-        if !meta.is_dir() {
-            continue;
-        }
         let Ok(entries) = fs::read_dir(&current) else {
             continue;
         };
         for entry in entries.flatten() {
-            stack.push(entry.path());
+            let Ok(meta) = entry.metadata() else {
+                continue;
+            };
+            if is_symlink_or_reparse_meta(&meta) {
+                continue;
+            }
+            if meta.is_file() {
+                total = total.saturating_add(meta.len());
+            } else if meta.is_dir() {
+                stack.push(entry.path());
+            }
         }
     }
     total
 }
 
-/// Returns the newest file modification time inside `dir` (without following symlinks).
-pub(crate) fn effective_mtime_no_follow(dir: &Path) -> SystemTime {
+/// Computes `(total_bytes, newest_mtime)` inside `dir` in a single no-follow pass.
+pub(crate) fn dir_stats_no_follow(dir: &Path) -> (u64, SystemTime) {
+    let Ok(root_meta) = fs::symlink_metadata(dir) else {
+        return (0, SystemTime::UNIX_EPOCH);
+    };
+    if is_symlink_or_reparse_meta(&root_meta) {
+        return (0, SystemTime::UNIX_EPOCH);
+    }
+    if root_meta.is_file() {
+        return (
+            root_meta.len(),
+            root_meta.modified().unwrap_or(SystemTime::UNIX_EPOCH),
+        );
+    }
+    if !root_meta.is_dir() {
+        return (0, SystemTime::UNIX_EPOCH);
+    }
+    let mut total = 0u64;
     let mut newest: Option<SystemTime> = None;
     let mut stack = vec![dir.to_path_buf()];
     while let Some(current) = stack.pop() {
-        let Ok(meta) = fs::symlink_metadata(&current) else {
-            continue;
-        };
-        if is_symlink_or_reparse_meta(&meta) {
-            continue;
-        }
-        if meta.is_file() {
-            if let Ok(modified) = meta.modified() {
-                newest = Some(newest.map_or(modified, |prev| prev.max(modified)));
-            }
-            continue;
-        }
-        if !meta.is_dir() {
-            continue;
-        }
         let Ok(entries) = fs::read_dir(&current) else {
             continue;
         };
         for entry in entries.flatten() {
-            stack.push(entry.path());
+            let Ok(meta) = entry.metadata() else {
+                continue;
+            };
+            if is_symlink_or_reparse_meta(&meta) {
+                continue;
+            }
+            if meta.is_file() {
+                total = total.saturating_add(meta.len());
+                if let Ok(modified) = meta.modified() {
+                    newest = Some(newest.map_or(modified, |prev| prev.max(modified)));
+                }
+            } else if meta.is_dir() {
+                stack.push(entry.path());
+            }
         }
     }
-    newest
-        .or_else(|| {
-            fs::symlink_metadata(dir)
-                .ok()
-                .and_then(|m| m.modified().ok())
-        })
-        .unwrap_or(SystemTime::UNIX_EPOCH)
+    let mtime = newest
+        .or_else(|| root_meta.modified().ok())
+        .unwrap_or(SystemTime::UNIX_EPOCH);
+    (total, mtime)
 }
 
 /// Recursively removes a file or directory without following symlinks or reparse points.
@@ -131,11 +151,6 @@ pub(crate) fn normalize_for_compare(path: &Path) -> PathBuf {
     {
         stripped
     }
-}
-
-/// Returns `true` when `a` and `b` refer to the same normalized path.
-pub(crate) fn is_same_path(a: &Path, b: &Path) -> bool {
-    normalize_for_compare(a) == normalize_for_compare(b)
 }
 
 /// Returns `true` when `ancestor` is a strict parent/ancestor directory of `descendant`.
@@ -198,9 +213,21 @@ fn strip_windows_verbatim_prefix(path: &Path) -> PathBuf {
     path.to_path_buf()
 }
 
+fn join_normalized_child(norm_dir: &Path, file_name: &std::ffi::OsStr) -> PathBuf {
+    #[cfg(windows)]
+    {
+        norm_dir.join(file_name.to_string_lossy().to_ascii_lowercase())
+    }
+    #[cfg(not(windows))]
+    {
+        norm_dir.join(file_name)
+    }
+}
+
 /// Recursively wipes entries inside `dir`, preserving `preserved_norm` and skipping symlinks.
 pub(crate) fn wipe_dir_contents(
     dir: &Path,
+    dir_norm: Option<&Path>,
     preserved_norm: Option<&Path>,
     dry_run: bool,
     summary: &mut TargetWipeSummary,
@@ -225,7 +252,7 @@ pub(crate) fn wipe_dir_contents(
             }
         };
         let child = entry.path();
-        let meta = match fs::symlink_metadata(&child) {
+        let meta = match entry.metadata() {
             Ok(m) => m,
             Err(err) => {
                 summary
@@ -240,18 +267,19 @@ pub(crate) fn wipe_dir_contents(
                 .push(format!("symlink/reparse point: {}", child.display()));
             continue;
         }
-        if let Some(pres) = preserved_norm {
-            if is_same_path(&child, pres) {
+        if let (Some(dn), Some(pres)) = (dir_norm, preserved_norm) {
+            let child_norm = join_normalized_child(dn, &entry.file_name());
+            if child_norm == pres {
                 summary.preserved_exe = Some(child);
                 continue;
             }
-            if meta.is_dir() && is_strict_ancestor(&child, pres) {
-                wipe_dir_contents(&child, Some(pres), dry_run, summary);
+            if meta.is_dir() && pres.starts_with(&child_norm) {
+                wipe_dir_contents(&child, Some(&child_norm), Some(pres), dry_run, summary);
                 continue;
             }
         }
         if meta.is_dir() {
-            wipe_dir_contents(&child, None, dry_run, summary);
+            wipe_dir_contents(&child, None, None, dry_run, summary);
             if dry_run {
                 summary.removed_dirs += 1;
             } else {
