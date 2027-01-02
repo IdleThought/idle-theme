@@ -31,7 +31,6 @@ pub const CANONICAL_BUTTON_CLASSES: &[&str] = &[
     "it-hotkey-trigger",
     "it-menu-item",
     "it-pipeline-step",
-    "it-repo-row-main",
 ];
 
 /// Runs `IT003`..`IT006` on a scanned Rust/RSX file.

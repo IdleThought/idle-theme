@@ -3,8 +3,7 @@
 use dioxus::prelude::*;
 use idle_theme_core::{CornerStyle, Density, ResolvedTheme};
 use idle_theme_dioxus::{
-    ItBadge, ItButton, ItButtonGroup, ItButtonSize, ItButtonVariant, ItCard, ItDataTable,
-    ItTableColumn, ItTableRow, ItTone,
+    ItBadge, ItButton, ItButtonGroup, ItButtonSize, ItButtonVariant, ItCard, ItTable, ItTone,
 };
 use idle_theme_icons::IconId;
 
@@ -351,28 +350,6 @@ pub fn ElevationGlassSection(state: Signal<StudioState>, resolved: ResolvedTheme
 /// Canonical 11-tier `--it-z-*` stacking order table.
 #[component]
 pub fn ZIndexSection(state: Signal<StudioState>) -> Element {
-    let col = |k: &str, l: &str, num: bool| ItTableColumn {
-        key: k.into(),
-        label: l.into(),
-        sortable: false,
-        numeric: num,
-    };
-    let columns = vec![
-        col("token", "Token", false),
-        col("value", "Layer", true),
-        col("usage", "Purpose", false),
-    ];
-    let rows = Z_INDEX_TIERS
-        .iter()
-        .map(|(t, v, u)| ItTableRow {
-            id: (*t).into(),
-            cells: vec![(*t).into(), (*v).into(), (*u).into()],
-            is_child: false,
-            expandable: false,
-            expanded: false,
-        })
-        .collect();
-
     rsx! {
         ItCard {
             heading: "Z-Index Layer Map (11 Tiers)".to_string(),
@@ -392,7 +369,24 @@ pub fn ZIndexSection(state: Signal<StudioState>) -> Element {
                     "Copy All"
                 }
             },
-            ItDataTable { columns, rows }
+            ItTable { aria_label: "Z-index layer map".to_string(),
+                thead {
+                    tr {
+                        th { scope: "col", "Token" }
+                        th { scope: "col", class: "it-num", "Layer" }
+                        th { scope: "col", "Purpose" }
+                    }
+                }
+                tbody {
+                    for (t, v, u) in Z_INDEX_TIERS {
+                        tr { key: "{t}",
+                            td { "{t}" }
+                            td { class: "it-num", "{v}" }
+                            td { "{u}" }
+                        }
+                    }
+                }
+            }
         }
     }
 }

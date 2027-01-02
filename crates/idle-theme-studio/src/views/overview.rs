@@ -4,7 +4,7 @@ use dioxus::prelude::*;
 use idle_theme_core::{BUILTIN_SWATCHES, BUILTIN_THEMES, round2};
 use idle_theme_css::{DEFINED_IT_CLASSES, DEFINED_IT_VARS};
 use idle_theme_dioxus::{
-    ItBadge, ItCard, ItKpiTile, ItKpiVariant, ItPanel, ItSearchInput, ItTabBar, ItTabItem,
+    ItBadge, ItCard, ItCardVariant, ItKpiTile, ItKpiVariant, ItSearchInput, ItTabBar, ItTabItem,
     ItTabVariant, ItTone, wcag_headline_badge,
 };
 
@@ -42,9 +42,10 @@ pub fn OverviewView(state: Signal<StudioState>) -> Element {
 
     rsx! {
         div { class: "studio-view-stack",
-            ItPanel {
+            ItCard {
+                variant: ItCardVariant::Plain,
                 heading: "Overview & Tokens".to_string(),
-                description: "Living reference for all 20 resolved palette slots, WCAG 2.1 pairs, typography, spacing, radii, glass planes, and z-index layers.".to_string(),
+                subtitle: "Living reference for all 20 resolved palette slots, WCAG 2.1 pairs, typography, spacing, radii, glass planes, and z-index layers.".to_string(),
                 actions: rsx! {
                     ItBadge { tone: ItTone::Accent, "{resolved.theme_id()}" }
                     ItBadge { tone: ItTone::Neutral, uppercase: true, "{resolved.kind.as_str()}" }

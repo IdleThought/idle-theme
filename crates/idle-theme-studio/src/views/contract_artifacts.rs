@@ -2,9 +2,8 @@
 
 use dioxus::prelude::*;
 use idle_theme_dioxus::{
-    ItBadge, ItButton, ItButtonGroup, ItButtonSize, ItButtonVariant, ItCard, ItDataTable, ItInput,
-    ItKeyValueItem, ItKeyValueStrip, ItSegmented, ItSegmentedOption, ItTableColumn, ItTableRow,
-    ItTextarea, ItTone,
+    ItBadge, ItButton, ItButtonGroup, ItButtonSize, ItButtonVariant, ItCard, ItInput,
+    ItKeyValueItem, ItKeyValueStrip, ItSegmented, ItSegmentedOption, ItTable, ItTextarea, ItTone,
 };
 use idle_theme_icons::IconId;
 
@@ -100,30 +99,6 @@ pub fn ArtifactsDigestSection(
             true,
         ),
     ];
-    let columns = vec![
-        col("path", "Artifact Path", false),
-        col("sha256", "SHA-256 Digest (In-Memory)", false),
-        col("lines", "Lines", true),
-        col("bytes", "Bytes", true),
-        col("status", "Status", false),
-    ];
-    let rows: Vec<ItTableRow> = snapshot
-        .artifacts
-        .iter()
-        .map(|entry| ItTableRow {
-            id: entry.path.clone(),
-            cells: vec![
-                entry.path.clone(),
-                entry.sha256.clone(),
-                entry.lines.to_string(),
-                entry.bytes.to_string(),
-                "In-Memory Match".to_string(),
-            ],
-            is_child: false,
-            expandable: false,
-            expanded: false,
-        })
-        .collect();
     let preview_opts = vec![
         seg(ArtifactPreviewKind::None.as_str(), "Digest Summary"),
         seg(
@@ -142,7 +117,28 @@ pub fn ArtifactsDigestSection(
                 },
                 div { class: "studio-stack-sm",
                     ItKeyValueStrip { items: kv_items }
-                    ItDataTable { columns, rows, sticky_header: true }
+                    ItTable { sticky_header: true, aria_label: "Deterministic artifacts".to_string(),
+                        thead {
+                            tr {
+                                th { scope: "col", "Artifact Path" }
+                                th { scope: "col", "SHA-256 Digest (In-Memory)" }
+                                th { scope: "col", class: "it-num", "Lines" }
+                                th { scope: "col", class: "it-num", "Bytes" }
+                                th { scope: "col", "Status" }
+                            }
+                        }
+                        tbody {
+                            for entry in &snapshot.artifacts {
+                                tr { key: "{entry.path}",
+                                    td { "{entry.path}" }
+                                    td { "{entry.sha256}" }
+                                    td { class: "it-num", "{entry.lines}" }
+                                    td { class: "it-num", "{entry.bytes}" }
+                                    td { "In-Memory Match" }
+                                }
+                            }
+                        }
+                    }
                     div { class: "studio-sim-controls",
                         ItButtonGroup { aria_label: "Copy contract artifacts".to_string(),
                             ItButton {
@@ -270,15 +266,6 @@ fn kv(key: &str, value: &str, numeric: bool) -> ItKeyValueItem {
     ItKeyValueItem {
         key: key.to_string(),
         value: value.to_string(),
-        numeric,
-    }
-}
-
-fn col(key: &str, label: &str, numeric: bool) -> ItTableColumn {
-    ItTableColumn {
-        key: key.to_string(),
-        label: label.to_string(),
-        sortable: false,
         numeric,
     }
 }

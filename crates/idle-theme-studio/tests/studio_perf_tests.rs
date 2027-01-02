@@ -173,7 +173,7 @@ fn filter_icons_rules_and_artifact_excerpt_match_edge_cases() {
     assert!(!by_group.is_empty());
 
     let rules_all = filter_rules("", RuleSeverityFilter::All);
-    assert_eq!(rules_all.len(), 22);
+    assert_eq!(rules_all.len(), 23);
     let rules_upper = filter_rules("TOOLTIP", RuleSeverityFilter::All);
     let rules_lower = filter_rules("tooltip", RuleSeverityFilter::All);
     assert_eq!(rules_upper, rules_lower);

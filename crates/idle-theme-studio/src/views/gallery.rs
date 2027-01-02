@@ -2,17 +2,18 @@
 
 use dioxus::prelude::*;
 use idle_theme_dioxus::{
-    ItBadge, ItButtonSize, ItCard, ItDrawerMode, ItDrawerSide, ItModalSize, ItPanel, ItSegmented,
-    ItSegmentedOption, ItSortDirection, ItSwitch, ItTabBar, ItTabItem, ItTabVariant, ItTone,
+    ItBadge, ItButtonSize, ItCard, ItCardVariant, ItDrawerMode, ItDrawerSide, ItModalSize,
+    ItSegmented, ItSegmentedOption, ItSwitch, ItTabBar, ItTabItem, ItTabVariant, ItTone,
 };
 use idle_theme_icons::IconId;
 
 use crate::state::StudioState;
+use crate::views::gallery_containers::ContainersSection;
 use crate::views::gallery_controls::ControlsSection;
 use crate::views::gallery_data::DataMediaSection;
 use crate::views::gallery_feedback::FeedbackOverlaysSection;
 use crate::views::gallery_orchestration::AgentWorkflowsSection;
-use crate::views::gallery_shell::{AppShellSection, ContainersSection};
+use crate::views::gallery_shell::AppShellSection;
 
 /// Category filter tabs across the 6 canonical `idle-theme-dioxus` primitive groups.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -138,6 +139,7 @@ pub struct GalleryInit {
     pub btn_size: ItButtonSize,
     pub icon_slot: GalleryIconSlot,
     pub modal_open: bool,
+    pub confirm_modal_open: bool,
     pub modal_size: ItModalSize,
     pub drawer_open: bool,
     pub drawer_mode: ItDrawerMode,
@@ -147,8 +149,9 @@ pub struct GalleryInit {
     pub infotip_open: bool,
     pub tooltip_open: bool,
     pub table_sort_key: Option<String>,
-    pub table_sort_dir: ItSortDirection,
+    pub table_sort_desc: bool,
     pub table_expanded: bool,
+    pub table_empty: bool,
 }
 
 impl Default for GalleryInit {
@@ -161,6 +164,7 @@ impl Default for GalleryInit {
             btn_size: ItButtonSize::Default,
             icon_slot: GalleryIconSlot::Leading,
             modal_open: false,
+            confirm_modal_open: false,
             modal_size: ItModalSize::Md,
             drawer_open: false,
             drawer_mode: ItDrawerMode::Overlay,
@@ -170,8 +174,9 @@ impl Default for GalleryInit {
             infotip_open: false,
             tooltip_open: false,
             table_sort_key: None,
-            table_sort_dir: ItSortDirection::None,
+            table_sort_desc: false,
             table_expanded: false,
+            table_empty: false,
         }
     }
 }
@@ -219,9 +224,10 @@ pub fn ComponentGalleryPanel(state: Signal<StudioState>, init: GalleryInit) -> E
 
     rsx! {
         div { class: "studio-view-stack",
-            ItPanel {
+            ItCard {
+                variant: ItCardVariant::Plain,
                 heading: "Component Gallery".to_string(),
-                description: "Live interactive catalog of canonical It* primitives across all 6 categories with real state toggles and overlay triggers.".to_string(),
+                subtitle: "Live interactive catalog of canonical It* primitives across all 6 categories with real state toggles and overlay triggers.".to_string(),
                 actions: rsx! {
                     ItBadge { tone: ItTone::Accent, "{active_cat.label()}" }
                     ItBadge { tone: ItTone::Neutral, "{active_density:?} / {active_glass:?}" }
@@ -249,14 +255,15 @@ pub fn ComponentGalleryPanel(state: Signal<StudioState>, init: GalleryInit) -> E
                 ContainersSection { controls }
             }
             if active_cat.shows(GalleryCategory::Controls) {
-                ControlsSection { controls, init_context_menu_open: init.context_menu_open }
+                ControlsSection { controls }
             }
             if active_cat.shows(GalleryCategory::DataMedia) {
                 DataMediaSection {
                     controls,
                     init_sort_key: init.table_sort_key.clone(),
-                    init_sort_dir: init.table_sort_dir,
+                    init_sort_desc: init.table_sort_desc,
                     init_expanded: init.table_expanded,
+                    init_table_empty: init.table_empty,
                 }
             }
             if active_cat.shows(GalleryCategory::Feedback) {

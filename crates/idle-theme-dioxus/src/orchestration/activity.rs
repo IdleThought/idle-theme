@@ -3,6 +3,7 @@
 use dioxus::prelude::*;
 use idle_theme_icons::{IconId, IconSize};
 
+use crate::containers::{ItDisclosure, ItDisclosureVariant};
 use crate::data::{ItBadge, ItStatusDot, ItTone};
 use crate::feedback::{ItSpinner, ItSpinnerSize};
 use crate::icon::ItIcon;
@@ -64,37 +65,35 @@ pub fn ItThinkingBlock(
             "Thought process"
         });
 
+    let trailing = (elapsed_label.is_some() || token_label.is_some()).then(|| {
+        rsx! {
+            if let Some(ref elapsed) = elapsed_label {
+                ItBadge { tone: ItTone::Neutral, leading_icon: IconId::Clock, numeric: true,
+                    "{elapsed}"
+                }
+            }
+            if let Some(ref tokens) = token_label {
+                ItBadge { tone: ItTone::Muted, numeric: true,
+                    "{tokens}"
+                }
+            }
+        }
+    });
+
     rsx! {
-        details { class: "{classes}", open: open,
-            summary { class: "it-thinking-summary",
-                span { class: "it-thinking-lead",
-                    if streaming {
-                        ItStatusDot { tone: ItTone::Accent, pulse: true }
-                    }
-                    ItIcon { id: icon, size: IconSize::Xs }
-                    span { class: "it-thinking-title", "{title}" }
+        ItDisclosure {
+            summary: title.to_string(),
+            open: open,
+            variant: ItDisclosureVariant::Card,
+            class: classes,
+            leading: rsx! {
+                if streaming {
+                    ItStatusDot { tone: ItTone::Accent, pulse: true }
                 }
-                span { class: "it-thinking-meta",
-                    if let Some(ref elapsed) = elapsed_label {
-                        ItBadge { tone: ItTone::Neutral, leading_icon: IconId::Clock, numeric: true,
-                            "{elapsed}"
-                        }
-                    }
-                    if let Some(ref tokens) = token_label {
-                        ItBadge { tone: ItTone::Muted, numeric: true,
-                            "{tokens}"
-                        }
-                    }
-                    ItIcon {
-                        id: IconId::ChevronRight,
-                        size: IconSize::Xs,
-                        class: "it-thinking-chevron",
-                    }
-                }
-            }
-            div { class: "it-thinking-body",
-                {children}
-            }
+                ItIcon { id: icon, size: IconSize::Xs }
+            },
+            trailing: trailing,
+            {children}
         }
     }
 }

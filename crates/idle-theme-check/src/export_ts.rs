@@ -262,19 +262,10 @@ fn write_theme_ts_entry(out: &mut String, theme: &idle_theme_core::ThemeDefiniti
 fn render_theme_apply_ts() -> String {
     let mut out = String::from(TS_HEADER);
     out.push_str(
-        "import { createItIcon, type IconId, type IconSize } from \"./icons\";\n\
-         import type { ThemeBundle, ThemeKind } from \"./theme_types\";\n\
-         import { attachItTooltip, refreshItTooltip, type ItTooltipPlacement } from \"./tooltip\";\n\n\
+        "import type { IconId } from \"./icons\";\n\
+         import type { ThemeBundle, ThemeKind } from \"./theme_types\";\n\n\
          const THEME_STYLE_ID = \"it-theme-vars\";\n\
          let cachedStyleEl: HTMLStyleElement | null = null;\n\n\
-         export interface ItThemeToggleOptions {\n\
-         \x20 kind: ThemeKind;\n\
-         \x20 size?: \"default\" | \"sm\";\n\
-         \x20 variant?: \"default\" | \"ghost\";\n\
-         \x20 disabled?: boolean;\n\
-         \x20 placement?: ItTooltipPlacement;\n\
-         \x20 onToggle?: (nextKind: ThemeKind) => void;\n\
-         }\n\n\
          export function themeToggleIcon(kind: ThemeKind): IconId {\n\
          \x20 return kind === \"dark\" ? \"sun\" : \"moon\";\n\
          }\n\n\
@@ -283,51 +274,6 @@ fn render_theme_apply_ts() -> String {
          }\n\n\
          export function toggledThemeKind(kind: ThemeKind): ThemeKind {\n\
          \x20 return kind === \"dark\" ? \"light\" : \"dark\";\n\
-         }\n\n\
-         export function updateItThemeToggle(\n\
-         \x20 button: HTMLButtonElement,\n\
-         \x20 kind: ThemeKind,\n\
-         \x20 size: \"default\" | \"sm\" = \"default\",\n\
-         ): void {\n\
-         \x20 const iconSize: IconSize = size === \"sm\" ? \"xs\" : \"sm\";\n\
-         \x20 const iconId = themeToggleIcon(kind);\n\
-         \x20 const px = iconSize === \"xs\" ? \"14\" : \"16\";\n\
-         \x20 const label = themeToggleLabel(kind);\n\
-         \x20 const changed = button.dataset.itThemeToggle !== kind;\n\
-         \x20 if (changed) button.dataset.itThemeToggle = kind;\n\
-         \x20 if (button.getAttribute(\"aria-label\") !== label) button.setAttribute(\"aria-label\", label);\n\
-         \x20 const first = button.firstElementChild;\n\
-         \x20 if (!first || first.getAttribute(\"data-it-icon\") !== iconId || first.getAttribute(\"width\") !== px) {\n\
-         \x20   button.replaceChildren(createItIcon(iconId, iconSize));\n\
-         \x20 }\n\
-         \x20 if (changed) refreshItTooltip(button);\n\
-         }\n\n\
-         export function createItThemeToggle(options: ItThemeToggleOptions): HTMLButtonElement {\n\
-         \x20 const btn = document.createElement(\"button\");\n\
-         \x20 btn.type = \"button\";\n\
-         \x20 btn.className = \"it-icon-btn\";\n\
-         \x20 btn.setAttribute(\"aria-label\", themeToggleLabel(options.kind));\n\
-         \x20 const size = options.size ?? \"default\";\n\
-         \x20 if (size === \"sm\") btn.classList.add(\"is-sm\");\n\
-         \x20 if (options.variant === \"ghost\") btn.classList.add(\"is-ghost\");\n\
-         \x20 if (options.disabled) btn.disabled = true;\n\
-         \x20 updateItThemeToggle(btn, options.kind, size);\n\
-         \x20 attachItTooltip(\n\
-         \x20   btn,\n\
-         \x20   () => {\n\
-         \x20     const current: ThemeKind = btn.dataset.itThemeToggle === \"light\" ? \"light\" : \"dark\";\n\
-         \x20     return themeToggleLabel(current);\n\
-         \x20   },\n\
-         \x20   { placement: options.placement ?? \"bottom\" },\n\
-         \x20 );\n\
-         \x20 if (options.onToggle) {\n\
-         \x20   btn.addEventListener(\"click\", () => {\n\
-         \x20     if (btn.disabled) return;\n\
-         \x20     const current: ThemeKind = btn.dataset.itThemeToggle === \"light\" ? \"light\" : \"dark\";\n\
-         \x20     options.onToggle?.(toggledThemeKind(current));\n\
-         \x20   });\n\
-         \x20 }\n\
-         \x20 return btn;\n\
          }\n\n\
          export function applyThemeCssVars(cssVars: string, nonce?: string): void {\n\
          \x20 if (typeof document === \"undefined\") return;\n\

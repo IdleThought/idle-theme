@@ -415,11 +415,11 @@ fn view7_contract_inspector_renders_17_rules_generic_namespaces_proposal_and_dig
         "102 / 37",
         vars_count.as_str(),
         classes_count.as_str(),
-        "22",
+        "23",
         "WCAG 16x11 PASS",
-        "All (22)",
+        "All (23)",
         "Error (11)",
-        "Warn (11)",
+        "Warn (12)",
     ] {
         assert!(body.contains(kpi), "view7 missing KPI '{kpi}'");
     }
@@ -498,7 +498,7 @@ fn view7_contract_inspector_filters_determinism_and_raw_previews() {
     let fbody = strip_style_blocks(&filtered);
     assert!(fbody.contains("IT008"));
     assert!(fbody.contains("IT014"));
-    assert!(fbody.contains("2 / 22 rules"));
+    assert!(fbody.contains("2 / 23 rules"));
     assert_html_contract("view7-rule-search", &filtered, true);
 
     let warn_only = render_contract(ContractInspectorInit {
@@ -513,7 +513,8 @@ fn view7_contract_inspector_filters_determinism_and_raw_previews() {
     assert!(wbody.contains("IT018"));
     assert!(wbody.contains("IT021"));
     assert!(wbody.contains("IT022"));
-    assert!(wbody.contains("11 / 22 rules"));
+    assert!(wbody.contains("IT023"));
+    assert!(wbody.contains("12 / 23 rules"));
 
     let empty = render_contract(ContractInspectorInit {
         active_tab: ContractTab::Rules,

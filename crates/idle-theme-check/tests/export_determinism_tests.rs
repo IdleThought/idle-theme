@@ -110,12 +110,15 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
     assert!(!contract_md.contains("- **Orchestration:**"));
     assert!(!contract_md.contains("Wave 2"));
     assert!(contract_md.contains("14.81"));
+    assert!(contract_md.contains("Reuse-First Policy"));
+    assert!(contract_md.contains("80-90%"));
     for code in [
         "IT013",
         "IT014",
         "IT015",
         "IT016",
         "IT017",
+        "IT023",
         "idle-theme-allow",
     ] {
         assert!(
@@ -174,17 +177,18 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
         );
     }
     let lint_rules = manifest["lint_rules"].as_array().expect("lint_rules array");
-    assert_eq!(lint_rules.len(), 22);
+    assert_eq!(lint_rules.len(), 23);
     assert!(lint_rules.iter().any(|v| v == "IT013"));
     assert!(lint_rules.iter().any(|v| v == "IT017"));
     assert!(lint_rules.iter().any(|v| v == "IT018"));
     assert!(lint_rules.iter().any(|v| v == "IT021"));
     assert!(lint_rules.iter().any(|v| v == "IT022"));
+    assert!(lint_rules.iter().any(|v| v == "IT023"));
 
     let catalog = manifest["lint_rule_catalog"]
         .as_array()
         .expect("lint_rule_catalog array");
-    assert_eq!(catalog.len(), 22);
+    assert_eq!(catalog.len(), 23);
     assert!(
         catalog
             .iter()
@@ -225,6 +229,10 @@ fn assert_component_categories_and_classes(contract_md: &str, components: &[Valu
         "manifest.json missing ItThemeToggle component"
     );
     for id in [
+        "ItNavGroup",
+        "ItNavItem",
+        "ItListRow",
+        "ItToastStack",
         "ItLevelMeter",
         "ItAvatar",
         "ItChip",
@@ -234,13 +242,11 @@ fn assert_component_categories_and_classes(contract_md: &str, components: &[Valu
         "ItContextMenuSliderRow",
         "ItOverlayBounds",
         "ItTurnStatusBar",
-        "ItConversationTimeline",
         "ItAgentMessage",
         "ItPromptComposer",
         "ItPhasePipeline",
         "ItBlockingNotice",
         "ItVideoClipPreview",
-        "ItRepoPinSidebar",
         "ItRepoNavItem",
         "ItDualAgentWorkspace",
         "ItAgentPaneHeader",
@@ -306,7 +312,7 @@ fn assert_component_categories_and_classes(contract_md: &str, components: &[Valu
             .iter()
             .filter(|c| c["category"] == "Agent & Workflows")
             .count(),
-        22
+        20
     );
 }
 
@@ -325,15 +331,19 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
 
     let apply_ts = ts_files.get("theme_apply.ts").expect("theme_apply.ts");
     for marker in [
-        "createItThemeToggle",
-        "updateItThemeToggle",
         "themeToggleIcon",
         "themeToggleLabel",
-        "attachItTooltip",
+        "toggledThemeKind",
+        "applyThemeCssVars",
+        "applyThemeBundle",
         "cachedStyleEl",
     ] {
         assert!(apply_ts.contains(marker), "theme_apply.ts missing {marker}");
     }
+    assert!(
+        !apply_ts.contains("createItThemeToggle") && !apply_ts.contains("updateItThemeToggle"),
+        "theme_apply.ts must not duplicate toggle factories"
+    );
     assert!(!apply_ts.contains("innerHTML"));
     assert!(!apply_ts.contains("title"));
 

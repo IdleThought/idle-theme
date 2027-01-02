@@ -1,39 +1,31 @@
-//! View 3 specimens for Category C (`Actions & Controls`).
+//! View 3 specimens for Category C (`Actions & Controls` — all 20 canonical manifest components).
 
 use dioxus::prelude::*;
 use idle_theme_core::{HexColor, ThemeKind};
 use idle_theme_dioxus::{
-    ItBadge, ItButton, ItButtonGroup, ItButtonSize, ItButtonVariant, ItCard, ItCheckbox,
-    ItColorPicker, ItIconButton, ItIconButtonVariant, ItInput, ItPanel, ItRadioCard, ItRadioGroup,
-    ItSearchInput, ItSecretInput, ItSegmented, ItSegmentedOption, ItSelect, ItSelectOption,
-    ItSlideConfirmVariant, ItSlideToConfirm, ItSlider, ItSwitch, ItTextarea, ItThemeToggle, ItTone,
-    use_it_theme,
+    ItBadge, ItButton, ItButtonGroup, ItButtonSize, ItButtonVariant, ItCard, ItCardVariant,
+    ItCheckbox, ItColorPicker, ItIconButton, ItIconButtonVariant, ItRadioCard, ItRadioGroup,
+    ItSegmented, ItSegmentedOption, ItSlideConfirmVariant, ItSlideToConfirm, ItSwitch,
+    ItThemeToggle, ItTone, use_it_theme,
 };
 use idle_theme_icons::IconId;
 
 use crate::views::gallery::GalleryControls;
-use crate::views::gallery_composable::FormLayoutCard;
-use crate::views::gallery_signal::SignalAudioCard;
+use crate::views::gallery_controls_forms::InputsAndFormRowsCard;
 
 /// Category C — Interactive controls honoring live disabled, loading, error, size, and icon toggles.
 #[component]
-pub fn ControlsSection(
-    controls: GalleryControls,
-    #[props(default)] init_context_menu_open: bool,
-) -> Element {
+pub fn ControlsSection(controls: GalleryControls) -> Element {
     rsx! {
         div { class: "studio-stack-md",
-            ItPanel {
+            ItCard {
+                variant: ItCardVariant::Plain,
                 heading: "Actions & Controls".to_string(),
-                description: "All 6 ItButton variants, ItIconButton tooltips, ItThemeToggle, segmented/switch/checkbox/radio controls, form inputs, slider, slide-to-confirm, and color picker.".to_string(),
+                subtitle: "All 6 ItButton variants, ItIconButton tooltips, ItThemeToggle, segmented/switch/checkbox/radio controls, form inputs, slider, hotkey input, slide-to-confirm, and color picker.".to_string(),
                 ButtonsAndChoicesCard { controls }
                 BadgeOpticalStripCard { controls }
-                div { class: "studio-gallery-grid-wide",
-                    InputsAndRangeCard { controls }
-                    SpecialControlsCard { controls }
-                }
-                SignalAudioCard { controls, init_context_menu_open }
-                FormLayoutCard { controls }
+                InputsAndFormRowsCard { controls }
+                SpecialControlsCard { controls }
             }
         }
     }
@@ -116,9 +108,9 @@ fn ButtonsAndChoicesCard(controls: GalleryControls) -> Element {
                     }
                     ItSegmented {
                         options: vec![
-                            seg_option("quiet", "Quiet", controls.disabled),
-                            seg_option("balanced", "Balanced", controls.disabled),
-                            seg_option("vivid", "Vivid", controls.disabled),
+                            ItSegmentedOption::new("quiet", "Quiet").disabled(controls.disabled),
+                            ItSegmentedOption::new("balanced", "Balanced").disabled(controls.disabled),
+                            ItSegmentedOption::new("vivid", "Vivid").disabled(controls.disabled),
                         ],
                         value: seg_val.read().clone(),
                         aria_label: "Profile intensity".to_string(),
@@ -214,98 +206,6 @@ fn BadgeOpticalStripCard(controls: GalleryControls) -> Element {
 }
 
 #[component]
-fn InputsAndRangeCard(controls: GalleryControls) -> Element {
-    let mut text_val = use_signal(|| "idle-studio-node-01".to_string());
-    let mut search_val = use_signal(String::new);
-    let mut secret_val = use_signal(String::new);
-    let mut secret_mask = use_signal(|| Some("Configured (****1234)".to_string()));
-    let mut note_val = use_signal(|| "Token-driven multiline note specimen.".to_string());
-    let mut select_val = use_signal(|| "liquid".to_string());
-    let mut slider_val = use_signal(|| 65.0_f64);
-    let err_msg = controls
-        .error
-        .then(|| "Validation error: review field value.".to_string());
-
-    rsx! {
-        ItCard { heading: "Inputs, Select & Range Slider".to_string(),
-            div { class: "studio-stack-sm",
-                ItInput {
-                    id: "gallery-demo-input".to_string(),
-                    value: text_val.read().clone(),
-                    placeholder: "Enter host label...".to_string(),
-                    aria_label: "Host label input".to_string(),
-                    leading_icon: IconId::Terminal,
-                    error: err_msg.clone(),
-                    disabled: controls.disabled,
-                    oninput: move |evt: FormEvent| text_val.set(evt.value()),
-                }
-                ItSearchInput {
-                    value: search_val.read().clone(),
-                    placeholder: "Filter gallery rows...".to_string(),
-                    aria_label: "Gallery search input".to_string(),
-                    disabled: controls.disabled,
-                    oninput: move |evt: FormEvent| search_val.set(evt.value()),
-                    on_clear: move |_| search_val.set(String::new()),
-                }
-                ItSecretInput {
-                    id: "gallery-demo-secret".to_string(),
-                    value: secret_val.read().clone(),
-                    placeholder: "Enter webhook URL or API key...".to_string(),
-                    configured_mask: secret_mask.read().clone(),
-                    aria_label: "Webhook secret input".to_string(),
-                    size: controls.btn_size,
-                    invalid: controls.error,
-                    error: err_msg.clone(),
-                    disabled: controls.disabled,
-                    on_input: move |next| secret_val.set(next),
-                    on_clear: move |_| {
-                        secret_val.set(String::new());
-                        secret_mask.set(None);
-                    },
-                }
-                ItTextarea {
-                    id: "gallery-demo-textarea".to_string(),
-                    value: note_val.read().clone(),
-                    aria_label: "Gallery notes textarea".to_string(),
-                    rows: 3,
-                    spellcheck: true,
-                    error: err_msg.clone(),
-                    disabled: controls.disabled,
-                    oninput: move |evt: FormEvent| note_val.set(evt.value()),
-                }
-                ItSelect {
-                    id: "gallery-demo-select".to_string(),
-                    options: vec![
-                        select_opt("liquid", "Liquid Glass (20px blur)"),
-                        select_opt("subtle", "Subtle Glass (12px blur)"),
-                        select_opt("crisp", "Crisp Solid (0px blur)"),
-                    ],
-                    value: select_val.read().clone(),
-                    aria_label: "Glass preset select".to_string(),
-                    error: err_msg,
-                    disabled: controls.disabled,
-                    onchange: move |evt: FormEvent| select_val.set(evt.value()),
-                }
-                ItSlider {
-                    min: 0.0,
-                    max: 100.0,
-                    step: 5.0,
-                    value: *slider_val.read(),
-                    unit_label: "%".to_string(),
-                    aria_label: "Intensity slider".to_string(),
-                    disabled: controls.disabled,
-                    oninput: move |evt: FormEvent| {
-                        if let Ok(parsed) = evt.value().parse::<f64>() {
-                            slider_val.set(parsed);
-                        }
-                    },
-                }
-            }
-        }
-    }
-}
-
-#[component]
 fn SpecialControlsCard(controls: GalleryControls) -> Element {
     let mut confirmed_default = use_signal(|| false);
     let mut confirmed_danger = use_signal(|| false);
@@ -365,22 +265,5 @@ fn SpecialControlsCard(controls: GalleryControls) -> Element {
                 }
             }
         }
-    }
-}
-
-fn seg_option(value: &str, label: &str, disabled: bool) -> ItSegmentedOption {
-    ItSegmentedOption {
-        value: value.to_string(),
-        label: label.to_string(),
-        icon: None,
-        disabled,
-    }
-}
-
-fn select_opt(value: &str, label: &str) -> ItSelectOption {
-    ItSelectOption {
-        value: value.to_string(),
-        label: label.to_string(),
-        disabled: false,
     }
 }

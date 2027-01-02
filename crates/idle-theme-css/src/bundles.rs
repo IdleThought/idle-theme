@@ -32,7 +32,7 @@ pub const CONTROLS_CSS: &str = concat!(
     include_str!("../styles/secret_input.css"),
     include_str!("../styles/slide_confirm.css")
 );
-/// Data and media components (`ItDataTable`, `ItBadge`, `.it-dot`, etc.).
+/// Data and media components (`ItTable`, `ItBadge`, `.it-dot`, etc.).
 pub const DATA_CSS: &str = include_str!("../styles/data.css");
 /// Feedback and overlay components (`ItModal`, `ItDrawer`, `ItInfoTip`, etc.).
 pub const OVERLAYS_CSS: &str = include_str!("../styles/overlays.css");
@@ -46,7 +46,7 @@ pub const SETTINGS_PANEL_CSS: &str = concat!(
 );
 /// Lightweight floating toast stylesheet (standalone for `idle-sync` `toast.html`).
 pub const TOAST_CSS: &str = include_str!("../styles/toast.css");
-/// Additive Wave 3 primitive styles (`ItAppShell`, `ItPanel`, `ItList`, `ItTooltip`, etc.).
+/// Additive primitive styles (`ItAppShell`, `ItList`, `ItTooltip`, etc.).
 pub const PRIMITIVES_EXT_CSS: &str = include_str!("../styles/primitives_ext.css");
 /// Wave 2A composable tile, `ItCard` v2, and `ItKpiTile` v2 styles.
 pub const TILES_CSS: &str = include_str!("../styles/tiles.css");
@@ -68,7 +68,7 @@ pub const SIGNAL_CSS: &str = include_str!("../styles/signal.css");
 pub const CONTEXT_MENU_CSS: &str = include_str!("../styles/context_menu.css");
 /// Orchestration primitives (`ItTurnStatusBar`, `ItPhasePipeline`, `ItBlockingNotice`, etc.).
 pub const ORCHESTRATION_CSS: &str = include_str!("../styles/orchestration.css");
-/// Conversation primitives (`ItConversationTimeline`, `ItAgentMessage`, `ItPromptComposer`).
+/// Conversation primitives (`ItAgentMessage`, `ItPromptComposer`).
 pub const CONVERSATION_CSS: &str = include_str!("../styles/conversation.css");
 /// Workspace primitives (`ItRepoNavItem`, `ItDualAgentWorkspace`, `ItComposerTargetBar`, `ItAutoScrollPane`).
 pub const WORKSPACE_CSS: &str = include_str!("../styles/workspace.css");

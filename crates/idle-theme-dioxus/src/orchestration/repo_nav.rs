@@ -5,10 +5,36 @@ use idle_theme_icons::{IconId, IconSize};
 
 use crate::data::{ItBadge, ItStatusDot, ItTone};
 use crate::icon::ItIcon;
-use crate::orchestration::repos::ItRepoHealthTone;
 use crate::overlays::ItTooltipPlacement;
 use crate::tooltip::wrap_optional_tooltip;
 use crate::util::{bool_attr, join_classes};
+
+/// Health dot tone for one repository row in [`ItRepoNavItem`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum ItRepoHealthTone {
+    #[default]
+    Idle,
+    Ready,
+    Busy,
+    Warn,
+    Error,
+}
+
+impl ItRepoHealthTone {
+    pub(crate) const fn to_it_tone(self) -> ItTone {
+        match self {
+            Self::Idle => ItTone::Muted,
+            Self::Ready => ItTone::Safe,
+            Self::Busy => ItTone::Accent,
+            Self::Warn => ItTone::Warn,
+            Self::Error => ItTone::Danger,
+        }
+    }
+
+    pub(crate) const fn is_pulsing(self) -> bool {
+        matches!(self, Self::Busy)
+    }
+}
 
 /// Character count above which an expanded [`ItRepoNavItem`] shows a full-name tooltip.
 pub const LONG_REPO_NAME_THRESHOLD: usize = 24;

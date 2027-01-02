@@ -7,8 +7,8 @@ use dioxus::prelude::*;
 use idle_theme_core::{ThemeDefinition, ThemeKind, evaluate_theme_wcag, round2};
 use idle_theme_dioxus::{
     ItAlertTone, ItBadge, ItBanner, ItButton, ItButtonGroup, ItButtonSize, ItButtonVariant, ItCard,
-    ItInput, ItPanel, ItSegmented, ItSegmentedOption, ItSelect, ItSelectOption, ItSettingsBanner,
-    ItSplitLayout, ItSplitPane, ItTone, wcag_headline_badge,
+    ItCardVariant, ItInput, ItSegmented, ItSegmentedOption, ItSelect, ItSelectOption,
+    ItSettingsBanner, ItSplitLayout, ItSplitPane, ItTone, wcag_headline_badge,
 };
 use idle_theme_icons::IconId;
 
@@ -68,9 +68,10 @@ pub fn ThemeEditorPanel(
 
     rsx! {
         div { class: "studio-view-stack",
-            ItPanel {
+            ItCard {
+                variant: ItCardVariant::Plain,
                 heading: "Theme Editor".to_string(),
-                description: "Author custom 20-slot palettes, audit live WCAG 2.1 contrast and accent polarity, and export JSON or Rust snippets.".to_string(),
+                subtitle: "Author custom 20-slot palettes, audit live WCAG 2.1 contrast and accent polarity, and export JSON or Rust snippets.".to_string(),
                 actions: rsx! {
                     ItBadge {
                         tone: if is_builtin { ItTone::Neutral } else { ItTone::Accent },

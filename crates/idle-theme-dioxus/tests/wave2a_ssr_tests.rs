@@ -358,8 +358,8 @@ fn ssr_forms_and_control_ergonomics_contract() {
             ItSelectOption::new("locked", "Locked").disabled(true),
         ];
         let seg_opts = vec![
-            ItSegmentOption::new("a", "Alpha").icon(IconId::Sun),
-            ItSegmentOption::new("b", "Beta").disabled(true),
+            ItSegmentedOption::new("a", "Alpha").icon(IconId::Sun),
+            ItSegmentedOption::new("b", "Beta").disabled(true),
         ];
         let tabs = vec![
             ItTabItem::new("overview", "Overview")

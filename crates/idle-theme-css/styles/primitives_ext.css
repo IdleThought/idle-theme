@@ -285,34 +285,12 @@
   transform: translateY(-50%);
 }
 
-/* Error State */
-.it-error-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--it-space-2);
-  min-width: 0;
-  padding: var(--it-empty-pad);
-  border: 1px solid color-mix(in oklch, var(--it-status-danger) 38%, transparent);
-  border-radius: var(--it-radius-lg);
+/* Error variant for ItEmptyState */
+.it-empty.is-error {
+  border-style: solid;
+  border-color: color-mix(in oklch, var(--it-status-danger) 38%, transparent);
   background: radial-gradient(80% 70% at 50% 0%, color-mix(in oklch, var(--it-status-danger) 10%, transparent), transparent 70%), var(--it-bg-surface);
-  text-align: center;
   color: var(--it-status-danger);
-}
-
-.it-error-title {
-  margin: 0;
-  font-size: var(--it-text-md);
-  font-weight: var(--it-weight-semibold);
-  color: var(--it-text-primary);
-}
-
-.it-error-desc {
-  margin: 0;
-  max-width: 420px;
-  font-size: var(--it-text-sm);
-  color: var(--it-text-secondary);
 }
 
 /* Skeleton preset shapes */

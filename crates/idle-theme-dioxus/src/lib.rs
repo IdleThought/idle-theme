@@ -16,7 +16,6 @@ pub mod controls_special;
 mod controls_textarea;
 pub mod data;
 pub mod data_media;
-pub mod data_table;
 pub mod dialogs;
 pub mod feedback;
 pub mod forms;
@@ -51,23 +50,23 @@ pub use charts::{
     ItChartYAxis,
 };
 pub use containers::{
-    ItCard, ItCardVariant, ItDisclosure, ItDisclosureVariant, ItKpiTile, ItKpiVariant, ItPanel,
-    ItTabBar, ItTabItem, ItTabVariant,
+    ItCard, ItCardVariant, ItDisclosure, ItDisclosureVariant, ItKpiTile, ItKpiVariant, ItTabBar,
+    ItTabItem, ItTabVariant,
 };
+#[expect(deprecated, reason = "Keep deprecated alias through 0.3.x")]
+pub use controls_buttons::ItSegmentOption;
 pub use controls_buttons::{
     ItButton, ItButtonGroup, ItButtonSize, ItButtonType, ItButtonVariant, ItCheckbox, ItIconButton,
-    ItIconButtonVariant, ItRadioCard, ItRadioGroup, ItSegmentOption, ItSegmented,
-    ItSegmentedOption, ItSwitch, ItThemeToggle, theme_toggle_icon, theme_toggle_label,
-    toggled_theme_kind,
+    ItIconButtonVariant, ItRadioCard, ItRadioGroup, ItSegmented, ItSegmentedOption, ItSwitch,
+    ItThemeToggle, theme_toggle_icon, theme_toggle_label, toggled_theme_kind,
 };
 pub use controls_inputs::{
     ItInput, ItInputType, ItSearchInput, ItSelect, ItSelectOption, ItSlider, ItTextarea,
 };
 pub use controls_special::ItColorPicker;
 pub use data::{
-    ItBadge, ItBadgeSize, ItDataTable, ItKeyValueItem, ItKeyValueStrip, ItList, ItListRow,
-    ItProgressBar, ItProgressSegment, ItProgressSize, ItSortDirection, ItStatusDot, ItStatusRow,
-    ItStatusRowState, ItTableColumn, ItTableRow, ItTone,
+    ItBadge, ItBadgeSize, ItKeyValueItem, ItKeyValueStrip, ItList, ItListRow, ItProgressBar,
+    ItProgressSegment, ItProgressSize, ItStatusDot, ItStatusRow, ItStatusRowState, ItTone,
 };
 pub use data_media::{ItLogConsole, ItLogEntry, ItMediaFrame};
 pub use dialogs::{
@@ -75,8 +74,8 @@ pub use dialogs::{
     ItModalSize,
 };
 pub use feedback::{
-    ItAlertTone, ItBanner, ItEmptyState, ItErrorState, ItSkeleton, ItSkeletonShape, ItSpinner,
-    ItSpinnerSize, ItToast, ItToastStack,
+    ItAlertTone, ItBanner, ItEmptyState, ItEmptyStateVariant, ItSkeleton, ItSkeletonShape,
+    ItSpinner, ItSpinnerSize, ItToast, ItToastStack,
 };
 pub use forms::{ItField, ItFormGrid, ItSettingRow};
 pub use headers::{ItPageHeader, ItToolbar};

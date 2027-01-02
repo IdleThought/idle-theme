@@ -156,24 +156,10 @@ const CORE_COMPONENTS: &[ComponentSpec] = &[
             ".it-card-body",
             ".it-card-foot",
         ],
-        &["default", "elevated", "hero", "dashed", "accent"],
+        &["default", "elevated", "hero", "dashed", "accent", "plain"],
         &["comfortable", "compact"],
         &["default", "hover", "focus-visible"],
         "Uses <section> with heading/header/subtitle/actions/footer slots; Plane 1 never blurs.",
-    ),
-    spec(
-        "ItPanel",
-        "Containers",
-        &[
-            ".it-panel",
-            ".it-panel-head",
-            ".it-panel-title",
-            ".it-panel-desc",
-        ],
-        &["default"],
-        &["comfortable", "compact"],
-        &["default"],
-        "Structured section panel with optional heading.",
     ),
     spec(
         "ItKpiTile",
@@ -196,6 +182,7 @@ const CORE_COMPONENTS: &[ComponentSpec] = &[
         &[
             ".it-disclosure",
             ".it-disclosure-summary",
+            ".it-disclosure-lead",
             ".it-disclosure-trailing",
             ".it-disclosure-body",
             ".it-disclosure-chevron",
@@ -203,7 +190,7 @@ const CORE_COMPONENTS: &[ComponentSpec] = &[
         &["subtle", "card", "inline-row"],
         &["comfortable", "compact"],
         &["default", "hover", "focus-visible"],
-        "Uses native <details>/<summary> for keyboard toggling with optional trailing slot.",
+        "Uses native <details>/<summary> for keyboard toggling with optional leading and trailing slots.",
     ),
     spec(
         "ItTabBar",
@@ -264,7 +251,7 @@ const CORE_COMPONENTS: &[ComponentSpec] = &[
         &["default", "full-width"],
         &["default", "sm"],
         DEFAULT_STATES,
-        "Uses role=\"radiogroup\", role=\"radio\", aria-checked, roving tabindex, and Arrow/Home/End keyboard navigation; supports ItSegmentOption::new builders.",
+        "Uses role=\"radiogroup\", role=\"radio\", aria-checked, roving tabindex, and Arrow/Home/End keyboard navigation; supports ItSegmentedOption::new builders.",
     ),
     spec(
         "ItSwitch",

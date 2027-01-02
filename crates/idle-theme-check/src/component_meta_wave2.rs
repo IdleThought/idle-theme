@@ -121,6 +121,24 @@ pub(crate) const WAVE2_COMPONENTS: &[ComponentSpec] = &[
         "Uses role=\"toolbar\" with aligned start/end groups and responsive wrapping.",
     ),
     spec(
+        "ItNavGroup",
+        "App Shell",
+        &[".it-nav-group", ".it-nav-group-label", ".it-nav-divider"],
+        &["default", "divider"],
+        &["default"],
+        &["default"],
+        "Grouped section inside ItSidebar using role=\"group\" with optional role=\"separator\" divider.",
+    ),
+    spec(
+        "ItNavItem",
+        "App Shell",
+        &[".it-nav-item", ".it-nav-label", ".it-nav-badge"],
+        &["expanded", "collapsed", "active", "disabled"],
+        &["comfortable", "compact"],
+        DEFAULT_STATES,
+        "Individual navigation button inside ItNavGroup with aria-current=\"page\" and automatic collapsed right tooltip.",
+    ),
+    spec(
         "ItNavLinkFrame",
         "App Shell",
         &[".it-tooltip-wrap", ".it-tooltip", ".it-nav-item"],
@@ -163,7 +181,7 @@ pub(crate) const WAVE2_COMPONENTS: &[ComponentSpec] = &[
     spec(
         "ItTable",
         "Data & Media",
-        &[".it-table-wrap", ".it-table"],
+        &[".it-table-wrap", ".it-table", ".it-tr-child"],
         &["default", "sticky-header", "compact", "striped"],
         &["comfortable", "compact"],
         &["default", "hover"],

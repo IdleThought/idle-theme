@@ -1,28 +1,25 @@
-//! View 3 specimens for Categories A (`App Shell`) and B (`Containers`).
+//! View 3 specimens for Category A (`App Shell` — all 14 canonical manifest components).
 
 use dioxus::prelude::*;
-use idle_theme_css::DEFINED_IT_VARS;
 use idle_theme_dioxus::{
-    ItBadge, ItButton, ItButtonSize, ItButtonVariant, ItCard, ItCardVariant, ItContextualStrip,
-    ItDisclosure, ItDisclosureVariant, ItKpiTile, ItKpiVariant, ItNavGroup, ItNavItem, ItPanel,
+    ItAppShell, ItBadge, ItButton, ItButtonSize, ItButtonVariant, ItCard, ItCardVariant,
+    ItContextualStrip, ItNavGroup, ItNavItem, ItNavItemContent, ItNavLinkFrame, ItPageHeader,
     ItSettingsLayout, ItSettingsShell, ItSidebar, ItSplitLayout, ItSplitPane, ItStatusFooter,
-    ItStripVariant, ItTone, ItTopBar,
+    ItStripVariant, ItTone, ItToolbar, ItTopBar, it_nav_item_class,
 };
 use idle_theme_icons::IconId;
 
 use crate::views::gallery::GalleryControls;
-use crate::views::gallery_composable::{
-    ComposableTilesCard, PageHeaderToolbarCard, TabBarVariantsCard,
-};
 
-/// Category A — App Shell mini-previews (topbars, sidebar, footer, strips, split, settings shell).
+/// Category A — App Shell mini-previews covering all 14 canonical App Shell primitives.
 #[component]
 pub fn AppShellSection(controls: GalleryControls) -> Element {
     rsx! {
         div { class: "studio-stack-md",
-            ItPanel {
+            ItCard {
+                variant: ItCardVariant::Plain,
                 heading: "App Shell".to_string(),
-                description: "Topbar sticky/compact modes, collapsible sidebar navigation, status footer, contextual strips, split pane, and settings shell.".to_string(),
+                subtitle: "App shell frame (with smart context-menu guard), topbars, sidebar nav, footer, strips, split pane, settings shell, page header, and toolbar.".to_string(),
                 MiniShellPreviewCard { controls }
                 StripsAndSettingsCard { controls }
                 PageHeaderToolbarCard { controls }
@@ -37,9 +34,10 @@ fn MiniShellPreviewCard(controls: GalleryControls) -> Element {
     let mut active_nav = use_signal(|| "overview".to_string());
     let (lead, trail) = controls.icon_slot.slots_for(IconId::Plus);
     let nav_now = active_nav.read().clone();
+    let is_collapsed = *collapsed.read();
 
     rsx! {
-        ItCard { heading: "ItTopBar, ItSidebar, ItSplitPane & ItStatusFooter".to_string(),
+        ItCard { heading: "ItAppShell, ItTopBar, ItSidebar, ItSplitPane & ItStatusFooter".to_string(),
             div { class: "studio-stack-sm",
                 div { class: "studio-sticky-preview",
                     ItTopBar {
@@ -66,74 +64,89 @@ fn MiniShellPreviewCard(controls: GalleryControls) -> Element {
                     }
                 }
                 div { class: "studio-shell-preview",
-                    ItTopBar {
-                        sticky: false,
-                        compact: true,
-                        start: rsx! {
-                            ItBadge { tone: ItTone::Safe, leading_dot: true, "Compact TopBar (44px)" }
+                    ItAppShell {
+                        class: "studio-mini-app-shell".to_string(),
+                        topbar: rsx! {
+                            ItTopBar {
+                                sticky: false,
+                                compact: true,
+                                start: rsx! {
+                                    ItBadge { tone: ItTone::Safe, leading_dot: true, "Compact TopBar (44px)" }
+                                },
+                                end: rsx! {
+                                    span { class: "studio-mono", "data-it-density=compact" }
+                                },
+                            }
                         },
-                        end: rsx! {
-                            span { class: "studio-mono", "data-it-density=compact" }
+                        sidebar: rsx! {
+                            ItSidebar {
+                                collapsed: is_collapsed,
+                                aria_label: "Gallery mini navigation".to_string(),
+                                on_toggle_collapse: move |_| collapsed.set(!is_collapsed),
+                                ItNavGroup { label: "Workspace".to_string(),
+                                    ItNavItem {
+                                        label: "Overview".to_string(),
+                                        icon: IconId::LayoutGrid,
+                                        active: nav_now == "overview",
+                                        collapsed: is_collapsed,
+                                        disabled: controls.disabled,
+                                        onclick: move |_| active_nav.set("overview".to_string()),
+                                    }
+                                    ItNavLinkFrame {
+                                        label: "Router Link".to_string(),
+                                        collapsed: is_collapsed,
+                                        tooltip: "Router-friendly nav link frame".to_string(),
+                                        a {
+                                            class: "{it_nav_item_class(nav_now == \"router\", controls.disabled, None)}",
+                                            href: "#gallery-router-demo",
+                                            onclick: move |evt| {
+                                                evt.prevent_default();
+                                                if !controls.disabled {
+                                                    active_nav.set("router".to_string());
+                                                }
+                                            },
+                                            ItNavItemContent {
+                                                label: "Router Link".to_string(),
+                                                icon: IconId::ExternalLink,
+                                                collapsed: is_collapsed,
+                                                badge: rsx! { ItBadge { tone: ItTone::Info, "Link" } },
+                                            }
+                                        }
+                                    }
+                                }
+                                ItNavGroup { label: "System".to_string(), divider: true,
+                                    ItNavItem {
+                                        label: "Settings".to_string(),
+                                        icon: IconId::Settings,
+                                        active: nav_now == "settings",
+                                        collapsed: is_collapsed,
+                                        disabled: controls.disabled,
+                                        badge: rsx! { ItBadge { tone: ItTone::Accent, "3" } },
+                                        onclick: move |_| active_nav.set("settings".to_string()),
+                                    }
+                                }
+                            }
                         },
-                    }
-                    div { class: "studio-shell-preview-body",
-                        ItSidebar {
-                            collapsed: *collapsed.read(),
-                            aria_label: "Gallery mini navigation".to_string(),
-                            on_toggle_collapse: move |_| {
-                                let next = !*collapsed.read();
-                                collapsed.set(next);
+                        footer: rsx! {
+                            ItStatusFooter {
+                                start: rsx! { span { "Ready" } },
+                                center: rsx! { span { class: "it-num", "Active: {nav_now}" } },
+                                end: rsx! { span { class: "it-num", "100% healthy" } },
+                            }
+                        },
+                        ItSplitPane {
+                            layout: ItSplitLayout::MasterDetail,
+                            primary: rsx! {
+                                ItCard { heading: "Master".to_string(),
+                                    span { class: "it-settings-meta", "Selected nav: {nav_now}" }
+                                }
                             },
-                            ItNavGroup { label: "Workspace".to_string(),
-                                ItNavItem {
-                                    label: "Overview".to_string(),
-                                    icon: IconId::LayoutGrid,
-                                    active: nav_now == "overview",
-                                    collapsed: *collapsed.read(),
-                                    disabled: controls.disabled,
-                                    onclick: move |_| active_nav.set("overview".to_string()),
+                            secondary: rsx! {
+                                ItCard { variant: ItCardVariant::Elevated, heading: "Detail".to_string(),
+                                    span { class: "it-settings-meta", "ItSplitPane adapts cleanly to narrower containers." }
                                 }
-                                ItNavItem {
-                                    label: "Activity".to_string(),
-                                    icon: IconId::Activity,
-                                    active: nav_now == "activity",
-                                    collapsed: *collapsed.read(),
-                                    disabled: controls.disabled,
-                                    badge: rsx! { ItBadge { tone: ItTone::Accent, "3" } },
-                                    onclick: move |_| active_nav.set("activity".to_string()),
-                                }
-                            }
-                            ItNavGroup { label: "System".to_string(), divider: true,
-                                ItNavItem {
-                                    label: "Settings".to_string(),
-                                    icon: IconId::Settings,
-                                    active: nav_now == "settings",
-                                    collapsed: *collapsed.read(),
-                                    disabled: controls.disabled,
-                                    onclick: move |_| active_nav.set("settings".to_string()),
-                                }
-                            }
+                            },
                         }
-                        div { class: "studio-shell-preview-main",
-                            ItSplitPane {
-                                layout: ItSplitLayout::MasterDetail,
-                                primary: rsx! {
-                                    ItCard { heading: "Master".to_string(),
-                                        span { class: "it-settings-meta", "Selected nav: {nav_now}" }
-                                    }
-                                },
-                                secondary: rsx! {
-                                    ItCard { variant: ItCardVariant::Elevated, heading: "Detail".to_string(),
-                                        span { class: "it-settings-meta", "ItSplitPane adapts cleanly to narrower containers." }
-                                    }
-                                },
-                            }
-                        }
-                    }
-                    ItStatusFooter {
-                        start: rsx! { span { "Ready" } },
-                        center: rsx! { span { class: "it-num", "Active: {nav_now}" } },
-                        end: rsx! { span { class: "it-num", "100% healthy" } },
                     }
                 }
             }
@@ -234,100 +247,37 @@ fn StripsAndSettingsCard(controls: GalleryControls) -> Element {
     }
 }
 
-/// Category B — Containers (5 cards, panel, 5 KPI tiles, 3 disclosures, 3 tab styles).
 #[component]
-pub fn ContainersSection(controls: GalleryControls) -> Element {
-    let cards = [
-        (ItCardVariant::Default, "Default Card", false),
-        (ItCardVariant::Elevated, "Elevated Card", false),
-        (ItCardVariant::Hero, "Hero Card", false),
-        (ItCardVariant::Dashed, "Dashed Card", false),
-        (ItCardVariant::Accent, "Accent Card (Interactive)", true),
-    ];
-
+fn PageHeaderToolbarCard(controls: GalleryControls) -> Element {
     rsx! {
-        div { class: "studio-stack-md",
-            ItPanel {
-                heading: "Containers".to_string(),
-                description: "All 5 ItCard variants, nested ItPanel, 5 ItKpiTile tones, 3 ItDisclosure styles, and all 3 ItTabBar variants.".to_string(),
-                actions: rsx! {
-                    ItButton {
-                        variant: ItButtonVariant::Ghost,
-                        size: controls.btn_size,
-                        disabled: controls.disabled,
-                        loading: controls.loading,
-                        "Panel Action"
-                    }
-                },
-                div { class: "studio-gallery-grid",
-                    for (variant, title, interactive) in cards {
-                        ItCard {
-                            key: "{title}",
-                            variant,
-                            heading: title.to_string(),
-                            interactive,
-                            footer: if matches!(variant, ItCardVariant::Hero) {
-                                Some(rsx! { ItBadge { tone: ItTone::Accent, "Plane 1 (0px blur)" } })
-                            } else {
-                                None
-                            },
-                            span { class: "it-settings-meta", "Zero backdrop-filter inside data containers." }
+        ItCard { heading: "ItPageHeader & ItToolbar".to_string(),
+            div { class: "studio-stack-md",
+                ItPageHeader {
+                    eyebrow: "App Chrome".to_string(),
+                    title: "Composable Workspace".to_string(),
+                    subtitle: "Unified page chrome replacing app-local screen and page headers.".to_string(),
+                    badge: rsx! { ItBadge { tone: ItTone::Safe, numeric: true, "RC" } },
+                    actions: rsx! {
+                        ItButton {
+                            variant: ItButtonVariant::Primary,
+                            size: controls.btn_size,
+                            disabled: controls.disabled,
+                            "Primary Action"
                         }
-                    }
+                    },
                 }
-                ComposableTilesCard {}
-                KpiAndDisclosureGrid {}
-                TabBarVariantsCard { controls }
-            }
-        }
-    }
-}
-
-#[component]
-fn KpiAndDisclosureGrid() -> Element {
-    let kpis = [
-        (ItKpiVariant::Default, "Active Themes", "16", "+2 built-in"),
-        (
-            ItKpiVariant::Bordered,
-            "Token Vars",
-            &DEFINED_IT_VARS.len().to_string(),
-            "Sorted catalog",
-        ),
-        (ItKpiVariant::Safe, "WCAG Min", "7.42:1", "AAA pass"),
-        (ItKpiVariant::Warn, "Pending Sync", "3", "Retry queued"),
-        (ItKpiVariant::Danger, "Failed Audits", "0", "Clean gate"),
-    ];
-
-    rsx! {
-        div { class: "studio-stack-md",
-            div { class: "studio-kpi-grid",
-                for (variant, label, value, delta) in kpis {
-                    ItKpiTile {
-                        key: "{label}",
-                        label: label.to_string(),
-                        value: value.to_string(),
-                        delta: delta.to_string(),
-                        variant,
-                        info_tip: format!("Specimen KPI metric for {label}."),
-                    }
-                }
-            }
-            div { class: "studio-gallery-grid",
-                ItDisclosure {
-                    summary: "Subtle Disclosure (open)".to_string(),
-                    open: true,
-                    variant: ItDisclosureVariant::Subtle,
-                    span { class: "it-settings-meta", "Native details/summary disclosure with tokenized chevron." }
-                }
-                ItDisclosure {
-                    summary: "Card Disclosure".to_string(),
-                    variant: ItDisclosureVariant::Card,
-                    span { class: "it-settings-meta", "Framed surface disclosure variant." }
-                }
-                ItDisclosure {
-                    summary: "Inline Row Disclosure".to_string(),
-                    variant: ItDisclosureVariant::InlineRow,
-                    span { class: "it-settings-meta", "Bottom-bordered compact disclosure row." }
+                ItToolbar {
+                    compact: true,
+                    start: rsx! { ItBadge { tone: ItTone::Neutral, "Filter Bar" } },
+                    end: rsx! {
+                        ItButton {
+                            variant: ItButtonVariant::Ghost,
+                            size: ItButtonSize::Sm,
+                            disabled: controls.disabled,
+                            "Reset"
+                        }
+                    },
+                    span { class: "it-settings-meta", "Responsive wrapping toolbar with start/end zones." }
                 }
             }
         }

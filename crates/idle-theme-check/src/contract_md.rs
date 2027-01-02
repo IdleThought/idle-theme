@@ -139,7 +139,7 @@ pub(crate) fn build_contract_markdown(
     out.push_str("| `telemetry` (`SeriesNamespace::Telemetry`) | `--series-cpu`, `--series-ram`, `--series-gpu`, `--series-net-down`, `--series-net-up`, `--series-disk`, `--series-temp`, `--series-pinned` |\n");
     out.push_str("\nApp-specific domain variables belong in each consuming repository's `.idle-theme-check.toml` allowlists.\n");
 
-    out.push_str("\n## Guardrail Rules (`IT001`-`IT022`)\n\n");
+    out.push_str("\n## Guardrail Rules (`IT001`-`IT023`)\n\n");
     for rule in LintRuleId::ALL {
         let meta = crate::advice::rule_metadata(rule);
         let _ = writeln!(
@@ -150,7 +150,7 @@ pub(crate) fn build_contract_markdown(
             meta.fix_safety.as_str()
         );
     }
-    out.push_str("- Tier 3 advisory rules `IT013`-`IT017` and M3/WCAG/APG/HIG standards rules `IT018`-`IT021` default to `warn` for non-breaking consumer upgrades (enforced as `error` in `idle-theme`'s `.idle-theme-check.toml`), support `[rules]` overrides (`\"off\" | \"warn\" | \"error\"`), and support targeted single-line `idle-theme-allow: IT0XX` comments.\n");
+    out.push_str("- Tier 3 advisory rules `IT013`-`IT017`, `IT023` (`prefer-canonical-component`), and M3/WCAG/APG/HIG standards rules `IT018`-`IT021` default to `warn` for non-breaking consumer upgrades (enforced as `error` in `idle-theme`'s `.idle-theme-check.toml`), support `[rules]` overrides (`\"off\" | \"warn\" | \"error\"`), and support targeted single-line `idle-theme-allow: IT0XX` comments.\n");
     out.push_str("- `IT022` (`cargo-dependency-drift`) is opt-in via `[cargo_deps]` in `.idle-theme-check.toml` (inactive for unconfigured consumers; supports `edition`, `rust_version`, `resolver`, `require_workspace_inheritance`, `idle_theme_tag`, `pinned_versions`, `min_versions`, `check_lockfile = \"off\" | \"warn\" | \"error\"`, and `# idle-theme-allow: IT022`).\n");
     out.push_str("\n## Auto-Fix & AI JSON Report\n\n");
     out.push_str("- **JSON Report (`--format json`):** Schema v2 emits `counts_by_fix_safety`, per-violation `rule_slug`, `fix_safety` (`safe | unsafe | manual`), `suggested_replacement`, `rationale`, and optional `fix_summary`.\n");
@@ -168,6 +168,8 @@ pub(crate) fn build_contract_markdown(
     out.push_str("- Desktop WebView2 hosts MUST configure `with_disable_context_menu(false)` so native spellcheck suggestions (`Add to dictionary`, `Cut`/`Copy`/`Paste`) appear inside `ItTextarea` (`spellcheck: Some(true)` default) and `ItInput` (`spellcheck: Option<bool>`).\n");
     out.push_str("- `ItAppShell` mounts `ItSmartContextMenuGuard` by default to suppress browser chrome on non-editable UI while preserving native menus inside `textarea`, `input`, `[contenteditable=\"true\"]`, active non-empty text selections, and `[data-it-context-menu]` surfaces.\n");
 
+    out.push_str("\n## Reuse-First Policy (80-90% Rule, `IT023`)\n\n");
+    out.push_str("- Before creating a new `It*` component or bespoke CSS class, hunt `ai/manifest.json` for an existing canonical primitive covering **80-90%** of the requirement. Prefer composing or extending an existing primitive via optional slots, variants, or props instead of duplicating it.\n");
     out.push_str("\n## Stop-and-Propose Protocol\n\n");
     out.push_str("If a required component, variant, token, or icon does not exist in `ai/manifest.json`, STOP before inventing bespoke CSS, raw colors, raw dimensions, inline SVGs, or emoji icons, and emit:\n\n");
     out.push_str("```markdown\n[IDLE-THEME PROPOSAL]\n");

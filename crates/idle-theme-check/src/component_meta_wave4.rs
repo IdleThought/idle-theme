@@ -109,6 +109,8 @@ pub(crate) const WAVE4_COMPONENTS: &[ComponentSpec] = &[
         "Agent & Workflows",
         &[
             ".it-delivery-receipt",
+            ".it-badge",
+            ".it-badge-text",
             ".it-delivery-receipt-label",
             ".it-delivery-receipt-sep",
             ".it-delivery-receipt-detail",
@@ -119,7 +121,7 @@ pub(crate) const WAVE4_COMPONENTS: &[ComponentSpec] = &[
         ],
         &["default"],
         &["default", "live"],
-        "Compact status pill/receipt with optional icon, tabular detail/count, tooltip, and opt-in role=\"status\".",
+        "Composes ItBadge with optional icon, tabular detail/count, tooltip, and opt-in role=\"status\".",
     ),
     spec(
         "ItStatusRow",

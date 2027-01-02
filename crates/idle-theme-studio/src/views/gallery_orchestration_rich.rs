@@ -1,64 +1,23 @@
-//! Interactive Studio showcase for grouped tool activity, expandable Markdown previews,
-//! attachment dropzone/chips, and spellcheck-enabled editable inputs.
+//! Interactive Studio showcase for grouped tool activity, attachment dropzone/chips,
+//! and spellcheck-enabled editable inputs inside `Agent & Workflows`.
 
 use dioxus::prelude::*;
 use idle_theme_dioxus::{
-    ItAttachmentChip, ItAttachmentDropZone, ItBadge, ItButton, ItButtonSize, ItButtonVariant,
-    ItCard, ItExpandablePreview, ItMarkdownView, ItSwitch, ItTextarea, ItTone, ItToolActivityGroup,
-    ItToolActivityRow, ItToolStatus,
+    ItAttachmentChip, ItAttachmentDropZone, ItButton, ItButtonSize, ItButtonVariant, ItCard,
+    ItSwitch, ItTextarea, ItToolActivityGroup, ItToolActivityRow, ItToolStatus,
 };
 use idle_theme_icons::IconId;
 
-use crate::clipboard::{ClipboardResult, copy_text_to_clipboard};
 use crate::views::gallery::GalleryControls;
 
 const TINY_PNG_DATA_URI: &str = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
 
-const LONG_MARKDOWN_SPEC: &str = "\
-# Release Readiness Plan
-
-## Scope Summary
-### Component Architecture
-#### Strict Token Compliance
-
-This preview demonstrates **bold**, *italic*, ~~deprecated~~, `inline_code`, snake_case_token, and a [safe anchor](#release-checklist).
-
-> All colors, spacing, radii, and motion derive strictly from canonical `--it-*` tokens.
-
----
-
-- Collapsible tool activity groups with reduced-motion-safe shimmer
-- XSS-safe Dioxus Markdown renderer without raw HTML injection
-- Attachment dropzone overlay and compact staged chip strip
-
-1. Run formatting and Clippy with zero warnings
-2. Regenerate `ai/` and `ts/` artifacts deterministically
-3. Verify WCAG 2.2 AA contrast across all 16 themes
-
-```rust
-pub fn verify_status(passed: usize, total: usize) -> bool {
-    passed == total && total > 0
-}
-```
-
-| Gate | Status | Count |
-| :--- | :---: | ---: |
-| Format | PASS | 1 |
-| Clippy | PASS | 2 |
-| Tests | PASS | 2 |
-| WCAG | PASS | 16 |
-";
-
-const SHORT_MARKDOWN_NOTE: &str = "\
-Short response fits inside `max_collapsed_height_px` cleanly with **no gradient fade** and **no toggle button**.";
-
-/// Renders interactive showcases for the Wave 4 orchestration & editor primitives.
+/// Renders interactive showcases for grouped tool activity and attachment dropzone/chips.
 #[component]
 pub fn OrchestrationRichShowcase(controls: GalleryControls) -> Element {
     rsx! {
         div { class: "studio-stack-md",
             ToolActivityGroupShowcaseCard { controls }
-            MarkdownPreviewShowcaseCard {}
             DropzoneAndSpellcheckCard { controls }
         }
     }
@@ -129,48 +88,6 @@ fn ToolActivityGroupShowcaseCard(controls: GalleryControls) -> Element {
                             ItToolStatus::Done
                         },
                         elapsed_label: "2s".to_string(),
-                    }
-                }
-            }
-        }
-    }
-}
-
-#[component]
-fn MarkdownPreviewShowcaseCard() -> Element {
-    let mut copy_status = use_signal(|| Option::<String>::None);
-
-    rsx! {
-        ItCard {
-            heading: "ItMarkdownView & ItExpandablePreview".to_string(),
-            actions: rsx! {
-                if let Some(ref status) = *copy_status.read() {
-                    ItBadge { tone: ItTone::Safe, leading_icon: IconId::Check, "{status}" }
-                }
-            },
-            div { class: "studio-stack-md",
-                ItExpandablePreview {
-                    title: "Implementation Plan".to_string(),
-                    badge: rsx! { ItBadge { tone: ItTone::Accent, "Markdown" } },
-                    max_collapsed_height_px: 260,
-                    default_expanded: false,
-                    ItMarkdownView {
-                        content: LONG_MARKDOWN_SPEC.to_string(),
-                        on_copy_code: move |code: String| {
-                            let label = match copy_text_to_clipboard(&code) {
-                                ClipboardResult::Copied => "Copied snippet",
-                                ClipboardResult::FallbackInline => "Copy requested",
-                            };
-                            copy_status.set(Some(label.to_string()));
-                        },
-                    }
-                }
-                ItExpandablePreview {
-                    title: "Short Response".to_string(),
-                    badge: rsx! { ItBadge { tone: ItTone::Neutral, "Fits" } },
-                    max_collapsed_height_px: 260,
-                    ItMarkdownView {
-                        content: SHORT_MARKDOWN_NOTE.to_string(),
                     }
                 }
             }

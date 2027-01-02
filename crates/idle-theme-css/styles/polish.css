@@ -242,7 +242,6 @@ button.it-chip:not(.is-signal-active):not(.is-muted):not(.is-deafened):hover:not
   .it-dual-pane,
   .it-modal,
   .it-empty,
-  .it-error-state,
   .it-preview-scope {
     corner-shape: squircle;
     border-radius: calc(var(--it-radius-lg) * 1.65);

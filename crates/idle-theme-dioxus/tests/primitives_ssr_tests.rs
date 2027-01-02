@@ -278,7 +278,7 @@ fn container_components_render_variants() {
                 ItCard { variant: ItCardVariant::Elevated, "Elev" }
                 ItCard { variant: ItCardVariant::Dashed, "Dash" }
                 ItCard { variant: ItCardVariant::Accent, "Acc" }
-                ItPanel { heading: "Section", description: "Desc", "Content" }
+                ItCard { variant: ItCardVariant::Plain, heading: "Section", subtitle: "Desc", "Content" }
                 ItKpiTile {
                     label: "Latency",
                     value: "14.2ms",
@@ -302,7 +302,7 @@ fn container_components_render_variants() {
     assert!(html.contains("it-card is-elevated"));
     assert!(html.contains("it-card is-dashed"));
     assert!(html.contains("it-card is-accent"));
-    assert!(html.contains("class=\"it-panel\""));
+    assert!(html.contains("class=\"it-card is-plain\""));
     assert!(html.contains("class=\"it-kpi is-safe\""));
     assert!(html.contains("it-kpi-value it-num"));
     assert!(html.contains("class=\"it-infotip-btn\""));
@@ -410,36 +410,6 @@ fn action_and_input_controls_render_states() {
 #[test]
 fn data_media_and_feedback_overlays_render_states() {
     fn app() -> Element {
-        let cols = vec![
-            ItTableColumn {
-                key: "name".to_string(),
-                label: "Name".to_string(),
-                sortable: true,
-                numeric: false,
-            },
-            ItTableColumn {
-                key: "val".to_string(),
-                label: "Value".to_string(),
-                sortable: true,
-                numeric: true,
-            },
-        ];
-        let rows = vec![
-            ItTableRow {
-                id: "p1".to_string(),
-                cells: vec!["Parent".to_string(), "12.5".to_string()],
-                is_child: false,
-                expandable: true,
-                expanded: true,
-            },
-            ItTableRow {
-                id: "c1".to_string(),
-                cells: vec!["Child".to_string(), "4.2".to_string()],
-                is_child: true,
-                expandable: false,
-                expanded: false,
-            },
-        ];
         let kv = vec![ItKeyValueItem {
             key: "FPS".to_string(),
             value: "60".to_string(),
@@ -468,7 +438,27 @@ fn data_media_and_feedback_overlays_render_states() {
 
         rsx! {
             div {
-                ItDataTable { columns: cols, rows: rows, sort_key: "name", sort_dir: ItSortDirection::Ascending, sticky_header: true }
+                ItTable { sticky_header: true,
+                    thead {
+                        tr {
+                            ItSortHeader { label: "Name", active: true }
+                            ItSortHeader { label: "Value", align: ItTableAlign::Right }
+                        }
+                    }
+                    tbody {
+                        tr {
+                            td {
+                                ItIconButton { icon: IconId::ChevronDown, aria_label: "Collapse row p1", size: ItButtonSize::Sm, variant: ItIconButtonVariant::Ghost, expanded: Some(true) }
+                                span { "Parent" }
+                            }
+                            td { class: "it-num", "12.5" }
+                        }
+                        tr { class: "it-tr-child",
+                            td { "Child" }
+                            td { class: "it-num", "4.2" }
+                        }
+                    }
+                }
                 ItList {
                     ItListRow { primary: "Row 1", secondary: "Detail", interactive: true, active: true, meta: rsx! { ItBadge { tone: ItTone::Safe, leading_dot: true, uppercase: true, pulse: true, live: true, "OK" } } }
                 }
@@ -492,7 +482,7 @@ fn data_media_and_feedback_overlays_render_states() {
                 }
                 ItBanner { tone: ItAlertTone::Warn, heading: "Notice", on_dismiss: move |_| {}, "Check contrast" }
                 ItEmptyState { icon: IconId::Search, heading: "No results", description: "Try again" }
-                ItErrorState { heading: "Load failed", description: "Offline", on_retry: move |_| {} }
+                ItEmptyState { variant: ItEmptyStateVariant::Error, heading: "Load failed", description: "Offline", on_retry: move |_| {} }
                 ItSpinner { size: ItSpinnerSize::Lg, aria_label: "Syncing" }
                 ItSkeleton { shape: ItSkeletonShape::Title, width_pct: 75.0 }
             }
@@ -534,7 +524,7 @@ fn data_media_and_feedback_overlays_render_states() {
     assert!(html.contains("class=\"it-toast is-danger\""));
     assert!(html.contains("class=\"it-banner is-warn\""));
     assert!(html.contains("class=\"it-empty\""));
-    assert!(html.contains("class=\"it-error-state\""));
+    assert!(html.contains("class=\"it-empty is-error\""));
     assert!(html.contains("class=\"it-spinner is-lg\""));
     assert!(html.contains("class=\"it-skeleton is-title\""));
     assert!(html.contains("style=\"width: 75%;\""));

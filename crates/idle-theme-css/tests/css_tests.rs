@@ -308,7 +308,7 @@ fn cascade_layer_wrapping_flexible_heights_and_tooltip_rules() {
     );
     assert!(TOAST_BUNDLE_CSS.contains("box-shadow: inset 3px 0 0 var(--it-status-safe)"));
     assert!(BASE_BUNDLE_CSS.contains(".it-empty > .it-icon"));
-    assert!(BASE_BUNDLE_CSS.contains(".it-error-state > .it-icon"));
+    assert!(BASE_BUNDLE_CSS.contains(".it-empty.is-error > .it-icon"));
     assert!(BASE_BUNDLE_CSS.contains(".it-strip.is-safe > .it-topbar-zone > .it-icon"));
     let strip_start = BASE_BUNDLE_CSS
         .find(".it-strip {")

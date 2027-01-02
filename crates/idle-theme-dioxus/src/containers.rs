@@ -1,4 +1,4 @@
-//! Category B — Container primitives: card, panel, KPI tile, disclosure, and tab bar.
+//! Category B — Container primitives: card, KPI tile, disclosure, and tab bar.
 
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -24,6 +24,7 @@ pub enum ItCardVariant {
     Hero,
     Dashed,
     Accent,
+    Plain,
 }
 
 impl ItCardVariant {
@@ -34,6 +35,7 @@ impl ItCardVariant {
             Self::Hero => "is-hero",
             Self::Dashed => "is-dashed",
             Self::Accent => "is-accent",
+            Self::Plain => "is-plain",
         }
     }
 }
@@ -201,47 +203,13 @@ pub fn ItCard(
     }
 }
 
-/// Borderless semantic panel/section grouping a heading, description, and body content.
-#[component]
-pub fn ItPanel(
-    #[props(optional, into)] heading: Option<String>,
-    #[props(optional, into)] description: Option<String>,
-    #[props(optional)] actions: Option<Element>,
-    #[props(optional, into)] class: Option<String>,
-    children: Element,
-) -> Element {
-    let classes = join_classes(&["it-panel"], class.as_deref());
-    let has_head = heading.is_some() || description.is_some() || actions.is_some();
-    rsx! {
-        section { class: "{classes}",
-            if has_head {
-                div { class: "it-panel-head",
-                    div {
-                        if let Some(text) = heading {
-                            h2 { class: "it-panel-title", "{text}" }
-                        }
-                        if let Some(desc) = description {
-                            p { class: "it-panel-desc", "{desc}" }
-                        }
-                    }
-                    if let Some(action_nodes) = actions {
-                        div { class: "it-btn-group",
-                            {action_nodes}
-                        }
-                    }
-                }
-            }
-            {children}
-        }
-    }
-}
-
-/// Native `<details>/<summary>` collapsible disclosure / accordion row with optional trailing slot.
+/// Native `<details>/<summary>` collapsible disclosure / accordion row with optional leading and trailing slots.
 #[component]
 pub fn ItDisclosure(
     #[props(into)] summary: String,
     #[props(default)] open: bool,
     #[props(default)] variant: ItDisclosureVariant,
+    #[props(optional)] leading: Option<Element>,
     #[props(optional)] trailing: Option<Element>,
     #[props(optional, into)] class: Option<String>,
     children: Element,
@@ -250,7 +218,14 @@ pub fn ItDisclosure(
     rsx! {
         details { class: "{classes}", open: open,
             summary { class: "it-disclosure-summary",
-                span { "{summary}" }
+                if let Some(lead) = leading {
+                    span { class: "it-disclosure-lead",
+                        {lead}
+                        span { "{summary}" }
+                    }
+                } else {
+                    span { "{summary}" }
+                }
                 if let Some(trail) = trailing {
                     span { class: "it-disclosure-trailing",
                         {trail}

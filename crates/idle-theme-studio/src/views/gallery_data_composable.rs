@@ -1,27 +1,43 @@
-//! View 3 specimens for badges, progress, composable table, chart chrome v2, and log console v2.
+//! View 3 Category D companion cards: badges, progress, chart frame, signal entities, status rows, Markdown.
 
 use dioxus::prelude::*;
 use idle_theme_dioxus::{
-    ItBadge, ItButton, ItButtonSize, ItButtonVariant, ItCard, ItChartFrame, ItChartLegend,
-    ItChartLegendEntry, ItChartYAxis, ItEmptyState, ItKeyValueItem, ItKeyValueStrip, ItLogConsole,
-    ItLogEntry, ItProgressBar, ItProgressSegment, ItProgressSize, ItSegmented, ItSegmentedOption,
-    ItSortHeader, ItStatusDot, ItSwitch, ItTable, ItTableAlign, ItTableEmptyRow, ItTone,
+    ItAvatar, ItAvatarSize, ItBadge, ItButton, ItButtonSize, ItButtonVariant, ItCard, ItChartFrame,
+    ItChartLegend, ItChartLegendEntry, ItChartYAxis, ItChip, ItIcon, ItKeyValueItem,
+    ItKeyValueStrip, ItLevelMeter, ItLevelMeterSize, ItLevelMeterState, ItMarkdownView,
+    ItProgressBar, ItProgressSegment, ItProgressSize, ItSegmented, ItSegmentedOption, ItSlider,
+    ItStatusDot, ItStatusRow, ItStatusRowState, ItTableAlign, ItTone,
 };
-use idle_theme_icons::IconId;
+use idle_theme_icons::{IconId, IconSize};
 
+use crate::clipboard::{ClipboardResult, copy_text_to_clipboard};
 use crate::views::gallery::GalleryControls;
-
-const SERVICE_ROWS: &[(&str, &str, u32, &str)] = &[
-    ("alpha", "Alpha Relay", 14, "Healthy"),
-    ("beta", "Beta Worker", 42, "Degraded"),
-    ("gamma", "Gamma Store", 9, "Healthy"),
-];
 
 const SERIES_POINTS: [&str; 3] = [
     "0,58 50,44 100,48 150,24 200,30 250,14 300,20",
     "0,64 50,56 100,42 150,38 200,34 250,28 300,22",
     "0,50 50,52 100,46 150,40 200,44 250,36 300,32",
 ];
+
+const SAMPLE_MARKDOWN: &str = "\
+### Markdown Renderer Specimen
+
+This view renders **bold**, *italic*, ~~strikethrough~~, `inline_code`, and a [safe link](#markdown-demo).
+
+> Strict zero-`dangerous_inner_html` rendering with sanitized links and logical table alignment.
+
+```rust
+pub fn verify_status(passed: usize, total: usize) -> bool {
+    passed == total && total > 0
+}
+```
+
+| Gate | Status | Count |
+| :--- | :---: | ---: |
+| Format | PASS | 1 |
+| Clippy | PASS | 2 |
+| WCAG | PASS | 16 |
+";
 
 /// Status dots, 7 badge tones, progress bars, and key-value strip showcase (`Data & Media`).
 #[component]
@@ -90,125 +106,70 @@ pub fn BadgesAndProgressCard() -> Element {
     }
 }
 
-/// Composable `ItTable`, `ItChartFrame` v2, and `ItLogConsole` v2 specimens.
+/// Signal meters, avatars, and entity/participant chips (`Data & Media`).
 #[component]
-pub fn ComposableDataCards(controls: GalleryControls) -> Element {
-    rsx! {
-        div { class: "studio-stack-md",
-            ComposableTableCard { controls }
-            ChartV2Card {}
-            LogConsoleV2Card {}
-        }
-    }
-}
-
-#[component]
-fn ComposableTableCard(controls: GalleryControls) -> Element {
-    let mut sort_col = use_signal(|| "name".to_string());
-    let mut sort_desc = use_signal(|| false);
-    let mut show_empty = use_signal(|| false);
-
-    let active_col = sort_col.read().clone();
-    let desc = *sort_desc.read();
-    let mut rows: Vec<_> = SERVICE_ROWS.to_vec();
-    rows.sort_by(|a, b| {
-        let ord = if active_col == "latency" {
-            a.2.cmp(&b.2)
-        } else {
-            a.1.cmp(b.1)
-        };
-        if desc { ord.reverse() } else { ord }
-    });
-
-    let mut toggle_sort = move |col: &str| {
-        if *sort_col.peek() == col {
-            let next = !*sort_desc.peek();
-            sort_desc.set(next);
-        } else {
-            sort_col.set(col.to_string());
-            sort_desc.set(false);
-        }
-    };
+pub fn SignalEntitiesCard(controls: GalleryControls) -> Element {
+    let mut meter_level = use_signal(|| 0.62_f64);
+    let mut speaker_active = use_signal(|| true);
 
     rsx! {
-        ItCard {
-            heading: "Composable ItTable, ItSortHeader & ItTableEmptyRow".to_string(),
-            actions: rsx! {
-                ItSwitch {
-                    checked: *show_empty.read(),
-                    label: "Empty".to_string(),
-                    on_toggle: move |v| show_empty.set(v),
-                }
-            },
-            ItTable {
-                sticky_header: true,
-                compact: true,
-                striped: true,
-                aria_label: "Composable services table".to_string(),
-                thead {
-                    tr {
-                        ItSortHeader {
-                            label: "Service".to_string(),
-                            active: active_col == "name",
-                            descending: active_col == "name" && desc,
-                            tooltip: "Sort by service name".to_string(),
-                            onclick: move |_| toggle_sort("name"),
-                        }
-                        ItSortHeader {
-                            label: "Latency (ms)".to_string(),
-                            active: active_col == "latency",
-                            descending: active_col == "latency" && desc,
-                            align: ItTableAlign::Right,
-                            onclick: move |_| toggle_sort("latency"),
-                        }
-                        th { scope: "col", "Status" }
-                        th { scope: "col", "Action" }
+        ItCard { heading: "ItLevelMeter, ItAvatar & ItChip".to_string(),
+            div { class: "studio-stack-md",
+                div { class: "studio-stack-sm",
+                    ItLevelMeter {
+                        level: *meter_level.read(),
+                        threshold: 0.25,
+                        size: ItLevelMeterSize::Lg,
+                        aria_label: "Live signal level".to_string(),
+                    }
+                    div { class: "studio-gallery-row",
+                        ItLevelMeter { level: 0.14, threshold: 0.25, state: ItLevelMeterState::Idle, size: ItLevelMeterSize::Sm, aria_label: "Idle signal level".to_string() }
+                        ItLevelMeter { level: 0.56, threshold: 0.25, state: ItLevelMeterState::Active, size: ItLevelMeterSize::Md, aria_label: "Active signal level".to_string() }
+                        ItLevelMeter { level: 0.84, threshold: 0.25, state: ItLevelMeterState::Warn, size: ItLevelMeterSize::Md, aria_label: "Warning signal level".to_string() }
+                        ItLevelMeter { level: 0.96, threshold: 0.25, state: ItLevelMeterState::Hot, size: ItLevelMeterSize::Md, aria_label: "Hot signal level".to_string() }
+                    }
+                    ItSlider {
+                        min: 0.0,
+                        max: 1.0,
+                        step: 0.02,
+                        value: *meter_level.read(),
+                        aria_label: "Adjust live signal level".to_string(),
+                        disabled: controls.disabled,
+                        oninput: move |evt: FormEvent| {
+                            if let Ok(parsed) = evt.value().parse::<f64>() {
+                                meter_level.set(parsed);
+                            }
+                        },
                     }
                 }
-                tbody {
-                    if *show_empty.read() {
-                        ItTableEmptyRow {
-                            colspan: 4,
-                            message: "No services match active filters.".to_string(),
-                            icon: IconId::Search,
-                            ItButton {
-                                size: ItButtonSize::Sm,
-                                variant: ItButtonVariant::Ghost,
-                                onclick: move |_| show_empty.set(false),
-                                "Restore Rows"
-                            }
-                        }
-                    } else {
-                        for (id, name, latency, status) in rows {
-                            tr { key: "{id}",
-                                td { "{name}" }
-                                td { class: "it-num is-align-right", "{latency}" }
-                                td {
-                                    ItBadge {
-                                        tone: if status == "Healthy" { ItTone::Safe } else { ItTone::Warn },
-                                        leading_dot: true,
-                                        "{status}"
-                                    }
-                                }
-                                td {
-                                    ItButton {
-                                        size: ItButtonSize::Sm,
-                                        variant: ItButtonVariant::Ghost,
-                                        disabled: controls.disabled,
-                                        "Inspect"
-                                    }
-                                }
-                            }
-                        }
+                div { class: "studio-gallery-row",
+                    ItAvatar { initials: "A1".to_string(), size: ItAvatarSize::Lg, signal_active: true, aria_label: "Speaking avatar".to_string() }
+                    ItAvatar { initials: "M2".to_string(), size: ItAvatarSize::Md, muted: true, aria_label: "Muted avatar".to_string() }
+                    ItAvatar { icon: IconId::HeadphonesOff, size: ItAvatarSize::Sm, deafened: true, aria_label: "Deafened avatar".to_string() }
+                    ItChip {
+                        label: "Speaker One".to_string(),
+                        avatar: rsx! { ItAvatar { initials: "S1".to_string(), size: ItAvatarSize::Sm } },
+                        trailing: rsx! { ItIcon { id: IconId::Mic, size: IconSize::Xs } },
+                        signal_active: *speaker_active.read(),
+                        interactive: true,
+                        disabled: controls.disabled,
+                        onclick: move |_| {
+                            let next = !*speaker_active.read();
+                            speaker_active.set(next);
+                        },
                     }
+                    ItChip { label: "Muted Peer".to_string(), leading_icon: IconId::MicOff, muted: true, disabled: controls.disabled }
+                    ItChip { label: "Deafened Peer".to_string(), leading_icon: IconId::HeadphonesOff, deafened: true, disabled: controls.disabled }
+                    ItBadge { tone: ItTone::Safe, signal_active: true, "Live Signal" }
                 }
             }
         }
     }
 }
 
+/// Interactive `ItChartFrame`, `ItChartLegend`, and `ItChartYAxis` showcase (`Data & Media`).
 #[component]
-fn ChartV2Card() -> Element {
+pub fn ComposableChartCard() -> Element {
     let mut mode = use_signal(|| "live".to_string());
     let mut visible = use_signal(|| vec![true, true, true]);
     let vis_snap = visible.read().clone();
@@ -227,7 +188,7 @@ fn ChartV2Card() -> Element {
     ];
 
     rsx! {
-        ItCard { heading: "ItChartFrame v2, ItChartLegend & ItChartYAxis".to_string(),
+        ItCard { heading: "ItChartFrame, ItChartLegend & ItChartYAxis".to_string(),
             ItChartFrame {
                 title: "Service Latency".to_string(),
                 subtitle: "Toggle legend chips or switch Live / Loading / Empty states.".to_string(),
@@ -304,55 +265,74 @@ fn ChartV2Card() -> Element {
     }
 }
 
+/// Readiness checklist rows demonstrating all `ItStatusRowState` variants (`Data & Media`).
 #[component]
-fn LogConsoleV2Card() -> Element {
-    let mut auto_scroll = use_signal(|| true);
-    let mut show_empty = use_signal(|| false);
-    let entries = if *show_empty.read() {
-        Vec::new()
-    } else {
-        vec![
-            ItLogEntry {
-                timestamp: "14:20:01".to_string(),
-                severity: ItTone::Safe,
-                source: "bridge".to_string(),
-                message: "Exported 8 TS artifacts.".to_string(),
-            },
-            ItLogEntry {
-                timestamp: "14:20:04".to_string(),
-                severity: ItTone::Info,
-                source: "studio".to_string(),
-                message: "Composable console mounted.".to_string(),
-            },
-        ]
-    };
+pub fn StatusRowShowcaseCard(controls: GalleryControls) -> Element {
+    rsx! {
+        ItCard { heading: "ItStatusRow".to_string(),
+            div { class: "studio-stack-sm",
+                ItStatusRow {
+                    label: "Runtime environment".to_string(),
+                    state: ItStatusRowState::Ready,
+                    detail: "Local toolchain verified".to_string(),
+                    meta: "14ms".to_string(),
+                }
+                ItStatusRow {
+                    label: "Artifact bundle".to_string(),
+                    state: ItStatusRowState::Running,
+                    detail: "Hashing deterministic outputs".to_string(),
+                    meta: "64%".to_string(),
+                    progress_pct: 64.0,
+                }
+                ItStatusRow {
+                    label: "Contrast warning check".to_string(),
+                    state: ItStatusRowState::Warn,
+                    detail: "Review optional swatch override".to_string(),
+                }
+                ItStatusRow {
+                    label: "Asset checksum".to_string(),
+                    state: ItStatusRowState::Error,
+                    error: "Simulated digest mismatch".to_string(),
+                    actions: rsx! {
+                        ItButton {
+                            size: ItButtonSize::Sm,
+                            variant: ItButtonVariant::Ghost,
+                            disabled: controls.disabled,
+                            "Retry"
+                        }
+                    },
+                }
+                ItStatusRow {
+                    label: "Optional telemetry".to_string(),
+                    state: ItStatusRowState::Skipped,
+                    compact: true,
+                }
+            }
+        }
+    }
+}
+
+/// Safe Dioxus RSX Markdown view specimen (`Data & Media`).
+#[component]
+pub fn MarkdownShowcaseCard() -> Element {
+    let mut copy_status = use_signal(|| Option::<String>::None);
 
     rsx! {
-        ItCard { heading: "ItLogConsole v2 (auto_scroll & empty slot)".to_string(),
-            ItLogConsole {
-                entries,
-                live: true,
-                auto_scroll: *auto_scroll.read(),
-                toolbar: rsx! {
-                    div { class: "studio-gallery-row",
-                        ItSwitch {
-                            checked: *auto_scroll.read(),
-                            label: "Auto-scroll".to_string(),
-                            on_toggle: move |v| auto_scroll.set(v),
-                        }
-                        ItSwitch {
-                            checked: *show_empty.read(),
-                            label: "Empty".to_string(),
-                            on_toggle: move |v| show_empty.set(v),
-                        }
-                    }
-                },
-                empty: rsx! {
-                    ItEmptyState {
-                        icon: IconId::Terminal,
-                        heading: "Console buffer empty".to_string(),
-                        description: "Disable Empty to inspect live entries.".to_string(),
-                    }
+        ItCard {
+            heading: "ItMarkdownView".to_string(),
+            actions: rsx! {
+                if let Some(ref status) = *copy_status.read() {
+                    ItBadge { tone: ItTone::Safe, leading_icon: IconId::Check, "{status}" }
+                }
+            },
+            ItMarkdownView {
+                content: SAMPLE_MARKDOWN.to_string(),
+                on_copy_code: move |code: String| {
+                    let label = match copy_text_to_clipboard(&code) {
+                        ClipboardResult::Copied => "Copied snippet",
+                        ClipboardResult::FallbackInline => "Copy requested",
+                    };
+                    copy_status.set(Some(label.to_string()));
                 },
             }
         }

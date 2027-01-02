@@ -18,9 +18,7 @@ pub mod notice;
 pub mod pipeline;
 pub mod receipt;
 pub mod repo_nav;
-pub mod repos;
 pub mod target_bar;
-pub mod timeline;
 pub mod tool_group;
 
 pub use activity::{
@@ -56,8 +54,6 @@ pub use pipeline::{
     next_enabled_phase_step_id,
 };
 pub use receipt::ItDeliveryReceipt;
-pub use repo_nav::{ItRepoMetaPill, ItRepoNavItem, LONG_REPO_NAME_THRESHOLD};
-pub use repos::{ItPinnedRepoItem, ItRepoHealthTone, ItRepoPinSidebar};
+pub use repo_nav::{ItRepoHealthTone, ItRepoMetaPill, ItRepoNavItem, LONG_REPO_NAME_THRESHOLD};
 pub use target_bar::{ItComposerTargetBar, ItComposerTargetOption, next_enabled_target_id};
-pub use timeline::{ItConversationTimeline, ItTimelineJumpMode};
 pub use tool_group::ItToolActivityGroup;

@@ -1,4 +1,4 @@
-//! Rule catalog metadata and per-violation advice entrypoint for `IT001`-`IT022`.
+//! Rule catalog metadata and per-violation advice entrypoint for `IT001`-`IT023`.
 
 use std::collections::BTreeMap;
 
@@ -29,7 +29,7 @@ pub(crate) struct ViolationAdvice {
     pub rationale: String,
 }
 
-/// Returns catalog metadata for any rule in `IT001`-`IT022`.
+/// Returns catalog metadata for any rule in `IT001`-`IT023`.
 #[must_use]
 pub const fn rule_metadata(rule: LintRuleId) -> RuleMetadata {
     let (default_severity, fix_safety, summary) = match rule {
@@ -142,6 +142,11 @@ pub const fn rule_metadata(rule: LintRuleId) -> RuleMetadata {
             "warning",
             FixSafety::Manual,
             "Enforce configured [cargo_deps] Cargo.toml version/pin/inheritance and Cargo.lock policies.",
+        ),
+        LintRuleId::It023 => (
+            "warning",
+            FixSafety::Manual,
+            "Reuse existing canonical It* components/classes (80-90% fit) instead of reimplementing app-local primitives.",
         ),
     };
     RuleMetadata {

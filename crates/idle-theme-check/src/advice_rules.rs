@@ -1,4 +1,4 @@
-//! Per-rule remediation helpers supporting `advice::advise_violation` (`IT001`-`IT022`).
+//! Per-rule remediation helpers supporting `advice::advise_violation` (`IT001`-`IT023`).
 
 use std::collections::BTreeMap;
 
@@ -230,6 +230,12 @@ pub(crate) fn advise_manual(rule: LintRuleId, message: &str) -> ViolationAdvice 
                 "Align Cargo.toml with [cargo_deps] policy or run `cargo xtask audit-deps` to inspect drift.",
             ),
             "Dependency version alignment, workspace inheritance, and lockfile deduplication require explicit review.",
+        ),
+        LintRuleId::It023 => (
+            Some(
+                "Check ai/manifest.json for an existing 80-90% canonical It* component/class to compose or extend before building a custom widget.",
+            ),
+            "App-local reimplementations drift in accessibility, density, focus rings, and theme tokens.",
         ),
         _ => (None, "Manual review required."),
     };

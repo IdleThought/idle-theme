@@ -18,6 +18,12 @@ All new and updated components, stylesheets, and TS bridge helpers MUST satisfy 
 - **RTL & Logical CSS (`IT019`):** Use CSS logical properties (`padding-inline-*`, `margin-inline-*`, `border-inline-*`, `inset-inline-*`, `text-align: start|end`) instead of physical `left`/`right` properties; mirror directional icons with `.it-icon-rtl-mirror` under `[dir="rtl"]`.
 - **Keyboard, Focus & ARIA (`IT020`):** No positive `tabindex`, no `aria-disabled` on roleless `<div>`/`<span>`, and no `onclick` on non-interactive tags without `onkeydown`/`onkeyup` + semantic `role`. Modals/drawers trap & restore focus and close on `Escape`; confirm dialogs use `role="alertdialog"` with safe default focus; radio groups/tabs/menus use roving `tabindex`; hotkey inputs never trap bare `Tab`; slide-to-confirm provides a single-pointer assist fallback (WCAG 2.5.7); tooltips link `aria-describedby` and remain hoverable (`>= 120ms` grace, WCAG 1.4.13); live regions are never nested and banners/error cards default to non-interrupting (`live: false`).
 
+### 1.2 Reuse-First Policy (80–90% Rule, `IT023`)
+
+- **Hunt before creating:** Before creating any new `It*` component or bespoke CSS class, search `ai/manifest.json` for an existing canonical primitive covering **80–90%** of the requirement. Prefer composing or extending an existing primitive via optional slots, variants, or props over introducing a duplicate component.
+- **`IT023` (`prefer-canonical-component`):** Flags app-local component class reimplementations and raw HTML/ARIA equivalents lacking canonical `.it-*` classes. Defaults to `warn` in consumer repos, enforced as `error` in `idle-theme`'s `.idle-theme-check.toml`, and supports `[rules]` overrides plus targeted `idle-theme-allow: IT023` comments.
+- **Automated parity gates:** Workspace test suites verify exact parity between `ai/manifest.json` and `idle-theme-dioxus` root exports, Studio gallery category coverage (with zero stale `v1`/`v2` duplicates), and TS bridge export uniqueness.
+
 ## 2. Workspace Disk Hygiene & Standalone Release Packaging
 
 - **Dev profile (`Cargo.toml`):** `[profile.dev]` uses `debug = "line-tables-only"` and `[profile.dev.package."*"]` uses `debug = 0` to keep active-development `target/debug/` compact.

@@ -115,11 +115,6 @@
   margin-inline-start: auto;
 }
 
-.it-error-title,
-.it-error-desc {
-  overflow-wrap: break-word;
-}
-
 .it-banner {
   flex-wrap: wrap;
   min-width: 0;
@@ -291,20 +286,17 @@
 [dir="rtl"] .it-banner.is-warn { box-shadow: inset -3px 0 0 var(--it-status-warn); }
 [dir="rtl"] .it-banner.is-danger { box-shadow: inset -3px 0 0 var(--it-status-danger); }
 
-.it-empty > .it-icon,
-.it-error-state > .it-icon {
+.it-empty > .it-icon {
   box-sizing: content-box;
   padding: var(--it-space-2);
   border-radius: var(--it-radius-md);
-}
-.it-empty > .it-icon {
   background: var(--it-bg-elevated);
   border: 1px solid var(--it-border-subtle);
   color: var(--it-text-secondary);
 }
-.it-error-state > .it-icon {
+.it-empty.is-error > .it-icon {
   background: var(--it-status-danger-soft);
-  border: 1px solid color-mix(in oklch, var(--it-status-danger) 32%, transparent);
+  border-color: color-mix(in oklch, var(--it-status-danger) 32%, transparent);
   color: var(--it-status-danger);
 }
 

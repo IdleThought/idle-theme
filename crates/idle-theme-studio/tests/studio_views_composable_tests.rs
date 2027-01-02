@@ -162,16 +162,17 @@ fn composable_specimens_render_under_semantic_categories_dark_and_light() {
         (GalleryCategory::AppShell, &["it-page-header", "it-toolbar"]),
         (
             GalleryCategory::Containers,
-            &["it-tile", "it-tile-head", "it-kpi"],
+            &[
+                "it-tile",
+                "it-tile-head",
+                "it-kpi",
+                "it-form-grid",
+                "it-expandable-preview",
+            ],
         ),
         (
             GalleryCategory::Controls,
-            &[
-                "it-form-grid",
-                "it-field",
-                "it-setting-row",
-                "it-slide-confirm",
-            ],
+            &["it-field", "it-setting-row", "it-slide-confirm"],
         ),
         (
             GalleryCategory::Feedback,
@@ -193,7 +194,10 @@ fn composable_specimens_render_under_semantic_categories_dark_and_light() {
                 "it-chart-crosshair",
                 "it-chart-hover-card",
                 "data-it-auto-scroll=\"true\"",
-                "Composable console mounted.",
+                "Mounted (Crisp).",
+                "it-md",
+                "it-md-code-block",
+                "it-md-table",
             ],
         ),
     ];
@@ -242,14 +246,13 @@ fn agent_workflows_gallery_renders_all_eight_primitives_app_agnostically() {
         "it-turn-bar",
         "it-pipeline",
         "it-blocking-notice",
-        "it-repo-sidebar",
         "it-clip-preview",
         "Capture Storyboard",
         "studio-media-viewport",
         "Offline preview",
         "data-it-icon=\"video\"",
         "it-dot",
-        "it-timeline",
+        "it-auto-scroll",
         "it-msg is-role-assistant",
         "it-msg is-role-worker",
         "it-composer",
@@ -370,7 +373,7 @@ fn ContextMenuHarness(props: ContextMenuHarnessProps) -> Element {
             ComponentGalleryPanel {
                 state,
                 init: GalleryInit {
-                    category: GalleryCategory::Controls,
+                    category: GalleryCategory::Feedback,
                     context_menu_open: true,
                     ..GalleryInit::default()
                 },
@@ -403,6 +406,7 @@ fn gallery_context_menu_specimen_renders_slider_detent_and_voice_items() {
         "role=\"menuitemcheckbox\"",
         "Local Mute",
         "it-context-menu-divider",
+        "it-context-menu-control",
         "it-menu-item is-danger",
         "Disconnect Call",
     ] {
@@ -425,12 +429,6 @@ fn agent_workflows_rich_showcase_renders_dark_and_light() {
         "Explored 15 files",
         "Reading lint_advisory_suppress.rs",
         "Verified 4 checks",
-        "it-expandable-preview",
-        "Implementation Plan",
-        "Short Response",
-        "it-md",
-        "it-md-code-block",
-        "it-md-table",
         "it-dropzone",
         "it-attachment-strip",
         "it-attachment-chip",

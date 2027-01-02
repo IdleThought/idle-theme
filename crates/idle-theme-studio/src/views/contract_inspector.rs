@@ -1,13 +1,12 @@
-//! View 7 (`Guardrail Contract Inspector`): live KPIs, `IT001`-`IT022` matrix, and namespaces.
+//! View 7 (`Guardrail Contract Inspector`): live KPIs, `IT001`-`IT023` matrix, and namespaces.
 
 use dioxus::prelude::*;
 use idle_theme_check::LintRuleId;
 use idle_theme_core::{BUILTIN_SWATCHES, BUILTIN_THEMES};
 use idle_theme_css::{DEFINED_IT_CLASSES, DEFINED_IT_VARS};
 use idle_theme_dioxus::{
-    ItBadge, ItCard, ItDataTable, ItEmptyState, ItKpiTile, ItKpiVariant, ItPanel, ItSearchInput,
-    ItSegmented, ItSegmentedOption, ItTabBar, ItTabItem, ItTabVariant, ItTableColumn, ItTableRow,
-    ItTone,
+    ItBadge, ItCard, ItCardVariant, ItEmptyState, ItKpiTile, ItKpiVariant, ItSearchInput,
+    ItSegmented, ItSegmentedOption, ItTabBar, ItTabItem, ItTabVariant, ItTable, ItTone,
 };
 use idle_theme_icons::{ALL_ICONS, IconGroup, IconId};
 
@@ -76,9 +75,10 @@ pub fn ContractInspectorPanel(state: Signal<StudioState>, init: ContractInspecto
 
     rsx! {
         div { class: "studio-view-stack",
-            ItPanel {
+            ItCard {
+                variant: ItCardVariant::Plain,
                 heading: "Guardrail Contract Inspector".to_string(),
-                description: "Live read-only audit dashboard powered directly by idle-theme-check (in-memory manifest generation, IT001-IT022 rules, optional namespaces, and SHA-256 digests).".to_string(),
+                subtitle: "Live read-only audit dashboard powered directly by idle-theme-check (in-memory manifest generation, IT001-IT023 rules, optional namespaces, and SHA-256 digests).".to_string(),
                 actions: rsx! {
                     ItBadge {
                         tone: if wcag_ok { ItTone::Safe } else { ItTone::Danger },
@@ -121,7 +121,7 @@ pub fn ContractInspectorPanel(state: Signal<StudioState>, init: ContractInspecto
                     ItKpiTile {
                         label: "Guardrail Rules".to_string(),
                         value: LintRuleId::ALL.len().to_string(),
-                        delta: "IT001-IT022 active".to_string(),
+                        delta: "IT001-IT023 active".to_string(),
                         variant: if wcag_ok { ItKpiVariant::Safe } else { ItKpiVariant::Danger },
                     }
                 }
@@ -162,41 +162,16 @@ fn RuleMatrixSection(
     let total_count = GUARDRAIL_RULES.len();
     let warn_count = GUARDRAIL_RULES.iter().filter(|m| m.matches_warn).count();
     let err_count = total_count.saturating_sub(warn_count);
-    let columns = vec![
-        col("code", "Rule", false),
-        col("slug", "Slug", false),
-        col("severity", "Default Severity", false),
-        col("scope", "Enforcement Scope", false),
-        col("rationale", "Rationale", false),
-        col("escape", "Allowlist / Config", false),
-    ];
-    let rows: Vec<ItTableRow> = filtered
-        .iter()
-        .map(|meta| ItTableRow {
-            id: meta.rule.as_str().to_string(),
-            cells: vec![
-                meta.rule.as_str().to_string(),
-                meta.rule.slug().to_string(),
-                meta.default_severity.to_string(),
-                meta.scope.to_string(),
-                meta.rationale.to_string(),
-                meta.escape_hatch.to_string(),
-            ],
-            is_child: false,
-            expandable: false,
-            expanded: false,
-        })
-        .collect();
     let sev_opts = vec![
         seg("all", &format!("All ({total_count})")),
         seg("error", &format!("Error ({err_count})")),
         seg("warn", &format!("Warn ({warn_count})")),
     ];
 
-    let rules_label = format!("{} / {total_count} rules", rows.len());
+    let rules_label = format!("{} / {total_count} rules", filtered.len());
     rsx! {
         ItCard {
-            heading: "Guardrail Rule Matrix (IT001-IT022)".to_string(),
+            heading: "Guardrail Rule Matrix (IT001-IT023)".to_string(),
             actions: rsx! {
                 ItBadge { tone: ItTone::Neutral,
                     span { class: "it-num", "{rules_label}" }
@@ -220,17 +195,37 @@ fn RuleMatrixSection(
                         },
                     }
                 }
-                ItDataTable {
-                    columns,
-                    rows,
-                    sticky_header: true,
-                    empty: rsx! {
-                        ItEmptyState {
-                            icon: IconId::Search,
-                            heading: "No guardrail rules match".to_string(),
-                            description: format!("Clear the search query or switch the severity filter back to All ({total_count})."),
+                if filtered.is_empty() {
+                    ItEmptyState {
+                        icon: IconId::Search,
+                        heading: "No guardrail rules match".to_string(),
+                        description: format!("Clear the search query or switch the severity filter back to All ({total_count})."),
+                    }
+                } else {
+                    ItTable { sticky_header: true, aria_label: "Guardrail rules".to_string(),
+                        thead {
+                            tr {
+                                th { scope: "col", "Rule" }
+                                th { scope: "col", "Slug" }
+                                th { scope: "col", "Default Severity" }
+                                th { scope: "col", "Enforcement Scope" }
+                                th { scope: "col", "Rationale" }
+                                th { scope: "col", "Allowlist / Config" }
+                            }
                         }
-                    },
+                        tbody {
+                            for meta in filtered {
+                                tr { key: "{meta.rule.as_str()}",
+                                    td { "{meta.rule.as_str()}" }
+                                    td { "{meta.rule.slug()}" }
+                                    td { "{meta.default_severity}" }
+                                    td { "{meta.scope}" }
+                                    td { "{meta.rationale}" }
+                                    td { "{meta.escape_hatch}" }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -337,14 +332,5 @@ fn seg(value: &str, label: &str) -> ItSegmentedOption {
         label: label.to_string(),
         icon: None,
         disabled: false,
-    }
-}
-
-fn col(key: &str, label: &str, numeric: bool) -> ItTableColumn {
-    ItTableColumn {
-        key: key.to_string(),
-        label: label.to_string(),
-        sortable: false,
-        numeric,
     }
 }

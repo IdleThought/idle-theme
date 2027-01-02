@@ -1,10 +1,10 @@
-//! Static `IT001`-`IT022` guardrail rule metadata and filtering helpers for View 7.
+//! Static `IT001`-`IT023` guardrail rule metadata and filtering helpers for View 7.
 
 use idle_theme_check::LintRuleId;
 
 use crate::snippets::contains_ascii_ci;
 
-/// Severity filter applied to the `IT001`-`IT022` guardrail rule matrix.
+/// Severity filter applied to the `IT001`-`IT023` guardrail rule matrix.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum RuleSeverityFilter {
     #[default]
@@ -35,7 +35,7 @@ impl RuleSeverityFilter {
     }
 }
 
-/// Metadata row describing one mechanical lint rule (`IT001`-`IT022`).
+/// Metadata row describing one mechanical lint rule (`IT001`-`IT023`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct GuardrailRuleMeta {
     pub rule: LintRuleId,
@@ -64,8 +64,8 @@ const fn rule_meta(
     }
 }
 
-/// Complete ordered catalog of all 22 static guardrail rules (`IT001`-`IT022`).
-pub const GUARDRAIL_RULES: [GuardrailRuleMeta; 22] = [
+/// Complete ordered catalog of all 23 static guardrail rules (`IT001`-`IT023`).
+pub const GUARDRAIL_RULES: [GuardrailRuleMeta; 23] = [
     rule_meta(
         LintRuleId::It001,
         "error",
@@ -241,6 +241,14 @@ pub const GUARDRAIL_RULES: [GuardrailRuleMeta; 22] = [
         "Cargo.toml & Cargo.lock",
         "Enforces configurable [cargo_deps] version pins, workspace inheritance, toolchain parity, and optional lockfile duplicate checks.",
         "[cargo_deps] / [rules] / # idle-theme-allow: IT022",
+    ),
+    rule_meta(
+        LintRuleId::It023,
+        "warn (advisory)",
+        true,
+        "CSS, RSX, HTML, TS/JS",
+        "Reuse-first check: flags app-local component reimplementations when an 80-90% canonical It* primitive exists in ai/manifest.json.",
+        "[rules] / idle-theme-allow: IT023",
     ),
 ];
 

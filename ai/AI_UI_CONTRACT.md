@@ -1,7 +1,7 @@
 # idle-theme AI UI Contract
 
-- Version: `0.2.14` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`
-- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `102` icons / `37` groups, `180` vars, `469` classes).
+- Version: `0.3.0` | MSRV: `1.95` | Edition: `2024` | Generator: `idle-theme-check export-contract`
+- Machine catalog: `ai/manifest.json` (`16` themes, `11` swatches, `102` icons / `37` groups, `180` vars, `451` classes).
 
 ## Top 10 Non-Negotiable UI Rules
 
@@ -63,11 +63,11 @@
 ## Canonical Components (by Category)
 
 - **Actions & Controls:** `ItButton`, `ItButtonGroup`, `ItIconButton`, `ItThemeToggle`, `ItSegmented`, `ItSwitch`, `ItCheckbox`, `ItRadioGroup`, `ItRadioCard`, `ItInput`, `ItSearchInput`, `ItTextarea`, `ItSelect`, `ItSlider`, `ItSlideToConfirm`, `ItColorPicker`, `ItField`, `ItSettingRow`, `ItHotkeyInput`, `ItSecretInput`
-- **Agent & Workflows:** `ItTurnStatusBar`, `ItConversationTimeline`, `ItAgentMessage`, `ItPromptComposer`, `ItPhasePipeline`, `ItBlockingNotice`, `ItVideoClipPreview`, `ItRepoPinSidebar`, `ItRepoNavItem`, `ItDualAgentWorkspace`, `ItAgentPaneHeader`, `ItComposerTargetBar`, `ItAgentActivityStream`, `ItThinkingBlock`, `ItPlanChecklist`, `ItToolActivityRow`, `ItLiveHeartbeatStrip`, `ItAutoScrollPane`, `ItToolActivityGroup`, `ItAttachmentDropZone`, `ItAttachmentChip`, `ItDeliveryReceipt`
-- **App Shell:** `ItAppShell`, `ItTopBar`, `ItSidebar`, `ItStatusFooter`, `ItContextualStrip`, `ItSplitPane`, `ItSettingsShell`, `ItPageHeader`, `ItToolbar`, `ItNavLinkFrame`, `ItNavItemContent`, `ItSmartContextMenuGuard`
-- **Containers:** `ItCard`, `ItPanel`, `ItKpiTile`, `ItDisclosure`, `ItTabBar`, `ItTile`, `ItTileHeader`, `ItFormGrid`, `ItExpandablePreview`
-- **Data & Media:** `ItDataTable`, `ItList`, `ItKeyValueStrip`, `ItBadge`, `ItStatusDot`, `ItProgressBar`, `ItChartFrame`, `ItMediaFrame`, `ItLogConsole`, `ItTable`, `ItSortHeader`, `ItTableEmptyRow`, `ItChartLegend`, `ItChartYAxis`, `ItLevelMeter`, `ItAvatar`, `ItChip`, `ItMarkdownView`, `ItStatusRow`
-- **Feedback & Overlays:** `ItModal`, `ItDrawer`, `ItInfoTip`, `ItTooltip`, `ItPopover`, `ItOverlayBounds`, `ItToast`, `ItBanner`, `ItEmptyState`, `ItErrorState`, `ItSpinner`, `ItSkeleton`, `ItConfirmModal`, `ItInlineConfirm`, `ItContextMenu`, `ItContextMenuSection`, `ItContextMenuItem`, `ItContextMenuDivider`, `ItContextMenuControlRow`, `ItContextMenuSliderRow`
+- **Agent & Workflows:** `ItTurnStatusBar`, `ItAgentMessage`, `ItPromptComposer`, `ItPhasePipeline`, `ItBlockingNotice`, `ItVideoClipPreview`, `ItRepoNavItem`, `ItDualAgentWorkspace`, `ItAgentPaneHeader`, `ItComposerTargetBar`, `ItAgentActivityStream`, `ItThinkingBlock`, `ItPlanChecklist`, `ItToolActivityRow`, `ItLiveHeartbeatStrip`, `ItAutoScrollPane`, `ItToolActivityGroup`, `ItAttachmentDropZone`, `ItAttachmentChip`, `ItDeliveryReceipt`
+- **App Shell:** `ItAppShell`, `ItTopBar`, `ItSidebar`, `ItStatusFooter`, `ItContextualStrip`, `ItSplitPane`, `ItSettingsShell`, `ItPageHeader`, `ItToolbar`, `ItNavGroup`, `ItNavItem`, `ItNavLinkFrame`, `ItNavItemContent`, `ItSmartContextMenuGuard`
+- **Containers:** `ItCard`, `ItKpiTile`, `ItDisclosure`, `ItTabBar`, `ItTile`, `ItTileHeader`, `ItFormGrid`, `ItExpandablePreview`
+- **Data & Media:** `ItList`, `ItListRow`, `ItKeyValueStrip`, `ItBadge`, `ItStatusDot`, `ItProgressBar`, `ItChartFrame`, `ItMediaFrame`, `ItLogConsole`, `ItTable`, `ItSortHeader`, `ItTableEmptyRow`, `ItChartLegend`, `ItChartYAxis`, `ItLevelMeter`, `ItAvatar`, `ItChip`, `ItMarkdownView`, `ItStatusRow`
+- **Feedback & Overlays:** `ItModal`, `ItDrawer`, `ItInfoTip`, `ItTooltip`, `ItPopover`, `ItOverlayBounds`, `ItToastStack`, `ItToast`, `ItBanner`, `ItEmptyState`, `ItSpinner`, `ItSkeleton`, `ItConfirmModal`, `ItInlineConfirm`, `ItContextMenu`, `ItContextMenuSection`, `ItContextMenuItem`, `ItContextMenuDivider`, `ItContextMenuControlRow`, `ItContextMenuSliderRow`
 - **Provider & Icons:** `ItThemeProvider`, `ItDensityZone`, `ItIcon`
 - **Settings:** `ItAppearanceSettingsPanel`
 
@@ -88,7 +88,7 @@
 
 App-specific domain variables belong in each consuming repository's `.idle-theme-check.toml` allowlists.
 
-## Guardrail Rules (`IT001`-`IT022`)
+## Guardrail Rules (`IT001`-`IT023`)
 
 - `IT001`: `no-raw-colors` (fix: `manual`)
 - `IT002`: `no-raw-dimensions` (fix: `unsafe`)
@@ -112,7 +112,8 @@ App-specific domain variables belong in each consuming repository's `.idle-theme
 - `IT020`: `interactive-keyboard-parity` (fix: `manual`)
 - `IT021`: `focus-visible-shadow-guard` (fix: `unsafe`)
 - `IT022`: `cargo-dependency-drift` (fix: `manual`)
-- Tier 3 advisory rules `IT013`-`IT017` and M3/WCAG/APG/HIG standards rules `IT018`-`IT021` default to `warn` for non-breaking consumer upgrades (enforced as `error` in `idle-theme`'s `.idle-theme-check.toml`), support `[rules]` overrides (`"off" | "warn" | "error"`), and support targeted single-line `idle-theme-allow: IT0XX` comments.
+- `IT023`: `prefer-canonical-component` (fix: `manual`)
+- Tier 3 advisory rules `IT013`-`IT017`, `IT023` (`prefer-canonical-component`), and M3/WCAG/APG/HIG standards rules `IT018`-`IT021` default to `warn` for non-breaking consumer upgrades (enforced as `error` in `idle-theme`'s `.idle-theme-check.toml`), support `[rules]` overrides (`"off" | "warn" | "error"`), and support targeted single-line `idle-theme-allow: IT0XX` comments.
 - `IT022` (`cargo-dependency-drift`) is opt-in via `[cargo_deps]` in `.idle-theme-check.toml` (inactive for unconfigured consumers; supports `edition`, `rust_version`, `resolver`, `require_workspace_inheritance`, `idle_theme_tag`, `pinned_versions`, `min_versions`, `check_lockfile = "off" | "warn" | "error"`, and `# idle-theme-allow: IT022`).
 
 ## Auto-Fix & AI JSON Report
@@ -132,6 +133,10 @@ App-specific domain variables belong in each consuming repository's `.idle-theme
 
 - Desktop WebView2 hosts MUST configure `with_disable_context_menu(false)` so native spellcheck suggestions (`Add to dictionary`, `Cut`/`Copy`/`Paste`) appear inside `ItTextarea` (`spellcheck: Some(true)` default) and `ItInput` (`spellcheck: Option<bool>`).
 - `ItAppShell` mounts `ItSmartContextMenuGuard` by default to suppress browser chrome on non-editable UI while preserving native menus inside `textarea`, `input`, `[contenteditable="true"]`, active non-empty text selections, and `[data-it-context-menu]` surfaces.
+
+## Reuse-First Policy (80-90% Rule, `IT023`)
+
+- Before creating a new `It*` component or bespoke CSS class, hunt `ai/manifest.json` for an existing canonical primitive covering **80-90%** of the requirement. Prefer composing or extending an existing primitive via optional slots, variants, or props instead of duplicating it.
 
 ## Stop-and-Propose Protocol
 

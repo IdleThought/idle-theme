@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="9. Release: Publish Patch &amp; Upgrade Apps" type="CargoCommandRunConfiguration" factoryName="Cargo Command">
-    <option name="buildProfileId" value="release" />
+    <option name="buildProfileId" value="dev" />
     <option name="command" value="run --package xtask -- publish --bump patch --upgrade-consumers" />
     <option name="workingDirectory" value="file://$PROJECT_DIR$" />
     <envs />

@@ -13,9 +13,9 @@ use crate::tooltip::wrap_optional_tooltip;
 use crate::util::{bool_attr, join_classes};
 
 pub use crate::controls_choices::{ItCheckbox, ItRadioCard, ItRadioGroup, ItSwitch};
-pub use crate::controls_segmented::{
-    ItSegmentOption, ItSegmented, ItSegmentedOption, next_enabled_segment_value,
-};
+#[expect(deprecated, reason = "Keep deprecated alias through 0.3.x")]
+pub use crate::controls_segmented::ItSegmentOption;
+pub use crate::controls_segmented::{ItSegmented, ItSegmentedOption, next_enabled_segment_value};
 pub use crate::theme_toggle::{
     ItThemeToggle, theme_toggle_icon, theme_toggle_label, toggled_theme_kind,
 };

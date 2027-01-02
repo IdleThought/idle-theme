@@ -129,7 +129,24 @@
   color: var(--it-text-muted);
 }
 
-/* ItCard v2 header title-group and subtitle */
+/* ItCard header title-group, subtitle, and plain borderless variant */
+.it-card.is-plain {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
+.it-disclosure-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--it-space-2);
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
 .it-card-title-group {
   display: flex;
   flex-direction: column;

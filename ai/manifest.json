@@ -405,28 +405,8 @@
         "elevated",
         "hero",
         "dashed",
-        "accent"
-      ]
-    },
-    {
-      "aria_requirements": "Structured section panel with optional heading.",
-      "category": "Containers",
-      "css_classes": [
-        ".it-panel",
-        ".it-panel-head",
-        ".it-panel-title",
-        ".it-panel-desc"
-      ],
-      "id": "ItPanel",
-      "sizes": [
-        "comfortable",
-        "compact"
-      ],
-      "states": [
-        "default"
-      ],
-      "variants": [
-        "default"
+        "accent",
+        "plain"
       ]
     },
     {
@@ -456,11 +436,12 @@
       ]
     },
     {
-      "aria_requirements": "Uses native <details>/<summary> for keyboard toggling with optional trailing slot.",
+      "aria_requirements": "Uses native <details>/<summary> for keyboard toggling with optional leading and trailing slots.",
       "category": "Containers",
       "css_classes": [
         ".it-disclosure",
         ".it-disclosure-summary",
+        ".it-disclosure-lead",
         ".it-disclosure-trailing",
         ".it-disclosure-body",
         ".it-disclosure-chevron"
@@ -602,7 +583,7 @@
       ]
     },
     {
-      "aria_requirements": "Uses role=\"radiogroup\", role=\"radio\", aria-checked, roving tabindex, and Arrow/Home/End keyboard navigation; supports ItSegmentOption::new builders.",
+      "aria_requirements": "Uses role=\"radiogroup\", role=\"radio\", aria-checked, roving tabindex, and Arrow/Home/End keyboard navigation; supports ItSegmentedOption::new builders.",
       "category": "Actions & Controls",
       "css_classes": [
         ".it-segmented",
@@ -892,15 +873,33 @@
       ]
     },
     {
-      "aria_requirements": "Uses <table scope=\"col\">, aria-sort, and .it-num.",
+      "aria_requirements": "Semantic list container hosting ItListRow items.",
       "category": "Data & Media",
       "css_classes": [
-        ".it-table-wrap",
-        ".it-table",
-        ".it-th-btn",
-        ".it-tr-child"
+        ".it-list"
       ],
-      "id": "ItDataTable",
+      "id": "ItList",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
+      "aria_requirements": "Structured <li> row; interactive rows add role=\"button\", tabindex=\"0\", and Enter/Space activation.",
+      "category": "Data & Media",
+      "css_classes": [
+        ".it-list-row",
+        ".it-list-row-main",
+        ".it-list-row-sub",
+        ".it-list-row-meta"
+      ],
+      "id": "ItListRow",
       "sizes": [
         "comfortable",
         "compact"
@@ -912,30 +911,8 @@
       ],
       "variants": [
         "default",
-        "sticky-header"
-      ]
-    },
-    {
-      "aria_requirements": "Semantic list container with structured row slots.",
-      "category": "Data & Media",
-      "css_classes": [
-        ".it-list",
-        ".it-list-row",
-        ".it-list-row-main",
-        ".it-list-row-sub",
-        ".it-list-row-meta"
-      ],
-      "id": "ItList",
-      "sizes": [
-        "comfortable",
-        "compact"
-      ],
-      "states": [
-        "default",
-        "hover"
-      ],
-      "variants": [
-        "default"
+        "interactive",
+        "active"
       ]
     },
     {
@@ -1251,10 +1228,26 @@
       ]
     },
     {
+      "aria_requirements": "Fixed bottom-right role=\"region\" aria-label=\"Notifications\" host for ItToast items (live regions live on each toast body).",
+      "category": "Feedback & Overlays",
+      "css_classes": [
+        ".it-toast-stack"
+      ],
+      "id": "ItToastStack",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default"
+      ]
+    },
+    {
       "aria_requirements": "Uses role=\"status\" or role=\"alert\" for danger.",
       "category": "Feedback & Overlays",
       "css_classes": [
-        ".it-toast-stack",
         ".it-toast",
         ".it-toast-thumb",
         ".it-toast-content",
@@ -1301,7 +1294,7 @@
       ]
     },
     {
-      "aria_requirements": "Displays IconId, title, description, and CTA slot.",
+      "aria_requirements": "Displays IconId, title, description, optional retry button, and CTA slot; error variant uses role=\"region\" or opt-in live role=\"alert\".",
       "category": "Feedback & Overlays",
       "css_classes": [
         ".it-empty",
@@ -1314,30 +1307,12 @@
         "compact"
       ],
       "states": [
-        "default"
+        "default",
+        "live"
       ],
       "variants": [
-        "default"
-      ]
-    },
-    {
-      "aria_requirements": "Uses role=\"alert\" with actionable recovery slot.",
-      "category": "Feedback & Overlays",
-      "css_classes": [
-        ".it-error-state",
-        ".it-error-title",
-        ".it-error-desc"
-      ],
-      "id": "ItErrorState",
-      "sizes": [
-        "comfortable",
-        "compact"
-      ],
-      "states": [
-        "default"
-      ],
-      "variants": [
-        "default"
+        "default",
+        "error"
       ]
     },
     {
@@ -1602,6 +1577,53 @@
       ]
     },
     {
+      "aria_requirements": "Grouped section inside ItSidebar using role=\"group\" with optional role=\"separator\" divider.",
+      "category": "App Shell",
+      "css_classes": [
+        ".it-nav-group",
+        ".it-nav-group-label",
+        ".it-nav-divider"
+      ],
+      "id": "ItNavGroup",
+      "sizes": [
+        "default"
+      ],
+      "states": [
+        "default"
+      ],
+      "variants": [
+        "default",
+        "divider"
+      ]
+    },
+    {
+      "aria_requirements": "Individual navigation button inside ItNavGroup with aria-current=\"page\" and automatic collapsed right tooltip.",
+      "category": "App Shell",
+      "css_classes": [
+        ".it-nav-item",
+        ".it-nav-label",
+        ".it-nav-badge"
+      ],
+      "id": "ItNavItem",
+      "sizes": [
+        "comfortable",
+        "compact"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus-visible",
+        "disabled"
+      ],
+      "variants": [
+        "expanded",
+        "collapsed",
+        "active",
+        "disabled"
+      ]
+    },
+    {
       "aria_requirements": "Wraps router links or buttons with a right-placed ItTooltip when collapsed without nesting <button> in <a>.",
       "category": "App Shell",
       "css_classes": [
@@ -1700,7 +1722,8 @@
       "category": "Data & Media",
       "css_classes": [
         ".it-table-wrap",
-        ".it-table"
+        ".it-table",
+        ".it-tr-child"
       ],
       "id": "ItTable",
       "sizes": [
@@ -2084,29 +2107,6 @@
       ]
     },
     {
-      "aria_requirements": "Uses role=\"log\", aria-label, tabindex=\"0\", overscroll-behavior: contain, and jump-to-latest button.",
-      "category": "Agent & Workflows",
-      "css_classes": [
-        ".it-timeline",
-        ".it-timeline-scroll",
-        ".it-timeline-track",
-        ".it-timeline-jump-btn"
-      ],
-      "id": "ItConversationTimeline",
-      "sizes": [
-        "comfortable",
-        "compact"
-      ],
-      "states": [
-        "default",
-        "empty"
-      ],
-      "variants": [
-        "auto-follow",
-        "pinned"
-      ]
-    },
-    {
       "aria_requirements": "Semantic <article> with aria-label, logical border-inline-start accent, and zero backdrop-filter.",
       "category": "Agent & Workflows",
       "css_classes": [
@@ -2252,36 +2252,6 @@
       ]
     },
     {
-      "aria_requirements": "Composes ItSidebar with aria-current=\"page\" on active repo, sibling Pin button, and collapsed tooltips.",
-      "category": "Agent & Workflows",
-      "css_classes": [
-        ".it-repo-sidebar",
-        ".it-repo-sidebar-head",
-        ".it-repo-row",
-        ".it-repo-row-main",
-        ".it-repo-row-copy",
-        ".it-repo-row-name",
-        ".it-repo-row-meta",
-        ".it-repo-pin-btn"
-      ],
-      "id": "ItRepoPinSidebar",
-      "sizes": [
-        "comfortable",
-        "compact"
-      ],
-      "states": [
-        "default",
-        "hover",
-        "active",
-        "focus-visible",
-        "disabled"
-      ],
-      "variants": [
-        "expanded",
-        "collapsed"
-      ]
-    },
-    {
       "aria_requirements": "Two-row repo card with aria-current=\"page\", sibling trailing slot, and ItTooltip only when collapsed or long.",
       "category": "Agent & Workflows",
       "css_classes": [
@@ -2291,7 +2261,9 @@
         ".it-repo-nav-name",
         ".it-repo-nav-meta",
         ".it-repo-nav-pill",
-        ".it-repo-nav-trailing"
+        ".it-repo-nav-trailing",
+        ".it-repo-sidebar",
+        ".it-repo-sidebar-head"
       ],
       "id": "ItRepoNavItem",
       "sizes": [
@@ -2416,16 +2388,16 @@
       ]
     },
     {
-      "aria_requirements": "Native <details>/<summary> reasoning disclosure on calm neutral surfaces with Sparkles icon, pulsing dot only while streaming, and RTL chevron.",
+      "aria_requirements": "Composes ItDisclosure (Card variant) on calm neutral surfaces with Sparkles icon, pulsing dot only while streaming, and RTL chevron.",
       "category": "Agent & Workflows",
       "css_classes": [
         ".it-thinking",
-        ".it-thinking-summary",
-        ".it-thinking-lead",
-        ".it-thinking-title",
-        ".it-thinking-meta",
-        ".it-thinking-chevron",
-        ".it-thinking-body"
+        ".it-disclosure",
+        ".it-disclosure-summary",
+        ".it-disclosure-lead",
+        ".it-disclosure-trailing",
+        ".it-disclosure-chevron",
+        ".it-disclosure-body"
       ],
       "id": "ItThinkingBlock",
       "sizes": [
@@ -2713,10 +2685,12 @@
       ]
     },
     {
-      "aria_requirements": "Compact status pill/receipt with optional icon, tabular detail/count, tooltip, and opt-in role=\"status\".",
+      "aria_requirements": "Composes ItBadge with optional icon, tabular detail/count, tooltip, and opt-in role=\"status\".",
       "category": "Agent & Workflows",
       "css_classes": [
         ".it-delivery-receipt",
+        ".it-badge",
+        ".it-badge-text",
         ".it-delivery-receipt-label",
         ".it-delivery-receipt-sep",
         ".it-delivery-receipt-detail",
@@ -3998,7 +3972,7 @@
       "slug": "bot"
     }
   ],
-  "idle_theme_version": "0.2.14",
+  "idle_theme_version": "0.3.0",
   "lint_rule_catalog": [
     {
       "default_severity": "error",
@@ -4153,6 +4127,13 @@
       "id": "IT022",
       "slug": "cargo-dependency-drift",
       "summary": "Enforce configured [cargo_deps] Cargo.toml version/pin/inheritance and Cargo.lock policies."
+    },
+    {
+      "default_severity": "warning",
+      "fix_safety": "manual",
+      "id": "IT023",
+      "slug": "prefer-canonical-component",
+      "summary": "Reuse existing canonical It* components/classes (80-90% fit) instead of reimplementing app-local primitives."
     }
   ],
   "lint_rules": [
@@ -4177,7 +4158,8 @@
     "IT019",
     "IT020",
     "IT021",
-    "IT022"
+    "IT022",
+    "IT023"
   ],
   "msrv": "1.95",
   "schema_version": "1.0.0",
@@ -5888,6 +5870,7 @@
       "it-disclosure",
       "it-disclosure-body",
       "it-disclosure-chevron",
+      "it-disclosure-lead",
       "it-disclosure-summary",
       "it-disclosure-trailing",
       "it-dot",
@@ -5908,9 +5891,6 @@
       "it-empty",
       "it-empty-desc",
       "it-empty-title",
-      "it-error-desc",
-      "it-error-state",
-      "it-error-title",
       "it-expandable-badge",
       "it-expandable-content",
       "it-expandable-fade",
@@ -6070,12 +6050,6 @@
       "it-repo-nav-top",
       "it-repo-nav-trailing",
       "it-repo-nav-trigger",
-      "it-repo-pin-btn",
-      "it-repo-row",
-      "it-repo-row-copy",
-      "it-repo-row-main",
-      "it-repo-row-meta",
-      "it-repo-row-name",
       "it-repo-sidebar",
       "it-repo-sidebar-head",
       "it-root",
@@ -6174,12 +6148,6 @@
       "it-theme-card-strip",
       "it-theme-grid",
       "it-thinking",
-      "it-thinking-body",
-      "it-thinking-chevron",
-      "it-thinking-lead",
-      "it-thinking-meta",
-      "it-thinking-summary",
-      "it-thinking-title",
       "it-tile",
       "it-tile-actions",
       "it-tile-body",
@@ -6189,10 +6157,6 @@
       "it-tile-icon",
       "it-tile-title",
       "it-tile-title-group",
-      "it-timeline",
-      "it-timeline-jump-btn",
-      "it-timeline-scroll",
-      "it-timeline-track",
       "it-toast",
       "it-toast-actions",
       "it-toast-body",

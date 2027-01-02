@@ -1,19 +1,21 @@
-//! View 3 specimens for Category E (`Feedback & Overlays`).
+//! View 3 specimens for Category E (`Feedback & Overlays` — all 20 canonical manifest components).
 
 use dioxus::prelude::*;
 use idle_theme_dioxus::{
     ItAlertTone, ItBadge, ItBanner, ItButton, ItButtonGroup, ItButtonSize, ItButtonVariant, ItCard,
-    ItDrawer, ItDrawerMode, ItDrawerSide, ItEmptyState, ItErrorState, ItInfoTip, ItModal,
-    ItModalSize, ItPanel, ItPopover, ItSegmented, ItSegmentedOption, ItSkeleton, ItSkeletonShape,
-    ItSpinner, ItSpinnerSize, ItTone, ItTooltip,
+    ItCardVariant, ItConfirmModal, ItDrawer, ItDrawerMode, ItDrawerSide, ItEmptyState,
+    ItEmptyStateVariant, ItInfoTip, ItInlineConfirm, ItModal, ItModalSize, ItOverlayBounds,
+    ItPopover, ItSegmented, ItSegmentedOption, ItSkeleton, ItSkeletonShape, ItSpinner,
+    ItSpinnerSize, ItToast, ItToastStack, ItTone, ItTooltip,
 };
 use idle_theme_icons::IconId;
 
 use crate::state::StudioState;
 use crate::views::gallery::{GalleryControls, GalleryInit};
-use crate::views::gallery_composable::ConfirmAndRichInfoTipCard;
+use crate::views::gallery_feedback_overlays::ContextMenuShowcaseCard;
 
-/// Category E — Interactive modal, drawer, tooltip, InfoTip, popover, toasts, banners, states, loaders.
+/// Category E — Interactive modal, drawer, overlay bounds, tooltip, InfoTip, popover, context menu,
+/// confirm dialogs, toasts, banners, empty/error states, spinners, and skeletons.
 #[component]
 pub fn FeedbackOverlaysSection(
     state: Signal<StudioState>,
@@ -22,13 +24,18 @@ pub fn FeedbackOverlaysSection(
 ) -> Element {
     rsx! {
         div { class: "studio-stack-md",
-            ItPanel {
+            ItCard {
+                variant: ItCardVariant::Plain,
                 heading: "Feedback & Overlays".to_string(),
-                description: "Real interactive triggers for ItModal, ItDrawer, ItTooltip, ItInfoTip, ItPopover, global ItToastStack, banners, states, spinners, and skeletons.".to_string(),
-                OverlayTriggersCard { state, controls, init }
+                subtitle: "Real interactive triggers for ItModal, ItDrawer, ItOverlayBounds, ItTooltip, ItInfoTip, ItPopover, ItContextMenu, ItConfirmModal, ItInlineConfirm, ItToastStack, banners, states, spinners, and skeletons.".to_string(),
+                OverlayTriggersCard { state, controls, init: init.clone() }
+                ConfirmAndRichInfoTipCard {
+                    controls,
+                    init_confirm_modal_open: init.confirm_modal_open,
+                }
+                ContextMenuShowcaseCard { controls, init_context_menu_open: init.context_menu_open }
                 BannersAndStatesCard { state, controls }
                 LoadingIndicatorsCard {}
-                ConfirmAndRichInfoTipCard { controls }
             }
         }
     }
@@ -63,15 +70,15 @@ fn OverlayTriggersCard(
     };
 
     rsx! {
-        ItCard { heading: "Live Overlay Triggers & Global Toasts".to_string(),
+        ItCard { heading: "Live Overlay Triggers & ItToastStack".to_string(),
             div { class: "studio-stack-md",
                 div { class: "studio-gallery-row",
                     ItSegmented {
                         options: vec![
-                            seg("sm", "Sm"),
-                            seg("md", "Md"),
-                            seg("lg", "Lg"),
-                            seg("xl", "Xl"),
+                            ItSegmentedOption::new("sm", "Sm"),
+                            ItSegmentedOption::new("md", "Md"),
+                            ItSegmentedOption::new("lg", "Lg"),
+                            ItSegmentedOption::new("xl", "Xl"),
                         ],
                         value: modal_size_str(m_size).to_string(),
                         aria_label: "Modal size".to_string(),
@@ -85,7 +92,10 @@ fn OverlayTriggersCard(
                         "Open Modal"
                     }
                     ItSegmented {
-                        options: vec![seg("overlay", "Overlay"), seg("push", "Push")],
+                        options: vec![
+                            ItSegmentedOption::new("overlay", "Overlay"),
+                            ItSegmentedOption::new("push", "Push"),
+                        ],
                         value: d_mode_val.to_string(),
                         aria_label: "Drawer mode".to_string(),
                         on_change: move |v: String| {
@@ -93,7 +103,10 @@ fn OverlayTriggersCard(
                         },
                     }
                     ItSegmented {
-                        options: vec![seg("right", "Right"), seg("left", "Left")],
+                        options: vec![
+                            ItSegmentedOption::new("right", "Right"),
+                            ItSegmentedOption::new("left", "Left"),
+                        ],
                         value: d_side_val.to_string(),
                         aria_label: "Drawer side".to_string(),
                         on_change: move |v: String| {
@@ -108,45 +121,47 @@ fn OverlayTriggersCard(
                         if d_open { "Close Drawer" } else { "Open Drawer" }
                     }
                 }
-                div { class: "studio-gallery-row",
-                    ItTooltip {
-                        content: "Styled Single-Tooltip (no native tooltip attr)".to_string(),
-                        open: init.tooltip_open,
-                        ItButton {
-                            variant: ItButtonVariant::Default,
-                            size: controls.btn_size,
-                            disabled: controls.disabled,
-                            "Hover Tooltip"
-                        }
-                    }
-                    ItInfoTip {
-                        content: "Plane 2 floating InfoTip popover triggered by click or keyboard.".to_string(),
-                        aria_label: "InfoTip specimen".to_string(),
-                        open: init.infotip_open,
-                    }
-                    ItPopover {
-                        open: *popover_open.read(),
-                        aria_label: "Gallery popover specimen".to_string(),
-                        trigger: rsx! {
+                ItOverlayBounds {
+                    div { class: "studio-gallery-row",
+                        ItTooltip {
+                            content: "Styled Single-Tooltip (no native tooltip attr)".to_string(),
+                            open: init.tooltip_open,
                             ItButton {
-                                variant: ItButtonVariant::Ghost,
+                                variant: ItButtonVariant::Default,
                                 size: controls.btn_size,
                                 disabled: controls.disabled,
-                                onclick: move |_| {
-                                    let next = !*popover_open.read();
-                                    popover_open.set(next);
-                                },
-                                "Toggle Popover"
+                                "Hover Tooltip"
                             }
-                        },
-                        div { class: "studio-popover-stack",
-                            span { class: "studio-popover-title", "Popover Actions" }
-                            span { class: "it-settings-meta", "Leaf Plane 2 surface anchored to trigger." }
-                            ItButton {
-                                variant: ItButtonVariant::Primary,
-                                size: ItButtonSize::Sm,
-                                onclick: move |_| popover_open.set(false),
-                                "Done"
+                        }
+                        ItInfoTip {
+                            content: "Plane 2 floating InfoTip popover triggered by click or keyboard.".to_string(),
+                            aria_label: "InfoTip specimen".to_string(),
+                            open: init.infotip_open,
+                        }
+                        ItPopover {
+                            open: *popover_open.read(),
+                            aria_label: "Gallery popover specimen".to_string(),
+                            trigger: rsx! {
+                                ItButton {
+                                    variant: ItButtonVariant::Ghost,
+                                    size: controls.btn_size,
+                                    disabled: controls.disabled,
+                                    onclick: move |_| {
+                                        let next = !*popover_open.read();
+                                        popover_open.set(next);
+                                    },
+                                    "Toggle Popover"
+                                }
+                            },
+                            div { class: "studio-popover-stack",
+                                span { class: "studio-popover-title", "Popover Actions" }
+                                span { class: "it-settings-meta", "Leaf Plane 2 surface anchored to trigger." }
+                                ItButton {
+                                    variant: ItButtonVariant::Primary,
+                                    size: ItButtonSize::Sm,
+                                    onclick: move |_| popover_open.set(false),
+                                    "Done"
+                                }
                             }
                         }
                     }
@@ -174,15 +189,18 @@ fn OverlayTriggersCard(
                         }
                     }
                 }
+                ItToastStack { class: "studio-inline-toast-stack".to_string(),
+                    ItToast {
+                        tone: ItAlertTone::Safe,
+                        heading: "Static Toast Preview".to_string(),
+                        body: "Inline specimen rendered inside ItToastStack.".to_string(),
+                        progress_pct: 72.0,
+                    }
+                }
                 if d_open && matches!(d_mode, ItDrawerMode::Push) {
                     div { class: "studio-drawer-stage",
                         if matches!(d_side, ItDrawerSide::Left) {
-                            ItDrawer {
-                                open: true,
-                                heading: "Push Drawer (Left)".to_string(),
-                                mode: ItDrawerMode::Push,
-                                side: ItDrawerSide::Left,
-                                on_close: move |_| drawer_open.set(false),
+                            ItDrawer { open: true, heading: "Push Drawer (Left)".to_string(), mode: ItDrawerMode::Push, side: ItDrawerSide::Left, on_close: move |_| drawer_open.set(false),
                                 span { class: "it-settings-meta", "Inline push drawer reserving layout space beside content." }
                             }
                         }
@@ -191,12 +209,7 @@ fn OverlayTriggersCard(
                             span { class: "it-settings-meta", "Content flexes cleanly alongside the docked drawer." }
                         }
                         if matches!(d_side, ItDrawerSide::Right) {
-                            ItDrawer {
-                                open: true,
-                                heading: "Push Drawer (Right)".to_string(),
-                                mode: ItDrawerMode::Push,
-                                side: ItDrawerSide::Right,
-                                on_close: move |_| drawer_open.set(false),
+                            ItDrawer { open: true, heading: "Push Drawer (Right)".to_string(), mode: ItDrawerMode::Push, side: ItDrawerSide::Right, on_close: move |_| drawer_open.set(false),
                                 span { class: "it-settings-meta", "Inline push drawer reserving layout space beside content." }
                             }
                         }
@@ -231,6 +244,55 @@ fn OverlayTriggersCard(
 }
 
 #[component]
+fn ConfirmAndRichInfoTipCard(
+    controls: GalleryControls,
+    #[props(default)] init_confirm_modal_open: bool,
+) -> Element {
+    let mut modal_open = use_signal(|| init_confirm_modal_open);
+
+    rsx! {
+        ItCard { heading: "Rich ItInfoTip, ItConfirmModal & ItInlineConfirm".to_string(),
+            div { class: "studio-gallery-row",
+                ItInfoTip {
+                    heading: "Glossary Definition".to_string(),
+                    aria_label: "About 3-Plane glass".to_string(),
+                    trigger: rsx! { ItBadge { tone: ItTone::Info, "Rich InfoTip" } },
+                    body: rsx! {
+                        div { class: "studio-stack-sm",
+                            span { "Hover, focus, or click to pin this rich multi-section popover." }
+                            ItBadge { tone: ItTone::Safe, "Zero blur in Plane 1" }
+                        }
+                    },
+                }
+                ItButton {
+                    variant: ItButtonVariant::Danger,
+                    size: ItButtonSize::Sm,
+                    disabled: controls.disabled,
+                    onclick: move |_| modal_open.set(true),
+                    "Open Confirm Modal"
+                }
+                ItInlineConfirm {
+                    label: "Clear Cache".to_string(),
+                    confirm_label: "Confirm".to_string(),
+                    cancel_label: "Cancel".to_string(),
+                    disabled: controls.disabled,
+                }
+            }
+        }
+        ItConfirmModal {
+            open: *modal_open.read(),
+            title: "Confirm Destructive Action".to_string(),
+            confirm_label: "Proceed".to_string(),
+            cancel_label: "Keep".to_string(),
+            variant: ItButtonVariant::Danger,
+            on_confirm: move |_| modal_open.set(false),
+            on_cancel: move |_| modal_open.set(false),
+            span { class: "it-settings-meta", "Composes ItModal with Escape and Cancel safety." }
+        }
+    }
+}
+
+#[component]
 fn BannersAndStatesCard(mut state: Signal<StudioState>, controls: GalleryControls) -> Element {
     let mut show_dismissible = use_signal(|| true);
     let mut retry_count = use_signal(|| 0usize);
@@ -243,19 +305,9 @@ fn BannersAndStatesCard(mut state: Signal<StudioState>, controls: GalleryControl
                     ItBanner { tone: ItAlertTone::Safe, heading: "Success Banner".to_string(), "All verification gates passed." }
                     ItBanner { tone: ItAlertTone::Warn, heading: "Warning Banner".to_string(), "Optional configuration needs review." }
                     if *show_dismissible.read() {
-                        ItBanner {
-                            tone: ItAlertTone::Danger,
-                            heading: "Danger Banner".to_string(),
-                            on_dismiss: move |_| show_dismissible.set(false),
-                            "Dismissible critical alert banner."
-                        }
+                        ItBanner { tone: ItAlertTone::Danger, heading: "Danger Banner".to_string(), on_dismiss: move |_| show_dismissible.set(false), "Dismissible critical alert banner." }
                     } else {
-                        ItButton {
-                            variant: ItButtonVariant::Ghost,
-                            size: ItButtonSize::Sm,
-                            onclick: move |_| show_dismissible.set(true),
-                            "Restore Danger Banner"
-                        }
+                        ItButton { variant: ItButtonVariant::Ghost, size: ItButtonSize::Sm, onclick: move |_| show_dismissible.set(true), "Restore Danger Banner" }
                     }
                 }
             }
@@ -265,26 +317,18 @@ fn BannersAndStatesCard(mut state: Signal<StudioState>, controls: GalleryControl
                     heading: "No items queued".to_string(),
                     description: "Add a workspace preset or clear active filters to inspect results.".to_string(),
                     action: rsx! {
-                        ItButton {
-                            variant: ItButtonVariant::Primary,
-                            size: controls.btn_size,
-                            disabled: controls.disabled,
-                            "Add Specimen"
-                        }
+                        ItButton { variant: ItButtonVariant::Primary, size: controls.btn_size, disabled: controls.disabled, "Add Specimen" }
                     },
                 }
-                ItErrorState {
+                ItEmptyState {
+                    variant: ItEmptyStateVariant::Error,
                     heading: "Sync request failed".to_string(),
                     description: format!("Simulated failure state (retries triggered: {}).", *retry_count.read()),
                     retry_label: "Retry Sync".to_string(),
                     on_retry: move |_| {
                         let next = *retry_count.read() + 1;
                         retry_count.set(next);
-                        state.write().push_toast(
-                            ItAlertTone::Info,
-                            "Retry triggered",
-                            Some(format!("Attempt {next} dispatched.")),
-                        );
+                        state.write().push_toast(ItAlertTone::Info, "Retry triggered", Some(format!("Attempt {next} dispatched.")));
                     },
                 }
             }
@@ -316,15 +360,6 @@ fn LoadingIndicatorsCard() -> Element {
                 }
             }
         }
-    }
-}
-
-fn seg(value: &str, label: &str) -> ItSegmentedOption {
-    ItSegmentedOption {
-        value: value.to_string(),
-        label: label.to_string(),
-        icon: None,
-        disabled: false,
     }
 }
 

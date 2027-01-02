@@ -26,6 +26,7 @@ pub struct ItSegmentedOption {
 }
 
 /// Concise alias for [`ItSegmentedOption`].
+#[deprecated(since = "0.3.0", note = "Use `ItSegmentedOption` instead.")]
 pub type ItSegmentOption = ItSegmentedOption;
 
 impl ItSegmentedOption {

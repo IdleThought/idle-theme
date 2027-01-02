@@ -57,7 +57,6 @@ pub(crate) const SHADOW_EXEMPT_SUBSTRINGS: &[&str] = &[
     ".it-banner",
     ".it-strip",
     ".it-empty",
-    ".it-error-state",
     ".it-skeleton",
     ".it-spinner",
     ".it-slider-detent",

@@ -283,6 +283,8 @@
 }
 
 .studio-icon-tile-top { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: var(--it-space-1); }
+.studio-mini-app-shell { min-height: 0; }
+.studio-inline-toast-stack { position: static; inset: auto; z-index: auto; }
 .studio-icon-sizes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--it-space-2); }
 .studio-icon-size-cell {
   display: flex;

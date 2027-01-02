@@ -3,11 +3,11 @@
 use dioxus::prelude::*;
 use idle_theme_core::Density;
 use idle_theme_dioxus::{
-    ItBadge, ItButton, ItButtonSize, ItButtonVariant, ItCard, ItContextualStrip, ItDataTable,
-    ItDensityZone, ItDrawer, ItDrawerMode, ItDrawerSide, ItIconButton, ItIconButtonVariant,
-    ItInput, ItKpiTile, ItKpiVariant, ItList, ItListRow, ItMediaFrame, ItNavGroup, ItNavItem,
-    ItProgressBar, ItProgressSize, ItSearchInput, ItSidebar, ItStatusFooter, ItStripVariant,
-    ItTableColumn, ItTableRow, ItTone, ItTopBar,
+    ItBadge, ItButton, ItButtonSize, ItButtonVariant, ItCard, ItContextualStrip, ItDensityZone,
+    ItDrawer, ItDrawerMode, ItDrawerSide, ItIconButton, ItIconButtonVariant, ItInput, ItKpiTile,
+    ItKpiVariant, ItList, ItListRow, ItMediaFrame, ItNavGroup, ItNavItem, ItProgressBar,
+    ItProgressSize, ItSearchInput, ItSidebar, ItStatusFooter, ItStripVariant, ItTable, ItTone,
+    ItTopBar,
 };
 use idle_theme_icons::IconId;
 
@@ -20,15 +20,10 @@ pub fn ComfortableDashboardPane(
 ) -> Element {
     let mut filter_text = use_signal(String::new);
     let mut note_text = use_signal(|| "Production cluster profile".to_string());
-    let columns = vec![
-        col("node", "Node", false),
-        col("cpu", "CPU", true),
-        col("rtt", "RTT", true),
-    ];
-    let rows = vec![
-        row("n1", "alpha-01", "28.4%", "11.2 ms"),
-        row("n2", "beta-02", "41.0%", "14.8 ms"),
-        row("n3", "gamma-03", "19.7%", "9.6 ms"),
+    let rows = [
+        ("n1", "alpha-01", "28.4%", "11.2 ms"),
+        ("n2", "beta-02", "41.0%", "14.8 ms"),
+        ("n3", "gamma-03", "19.7%", "9.6 ms"),
     ];
     let pane_label = glass_attr.unwrap_or("global");
 
@@ -87,7 +82,24 @@ pub fn ComfortableDashboardPane(
                             ItIconButton { icon: IconId::Refresh, aria_label: "Refresh dashboard".to_string(), variant: ItIconButtonVariant::Default }
                         }
                         ItCard { heading: "Active Nodes (38px Rows)".to_string(),
-                            ItDataTable { columns, rows }
+                            ItTable { aria_label: "Active nodes".to_string(),
+                                thead {
+                                    tr {
+                                        th { scope: "col", "Node" }
+                                        th { scope: "col", class: "it-num", "CPU" }
+                                        th { scope: "col", class: "it-num", "RTT" }
+                                    }
+                                }
+                                tbody {
+                                    for (id, node, cpu, rtt) in rows {
+                                        tr { key: "{id}",
+                                            td { "{node}" }
+                                            td { class: "it-num", "{cpu}" }
+                                            td { class: "it-num", "{rtt}" }
+                                        }
+                                    }
+                                }
+                            }
                             ItInput {
                                 id: "lab-comfortable-note".to_string(),
                                 value: note_text.read().clone(),
@@ -231,24 +243,5 @@ pub fn CompactMediaPane(
                 }
             }
         }
-    }
-}
-
-fn col(key: &str, label: &str, numeric: bool) -> ItTableColumn {
-    ItTableColumn {
-        key: key.to_string(),
-        label: label.to_string(),
-        sortable: false,
-        numeric,
-    }
-}
-
-fn row(id: &str, node: &str, cpu: &str, rtt: &str) -> ItTableRow {
-    ItTableRow {
-        id: id.to_string(),
-        cells: vec![node.to_string(), cpu.to_string(), rtt.to_string()],
-        is_child: false,
-        expandable: false,
-        expanded: false,
     }
 }

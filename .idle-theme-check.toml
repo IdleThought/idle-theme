@@ -45,6 +45,7 @@ IT019 = "error"
 IT020 = "error"
 IT021 = "error"
 IT022 = "error"
+IT023 = "error"
 
 [cargo_deps]
 edition = "2024"

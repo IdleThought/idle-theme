@@ -471,6 +471,10 @@ fn thinking_block_uses_calm_sparkles_icon_across_liquid_oled_aurora_and_light() 
         let html = render_thinking(theme_id, mode, glass);
         let body = strip_style_blocks(&html);
         assert!(
+            body.contains("it-disclosure is-card it-thinking"),
+            "{label}: ItThinkingBlock must compose ItDisclosure"
+        );
+        assert!(
             body.contains("data-it-icon=\"sparkles\""),
             "{label}: missing sparkles icon"
         );
@@ -561,11 +565,11 @@ fn compact_status_bar_delivery_receipt_and_badge_pill_contract() {
         "it-workspace-status-bar",
         "it-workspace-status-group",
         "it-workspace-status-text",
-        "it-delivery-receipt is-safe is-pill",
+        "it-badge is-safe is-pill it-delivery-receipt",
         "Sent to Cloud Gemini",
         "5/10 media",
         "2 turns",
-        "it-delivery-receipt is-accent",
+        "it-badge is-accent it-delivery-receipt",
         "Brave Mode",
         "it-badge is-info it-num is-pill",
         "class=\"it-badge is-accent is-sm it-num is-pill\"><span class=\"it-badge-text\">1</span></span>",

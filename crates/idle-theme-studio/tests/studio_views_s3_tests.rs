@@ -6,15 +6,14 @@ use dioxus::prelude::*;
 use idle_theme_core::GlassIntensity;
 use idle_theme_css::DEFINED_IT_CLASSES;
 use idle_theme_dioxus::{
-    ItAlertTone, ItButtonSize, ItDrawerMode, ItDrawerSide, ItModalSize, ItSortDirection,
-    ItThemeProvider,
+    ItAlertTone, ItButtonSize, ItDrawerMode, ItDrawerSide, ItModalSize, ItThemeProvider,
 };
 use idle_theme_studio::chrome::StudioOverlays;
 use idle_theme_studio::views::density_lab::{DensityLabInit, DensityLabPanel, LabGlassCompare};
 use idle_theme_studio::views::gallery::{
     ComponentGalleryPanel, GalleryCategory, GalleryIconSlot, GalleryInit,
 };
-use idle_theme_studio::views::gallery_data::{build_gallery_table_rows, next_sort_state};
+use idle_theme_studio::views::gallery_data::{next_table_sort, sorted_gallery_services};
 use idle_theme_studio::{
     StudioBootContext, StudioPersistedState, StudioState, StudioView, StudioWorkbench,
     app::StudioWorkbenchProps,
@@ -329,7 +328,7 @@ fn view3_gallery_renders_all_five_categories_and_primitives() {
         "it-console",
         "it-banner",
         "it-empty",
-        "it-error-state",
+        "it-empty is-error",
         "it-spinner",
         "it-skeleton",
     ] {
@@ -359,12 +358,12 @@ fn view3_gallery_category_filtering_isolates_sections() {
         ),
         (
             GalleryCategory::DataMedia,
-            "ItDataTable (Sortable &#38; Expandable)",
+            "ItTable, ItSortHeader &#38; ItTableEmptyRow",
             "it-radio-card",
         ),
         (
             GalleryCategory::Feedback,
-            "Live Overlay Triggers &#38; Global Toasts",
+            "Live Overlay Triggers &#38; ItToastStack",
             "it-color-picker",
         ),
         (
@@ -442,7 +441,7 @@ fn view3_gallery_live_toggles_and_overlay_open_states() {
             infotip_open: true,
             tooltip_open: true,
             table_sort_key: Some("latency".to_string()),
-            table_sort_dir: ItSortDirection::Ascending,
+            table_sort_desc: false,
             table_expanded: true,
             ..GalleryInit::default()
         },
@@ -472,23 +471,22 @@ fn view3_gallery_live_toggles_and_overlay_open_states() {
     }
     assert_html_contract("view3-overlays", &overlay_html);
 
-    let (k1, d1) = next_sort_state(None, ItSortDirection::None, "latency");
+    let (k1, d1) = next_table_sort(None, false, "latency");
     assert_eq!(k1.as_deref(), Some("latency"));
-    assert_eq!(d1, ItSortDirection::Ascending);
-    let (k2, d2) = next_sort_state(k1.as_deref(), d1, "latency");
+    assert!(!d1);
+    let (k2, d2) = next_table_sort(k1.as_deref(), d1, "latency");
     assert_eq!(k2.as_deref(), Some("latency"));
-    assert_eq!(d2, ItSortDirection::Descending);
-    let (k3, d3) = next_sort_state(k2.as_deref(), d2, "latency");
+    assert!(d2);
+    let (k3, d3) = next_table_sort(k2.as_deref(), d2, "latency");
     assert_eq!(k3, None);
-    assert_eq!(d3, ItSortDirection::None);
+    assert!(!d3);
 
-    let mut expanded = BTreeSet::new();
-    expanded.insert("gw".to_string());
-    let rows = build_gallery_table_rows(Some("latency"), ItSortDirection::Ascending, &expanded);
-    assert_eq!(rows.len(), 4);
-    assert_eq!(rows[0].id, "syn");
-    assert_eq!(rows[1].id, "gw");
-    assert!(rows[2].is_child);
+    let asc_rows = sorted_gallery_services(Some("latency"), false);
+    assert_eq!(asc_rows.len(), 3);
+    assert_eq!(asc_rows[0].id, "syn");
+    assert_eq!(asc_rows[1].id, "gw");
+    let desc_rows = sorted_gallery_services(Some("latency"), true);
+    assert_eq!(desc_rows[0].id, "idx");
 }
 
 #[test]

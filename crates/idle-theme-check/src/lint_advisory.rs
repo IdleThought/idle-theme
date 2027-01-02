@@ -1,4 +1,4 @@
-//! Tier 3 advisory guardrail rule entrypoints (`IT013`-`IT017`) and cross-file tracker.
+//! Tier 3 advisory guardrail rule entrypoints (`IT013`-`IT017`, `IT023`) and cross-file tracker.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -11,6 +11,7 @@ use crate::lint_advisory_suppress::{
     emit_adv, extract_quoted_tokens, has_word, is_suppressed, is_topbar_stem, strip_code_comments,
     strip_html_comments,
 };
+use crate::lint_reuse::{check_css_reuse, check_html_reuse, check_rust_reuse, check_script_reuse};
 use crate::model::{LintRuleId, Severity, Violation};
 use crate::rules::RuleContext;
 use crate::scan::css::CssDocument;
@@ -84,7 +85,7 @@ pub(crate) fn is_advisory_exempt_file(rel: &str, text: &str) -> bool {
         .any(|sfx| norm == *sfx || norm.ends_with(&format!("/{sfx}")))
 }
 
-/// Runs `IT013`, `IT014`, and `IT016` on a stylesheet.
+/// Runs `IT013`, `IT014`, `IT016`, and `IT023` on a stylesheet.
 pub(crate) fn check_css_advisory(
     ctx: &RuleContext<'_>,
     rel: &str,
@@ -97,6 +98,7 @@ pub(crate) fn check_css_advisory(
     }
     let lines: Vec<&str> = text.lines().collect();
     check_css_doc_advisory(ctx, rel, &lines, doc, out);
+    check_css_reuse(ctx, rel, &lines, doc, out);
 }
 
 /// Runs `IT013`, `IT015`, `IT016`, and records `IT017` evidence for a Rust/RSX file.
@@ -112,6 +114,7 @@ pub(crate) fn check_rust_advisory(
         return;
     }
     let lines: Vec<&str> = text.lines().collect();
+    check_rust_reuse(ctx, rel, &lines, scan, out);
     let mut topbar_line: Option<(usize, String)> = None;
     for elem in &scan.elements {
         let classes = collect_rsx_classes(elem);
@@ -202,8 +205,10 @@ pub(crate) fn check_html_advisory(
     let lines: Vec<&str> = text.lines().collect();
     for doc in &scan.style_blocks {
         check_css_doc_advisory(ctx, rel, &lines, doc, out);
+        check_css_reuse(ctx, rel, &lines, doc, out);
     }
     check_html_tags_advisory(ctx, rel, &lines, &scan.tags, out);
+    check_html_reuse(ctx, rel, &lines, &scan.tags, out);
     let cleaned = strip_html_comments(text);
     if has_word(&cleaned, "createItThemeToggle") {
         tracker.has_canonical_toggle = true;
@@ -238,9 +243,11 @@ pub(crate) fn check_script_advisory(
     let lines: Vec<&str> = text.lines().collect();
     let mut it013_lines = BTreeSet::new();
     check_html_tags_advisory(ctx, rel, &lines, &scan.tags, out);
+    check_html_reuse(ctx, rel, &lines, &scan.tags, out);
     let cleaned = strip_code_comments(text);
     let clean_lines: Vec<&str> = cleaned.lines().collect();
     scan_script_advisory_lines(ctx, rel, &lines, &clean_lines, &mut it013_lines, out);
+    check_script_reuse(ctx, rel, &lines, &clean_lines, out);
     if has_word(&cleaned, "createItThemeToggle") {
         tracker.has_canonical_toggle = true;
     }

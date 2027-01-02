@@ -112,7 +112,7 @@ fn radio_roving_color_picker_slide_assist_and_live_region_discipline() {
                 ItToast { tone: ItAlertTone::Danger, heading: "Boom", body: "Failed" }
             }
             ItBanner { tone: ItAlertTone::Warn, heading: "Heads up", "Static notice" }
-            ItErrorState { heading: "Offline", description: "Try later" }
+            ItEmptyState { variant: ItEmptyStateVariant::Error, heading: "Offline", description: "Try later" }
             ItSettingRow { label: "Muted", disabled: true, span { "val" } }
             ItChip { label: "Alice", signal_active: true }
             ItSortHeader { label: "Price", active: false }

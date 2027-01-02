@@ -8,9 +8,9 @@ use idle_theme_core::{
 };
 use idle_theme_dioxus::{
     ItAlertTone, ItAppearanceSettingsPanel, ItBadge, ItBanner, ItButton, ItButtonSize,
-    ItButtonVariant, ItCard, ItDualProfileState, ItKeyValueStrip, ItPanel, ItProfileAccentChange,
-    ItProfileKind, ItProfileThemeSelection, ItSegmented, ItSegmentedOption, ItSwitch, ItTone,
-    wcag_headline_badge,
+    ItButtonVariant, ItCard, ItCardVariant, ItDualProfileState, ItKeyValueStrip,
+    ItProfileAccentChange, ItProfileKind, ItProfileThemeSelection, ItSegmented, ItSegmentedOption,
+    ItSwitch, ItTone, wcag_headline_badge,
 };
 use idle_theme_icons::IconId;
 
@@ -91,9 +91,10 @@ pub fn SettingsPreviewPanel(state: Signal<StudioState>, init: SettingsPreviewIni
 
     rsx! {
         div { class: "studio-view-stack",
-            ItPanel {
+            ItCard {
+                variant: ItCardVariant::Plain,
                 heading: "Settings Panel Preview".to_string(),
-                description: "Live generic workbench preview of the drop-in ItAppearanceSettingsPanel with configurable host capability toggles.".to_string(),
+                subtitle: "Live generic workbench preview of the drop-in ItAppearanceSettingsPanel with configurable host capability toggles.".to_string(),
                 actions: rsx! {
                     ItBadge { tone: ItTone::Accent,
                         if active_dual_enabled { "Dual Profiles" } else { "Single Profile" }

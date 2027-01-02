@@ -706,9 +706,7 @@ body {
 .it-nav-item:focus-visible,
 .it-tabs .it-tab:focus-visible,
 .it-th-btn:focus-visible,
-.it-timeline-scroll:focus-visible,
 .it-auto-scroll-viewport:focus-visible,
-.it-thinking-summary:focus-visible,
 .it-tool-row-head:focus-visible,
 .it-toast .it-btn:focus-visible,
 .it-toast .it-icon-btn:focus-visible {
@@ -737,13 +735,11 @@ body {
 }
 
 [dir="rtl"] .it-disclosure .it-disclosure-chevron,
-[dir="rtl"] .it-thinking .it-thinking-chevron,
 [dir="rtl"] .it-tool-row .it-tool-row-chevron {
   transform: scaleX(-1);
 }
 
 [dir="rtl"] .it-disclosure[open] > .it-disclosure-summary .it-disclosure-chevron,
-[dir="rtl"] .it-thinking[open] > .it-thinking-summary .it-thinking-chevron,
 [dir="rtl"] .it-tool-row[open] > .it-tool-row-head .it-tool-row-chevron {
   transform: rotate(-90deg);
 }
@@ -1923,7 +1919,6 @@ button.it-chip:not(.is-signal-active):not(.is-muted):not(.is-deafened):hover:not
   .it-dual-pane,
   .it-modal,
   .it-empty,
-  .it-error-state,
   .it-preview-scope {
     corner-shape: squircle;
     border-radius: calc(var(--it-radius-lg) * 1.65);

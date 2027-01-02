@@ -1,4 +1,4 @@
-//! Category D (Part 1) — Data table, list/rows, badge/status dot, progress bar, key-value strip.
+//! Category D (Part 1) — List/rows, badge/status dot, progress bar, key-value strip, and status row.
 
 use dioxus::prelude::*;
 use idle_theme_icons::{IconId, IconSize};
@@ -8,7 +8,6 @@ use crate::overlays::ItTooltipPlacement;
 use crate::tooltip::wrap_optional_tooltip;
 use crate::util::{bool_attr, fmt_pct, is_activate_key, join_classes};
 
-pub use crate::data_table::{ItDataTable, ItSortDirection, ItTableColumn, ItTableRow};
 pub use crate::status_row::{ItStatusRow, ItStatusRowState};
 
 /// Semantic tones shared across badges, status dots, progress bars, and logs.

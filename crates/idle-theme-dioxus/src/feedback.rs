@@ -1,4 +1,4 @@
-//! Category E (Part 2) — Toast, toast stack, banner, empty, error, spinner, and skeleton.
+//! Category E (Part 2) — Toast, toast stack, banner, empty/error state, spinner, and skeleton.
 
 use dioxus::prelude::*;
 use idle_theme_icons::{IconId, IconSize};
@@ -224,34 +224,19 @@ pub fn ItBanner(
     }
 }
 
-/// Empty state placeholder displaying a `Lg` icon, heading, description, and optional action.
-#[component]
-pub fn ItEmptyState(
-    #[props(default = IconId::LayoutGrid)] icon: IconId,
-    #[props(into)] heading: String,
-    #[props(optional, into)] description: Option<String>,
-    #[props(optional)] action: Option<Element>,
-    #[props(optional, into)] class: Option<String>,
-) -> Element {
-    let classes = join_classes(&["it-empty"], class.as_deref());
-    rsx! {
-        div { class: "{classes}",
-            ItIcon { id: icon, size: IconSize::Lg }
-            h3 { class: "it-empty-title", "{heading}" }
-            if let Some(desc) = description {
-                p { class: "it-empty-desc", "{desc}" }
-            }
-            if let Some(act) = action {
-                {act}
-            }
-        }
-    }
+/// Visual and semantic variant for [`ItEmptyState`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum ItEmptyStateVariant {
+    #[default]
+    Default,
+    Error,
 }
 
-/// Semantic error state with icon, message, and optional retry action (opt-in `live` for `role="alert"`).
+/// Empty or error state placeholder displaying an icon, heading, description, optional retry, and action slot.
 #[component]
-pub fn ItErrorState(
-    #[props(default = IconId::AlertCircle)] icon: IconId,
+pub fn ItEmptyState(
+    #[props(default)] variant: ItEmptyStateVariant,
+    #[props(optional)] icon: Option<IconId>,
     #[props(into)] heading: String,
     #[props(optional, into)] description: Option<String>,
     #[props(default = "Retry".to_string(), into)] retry_label: String,
@@ -260,20 +245,35 @@ pub fn ItErrorState(
     #[props(optional)] action: Option<Element>,
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
-    let classes = join_classes(&["it-error-state"], class.as_deref());
+    let is_error = matches!(variant, ItEmptyStateVariant::Error);
+    let classes = join_classes(
+        &["it-empty", if is_error { "is-error" } else { "" }],
+        class.as_deref(),
+    );
+    let icon_id = icon.unwrap_or(if is_error {
+        IconId::AlertCircle
+    } else {
+        IconId::LayoutGrid
+    });
+    let role = if is_error {
+        Some(if live { "alert" } else { "region" })
+    } else {
+        live.then_some("status")
+    };
+    let aria_label = (is_error && !live).then_some(heading.clone());
     rsx! {
         div {
             class: "{classes}",
-            role: if live { "alert" } else { "region" },
-            aria_label: (!live).then_some(heading.clone()),
-            ItIcon { id: icon, size: IconSize::Lg }
-            h3 { class: "it-error-title", "{heading}" }
+            role: role,
+            aria_label: aria_label,
+            ItIcon { id: icon_id, size: IconSize::Lg }
+            h3 { class: "it-empty-title", "{heading}" }
             if let Some(desc) = description {
-                p { class: "it-error-desc", "{desc}" }
+                p { class: "it-empty-desc", "{desc}" }
             }
             if let Some(retry_cb) = on_retry {
                 ItButton {
-                    variant: ItButtonVariant::Danger,
+                    variant: if is_error { ItButtonVariant::Danger } else { ItButtonVariant::Primary },
                     leading_icon: IconId::Refresh,
                     onclick: move |_| retry_cb.call(()),
                     "{retry_label}"

@@ -52,7 +52,7 @@ fn showcase_primary() -> Element {
         disabled: false,
     }];
     rsx! {
-        ItPanel { heading: "Panel", description: "Desc",
+        ItCard { variant: ItCardVariant::Plain, heading: "Panel", subtitle: "Desc",
             ItCard { heading: "Card", actions: rsx! { span { "A" } }, footer: rsx! { span { "F" } },
                 ItKpiTile { label: "KPI", value: "99", delta: "+1", info_tip: "Tip" }
                 ItDisclosure { summary: "Open", open: true, "Details" }
@@ -90,19 +90,6 @@ fn showcase_primary() -> Element {
 }
 
 fn showcase_secondary() -> Element {
-    let cols = vec![ItTableColumn {
-        key: "k".to_string(),
-        label: "Key".to_string(),
-        sortable: true,
-        numeric: true,
-    }];
-    let rows = vec![ItTableRow {
-        id: "r1".to_string(),
-        cells: vec!["42".to_string()],
-        is_child: true,
-        expandable: true,
-        expanded: false,
-    }];
     let kv = vec![ItKeyValueItem {
         key: "Mode".to_string(),
         value: "Headless".to_string(),
@@ -124,7 +111,13 @@ fn showcase_secondary() -> Element {
     }];
     rsx! {
         ItSettingsShell { rail: rsx! { span { "Rail" } },
-            ItDataTable { columns: cols, rows: rows, sticky_header: true }
+            ItTable { sticky_header: true,
+                thead { tr { ItSortHeader { label: "Key", active: true, align: ItTableAlign::Right } } }
+                tbody {
+                    tr { class: "it-tr-child", td { class: "it-num", "42" } }
+                    ItTableEmptyRow { colspan: 1, message: "None" }
+                }
+            }
             ItList { ItListRow { primary: "Item", secondary: "Sub", meta: rsx! { ItStatusDot { tone: ItTone::Safe, pulse: true } } } }
             ItProgressBar { value_pct: 40.0 }
             ItProgressBar { indeterminate: true, tone: ItTone::Info, aria_label: "Installing" }
@@ -147,7 +140,7 @@ fn showcase_secondary() -> Element {
             ItMediaFrame { heading: "Media", status: rsx! { ItBadge { tone: ItTone::Safe, leading_dot: true, "ON" } }, actions: rsx! { span { "Act" } }, div { "vp" } }
             ItLogConsole { entries: logs, toolbar: rsx! { span { "TB" } } }
             ItEmptyState { heading: "Empty", description: "None", action: rsx! { ItButton { "Add" } } }
-            ItErrorState { heading: "Err", description: "Bad", on_retry: move |_| {} }
+            ItEmptyState { variant: ItEmptyStateVariant::Error, heading: "Err", description: "Bad", on_retry: move |_| {} }
             ItSpinner { size: ItSpinnerSize::Md }
             ItSkeleton { shape: ItSkeletonShape::Line, width_pct: 50.0 }
         }

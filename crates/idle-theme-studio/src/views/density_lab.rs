@@ -3,8 +3,8 @@
 use dioxus::prelude::*;
 use idle_theme_core::{Density, GlassIntensity};
 use idle_theme_dioxus::{
-    ItBadge, ItCard, ItDataTable, ItKeyValueItem, ItKeyValueStrip, ItPanel, ItSegmented,
-    ItSegmentedOption, ItSplitLayout, ItSplitPane, ItSwitch, ItTableColumn, ItTableRow, ItTone,
+    ItBadge, ItCard, ItCardVariant, ItKeyValueItem, ItKeyValueStrip, ItSegmented,
+    ItSegmentedOption, ItSplitLayout, ItSplitPane, ItSwitch, ItTable, ItTone,
 };
 
 use crate::state::StudioState;
@@ -245,9 +245,10 @@ pub fn DensityLabPanel(mut state: Signal<StudioState>, init: DensityLabInit) -> 
 
     rsx! {
         div { class: "studio-view-stack",
-            ItPanel {
+            ItCard {
+                variant: ItCardVariant::Plain,
                 heading: "Density & Layout Lab".to_string(),
-                description: "Side-by-side Comfortable dashboard chrome vs Compact media layout with live Spacing & Padding Overlay Inspector.".to_string(),
+                subtitle: "Side-by-side Comfortable dashboard chrome vs Compact media layout with live Spacing & Padding Overlay Inspector.".to_string(),
                 actions: rsx! {
                     ItBadge { tone: ItTone::Accent, "{active_density:?}" }
                     ItBadge { tone: ItTone::Neutral, "{active_glass:?}" }
@@ -314,34 +315,31 @@ pub fn DensityLabPanel(mut state: Signal<StudioState>, init: DensityLabInit) -> 
 
 #[component]
 fn LabGuidelinesSection() -> Element {
-    let columns = vec![
-        col("metric", "Metric", false),
-        col("token", "CSS Token", false),
-        col("comfortable", "Comfortable", false),
-        col("compact", "Compact", false),
-        col("note", "Guideline Note", false),
-    ];
-    let rows = SPEC_ROWS
-        .iter()
-        .map(|(metric, token, comf, comp, note)| ItTableRow {
-            id: (*token).to_string(),
-            cells: vec![
-                (*metric).to_string(),
-                (*token).to_string(),
-                (*comf).to_string(),
-                (*comp).to_string(),
-                (*note).to_string(),
-            ],
-            is_child: false,
-            expandable: false,
-            expanded: false,
-        })
-        .collect();
-
     rsx! {
         div { class: "studio-stack-md",
             ItCard { heading: "Measurements & Material Guidelines".to_string(),
-                ItDataTable { columns, rows, sticky_header: true }
+                ItTable { sticky_header: true, aria_label: "Density measurements".to_string(),
+                    thead {
+                        tr {
+                            th { scope: "col", "Metric" }
+                            th { scope: "col", "CSS Token" }
+                            th { scope: "col", "Comfortable" }
+                            th { scope: "col", "Compact" }
+                            th { scope: "col", "Guideline Note" }
+                        }
+                    }
+                    tbody {
+                        for (metric, token, comf, comp, note) in SPEC_ROWS {
+                            tr { key: "{token}",
+                                td { "{metric}" }
+                                td { "{token}" }
+                                td { "{comf}" }
+                                td { "{comp}" }
+                                td { "{note}" }
+                            }
+                        }
+                    }
+                }
             }
             ItSplitPane {
                 layout: ItSplitLayout::Equal,
@@ -378,15 +376,6 @@ fn seg(value: &str, label: &str) -> ItSegmentedOption {
         label: label.to_string(),
         icon: None,
         disabled: false,
-    }
-}
-
-fn col(key: &str, label: &str, numeric: bool) -> ItTableColumn {
-    ItTableColumn {
-        key: key.to_string(),
-        label: label.to_string(),
-        sortable: false,
-        numeric,
     }
 }
 

@@ -94,7 +94,6 @@ struct ShowcaseData {
     msg_attachments: Vec<ItMessageAttachment>,
     composer_attachments: Vec<ItComposerAttachment>,
     details: Vec<ItBlockingDetailItem>,
-    repos: Vec<ItPinnedRepoItem>,
 }
 
 fn sample_orchestration_data() -> ShowcaseData {
@@ -110,7 +109,7 @@ fn sample_orchestration_data() -> ShowcaseData {
             id: "phase-1".to_string(),
             label: "Phase 1".to_string(),
             status: ItPhaseStepStatus::Active,
-            subtitle: Some("idle-theme v0.2.0".to_string()),
+            subtitle: Some("idle-theme v0.3.0".to_string()),
             cycle_count: Some(2),
         },
         ItPhaseStep {
@@ -149,32 +148,11 @@ fn sample_orchestration_data() -> ShowcaseData {
         value: "example-app.exe".to_string(),
         secondary: Some("RestartManagerLock".to_string()),
     }];
-    let repos = vec![
-        ItPinnedRepoItem {
-            id: "r1".to_string(),
-            name: "idle-theme".to_string(),
-            path_hint: "projects/idle-theme".to_string(),
-            branch: Some("main".to_string()),
-            pinned: true,
-            active_phase_label: Some("P1".to_string()),
-            health: ItRepoHealthTone::Busy,
-        },
-        ItPinnedRepoItem {
-            id: "r2".to_string(),
-            name: "idle-orchestration".to_string(),
-            path_hint: "projects/idle-orchestration".to_string(),
-            branch: None,
-            pinned: false,
-            active_phase_label: None,
-            health: ItRepoHealthTone::Ready,
-        },
-    ];
     ShowcaseData {
         steps,
         msg_attachments,
         composer_attachments,
         details,
-        repos,
     }
 }
 
@@ -184,18 +162,23 @@ fn orchestration_showcase_app() -> Element {
         msg_attachments,
         composer_attachments,
         details,
-        repos,
     } = sample_orchestration_data();
 
     rsx! {
         ItThemeProvider {
-            ItRepoPinSidebar {
-                repos: repos,
-                active_repo_id: "r1".to_string(),
-                on_select_repo: move |_| {},
-                on_toggle_pin: move |_| {},
-                on_add_repo: move |_| {},
-                on_toggle_collapse: move |_| {},
+            ItSidebar { aria_label: "Pinned repositories".to_string(), on_toggle_collapse: move |_| {},
+                ItNavGroup { label: "Pinned".to_string(),
+                    ItRepoNavItem {
+                        name: "idle-theme".to_string(),
+                        health: ItRepoHealthTone::Busy,
+                        branch: "main".to_string(),
+                        active: true,
+                    }
+                    ItRepoNavItem {
+                        name: "idle-orchestration".to_string(),
+                        health: ItRepoHealthTone::Ready,
+                    }
+                }
             }
             ItTurnStatusBar {
                 active_role: ItAgentRole::Worker,
@@ -227,8 +210,8 @@ fn orchestration_showcase_app() -> Element {
                 on_primary: move |_| {},
                 on_secondary: move |_| {},
             }
-            ItConversationTimeline {
-                show_jump_to_latest: true,
+            ItAutoScrollPane {
+                initial_paused: true,
                 unseen_count: 3,
                 on_jump_to_latest: move |_| {},
                 ItAgentMessage {
@@ -274,18 +257,12 @@ fn orchestration_showcase_app() -> Element {
 }
 
 #[test]
-fn ssr_all_eight_orchestration_components_render_and_pass_contract() {
+fn ssr_all_orchestration_components_render_and_pass_contract() {
     let html = render_ssr(orchestration_showcase_app);
     let body = strip_style_blocks(&html);
     for marker in [
-        "it-repo-sidebar",
-        "it-repo-sidebar-head",
-        "it-repo-row",
-        "it-repo-row-main",
-        "it-repo-row-copy",
-        "it-repo-row-name",
-        "it-tooltip-wrap",
-        "data-it-icon=\"folder-git\"",
+        "it-repo-nav-item",
+        "it-repo-nav-name",
         "data-it-icon=\"git-branch\"",
         "it-turn-bar is-building",
         "role=\"region\" aria-label=\"Turn status\"",
@@ -304,9 +281,9 @@ fn ssr_all_eight_orchestration_components_render_and_pass_contract() {
         "it-blocking-secondary",
         "role=\"region\" aria-label=\"Target app running\"",
         "RestartManagerLock",
-        "it-timeline",
+        "it-auto-scroll",
         "role=\"log\"",
-        "it-timeline-jump-btn",
+        "it-auto-scroll-jump-btn",
         "it-msg is-role-assistant is-streaming",
         "WORKER",
         "it-clip-preview",
@@ -344,22 +321,18 @@ fn ssr_fallback_states_collapsed_sidebar_busy_composer_and_light_compact() {
             density: Density::Compact,
             ..ThemeConfig::default()
         };
-        let repos = vec![ItPinnedRepoItem {
-            id: "r1".to_string(),
-            name: "idle-theme".to_string(),
-            path_hint: "projects/idle-theme".to_string(),
-            branch: Some("main".to_string()),
-            pinned: true,
-            active_phase_label: None,
-            health: ItRepoHealthTone::Error,
-        }];
         rsx! {
             ItThemeProvider { config: cfg,
-                ItRepoPinSidebar { repos: repos, collapsed: true }
-                ItConversationTimeline {
-                    jump_mode: ItTimelineJumpMode::PinnedPosition,
-                    empty: rsx! { ItEmptyState { heading: "No messages".to_string() } },
-                    span {}
+                ItSidebar { collapsed: true,
+                    ItRepoNavItem {
+                        name: "idle-theme".to_string(),
+                        branch: "main".to_string(),
+                        collapsed: true,
+                        health: ItRepoHealthTone::Error,
+                    }
+                }
+                ItAutoScrollPane { enabled: false,
+                    ItEmptyState { heading: "No messages".to_string() }
                 }
                 ItVideoClipPreview {
                     heading: "Storyboard".to_string(),
@@ -391,7 +364,7 @@ fn ssr_fallback_states_collapsed_sidebar_busy_composer_and_light_compact() {
         "data-it-density=\"compact\"",
         "it-sidebar is-collapsed",
         "it-tooltip",
-        "aria-label=\"idle-theme (main) — projects/idle-theme\"",
+        "aria-label=\"idle-theme\"",
         "data-it-auto-scroll=\"false\"",
         "No messages",
         "<img",

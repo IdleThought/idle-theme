@@ -4,7 +4,7 @@ use std::sync::OnceLock;
 
 use dioxus::prelude::*;
 use idle_theme_dioxus::{
-    ItBadge, ItButton, ItButtonSize, ItButtonVariant, ItCard, ItEmptyState, ItIcon, ItPanel,
+    ItBadge, ItButton, ItButtonSize, ItButtonVariant, ItCard, ItCardVariant, ItEmptyState, ItIcon,
     ItSearchInput, ItSegmented, ItSegmentedOption, ItSelect, ItSelectOption, ItSplitLayout,
     ItSplitPane, ItSwitch, ItTone,
 };
@@ -56,9 +56,10 @@ pub fn IconBrowserPanel(state: Signal<StudioState>, init: IconBrowserInit) -> El
 
     rsx! {
         div { class: "studio-view-stack",
-            ItPanel {
+            ItCard {
+                variant: ItCardVariant::Plain,
                 heading: "Icon Browser".to_string(),
-                description: format!("Search all {} IconId variants across {} semantic groups, compare 4 optical sizes, inspect ARIA output, and copy Rust/kebab/TS snippets.", IconId::ALL.len(), IconGroup::ALL.len()),
+                subtitle: format!("Search all {} IconId variants across {} semantic groups, compare 4 optical sizes, inspect ARIA output, and copy Rust/kebab/TS snippets.", IconId::ALL.len(), IconGroup::ALL.len()),
                 actions: rsx! {
                     ItBadge { tone: ItTone::Accent,
                         span { class: "it-num", "{filtered.len()} / {IconId::ALL.len()} icons" }
