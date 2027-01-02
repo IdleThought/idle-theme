@@ -3906,7 +3906,7 @@
       "slug": "bot"
     }
   ],
-  "idle_theme_version": "0.2.7",
+  "idle_theme_version": "0.2.8",
   "lint_rule_catalog": [
     {
       "default_severity": "error",
