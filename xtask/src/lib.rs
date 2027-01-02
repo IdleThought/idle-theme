@@ -5,6 +5,7 @@
 use std::path::{Path, PathBuf};
 
 pub mod audit;
+pub mod audit_deps;
 pub mod check;
 pub mod cli;
 pub mod export;

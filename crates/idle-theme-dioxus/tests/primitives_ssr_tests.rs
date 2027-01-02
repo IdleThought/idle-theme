@@ -508,7 +508,11 @@ fn data_media_and_feedback_overlays_render_states() {
     assert!(html.contains("class=\"it-list-row is-interactive is-active\""));
     assert!(html.contains("class=\"it-badge is-safe is-uppercase is-pulse\""));
     assert!(html.contains("<span class=\"it-badge-text\">OK</span>"));
-    assert!(html.contains("class=\"it-badge is-info\">LIVE</span>"));
+    assert!(
+        html.contains(
+            "class=\"it-badge is-info\"><span class=\"it-badge-text\">LIVE</span></span>"
+        )
+    );
     assert!(html.contains("aria-label=\"Pending\""));
     assert!(html.contains("aria-valuenow=\"100\""));
     assert!(html.contains("style=\"width: 30%;\""));

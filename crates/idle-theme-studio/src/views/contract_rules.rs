@@ -1,8 +1,8 @@
-//! Static `IT001`-`IT021` guardrail rule metadata and filtering helpers for View 7.
+//! Static `IT001`-`IT022` guardrail rule metadata and filtering helpers for View 7.
 
 use idle_theme_check::LintRuleId;
 
-/// Severity filter applied to the `IT001`-`IT021` guardrail rule matrix.
+/// Severity filter applied to the `IT001`-`IT022` guardrail rule matrix.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum RuleSeverityFilter {
     #[default]
@@ -33,7 +33,7 @@ impl RuleSeverityFilter {
     }
 }
 
-/// Metadata row describing one mechanical lint rule (`IT001`-`IT021`).
+/// Metadata row describing one mechanical lint rule (`IT001`-`IT022`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct GuardrailRuleMeta {
     pub rule: LintRuleId,
@@ -62,8 +62,8 @@ const fn rule_meta(
     }
 }
 
-/// Complete ordered catalog of all 21 static guardrail rules (`IT001`-`IT021`).
-pub const GUARDRAIL_RULES: [GuardrailRuleMeta; 21] = [
+/// Complete ordered catalog of all 22 static guardrail rules (`IT001`-`IT022`).
+pub const GUARDRAIL_RULES: [GuardrailRuleMeta; 22] = [
     rule_meta(
         LintRuleId::It001,
         "error",
@@ -231,6 +231,14 @@ pub const GUARDRAIL_RULES: [GuardrailRuleMeta; 21] = [
         "CSS",
         "Requires interactive box-shadow rules to include :not(:focus-visible) or preserve var(--it-focus-ring).",
         "[rules] / idle-theme-allow: IT021",
+    ),
+    rule_meta(
+        LintRuleId::It022,
+        "warn (opt-in)",
+        true,
+        "Cargo.toml & Cargo.lock",
+        "Enforces configurable [cargo_deps] version pins, workspace inheritance, toolchain parity, and optional lockfile duplicate checks.",
+        "[cargo_deps] / [rules] / # idle-theme-allow: IT022",
     ),
 ];
 

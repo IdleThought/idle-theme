@@ -91,6 +91,8 @@ export interface ItIconButtonOptions {
 export interface ItBadgeOptions extends ItTooltipAttachProps {
   text: string;
   tone?: ItTone;
+  size?: "default" | "sm";
+  pill?: boolean;
   leadingDot?: boolean;
   leadingIcon?: IconId;
   uppercase?: boolean;
@@ -301,6 +303,8 @@ export function createItBadge(options: ItBadgeOptions): HTMLSpanElement {
   badge.className = `it-badge is-${tone}`;
   if (options.uppercase) badge.classList.add("is-uppercase");
   if (options.numeric) badge.classList.add("it-num");
+  if (options.pill) badge.classList.add("is-pill");
+  if (options.size === "sm") badge.classList.add("is-sm");
   if (options.wrap) badge.classList.add("is-wrap");
   if (options.pulse) badge.classList.add("is-pulse");
   if (options.signalActive) badge.classList.add("is-signal-active");
@@ -330,17 +334,18 @@ export function createItBadge(options: ItBadgeOptions): HTMLSpanElement {
     badge.appendChild(bars);
     const sr = document.createElement("span"); sr.className = "it-sr-only"; sr.textContent = "Speaking"; badge.appendChild(sr);
   }
-  const hasLeading = Boolean(options.leadingDot || options.leadingIcon || options.signalActive);
-  if (hasLeading) {
-    const textEl = document.createElement("span");
-    textEl.className = "it-badge-text";
-    textEl.textContent = options.text;
-    badge.appendChild(textEl);
-  } else {
-    badge.appendChild(document.createTextNode(options.text));
-  }
+  const textEl = document.createElement("span");
+  textEl.className = "it-badge-text";
+  textEl.textContent = options.text;
+  badge.appendChild(textEl);
   attachOptionalItTooltip(badge, options);
   return badge;
+}
+
+export function setItBadgeText(badge: HTMLElement, text: string): void {
+  const textEl = badge.querySelector(".it-badge-text");
+  if (textEl) textEl.textContent = text;
+  else badge.textContent = text;
 }
 
 export function createItTile(options: ItTileOptions): HTMLDivElement {

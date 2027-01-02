@@ -1,8 +1,10 @@
-//! Deterministic UI guardrail linter (`IT001`-`IT021`), AI contract exporter, and TS bridge.
+//! Deterministic UI guardrail linter (`IT001`-`IT022`), AI contract exporter, and TS bridge.
 
 #![forbid(unsafe_code)]
 
 pub mod advice;
+mod advice_rules;
+pub mod cargo_deps;
 pub mod component_meta;
 mod component_meta_ext;
 mod component_meta_wave2;
@@ -35,6 +37,7 @@ pub mod rules;
 pub mod scan;
 
 pub use advice::{RuleMetadata, rule_metadata};
+pub use cargo_deps::{CargoDepsConfig, CargoLockCheckMode};
 pub use component_meta::{ComponentSpec, canonical_components};
 pub use config::{
     FALLBACK_CONFIG_FILE, LegacyStage, LintConfig, MaxLinesConfig, PRIMARY_CONFIG_FILE,

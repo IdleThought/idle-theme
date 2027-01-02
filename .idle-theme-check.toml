@@ -44,3 +44,11 @@ IT018 = "error"
 IT019 = "error"
 IT020 = "error"
 IT021 = "error"
+IT022 = "error"
+
+[cargo_deps]
+edition = "2024"
+rust_version = "1.95"
+resolver = "3"
+require_workspace_inheritance = true
+check_lockfile = "off"

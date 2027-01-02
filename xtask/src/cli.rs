@@ -43,7 +43,7 @@ pub enum Command {
         #[arg(long)]
         offline: bool,
     },
-    /// Run idle-theme-check (IT001-IT021) against a repository root.
+    /// Run idle-theme-check (IT001-IT022) against a repository root.
     Lint {
         /// Repository root directory to scan.
         #[arg(long, alias = "path", default_value = ".")]
@@ -101,6 +101,9 @@ pub enum Command {
         #[arg(long)]
         check_ai_contract: bool,
     },
+    /// Audit Cargo.toml drift and Cargo.lock duplicates/skew across repositories.
+    #[command(alias = "deps-audit")]
+    AuditDeps(crate::audit_deps::AuditDepsArgs),
     /// Regenerate (or verify) ai/AI_UI_CONTRACT.md and ai/manifest.json.
     ExportContract {
         /// Output directory for AI contract artifacts.
@@ -285,6 +288,7 @@ pub fn dispatch(command: Command, ws_root: &Path) -> TaskResult<bool> {
             };
             audit::run_audit_consumers(ws_root, &opts)
         }
+        Command::AuditDeps(args) => crate::audit_deps::run_audit_deps(ws_root, &args),
         Command::ExportContract { out, check } => export::run_export_contract(ws_root, &out, check),
         Command::ExportTs {
             out,

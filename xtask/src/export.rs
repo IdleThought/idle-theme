@@ -17,7 +17,7 @@ fn resolve_path(ws_root: &Path, path: &Path) -> PathBuf {
     }
 }
 
-/// Runs `idle-theme-check` lint rules (`IT001`-`IT021`) and optional auto-repairs against `target`.
+/// Runs `idle-theme-check` lint rules (`IT001`-`IT022`) and optional auto-repairs against `target`.
 pub fn run_lint_cmd(
     ws_root: &Path,
     target: &Path,

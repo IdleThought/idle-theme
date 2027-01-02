@@ -28,7 +28,7 @@ enum OutputFormat {
 
 #[derive(Debug, Subcommand)]
 enum Command {
-    /// Scan repository files against IT001-IT021 guardrail rules.
+    /// Scan repository files against IT001-IT022 guardrail rules.
     #[command(alias = "lint")]
     Check {
         /// Repository root directory to scan.

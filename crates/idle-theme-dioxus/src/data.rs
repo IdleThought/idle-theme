@@ -192,10 +192,28 @@ pub fn ItStatusDot(
     wrap_optional_tooltip(tooltip, tooltip_placement, tooltip_multiline, false, dot)
 }
 
+/// Size variants for [`ItBadge`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum ItBadgeSize {
+    #[default]
+    Default,
+    Sm,
+}
+
+impl ItBadgeSize {
+    const fn class_name(self) -> &'static str {
+        match self {
+            Self::Default => "",
+            Self::Sm => "is-sm",
+        }
+    }
+}
+
 /// Semantic pill badge with optional dot, icon, uppercase, numeric, wrap, and pulse states.
 #[component]
 pub fn ItBadge(
     #[props(default)] tone: ItTone,
+    #[props(default)] size: ItBadgeSize,
     #[props(default)] leading_dot: bool,
     #[props(optional)] leading_icon: Option<IconId>,
     #[props(default)] uppercase: bool,
@@ -216,6 +234,7 @@ pub fn ItBadge(
         &[
             "it-badge",
             tone.badge_class(),
+            size.class_name(),
             if uppercase { "is-uppercase" } else { "" },
             if numeric { "it-num" } else { "" },
             if pill { "is-pill" } else { "" },
@@ -230,7 +249,6 @@ pub fn ItBadge(
         ],
         class.as_deref(),
     );
-    let has_leading = leading_dot || leading_icon.is_some() || signal_active;
     let badge = rsx! {
         span {
             class: "{classes}",
@@ -248,11 +266,7 @@ pub fn ItBadge(
                 }
                 span { class: "it-sr-only", "Speaking" }
             }
-            if has_leading {
-                span { class: "it-badge-text",
-                    {children}
-                }
-            } else {
+            span { class: "it-badge-text",
                 {children}
             }
         }

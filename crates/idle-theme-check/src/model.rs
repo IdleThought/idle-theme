@@ -46,7 +46,7 @@ impl fmt::Display for Severity {
     }
 }
 
-/// Identifier for all 21 static guardrail rules (`IT001`..`IT021`).
+/// Identifier for all 22 static guardrail rules (`IT001`..`IT022`).
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum LintRuleId {
@@ -71,11 +71,12 @@ pub enum LintRuleId {
     It019,
     It020,
     It021,
+    It022,
 }
 
 impl LintRuleId {
-    /// Complete ordered list of rules `IT001`..`IT021`.
-    pub const ALL: [Self; 21] = [
+    /// Complete ordered list of rules `IT001`..`IT022`.
+    pub const ALL: [Self; 22] = [
         Self::It001,
         Self::It002,
         Self::It003,
@@ -97,6 +98,7 @@ impl LintRuleId {
         Self::It019,
         Self::It020,
         Self::It021,
+        Self::It022,
     ];
 
     /// Canonical uppercase rule code (e.g. `"IT001"`).
@@ -124,6 +126,7 @@ impl LintRuleId {
             Self::It019 => "IT019",
             Self::It020 => "IT020",
             Self::It021 => "IT021",
+            Self::It022 => "IT022",
         }
     }
 
@@ -152,6 +155,7 @@ impl LintRuleId {
             Self::It019 => "logical-css-properties",
             Self::It020 => "interactive-keyboard-parity",
             Self::It021 => "focus-visible-shadow-guard",
+            Self::It022 => "cargo-dependency-drift",
         }
     }
 

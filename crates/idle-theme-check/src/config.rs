@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::cargo_deps::CargoDepsConfig;
 use crate::glob::{matches_any_glob, normalize_pattern};
 use crate::model::{CheckError, LintRuleId, Severity};
 
@@ -105,6 +106,8 @@ pub struct LintConfig {
     pub allow_long_files: Vec<String>,
     pub rules: BTreeMap<LintRuleId, RuleSeverityOverride>,
     pub max_lines: MaxLinesConfig,
+    #[serde(default)]
+    pub cargo_deps: CargoDepsConfig,
 }
 
 impl Default for LintConfig {
@@ -130,6 +133,7 @@ impl Default for LintConfig {
             allow_long_files: Vec::new(),
             rules: BTreeMap::new(),
             max_lines: MaxLinesConfig::default(),
+            cargo_deps: CargoDepsConfig::default(),
         }
     }
 }
@@ -191,6 +195,7 @@ impl LintConfig {
         for entry in &self.allow_long_files {
             validate_exact_rel_file_path(entry)?;
         }
+        self.cargo_deps.validate()?;
         Ok(())
     }
 

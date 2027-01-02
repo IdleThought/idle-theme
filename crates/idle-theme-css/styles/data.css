@@ -73,6 +73,7 @@
 .it-badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--it-space-1);
   flex-shrink: 0;
   padding: var(--it-badge-pad);
@@ -131,6 +132,9 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
+
+.it-badge.is-pill { border-radius: var(--it-radius-pill); }
+.it-badge.is-sm { font-size: calc(var(--it-text-xs) * 0.9); }
 
 .it-badge.is-wrap {
   flex-shrink: 1;

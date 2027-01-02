@@ -26,7 +26,7 @@ pub fn run_lint_with_fixes(
     config.validate()?;
     let files = walk_files(root, config)?;
     let ctx = RuleContext::new(config);
-    let initial = lint_scanned_files(&files, config);
+    let initial = lint_scanned_files(root, &files, config);
     let by_file = group_detected_lines(&initial);
 
     let mut files_changed = 0usize;

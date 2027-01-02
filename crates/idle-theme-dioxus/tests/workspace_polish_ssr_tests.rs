@@ -530,6 +530,7 @@ fn compact_status_bar_delivery_receipt_and_badge_pill_contract() {
                                 live: true,
                             }
                             ItBadge { tone: ItTone::Info, pill: true, numeric: true, "4/8" }
+                            ItBadge { tone: ItTone::Accent, pill: true, size: ItBadgeSize::Sm, numeric: true, "1" }
                         }
                         span { class: "it-workspace-status-text", "Single-line status" }
                     },
@@ -567,6 +568,7 @@ fn compact_status_bar_delivery_receipt_and_badge_pill_contract() {
         "it-delivery-receipt is-accent",
         "Brave Mode",
         "it-badge is-info it-num is-pill",
+        "class=\"it-badge is-accent is-sm it-num is-pill\"><span class=\"it-badge-text\">1</span></span>",
         "it-agent-pane-head is-accent-primary is-compact",
         "it-turn-bar is-compact",
     ] {

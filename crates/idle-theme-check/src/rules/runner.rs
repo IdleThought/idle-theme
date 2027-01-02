@@ -138,8 +138,12 @@ impl<'a> RuleContext<'a> {
     }
 }
 
-/// Executes all rules `IT001`..`IT021` against pre-walked files without re-scanning disk.
-pub(crate) fn lint_scanned_files(files: &[ScannedFile], config: &LintConfig) -> Vec<Violation> {
+/// Executes all rules `IT001`..`IT022` against pre-walked files without re-scanning disk.
+pub(crate) fn lint_scanned_files(
+    root: &Path,
+    files: &[ScannedFile],
+    config: &LintConfig,
+) -> Vec<Violation> {
     let ctx = RuleContext::new(config);
     let mut tracker = AdvisoryRepoTracker::default();
     let mut violations = Vec::new();
@@ -147,10 +151,11 @@ pub(crate) fn lint_scanned_files(files: &[ScannedFile], config: &LintConfig) -> 
         ctx.check_file(file, &mut tracker, &mut violations);
     }
     tracker.finish(&ctx, &mut violations);
+    crate::cargo_deps::check_repo_cargo_deps(root, &ctx, &mut violations);
     violations
 }
 
-/// Executes all rules `IT001`..`IT021` against a single in-memory `ScannedFile`.
+/// Executes all rules `IT001`..`IT022` against a single in-memory `ScannedFile`.
 pub(crate) fn lint_single_file(file: &ScannedFile, ctx: &RuleContext<'_>) -> Vec<Violation> {
     let mut tracker = AdvisoryRepoTracker::default();
     let mut violations = Vec::new();
@@ -158,10 +163,10 @@ pub(crate) fn lint_single_file(file: &ScannedFile, ctx: &RuleContext<'_>) -> Vec
     violations
 }
 
-/// Executes all rules `IT001`..`IT021` against files selected under `root` and `config`.
+/// Executes all rules `IT001`..`IT022` against files selected under `root` and `config`.
 pub fn run_lint(root: &Path, config: &LintConfig) -> Result<LintReport, CheckError> {
     config.validate()?;
     let files = walk_files(root, config)?;
-    let violations = lint_scanned_files(&files, config);
+    let violations = lint_scanned_files(root, &files, config);
     Ok(LintReport::from_violations(files.len(), violations))
 }

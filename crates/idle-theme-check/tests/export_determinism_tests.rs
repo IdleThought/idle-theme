@@ -174,16 +174,17 @@ fn manifest_json_and_ai_contract_match_canonical_specs() {
         );
     }
     let lint_rules = manifest["lint_rules"].as_array().expect("lint_rules array");
-    assert_eq!(lint_rules.len(), 21);
+    assert_eq!(lint_rules.len(), 22);
     assert!(lint_rules.iter().any(|v| v == "IT013"));
     assert!(lint_rules.iter().any(|v| v == "IT017"));
     assert!(lint_rules.iter().any(|v| v == "IT018"));
     assert!(lint_rules.iter().any(|v| v == "IT021"));
+    assert!(lint_rules.iter().any(|v| v == "IT022"));
 
     let catalog = manifest["lint_rule_catalog"]
         .as_array()
         .expect("lint_rule_catalog array");
-    assert_eq!(catalog.len(), 21);
+    assert_eq!(catalog.len(), 22);
     assert!(
         catalog
             .iter()
@@ -366,12 +367,46 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
     }
     assert!(!tooltip_ts.contains("innerHTML"));
 
+    assert_primitives_and_context_menu_ts(&ts_files);
+    for spec in ALL_ICONS {
+        assert!(
+            icons_ts.contains(&format!("\"{}\": [", spec.slug)),
+            "icons.ts missing slug {}",
+            spec.slug
+        );
+    }
+
+    let ai_files = render_contract_files().expect("ai files");
+    let win_drive_needle = format!("{}:\\", "C");
+    let win_drive_slash = format!("{}:/Users", "C");
+    for (name, content) in ai_files.iter().chain(ts_files.iter()) {
+        assert!(!content.contains('\r'), "{name} must be LF-only");
+        assert!(content.ends_with('\n'), "{name} must end with newline");
+        assert!(
+            !content.contains(&win_drive_needle) && !content.contains(&win_drive_slash),
+            "{name} leaked local Windows path"
+        );
+        assert!(
+            !content.contains("/Users/") && !content.contains("/home/"),
+            "{name} leaked Unix home path"
+        );
+        let scrubbed = content.replace("http://www.w3.org/2000/svg", "");
+        let lower = scrubbed.to_ascii_lowercase();
+        assert!(
+            !lower.contains("http://") && !lower.contains("https://"),
+            "{name} contains forbidden external URL"
+        );
+    }
+}
+
+fn assert_primitives_and_context_menu_ts(ts_files: &std::collections::BTreeMap<String, String>) {
     let primitives_ts = ts_files.get("primitives.ts").expect("primitives.ts");
     for marker in [
         "createItThemeToggle",
         "createItButton",
         "createItIconButton",
         "createItBadge",
+        "setItBadgeText",
         "it-badge-text",
         "createItTile",
         "createItSettingRow",
@@ -404,6 +439,17 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
         );
     }
     assert!(!primitives_ts.contains("innerHTML"));
+    let badge_fn_start = primitives_ts
+        .find("export function createItBadge")
+        .expect("createItBadge start");
+    let badge_fn_end = primitives_ts[badge_fn_start..]
+        .find("export function setItBadgeText")
+        .expect("setItBadgeText start");
+    let badge_fn_body = &primitives_ts[badge_fn_start..badge_fn_start + badge_fn_end];
+    assert!(
+        !badge_fn_body.contains("document.createTextNode(options.text)"),
+        "createItBadge must always wrap text inside .it-badge-text"
+    );
     let icon_fn_start = primitives_ts
         .find("export function createItIconButton")
         .expect("createItIconButton start");
@@ -435,35 +481,6 @@ fn ts_bridge_is_pure_trusted_types_safe_and_leak_free() {
         );
     }
     assert!(!context_menu_ts.contains("innerHTML"));
-    for spec in ALL_ICONS {
-        assert!(
-            icons_ts.contains(&format!("\"{}\": [", spec.slug)),
-            "icons.ts missing slug {}",
-            spec.slug
-        );
-    }
-
-    let ai_files = render_contract_files().expect("ai files");
-    let win_drive_needle = format!("{}:\\", "C");
-    let win_drive_slash = format!("{}:/Users", "C");
-    for (name, content) in ai_files.iter().chain(ts_files.iter()) {
-        assert!(!content.contains('\r'), "{name} must be LF-only");
-        assert!(content.ends_with('\n'), "{name} must end with newline");
-        assert!(
-            !content.contains(&win_drive_needle) && !content.contains(&win_drive_slash),
-            "{name} leaked local Windows path"
-        );
-        assert!(
-            !content.contains("/Users/") && !content.contains("/home/"),
-            "{name} leaked Unix home path"
-        );
-        let scrubbed = content.replace("http://www.w3.org/2000/svg", "");
-        let lower = scrubbed.to_ascii_lowercase();
-        assert!(
-            !lower.contains("http://") && !lower.contains("https://"),
-            "{name} contains forbidden external URL"
-        );
-    }
 }
 
 fn assert_json_keys_sorted(value: &Value) {

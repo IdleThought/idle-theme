@@ -80,30 +80,25 @@
 .it-tabs.is-rail .it-tab { justify-content: flex-start; }
 
 .it-badge:not(.is-wrap) { min-height: 20px; padding-block: 0; line-height: 1; }
+.it-badge.is-sm:not(.is-wrap) { min-height: 18px; padding-inline: var(--it-space-1); }
+.it-badge.is-pill:not(.is-wrap) { min-width: 20px; padding-inline: var(--it-space-1); }
+.it-badge.is-pill:has(> .it-dot, > .it-icon, > .it-signal-bars):not(.is-wrap) { padding-inline: calc(var(--it-space-1) + 2px); }
+.it-badge.is-pill.is-sm:not(.is-wrap) { min-width: 18px; min-height: 18px; padding-inline: var(--it-space-1); }
+.it-badge-text { display: inline-block; min-width: 0; line-height: 1; }
 
-.it-badge:not(.is-wrap):not(:has(*)) {
-  display: inline-block;
-  align-content: center;
-  text-align: center;
-  vertical-align: middle;
-  box-sizing: border-box;
-  height: 20px;
-  min-height: 20px;
-  min-width: 20px;
-  padding-block: 0;
-  line-height: 1;
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
+@supports (text-box-trim: trim-both) and (text-box-edge: cap alphabetic) {
+  .it-badge:not(.is-wrap) > .it-badge-text {
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
 }
 
-.it-badge-text { display: inline-block; line-height: 1; text-box-trim: trim-both; text-box-edge: cap alphabetic; }
-
 .it-badge.it-num { font-family: inherit; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.it-badge.is-pill,
+.it-badge.is-pill.it-num { font-variant-numeric: proportional-nums; font-feature-settings: "tnum" 0, "pnum" 1; }
 
 .it-btn.is-pill,
 .it-badge.is-pill { border-radius: var(--it-radius-pill); }
-
-.it-badge.is-pill:not(.is-wrap):not(:has(*)) { padding-inline: var(--it-space-1); }
 
 .it-chip { min-height: var(--it-control-h-sm); padding-block: 0; line-height: 1; }
 

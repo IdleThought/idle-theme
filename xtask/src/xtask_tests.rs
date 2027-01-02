@@ -419,3 +419,69 @@ fn audit_consumers_handles_clean_and_missing_repos_gracefully() {
     let _ = std::fs::remove_dir_all(&dir);
     assert!(ok);
 }
+
+#[test]
+fn cli_parses_audit_deps_and_runs_fleet_check() {
+    assert!(matches!(
+        parse_from([
+            "xtask",
+            "audit-deps",
+            "--repo",
+            ".",
+            "--format",
+            "json",
+            "--strict",
+            "--fail-on-lock",
+            "--lock-patch-skew",
+            "--include-self",
+            "false"
+        ])
+        .unwrap()
+        .command,
+        Command::AuditDeps(args)
+            if args.strict && args.fail_on_lock && args.lock_patch_skew && !args.include_self
+    ));
+    assert!(matches!(
+        parse_from(["xtask", "deps-audit", "--only", "demo"])
+            .unwrap()
+            .command,
+        Command::AuditDeps(_)
+    ));
+
+    let dir = std::env::temp_dir().join(format!("idle-theme-audit-deps-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let repo_a = dir.join("repo_a");
+    let repo_b = dir.join("repo_b");
+    std::fs::create_dir_all(&repo_a).unwrap();
+    std::fs::create_dir_all(&repo_b).unwrap();
+    std::fs::write(
+        repo_a.join("Cargo.toml"),
+        "[workspace]\nresolver = \"3\"\nmembers = []\n[workspace.package]\nedition = \"2024\"\nrust-version = \"1.95\"\n[workspace.dependencies]\nreqwest = \"0.12\"\n",
+    )
+    .unwrap();
+    std::fs::write(
+        repo_b.join("Cargo.toml"),
+        "[workspace]\nresolver = \"3\"\nmembers = []\n[workspace.package]\nedition = \"2024\"\nrust-version = \"1.95\"\n[workspace.dependencies]\nreqwest = \"0.13\"\n",
+    )
+    .unwrap();
+    let missing = dir.join("missing_repo");
+
+    let base_args = crate::audit_deps::AuditDepsArgs {
+        repo: vec![repo_a, repo_b, missing],
+        consumers_file: PathBuf::from(".idle-theme-consumers.local.toml"),
+        include_self: false,
+        only: Vec::new(),
+        format: crate::cli::ReportFormat::Json,
+        json: true,
+        check_lockfile: true,
+        lock_patch_skew: false,
+        strict: false,
+        fail_on_lock: false,
+    };
+    assert!(crate::audit_deps::run_audit_deps(&dir, &base_args).unwrap());
+
+    let mut strict_args = base_args;
+    strict_args.strict = true;
+    assert!(!crate::audit_deps::run_audit_deps(&dir, &strict_args).unwrap());
+    let _ = std::fs::remove_dir_all(&dir);
+}

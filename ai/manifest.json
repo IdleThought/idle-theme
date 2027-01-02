@@ -969,6 +969,8 @@
       ],
       "id": "ItBadge",
       "sizes": [
+        "default",
+        "sm",
         "comfortable",
         "compact"
       ],
@@ -984,6 +986,7 @@
         "info",
         "muted",
         "numeric",
+        "pill",
         "wrap",
         "signal-active",
         "deafened"
@@ -4051,6 +4054,13 @@
       "id": "IT021",
       "slug": "focus-visible-shadow-guard",
       "summary": "Guard interactive box-shadow selectors with :not(:focus-visible) to preserve focus rings."
+    },
+    {
+      "default_severity": "warning",
+      "fix_safety": "manual",
+      "id": "IT022",
+      "slug": "cargo-dependency-drift",
+      "summary": "Enforce configured [cargo_deps] Cargo.toml version/pin/inheritance and Cargo.lock policies."
     }
   ],
   "lint_rules": [
@@ -4074,7 +4084,8 @@
     "IT018",
     "IT019",
     "IT020",
-    "IT021"
+    "IT021",
+    "IT022"
   ],
   "msrv": "1.95",
   "schema_version": "1.0.0",

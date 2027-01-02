@@ -64,9 +64,9 @@ pub use controls_inputs::{
 };
 pub use controls_special::ItColorPicker;
 pub use data::{
-    ItBadge, ItDataTable, ItKeyValueItem, ItKeyValueStrip, ItList, ItListRow, ItProgressBar,
-    ItProgressSegment, ItProgressSize, ItSortDirection, ItStatusDot, ItStatusRow, ItStatusRowState,
-    ItTableColumn, ItTableRow, ItTone,
+    ItBadge, ItBadgeSize, ItDataTable, ItKeyValueItem, ItKeyValueStrip, ItList, ItListRow,
+    ItProgressBar, ItProgressSegment, ItProgressSize, ItSortDirection, ItStatusDot, ItStatusRow,
+    ItStatusRowState, ItTableColumn, ItTableRow, ItTone,
 };
 pub use data_media::{ItLogConsole, ItLogEntry, ItMediaFrame};
 pub use dialogs::{
