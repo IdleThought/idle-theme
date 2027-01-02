@@ -38,12 +38,14 @@ impl ItClipUploadState {
     }
 }
 
-/// Zero-blur media card previewing a recorded `.mp4` QA clip or PNG storyboard fallback.
+/// Zero-blur media card previewing a recorded `.mp4` QA clip, PNG storyboard fallback,
+/// or custom zero-network `preview` element.
 #[component]
 pub fn ItVideoClipPreview(
     #[props(into)] heading: String,
-    #[props(into)] media_src: String,
+    #[props(default, into)] media_src: String,
     #[props(default)] is_image_fallback: bool,
+    #[props(optional)] preview: Option<Element>,
     #[props(optional, into)] poster_src: Option<String>,
     #[props(optional, into)] duration_label: Option<String>,
     #[props(optional, into)] resolution_label: Option<String>,
@@ -55,10 +57,13 @@ pub fn ItVideoClipPreview(
     #[props(optional, into)] class: Option<String>,
 ) -> Element {
     let classes = join_classes(&["it-clip-preview"], class.as_deref());
+    let trimmed_src = media_src.trim();
+    let has_custom_preview = preview.is_some();
+    let show_png_fallback = is_image_fallback && !has_custom_preview && !trimmed_src.is_empty();
     let has_meta = duration_label.is_some()
         || resolution_label.is_some()
         || file_size_label.is_some()
-        || is_image_fallback;
+        || show_png_fallback;
     let has_actions = on_upload.is_some() || on_open_external.is_some() || on_expand.is_some();
 
     let actions_el = has_actions.then(|| {
@@ -118,11 +123,17 @@ pub fn ItVideoClipPreview(
             },
             actions: actions_el,
             div { class: "it-clip-stage",
-                if is_image_fallback {
-                    img { src: "{media_src}", alt: "{heading}" }
+                if let Some(preview_el) = preview {
+                    {preview_el}
+                } else if trimmed_src.is_empty() {
+                    ItBadge { tone: ItTone::Muted, leading_icon: IconId::Video,
+                        "No media attached"
+                    }
+                } else if is_image_fallback {
+                    img { src: "{trimmed_src}", alt: "{heading}" }
                 } else {
                     video {
-                        src: "{media_src}",
+                        src: "{trimmed_src}",
                         poster: poster_src,
                         controls: true,
                         preload: "metadata",
@@ -132,7 +143,7 @@ pub fn ItVideoClipPreview(
             }
             if has_meta {
                 div { class: "it-clip-meta",
-                    if is_image_fallback {
+                    if show_png_fallback {
                         ItBadge { tone: ItTone::Warn, "PNG fallback" }
                     }
                     if let Some(ref dur) = duration_label {

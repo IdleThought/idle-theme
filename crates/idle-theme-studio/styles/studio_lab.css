@@ -81,6 +81,7 @@
 }
 
 .studio-media-viewport {
+  width: 100%;
   min-height: 11rem;
   padding: var(--it-space-4);
   display: flex;
@@ -90,6 +91,10 @@
   gap: var(--it-space-2);
   background: var(--it-bg-inset);
   text-align: center;
+}
+
+.studio-media-viewport .studio-meta-row {
+  justify-content: center;
 }
 
 .studio-media-bar {

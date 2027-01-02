@@ -472,3 +472,43 @@ fn pipeline_roving_keyboard_navigation_wraps_horizontal_and_vertical() {
         None
     );
 }
+
+#[test]
+fn video_clip_preview_supports_custom_preview_and_empty_src_without_media_requests() {
+    fn offline_app() -> Element {
+        rsx! {
+            ItThemeProvider {
+                ItVideoClipPreview {
+                    heading: "Offline Storyboard".to_string(),
+                    duration_label: "00:12".to_string(),
+                    resolution_label: "1280x720".to_string(),
+                    preview: rsx! { div { "Offline preview stage" } },
+                }
+                ItVideoClipPreview {
+                    heading: "Empty Clip".to_string(),
+                    media_src: "   ".to_string(),
+                    is_image_fallback: true,
+                }
+            }
+        }
+    }
+
+    let html = render_ssr(offline_app);
+    let body = strip_style_blocks(&html);
+    for marker in [
+        "it-clip-preview",
+        "it-clip-stage",
+        "it-clip-meta",
+        "Offline preview stage",
+        "No media attached",
+    ] {
+        assert!(body.contains(marker), "missing offline marker: {marker}");
+    }
+    for forbidden in ["<video", "<source", "<img", "PNG fallback"] {
+        assert!(
+            !body.contains(forbidden),
+            "unexpected media tag/label in offline preview: {forbidden}"
+        );
+    }
+    assert_orchestration_html_contract("clip-preview-offline", &html);
+}

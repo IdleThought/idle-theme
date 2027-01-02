@@ -244,6 +244,11 @@ fn agent_workflows_gallery_renders_all_eight_primitives_app_agnostically() {
         "it-blocking-notice",
         "it-repo-sidebar",
         "it-clip-preview",
+        "Capture Storyboard",
+        "studio-media-viewport",
+        "Offline preview",
+        "data-it-icon=\"video\"",
+        "it-dot",
         "it-timeline",
         "it-msg is-role-assistant",
         "it-msg is-role-worker",
@@ -451,4 +456,111 @@ fn agent_workflows_rich_showcase_renders_dark_and_light() {
     assert!(light_html.contains("data-it-kind=\"light\""));
     assert!(light_html.contains("data-it-density=\"compact\""));
     assert_gallery_html_contract("gallery-agent-workflows-rich-light", &light_html);
+}
+
+fn assert_no_broken_gallery_media_refs(label: &str, html: &str) {
+    let body = strip_style_blocks(html);
+    let lower = body.to_ascii_lowercase();
+    assert!(
+        !lower.contains("capture-demo.mp4"),
+        "{label}: removed capture-demo.mp4 reference still present"
+    );
+    assert!(
+        !lower.contains("<video"),
+        "{label}: unexpected <video> tag in rendered Gallery HTML"
+    );
+    assert!(
+        !lower.contains("<source"),
+        "{label}: unexpected <source> tag in rendered Gallery HTML"
+    );
+
+    let mut rest = lower.as_str();
+    while let Some(pos) = rest.find("<img") {
+        let after = &rest[pos..];
+        let Some(gt) = after.find('>') else {
+            panic!("{label}: unterminated <img> tag");
+        };
+        let tag = &after[..=gt];
+        let src_start = tag
+            .find("src=\"")
+            .map(|idx| idx + "src=\"".len())
+            .unwrap_or_else(|| panic!("{label}: <img> missing src attribute: {tag}"));
+        let src_tail = &tag[src_start..];
+        let src_end = src_tail
+            .find('"')
+            .unwrap_or_else(|| panic!("{label}: unterminated <img> src attribute: {tag}"));
+        let src_val = &src_tail[..src_end];
+        assert!(
+            src_val.starts_with("data:"),
+            "{label}: non-data: <img src=\"{src_val}\"> in rendered Gallery HTML"
+        );
+        rest = &after[gt + 1..];
+    }
+}
+
+#[derive(Props, Clone, PartialEq)]
+struct GalleryInitHarnessProps {
+    init: GalleryInit,
+    config: ThemeConfig,
+}
+
+#[component]
+fn GalleryInitHarness(props: GalleryInitHarnessProps) -> Element {
+    let state = use_signal(|| StudioState::from_boot(StudioBootContext::default()));
+    rsx! {
+        ItThemeProvider { config: props.config,
+            ComponentGalleryPanel { state, init: props.init }
+        }
+    }
+}
+
+#[test]
+fn gallery_renders_zero_broken_local_media_or_video_src_requests() {
+    let boot = StudioBootContext {
+        initial: StudioPersistedState {
+            active_view: StudioView::ComponentGallery,
+            ..StudioPersistedState::default()
+        },
+        state_path: None,
+        persist_enabled: false,
+        startup_notice: None,
+    };
+    let mut workbench = VirtualDom::new_with_props(StudioWorkbench, StudioWorkbenchProps { boot });
+    workbench.rebuild_in_place();
+    let workbench_html = dioxus_ssr::render(&workbench);
+    assert_no_broken_gallery_media_refs("workbench-gallery-default", &workbench_html);
+    assert_gallery_html_contract("workbench-gallery-default", &workbench_html);
+
+    let light_cfg = ThemeConfig {
+        appearance: AppearanceMode::Light,
+        density: Density::Compact,
+        ..ThemeConfig::default()
+    };
+    let all_dark = render_gallery_cat(GalleryCategory::All, ThemeConfig::default());
+    assert_no_broken_gallery_media_refs("gallery-all-dark", &all_dark);
+    assert_gallery_html_contract("gallery-all-dark-media", &all_dark);
+
+    let all_light = render_gallery_cat(GalleryCategory::All, light_cfg);
+    assert_no_broken_gallery_media_refs("gallery-all-light", &all_light);
+    assert_gallery_html_contract("gallery-all-light-media", &all_light);
+
+    let agent_default = render_gallery_cat(GalleryCategory::AgentWorkflows, ThemeConfig::default());
+    assert_no_broken_gallery_media_refs("gallery-agent-default", &agent_default);
+    assert_gallery_html_contract("gallery-agent-default-media", &agent_default);
+
+    let mut err_dom = VirtualDom::new_with_props(
+        GalleryInitHarness,
+        GalleryInitHarnessProps {
+            init: GalleryInit {
+                category: GalleryCategory::AgentWorkflows,
+                error: true,
+                ..GalleryInit::default()
+            },
+            config: ThemeConfig::default(),
+        },
+    );
+    err_dom.rebuild_in_place();
+    let agent_error = dioxus_ssr::render(&err_dom);
+    assert_no_broken_gallery_media_refs("gallery-agent-error", &agent_error);
+    assert_gallery_html_contract("gallery-agent-error-media", &agent_error);
 }

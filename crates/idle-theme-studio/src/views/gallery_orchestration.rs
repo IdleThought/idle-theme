@@ -4,12 +4,12 @@ use dioxus::prelude::*;
 use idle_theme_dioxus::{
     ItAgentMessage, ItAgentRole, ItBadge, ItBlockingDetailItem, ItBlockingNotice,
     ItBlockingSeverity, ItCard, ItClipUploadState, ItComposerAttachment, ItComposerSubmitMode,
-    ItConversationTimeline, ItMessageAttachment, ItMessageStatus, ItPanel, ItPhasePipeline,
+    ItConversationTimeline, ItIcon, ItMessageAttachment, ItMessageStatus, ItPanel, ItPhasePipeline,
     ItPhaseStep, ItPhaseStepStatus, ItPinnedRepoItem, ItPromptComposer, ItRepoHealthTone,
-    ItRepoPinSidebar, ItRoutingBadge, ItSplitLayout, ItSplitPane, ItTone, ItTurnPhaseState,
-    ItTurnStatusBar, ItVideoClipPreview,
+    ItRepoPinSidebar, ItRoutingBadge, ItSplitLayout, ItSplitPane, ItStatusDot, ItTone,
+    ItTurnPhaseState, ItTurnStatusBar, ItVideoClipPreview,
 };
-use idle_theme_icons::IconId;
+use idle_theme_icons::{IconId, IconSize};
 
 use crate::views::gallery::GalleryControls;
 use crate::views::gallery_orchestration_rich::OrchestrationRichShowcase;
@@ -163,8 +163,6 @@ pub fn AgentWorkflowsSection(controls: GalleryControls) -> Element {
                             }
                             ItVideoClipPreview {
                                 heading: "Capture Storyboard".to_string(),
-                                media_src: "capture-demo.mp4".to_string(),
-                                is_image_fallback: false,
                                 duration_label: "00:12".to_string(),
                                 resolution_label: "1280x720".to_string(),
                                 file_size_label: "480 KiB".to_string(),
@@ -172,6 +170,35 @@ pub fn AgentWorkflowsSection(controls: GalleryControls) -> Element {
                                     ItClipUploadState::UploadFailed
                                 } else {
                                     ItClipUploadState::LocalOnly
+                                },
+                                preview: rsx! {
+                                    div { class: "studio-media-viewport",
+                                        div { class: "studio-meta-row",
+                                            ItIcon { id: IconId::Video, size: IconSize::Lg }
+                                            ItStatusDot {
+                                                tone: if controls.error {
+                                                    ItTone::Danger
+                                                } else {
+                                                    ItTone::Safe
+                                                },
+                                                pulse: !controls.error,
+                                            }
+                                        }
+                                        div { class: "studio-meta-row",
+                                            ItBadge { tone: ItTone::Neutral, "data-it-glass=\"crisp\"" }
+                                            ItBadge {
+                                                tone: if controls.error {
+                                                    ItTone::Danger
+                                                } else {
+                                                    ItTone::Accent
+                                                },
+                                                "Offline preview"
+                                            }
+                                        }
+                                        span { class: "it-settings-meta",
+                                            "Zero-network storyboard viewport inside ItVideoClipPreview (0px blur)."
+                                        }
+                                    }
                                 },
                             }
                         }
